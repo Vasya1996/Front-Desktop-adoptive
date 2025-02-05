@@ -10,9 +10,9 @@ import AssetItemPage from "@/pages/AssetItemPage/AssetItemPage";
 import PremiumBuyPage from "@/pages/PremiumBuyPage/PremiumBuyPage";
 import { SocialScorePage } from "@/pages/SocialScorePage";
 import FriendPage from "@/components/FriendPage";
-import { SocialTradePage } from "@/pages/SocialTradePage";
+// import { SocialTradePage } from "@/pages/SocialTradePage";
 import { TraderSettings } from '../pages/SocialTradePage/components/TraderSettings';
-
+import { TradingForm } from "@/pages/Trading/Trading";
 interface Route {
     path: string;
     Component: ComponentType;
@@ -25,7 +25,7 @@ export const routes: Route[] = [
     { path: "/referral", Component: SocialScorePage },
     { path: "/connect", Component: ConnectPage },
     { path: "/swap", Component: SwapPage },
-    { path: "/social-trade", Component: SocialTradePage },
+    { path: "/social-trade", Component: TradingForm },
     { path: "/profiles", Component: ProfilesListPage },
     { path: "/friend", Component: FriendPage },
     { path: "/nfts", Component: NFTListPage },
