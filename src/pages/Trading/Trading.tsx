@@ -196,7 +196,11 @@ export const TradingForm: FC = () => {
             }}
         >
             <Formik
-                initialValues={initialValues}
+                enableReinitialize
+                initialValues={{
+                    ...initialValues,
+                    limitPrice: tonPrice.toString()
+                }}
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
             >
@@ -222,7 +226,7 @@ export const TradingForm: FC = () => {
                                         }
                                     }
                                     if(newValue === 'limit') {
-                                        setFieldValue('limitPrice', tonPrice);
+                                        setFieldValue('limitPrice', tonPrice.toString());
                                     }
                                 }}
                                 sx={{ mb: 2 }}
@@ -604,7 +608,13 @@ export const TradingForm: FC = () => {
                                     <Typography sx={{ fontSize: '15px', fontWeight: 600 }}>
                                         Stop loss {values.stopLoss}
                                     </Typography>
-                                    <Typography color="error" sx={{ fontSize: '15px' }}>-0.15 TON (0.78$)</Typography>
+                                    <Typography color="error" sx={{ fontSize: '15px' }}>
+                                        {values.stopLoss ? (
+                                            `-${formatNumber(Math.min(Number(values.amount), Math.abs((Number(values.stopLoss) - Number(values.limitPrice)) * Number(values.amount))))} TON (${
+                                                formatNumber(Math.min(Number(values.amount), Math.abs((Number(values.stopLoss) - Number(values.limitPrice)) * Number(values.amount))) * Number(tonPrice), false)
+                                            }$)`
+                                        ) : '-0.00 TON (0.00$)'}
+                                    </Typography>
                                 </Box>
                                 <Box sx={{ 
                                     display: 'flex', 
@@ -627,7 +637,15 @@ export const TradingForm: FC = () => {
                                                 key={value}
                                                 value={value}
                                                 onClick={() => {
-                                                    setFieldValue('stopLossPercent', value)
+                                                    setFieldValue('stopLossPercent', value);
+                                                    if (value === 'None') {
+                                                        setFieldValue('stopLoss', '');
+                                                    } else {
+                                                        const percent = Number(value.replace('%', '')) / 100;
+                                                        const limitPrice = Number(values.limitPrice);
+                                                        const stopLoss = limitPrice - (limitPrice * Math.abs(percent));
+                                                        setFieldValue('stopLoss', formatNumber(stopLoss));
+                                                    }
                                                 }}
                                                 sx={{ 
                                                     width: '47px',
@@ -691,7 +709,12 @@ export const TradingForm: FC = () => {
                                     <Typography sx={{ fontSize: '15px', fontWeight: 600 }}>
                                         Take profit {values.takeProfit}
                                     </Typography>
-                                    <Typography sx={{ fontSize: '15px', color: '#16A34A' }}>+0.25 TON (1.36$)</Typography>
+                                    <Typography sx={{ fontSize: '15px', color: '#16A34A' }}>
+                                        {values.takeProfit ? (
+                                            `+${formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage)} TON (${
+                                                formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage * Number(tonPrice), false)}$)`
+                                        ) : '+0.00 TON (0.00$)'}
+                                    </Typography>
                                 </Box>
                                 <Box sx={{ 
                                     display: 'flex', 
@@ -713,7 +736,12 @@ export const TradingForm: FC = () => {
                                             <ToggleButton 
                                                 key={percent}
                                                 value={String(percent)}
-                                                onClick={() => setFieldValue('takeProfitPercent', String(percent))}
+                                                onClick={() => {
+                                                    setFieldValue('takeProfitPercent', String(percent));
+                                                    const limitPrice = Number(values.limitPrice);
+                                                    const takeProfit = limitPrice + (limitPrice * (percent / 100));
+                                                    setFieldValue('takeProfit', formatNumber(takeProfit));
+                                                }}
                                                 sx={{ 
                                                     width: '47px',
                                                     minWidth: '47px',
