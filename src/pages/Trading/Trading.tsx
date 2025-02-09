@@ -14,7 +14,7 @@ import {
     MenuItem
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { IoIosArrowDown, WarningIcon } from '@/components/icons';
+import { IoIosArrowDown, WarningIcon, CheckMarkIcon } from '@/components/icons';
 import tonIcon from '@/assets/images/ton.png';
 import Slider from '@mui/material/Slider';
 import { useSearchParams } from 'react-router-dom';
@@ -167,9 +167,6 @@ export const TradingForm: FC = () => {
     const tonAmount = nativeToken ? nativeToken.amount / Math.pow(10, tonDecimals) : 0;
 
     console.log('--tonPrice',tonPrice);
-    const handleStopClick = (event: React.MouseEvent<HTMLElement>) => {
-        setStopAnchorEl(event.currentTarget);
-    };
 
     const handleSubmit = async (values: TradingFormValues) => {
         try {
@@ -228,7 +225,10 @@ export const TradingForm: FC = () => {
                                 </StyledToggleButton>
                                 <StyledToggleButton 
                                     value="stop" 
-                                    onClick={handleStopClick}
+                                    onClick={(event: React.MouseEvent<HTMLElement>) => {
+                                        setStopAnchorEl(event.currentTarget);
+                                        setFieldValue('selectedStopType', 'Stop Market');
+                                    }}
                                     sx={{ 
                                         flex: 1, 
                                         fontSize: '15px',
@@ -237,7 +237,7 @@ export const TradingForm: FC = () => {
                                         gap: 1
                                     }}
                                 >
-                                    {values.selectedStopType || 'Stop'}
+                                    Stop
                                     <IoIosArrowDown 
                                         style={{
                                             transform: values.orderType === 'stop' ? 'rotate(180deg)' : 'none',
@@ -275,19 +275,33 @@ export const TradingForm: FC = () => {
                                     }
                                 }}
                             >
-                                <MenuItem onClick={() => {
-                                    setFieldValue('selectedStopType', 'Stop Market');
-                                    setFieldValue('orderType', 'stop');
-                                    setStopAnchorEl(null);
-                                }}>
+                                <MenuItem 
+                                    onClick={() => {
+                                        setFieldValue('selectedStopType', 'Stop Market');
+                                        setFieldValue('orderType', 'stop');
+                                        setStopAnchorEl(null);
+                                    }}
+                                    sx={{ 
+                                        display: 'flex',
+                                        justifyContent: 'space-between'
+                                    }}
+                                >
                                     Stop Market
+                                    {values.selectedStopType === 'Stop Market' && <CheckMarkIcon />}
                                 </MenuItem>
-                                <MenuItem onClick={() => {
-                                    setFieldValue('selectedStopType', 'Stop Limit');
-                                    setFieldValue('orderType', 'stop');
-                                    setStopAnchorEl(null);
-                                }}>
+                                <MenuItem 
+                                    onClick={() => {
+                                        setFieldValue('selectedStopType', 'Stop Limit');
+                                        setFieldValue('orderType', 'stop');
+                                        setStopAnchorEl(null);
+                                    }}
+                                    sx={{ 
+                                        display: 'flex',
+                                        justifyContent: 'space-between'
+                                    }}
+                                >
                                     Stop Limit
+                                    {values.selectedStopType === 'Stop Limit' && <CheckMarkIcon />}
                                 </MenuItem>
                             </Menu>
 
@@ -374,7 +388,8 @@ export const TradingForm: FC = () => {
                                 color: "#FFD235" 
                             }}>
                                 <WarningIcon size={18} className="mr-[10px]" />
-                                The Limit price is too low. Min price 2.69
+                                {values.orderType === 'limit' ? 'The Limit price is too low. Min price 2.69' : 
+                                 values.orderType === 'stop' ? 'The Stop price is too low. Min price 2.69' : null}
                             </Box>
 
                             {/* Amount Input */}
