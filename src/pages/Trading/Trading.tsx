@@ -151,15 +151,10 @@ const initialValues: TradingFormValues = {
     takeProfitPercent: null
 };
 
-// const enum PositionType {
-//     LONG = 'long',
-//     SHORT = 'short'
-// }
-
 export const TradingForm: FC = () => {
     const [searchParams] = useSearchParams();
     const type = searchParams.get('type');
-    const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM"; //useTonAddress();
+    const userFriendlyAddress = useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
 
     const { data: assets } = useQuery({
