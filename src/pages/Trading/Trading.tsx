@@ -604,7 +604,7 @@ export const TradingForm: FC = () => {
                                             fontSize: '15px',
                                             padding: 0,
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             textTransform: 'none',
                                             borderRadius: '5px !important'
                                         }}>None</Button>
@@ -614,7 +614,7 @@ export const TradingForm: FC = () => {
                                             height: '26px', 
                                             fontSize: '15px',
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             padding: 0,
                                             borderRadius: '5px !important'
                                         }}>-15%</Button>
@@ -624,7 +624,7 @@ export const TradingForm: FC = () => {
                                             height: '26px', 
                                             fontSize: '15px',
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             padding: 0,
                                             borderRadius: '5px !important'
                                         }}>-25%</Button>
@@ -634,7 +634,7 @@ export const TradingForm: FC = () => {
                                             height: '26px', 
                                             fontSize: '15px',
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             padding: 0,
                                             borderRadius: '5px !important'
                                         }}>-50%</Button>
@@ -692,7 +692,7 @@ export const TradingForm: FC = () => {
                                             fontSize: '15px',
                                             padding: 0,
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             textTransform: 'none',
                                             borderRadius: '5px'
                                         }}>25%</Button>
@@ -702,7 +702,7 @@ export const TradingForm: FC = () => {
                                             height: '26px', 
                                             fontSize: '15px',
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             padding: 0,
                                             borderRadius: '5px'
                                         }}>50%</Button>
@@ -712,7 +712,7 @@ export const TradingForm: FC = () => {
                                             height: '26px', 
                                             fontSize: '15px',
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             padding: 0,
                                             borderRadius: '5px'
                                         }}>100%</Button>
@@ -722,7 +722,7 @@ export const TradingForm: FC = () => {
                                             height: '26px', 
                                             fontSize: '15px',
                                             color: "#686867",
-                                            border: '1px solid #686867',
+                                            border: '1px solid #686867 !important',
                                             padding: 0,
                                             borderRadius: '5px'
                                         }}>300%</Button>
