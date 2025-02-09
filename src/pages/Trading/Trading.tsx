@@ -15,6 +15,7 @@ import { styled } from '@mui/material/styles';
 import { IoIosArrowDown, WarningIcon } from '@/components/icons';
 import tonIcon from '@/assets/images/ton.png';
 import Slider from '@mui/material/Slider';
+import { useSearchParams } from 'react-router-dom';
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
     background: '#1A1A1A',
@@ -78,7 +79,16 @@ const MaxButton = styled(Button)({
     }
 });
 
+const enum PositionType {
+    LONG = 'long',
+    SHORT = 'short'
+}
+
 export const TradingForm: FC = () => {
+    const [searchParams] = useSearchParams();
+    const type = searchParams.get('type'); // 'short' или 'long'
+    console.log(type, 'type');
+
     const [orderType, setOrderType] = useState('market');
     const [leverageValue, setLeverageValue] = useState(2);
     const [stopLossValue, setStopLossValue] = useState('4.9581');
@@ -598,11 +608,13 @@ export const TradingForm: FC = () => {
 
                 <Button 
                     variant="contained" 
-                    color="success"
+                    color={type === PositionType.SHORT ? 'error' : 'success'}
                     fullWidth
                     size="large"
                 >
-                    LIMIT LONG
+                    {orderType === 'market' ? 'Market' : 
+                     orderType === 'limit' ? 'Limit' : 
+                     selectedStopType === 'Stop Limit' ? 'Stop Limit' : 'Stop Market'} {type?.toUpperCase()}
                 </Button>
             </Box>
         </div>
