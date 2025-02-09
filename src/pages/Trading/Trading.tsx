@@ -139,8 +139,8 @@ const validationSchema = Yup.object({
 const initialValues: TradingFormValues = {
     amount: '1',
     leverage: 2,
-    stopLoss: '4.9581',
-    takeProfit: '6.01895',
+    stopLoss: '',
+    takeProfit: '',
     limitPrice: '',
     stopPrice: '',
     stopLimitPrice: '',
@@ -654,6 +654,7 @@ export const TradingForm: FC = () => {
                                     <TextField
                                         variant="standard"
                                         name="stopLoss"
+                                        placeholder="Custom price"
                                         value={values.stopLoss}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
@@ -696,52 +697,44 @@ export const TradingForm: FC = () => {
                                     justifyContent: 'space-between', 
                                     alignItems: 'center' 
                                 }}>
-                                    <Box sx={{ display: 'flex', gap: '15px' }}>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            minWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            padding: 0,
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            textTransform: 'none',
-                                            borderRadius: '5px'
-                                        }}>25%</Button>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            minWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            padding: 0,
-                                            borderRadius: '5px'
-                                        }}>50%</Button>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            minWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            padding: 0,
-                                            borderRadius: '5px'
-                                        }}>100%</Button>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            minWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            padding: 0,
-                                            borderRadius: '5px'
-                                        }}>300%</Button>
-                                    </Box>
+                                    <ToggleButtonGroup 
+                                        value={values.takeProfit}
+                                        sx={{
+                                            gap: '15px',
+                                            '& .MuiToggleButtonGroup-grouped': {
+                                                borderRadius: '5px !important',
+                                                marginLeft: '0 !important',
+                                                border: '1px solid #686867 !important'
+                                            }
+                                        }}
+                                    >
+                                        {[25, 50, 100, 300].map((percent) => (
+                                            <ToggleButton 
+                                                key={percent}
+                                                value={String(percent)}
+                                                onClick={() => setFieldValue('takeProfit', String(percent))}
+                                                sx={{ 
+                                                    width: '47px',
+                                                    minWidth: '47px',
+                                                    height: '26px', 
+                                                    fontSize: '15px',
+                                                    padding: 0,
+                                                    color: "#686867",
+                                                    textTransform: 'none',
+                                                    '&.Mui-selected': {
+                                                        backgroundColor: '#4B5563 !important',
+                                                        color: '#fff',
+                                                    }
+                                                }}
+                                            >
+                                                {percent}%
+                                            </ToggleButton>
+                                        ))}
+                                    </ToggleButtonGroup>
                                     <TextField
                                         variant="standard"
                                         name="takeProfit"
+                                        placeholder="Custom price"
                                         value={values.takeProfit}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
