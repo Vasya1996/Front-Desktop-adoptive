@@ -530,7 +530,7 @@ export const TradingForm: FC = () => {
                                     mb: '20px'
                                 }}>
                                     <Typography sx={{ fontSize: '15px' }}>Position size</Typography>
-                                    <Typography sx={{ fontSize: '15px' }}>1.9869 TON</Typography>
+                                    <Typography sx={{ fontSize: '15px' }}>{values.amount} TON</Typography>
                                 </Box>
 
                                 <Box sx={{ 
@@ -540,7 +540,7 @@ export const TradingForm: FC = () => {
                                     mb: '20px'
                                 }}>
                                     <Typography sx={{ fontSize: '15px' }}>Entry price</Typography>
-                                    <Typography sx={{ fontSize: '15px' }}>5.3596 USD</Typography>
+                                    <Typography sx={{ fontSize: '15px' }}>{values.limitPrice} USD</Typography>
                                 </Box>
 
                                 <Box sx={{ 
