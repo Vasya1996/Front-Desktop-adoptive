@@ -652,7 +652,12 @@ export const TradingForm: FC = () => {
                                         name="stopLoss"
                                         placeholder="Custom price"
                                         value={values.stopLoss}
-                                        onChange={handleChange}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (value === '' || /^[0-9]*[.,]?[0-9]*$/.test(value)) {
+                                                handleChange(e);
+                                            }
+                                        }}
                                         onBlur={handleBlur}
                                         sx={{
                                             width: '95px',
@@ -732,7 +737,12 @@ export const TradingForm: FC = () => {
                                         name="takeProfit"
                                         placeholder="Custom price"
                                         value={values.takeProfit}
-                                        onChange={handleChange}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (value === '' || /^[0-9]*[.,]?[0-9]*$/.test(value)) {
+                                                handleChange(e);
+                                            }
+                                        }}
                                         onBlur={handleBlur}
                                         sx={{
                                             width: '95px',
