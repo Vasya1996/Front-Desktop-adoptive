@@ -8,7 +8,6 @@ import {
     TextField,
     Typography,
     Button,
-    ButtonGroup,
     Divider,
     Menu,
     MenuItem
@@ -105,6 +104,8 @@ interface TradingFormValues {
     stopLimitPrice: string;
     orderType: 'market' | 'limit' | 'stop';
     selectedStopType: string | null;
+    stopLossPercent: string | null;
+    takeProfitPercent: string | null;
 }
 
 const validationSchema = Yup.object({
@@ -145,7 +146,9 @@ const initialValues: TradingFormValues = {
     stopPrice: '',
     stopLimitPrice: '',
     orderType: 'market',
-    selectedStopType: null
+    selectedStopType: null,
+    stopLossPercent: null,
+    takeProfitPercent: null
 };
 
 // const enum PositionType {
@@ -608,49 +611,42 @@ export const TradingForm: FC = () => {
                                     justifyContent: 'space-between', 
                                     alignItems: 'center' 
                                 }}>
-                                    <ButtonGroup sx={{ gap: '15px' }}>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            maxWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            padding: 0,
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            textTransform: 'none',
-                                            borderRadius: '5px !important'
-                                        }}>None</Button>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            maxWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            padding: 0,
-                                            borderRadius: '5px !important'
-                                        }}>-15%</Button>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            maxWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            padding: 0,
-                                            borderRadius: '5px !important'
-                                        }}>-25%</Button>
-                                        <Button sx={{ 
-                                            width: '47px',
-                                            maxWidth: '47px',
-                                            height: '26px', 
-                                            fontSize: '15px',
-                                            color: "#686867",
-                                            border: '1px solid #686867 !important',
-                                            padding: 0,
-                                            borderRadius: '5px !important'
-                                        }}>-50%</Button>
-                                    </ButtonGroup>
+                                    <ToggleButtonGroup 
+                                        value={values.stopLossPercent}
+                                        sx={{
+                                            gap: '15px',
+                                            '& .MuiToggleButtonGroup-grouped': {
+                                                borderRadius: '5px !important',
+                                                marginLeft: '0 !important',
+                                                border: '1px solid #686867 !important'
+                                            }
+                                        }}
+                                    >
+                                        {['None', '-15%', '-25%', '-50%'].map((value) => (
+                                            <ToggleButton 
+                                                key={value}
+                                                value={value}
+                                                onClick={() => {
+                                                    setFieldValue('stopLossPercent', value)
+                                                }}
+                                                sx={{ 
+                                                    width: '47px',
+                                                    minWidth: '47px',
+                                                    height: '26px', 
+                                                    fontSize: '15px',
+                                                    padding: 0,
+                                                    color: "#686867",
+                                                    textTransform: 'none',
+                                                    '&.Mui-selected': {
+                                                        backgroundColor: '#4B5563 !important',
+                                                        color: '#fff',
+                                                    }
+                                                }}
+                                            >
+                                                {value}
+                                            </ToggleButton>
+                                        ))}
+                                    </ToggleButtonGroup>
                                     <TextField
                                         variant="standard"
                                         name="stopLoss"
@@ -698,7 +694,7 @@ export const TradingForm: FC = () => {
                                     alignItems: 'center' 
                                 }}>
                                     <ToggleButtonGroup 
-                                        value={values.takeProfit}
+                                        value={values.takeProfitPercent}
                                         sx={{
                                             gap: '15px',
                                             '& .MuiToggleButtonGroup-grouped': {
@@ -712,7 +708,7 @@ export const TradingForm: FC = () => {
                                             <ToggleButton 
                                                 key={percent}
                                                 value={String(percent)}
-                                                onClick={() => setFieldValue('takeProfit', String(percent))}
+                                                onClick={() => setFieldValue('takeProfitPercent', String(percent))}
                                                 sx={{ 
                                                     width: '47px',
                                                     minWidth: '47px',
