@@ -22,6 +22,7 @@ import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { API } from '@/api/api';
 import { useQuery } from '@tanstack/react-query';
+import { formatNumber } from '@/utils';
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
     background: '#1A1A1A',
@@ -58,6 +59,15 @@ const StyledTextField = styled(TextField)({
         height: '47px',
         display: 'flex',
         alignItems: 'center',
+        '&.Mui-disabled': {
+            background: '#1E1E1E',
+            border: '1px solid #30313D',
+            color: '#fff',
+            '& .MuiInputBase-input': {
+                color: '#fff',
+                '-webkit-text-fill-color': '#fff'
+            }
+        },
         '&:before, &:after': {
             display: 'none'
         }
@@ -124,12 +134,6 @@ const validationSchema = Yup.object({
                 orderType === 'stop' && selectedStopType === 'Stop Market',
             then: (schema) => schema.required('Stop price is required')
         }),
-    stopLimitPrice: Yup.string()
-        .when(['orderType', 'selectedStopType'], {
-            is: (orderType: string, selectedStopType: string | null) => 
-                orderType === 'stop' && selectedStopType === 'Stop Limit',
-            then: (schema) => schema.required('Stop limit price is required')
-        })
 });
 
 const initialValues: TradingFormValues = {
@@ -152,7 +156,7 @@ const initialValues: TradingFormValues = {
 export const TradingForm: FC = () => {
     const [searchParams] = useSearchParams();
     const type = searchParams.get('type');
-    const userFriendlyAddress = useTonAddress();
+    const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM"; //useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
 
     const { data: assets } = useQuery({
@@ -162,7 +166,7 @@ export const TradingForm: FC = () => {
     });
 
     const nativeToken = assets?.assets?.find(token => token.address === 'native');
-    const tonPrice = nativeToken?.price_usd || 0;
+    const tonPrice = formatNumber(nativeToken?.price_usd || 0);
     const tonDecimals = nativeToken?.decimals || 9;
     const tonAmount = nativeToken ? nativeToken.amount / Math.pow(10, tonDecimals) : 0;
 
@@ -213,6 +217,9 @@ export const TradingForm: FC = () => {
                                         if (newValue !== 'stop') {
                                             setFieldValue('selectedStopType', null);
                                         }
+                                    }
+                                    if(newValue === 'limit') {
+                                        setFieldValue('limitPrice', tonPrice);
                                     }
                                 }}
                                 sx={{ mb: 2 }}
@@ -331,7 +338,7 @@ export const TradingForm: FC = () => {
                                         <StyledTextField
                                             fullWidth
                                             name="stopLimitPrice"
-                                            value={values.stopLimitPrice}
+                                            value={values.limitPrice}
                                             onChange={handleChange}
                                             onBlur={handleBlur}
                                             error={touched.stopLimitPrice && Boolean(errors.stopLimitPrice)}
@@ -352,9 +359,11 @@ export const TradingForm: FC = () => {
                                     <StyledTextField
                                         fullWidth
                                         name={values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'}
-                                        value={values.orderType === 'limit' ? values.limitPrice : values.stopPrice}
+                                        value={values.orderType === 'market' ? tonPrice : 
+                                               values.orderType === 'limit' ? values.limitPrice : values.stopPrice}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
+                                        disabled={values.orderType === 'market'}
                                         error={touched[values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'] && 
                                                Boolean(errors[values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'])}
                                         helperText={touched[values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'] && 
@@ -388,8 +397,9 @@ export const TradingForm: FC = () => {
                                 color: "#FFD235" 
                             }}>
                                 <WarningIcon size={18} className="mr-[10px]" />
-                                {values.orderType === 'limit' ? 'The Limit price is too low. Min price 2.69' : 
-                                 values.orderType === 'stop' ? 'The Stop price is too low. Min price 2.69' : null}
+                                The Limit price is too low. Min price 2.69
+                                {/* {values.orderType === 'limit' ? 'The Limit price is too low. Min price 2.69' : 
+                                 values.orderType === 'stop' ? 'The Stop price is too low. Min price 2.69' : null} */}
                             </Box>
 
                             {/* Amount Input */}
@@ -430,7 +440,7 @@ export const TradingForm: FC = () => {
                             </Box>
 
                             {/* Leverage Input */}
-                            <Box sx={{ position: 'relative', mb: "40px" }}>
+                            <Box sx={{ position: 'relative' }}>
                                 <StyledTextField
                                     fullWidth
                                     name="leverage"
@@ -490,6 +500,8 @@ export const TradingForm: FC = () => {
                                     sx={{
                                         color: '#FFD235',
                                         height: 2,
+                                        top: "-20px",
+                                        marginBottom: 0,
                                         '& .MuiSlider-thumb': {
                                             width: 12,
                                             height: 12,
@@ -530,7 +542,7 @@ export const TradingForm: FC = () => {
                                     mb: '20px'
                                 }}>
                                     <Typography sx={{ fontSize: '15px' }}>Position size</Typography>
-                                    <Typography sx={{ fontSize: '15px' }}>{values.amount} TON</Typography>
+                                    <Typography sx={{ fontSize: '15px' }}>{formatNumber((Number(values.amount) * values.leverage))} TON</Typography>
                                 </Box>
 
                                 <Box sx={{ 
@@ -540,7 +552,7 @@ export const TradingForm: FC = () => {
                                     mb: '20px'
                                 }}>
                                     <Typography sx={{ fontSize: '15px' }}>Entry price</Typography>
-                                    <Typography sx={{ fontSize: '15px' }}>{values.limitPrice} USD</Typography>
+                                    <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.limitPrice))} USD</Typography>
                                 </Box>
 
                                 <Box sx={{ 
