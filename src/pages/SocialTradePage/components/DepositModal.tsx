@@ -1,13 +1,16 @@
-import { FC, useState, useMemo } from 'react';
-import { useTonAddress } from '@tonconnect/ui-react';
+import { FC, useState, useMemo, useEffect } from 'react';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
+import toast from "react-hot-toast";
 import { Drawer } from '@mui/material';
 import { DepositContent } from './DepositContent';
 import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from "@/constants";
-import { TRUST_API } from '@/api/trustApi';
-import { PaymentKind } from '@/api/trustApi';
+// import { TRUST_API } from '@/api/trustApi';
+// import { PaymentKind } from '@/api/trustApi';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
+import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -30,14 +33,51 @@ export const DepositModal: FC<DepositModalProps> = ({
     collateral,
     protocol 
 }) => {
+    const { initData } = retrieveLaunchParams();
+    const userId = initData?.user?.id as number;
+    const username = initData?.user?.username as string;
+
     const [sendTokenAmount, setSendTokenAmount] = useState("");
     const userFriendlyAddress = useTonAddress();
+    const [tonConnectUI] = useTonConnectUI();
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
         queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
         ...CACHE_OPTIONS_FAST
     });
+
+    const { 
+        mutateAsync: createAddress, 
+        data: addressData, 
+        error,
+    } = useMutation({
+        mutationFn: () => SMART_API.createAddress(userId?.toString())
+    });
+
+    const { mutateAsync: createStrategy } = useMutation({
+        mutationFn: (payload: CreateStrategyPayload) => SMART_API.createStrategy(payload)
+    });
+
+    console.log('addressData', addressData);
+
+    useEffect(() => {
+        if (isOpen && userId) {
+            createAddress()
+                .catch(error => {
+                    console.error('Failed to create address:', error);
+                });
+        }
+    }, [isOpen, userId]);
+
+    useEffect(() => {
+        if (addressData) {
+            setLocalStorageWithEvent('deposit_address', addressData.address);
+        }
+        if (error) {
+            console.error('Failed to create address:', error);
+        }
+    }, [addressData, error]);
 
     const { amount, canDoSwap, price } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
@@ -49,24 +89,55 @@ export const DepositModal: FC<DepositModalProps> = ({
         return { amount, canDoSwap, price };
     }, [externalData?.assets, sendTokenAmount, collateral]);
 
-    const createPaymentMutation = useMutation({
-        mutationFn: TRUST_API.createPayment,
-        onSuccess: (data) => {
-            setLocalStorageWithEvent('paymentCreated', data.id);
-            onClose();
-        },
-        onError: (error) => {
-            console.error('Failed to create payment:', error);
-        }
-    });
+    // const createPaymentMutation = useMutation({
+    //     mutationFn: TRUST_API.createPayment,
+    //     onSuccess: (data) => {
+    //         setLocalStorageWithEvent('paymentCreated', data.id);
+    //         onClose();
+    //     },
+    //     onError: (error) => {
+    //         console.error('Failed to create payment:', error);
+    //     }
+    // });
 
-    const handleInvest = () => {
-        createPaymentMutation.mutate({
-            address: userFriendlyAddress,
-            amount: sendTokenAmount,
-            token: collateral,
-            kind: PaymentKind.INIT_STRATEGY
-        });
+    const handleInvest = async () => {
+        if(addressData?.address) {
+            try {
+                const result = await sendTransaction(addressData.address, sendTokenAmount);
+                
+                if(result) {
+                    await createStrategy({
+                        address: addressData.address,
+                        trader_name: username,
+                        investor_id: userId?.toString(),
+                        description,
+                        collateral,
+                        protocol
+                    });
+                }
+                toast.success('Transaction sent successfully');
+            } catch (error: unknown) {
+                if (error instanceof Error && 'code' in error) {
+                    if (error.code === 3) {
+                        toast.error('Transaction rejected by user');
+                    }
+                    else if (error.code === 4) {
+                        toast.error('Insufficient funds');
+                    }
+                    else {
+                        toast.error('Transaction failed');
+                    }
+                } else {
+                    toast.error('Transaction failed');
+                }
+            }
+        }
+        // createPaymentMutation.mutate({
+        //     address: userFriendlyAddress,
+        //     amount: sendTokenAmount,
+        //     token: collateral,
+        //     kind: PaymentKind.INIT_STRATEGY
+        // });
     };
 
     const handleClose = () => {
@@ -78,6 +149,39 @@ export const DepositModal: FC<DepositModalProps> = ({
             onClose();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 30);
+    };
+
+    const sendTransaction = async (toAddress: string, amount: string) => {
+        try {
+            const transaction = {
+                validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут
+                messages: [
+                    {
+                        address: toAddress,
+                        amount: (Number(amount) * 1_000_000_000).toString(), // конвертация в нано TON
+                    }
+                ]
+            };
+
+            const result = await tonConnectUI.sendTransaction(transaction);
+            console.log('result', result);
+            return result;
+        } catch (error: unknown) {
+            if (error instanceof Error && 'code' in error && typeof error.code === 'number') {
+                if (error.code === 3) {
+                    console.error('User rejected the transaction');
+                }
+                else if (error.code === 4) {
+                    console.error('Insufficient funds');
+                }
+                else {
+                    console.error('Transaction error:', error);
+                }
+            } else {
+                console.error('Transaction error:', error);
+            }
+            throw error;
+        }
     };
 
     return (
@@ -107,6 +211,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 collateral={collateral}
                 protocol={protocol}
                 price={price ?? 0}
+                isLoadingAddress={!addressData?.address}
             />
         </Drawer>
     );

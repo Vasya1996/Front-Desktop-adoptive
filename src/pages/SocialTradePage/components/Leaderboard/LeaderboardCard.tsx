@@ -1,23 +1,16 @@
 import { FC } from 'react';
-import { Card, Typography, Box, Avatar, IconButton } from '@mui/material';
+import { Card, Typography, Box, IconButton } from '@mui/material';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { TraderData } from './types';
-import socialAvatar from './socialAvatar.png';
 import { ThinArrowIcon, TradersIcon, UsdtIcon } from '@/components/icons';
-import { CupIcon } from './icons/CupIcon';
 import StormTrade from "./icons/StormTrade.png"
+import { AvatarWithPlace } from '@/components/AvatarWithPlace';
 
 interface Props {
   trader: TraderData;
   handleMyStrategyClick: () => void;
   index: number;
 }
-
-const TROPHY_COLORS = {
-  GOLD: '#FFD235',
-  SILVER: '#CFD1D3',
-  BRONZE: '#FF9534'
-} as const;
 
 export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, index }) => {
   const isPositive = trader.roi > 0;
@@ -37,36 +30,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
       >
         <Box className="p-[12px_10px] h-[100px] flex items-center">
           <Box className="flex w-[130px]">
-            <Box className="relative">
-              <Avatar sx={{ height: "40px", width: "40px", marginRight: "4px", backgroundColor: "transparent" }}>
-                <img src={socialAvatar} />
-              </Avatar>
-              <Box className="absolute" sx={{ top: index <= 2 ? '27px' : '31px', right: index <= 2 ? '3px' : (index < 100 ? '4px' : '2px') }}>
-                <div className="relative">
-                  {index <= 2 ? (
-                    <>
-                      <CupIcon
-                          size={20}
-                          color={
-                            index === 0 ? TROPHY_COLORS.GOLD : 
-                            index === 1 ? TROPHY_COLORS.SILVER : 
-                            TROPHY_COLORS.BRONZE
-                          }  
-                      />
-                      <div className="absolute top-[42%] left-[42%] -translate-x-1/2 -translate-y-1/2 text-[11px] font-medium text-[#1B223A] -rotate-[18deg]">
-                        {index + 1}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="h-[14px] min-w-[14px] rounded-[7px] bg-transparent border border-white flex items-center justify-center">
-                      <span className="text-[9px] font-medium text-[#FFD235] px-[2px]">
-                        {index + 1}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </Box>
-            </Box>
+            <AvatarWithPlace place={index + 1} />
             
             <Box className="ml-1 flex flex-col">
               <Typography sx={{ fontSize: 14, whiteSpace: 'nowrap', marginBottom: '6px', color: "#fff" }}>

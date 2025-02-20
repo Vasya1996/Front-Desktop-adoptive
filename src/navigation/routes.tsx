@@ -14,6 +14,7 @@ import { SocialTradePage } from "@/pages/SocialTradePage";
 import { TraderSettings } from '../pages/SocialTradePage/components/TraderSettings';
 import { TradingForm } from "@/pages/Trading/Trading";
 import { TraderStrategy } from "@/pages/TraderStrategy";
+import { MyTrades } from "@/pages/MyTrades";
 interface Route {
     path: string;
     Component: ComponentType;
@@ -27,6 +28,7 @@ export const routes: Route[] = [
     { path: "/connect", Component: ConnectPage },
     { path: "/swap", Component: SwapPage },
     { path: "/social-trade", Component: SocialTradePage },
+    { path: "/my-trades", Component: MyTrades },
     { path: "/social-trade/open-position", Component: TradingForm },
     { path: "/social-trade/strategy", Component: TraderStrategy },
     { path: "/profiles", Component: ProfilesListPage },
