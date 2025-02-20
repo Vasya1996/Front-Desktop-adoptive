@@ -22,7 +22,7 @@ import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { API } from '@/api/api';
 import { useQuery } from '@tanstack/react-query';
 import { formatNumber } from '@/utils';
-import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact } from '@storm-trade/dex-math';
+import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState } from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
@@ -262,14 +262,21 @@ export const TradingForm: FC = () => {
                 {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => {
                     useEffect(() => {
                         if (ammState && ammSettings) {
-                            
-                            console.log('--ammState',ammState, '-ammSettings',ammSettings)
+                            const indexPrice = Number(ammState.indexPrice) / 1e9;
+                            const price = values.orderType === 'market' ? 
+                                indexPrice : 
+                                Number(values.limitPrice);
+
+                            console.log('--price',price);
                             const order = {
                                 leverage: bn(values.leverage).times(1e9),
-                                settlementOraclePrice: bn(1e9),
+                                settlementOraclePrice: bn(price / indexPrice * 1e9),
                                 amount: bn(Number(values.amount)).times(1e9),
                                 direction: values.direction,
                             };
+
+                            const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
+                            console.log('--order',order.settlementOraclePrice);
 
                             const leverage = order.leverage ? order.leverage.div(1e9) : bn(0);
                             const settlementOraclePrice = (order.settlementOraclePrice ?? bn(0)).div(1e9);
@@ -289,15 +296,18 @@ export const TradingForm: FC = () => {
                                 amountIn = amountIn.negated();
                             }
 
-                            let { baseAssetOutput } = swapInput(ammState, amountIn.multipliedBy(settlementOraclePrice), isShort);
+                            console.log('--settlementOraclePrice',settlementOraclePrice, '--isShort',isShort);
+                            let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
                             baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);
                             
+                            console.log('--ammState', adjAmmState);
                             const fraction = order.direction === 'long' ? 
-                                ammState.latestLongPremiumFraction : 
-                                ammState.latestShortPremiumFraction;
+                                adjAmmState.latestLongPremiumFraction : 
+                                adjAmmState.latestShortPremiumFraction;
                                 
                             const openNotional = amountIn.multipliedBy(settlementOraclePrice).abs();
 
+                            console.log('--baseAssetOutput',baseAssetOutput); 
                             const position = {
                                 size: baseAssetOutput.negated().decimalPlaces(0, BigNumber.ROUND_DOWN),
                                 notional: openNotional.decimalPlaces(0, BigNumber.ROUND_DOWN),
@@ -323,7 +333,7 @@ export const TradingForm: FC = () => {
 
                             setFieldValue('estLiqPrice', liqPrice.div(bn(1e9)).toString());
                             setFieldValue('entryPrice', entryPrice.toString());
-                            setFieldValue('priceImpact', priceImpact.toString());
+                            setFieldValue('priceImpact', priceImpact.div(1e9).toString());
                         }
                     }, [values.amount, values.leverage, values.direction, values.limitPrice, ammState, ammSettings, marketPrice]);
 
