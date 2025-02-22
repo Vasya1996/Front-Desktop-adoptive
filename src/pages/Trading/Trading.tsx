@@ -20,10 +20,11 @@ import { useSearchParams } from 'react-router-dom';
 // import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { API } from '@/api/api';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { formatNumber } from '@/utils';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState } from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
+import { OpenPositionPayload, TRUST_API } from '@/api/trustApi';
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
     background: '#1A1A1A',
@@ -182,10 +183,39 @@ export const TradingForm: FC = () => {
 
     console.log('--tonPrice',tonPrice);
 
+    const openPositionMutation = useMutation({
+        mutationFn: TRUST_API.openPosition,
+        onSuccess: (data) => {
+            console.log('Position opened successfully:', data);
+            // Здесь можно добавить обработку успеха
+            // Например, показать уведомление
+        },
+        onError: (error) => {
+            console.error('Error opening position:', error);
+            // Здесь можно добавить обработку ошибки
+            // Например, показать уведомление об ошибке
+        }
+    });
+
     const handleSubmit = async (values: TradingFormValues) => {
         try {
-            console.log('Form values:', values);
-            // Add your submit logic here
+            // const indexPrice = Number(ammState?.indexPrice || 0) / 1e9;
+            // const price = values.orderType === 'market' ? 
+            //     indexPrice : 
+            //     Number(values.limitPrice);
+
+            const payload: OpenPositionPayload = {
+                amount: Number(values.amount) * 1e9,
+                deal_type: values.orderType,
+                direction: type as 'long' | 'short' || 'long',
+                leverage: Number(values.leverage) * 1e9,
+                limit_price: values.orderType === 'market' ? 0 : Number(values.limitPrice) * 1e9,
+                pair: "TON/USDT",
+                stop_trigger_price: values.orderType === 'stop' ? Number(values.stopPrice) * 1e9 : 0
+            };
+
+            await openPositionMutation.mutateAsync({strategy_id: '1', payload});
+            
         } catch (error) {
             console.error('Submit error:', error);
         }
@@ -845,8 +875,7 @@ export const TradingForm: FC = () => {
                                         <Typography sx={{ fontSize: '15px', color: '#16A34A' }}>
                                             {values.takeProfit ? (
                                                 `+${formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage)} TON (${
-                                                    formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage * Number(tonPrice), false)}$)`
-                                            ) : '+0.00 TON (0.00$)'}
+                                                    formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage * Number(tonPrice), false)}$)`                                            ) : '+0.00 TON (0.00$)'}
                                         </Typography>
                                     </Box>
                                     <Box sx={{ 
@@ -933,10 +962,12 @@ export const TradingForm: FC = () => {
                                     color={type === 'short' ? 'error' : 'success'}
                                     fullWidth
                                     size="large"
+                                    disabled={openPositionMutation.isPending}
                                 >
-                                    {values.orderType === 'market' ? 'Market' : 
-                                     values.orderType === 'limit' ? 'Limit' : 
-                                     values.selectedStopType === 'Stop Limit' ? 'Stop Limit' : 'Stop Market'} {type?.toUpperCase()}
+                                    {openPositionMutation.isPending ? 'Opening...' : 
+                                        `${values.orderType === 'market' ? 'Market' : 
+                                          values.orderType === 'limit' ? 'Limit' : 
+                                          values.selectedStopType === 'Stop Limit' ? 'Stop Limit' : 'Stop Market'} ${type?.toUpperCase()}`}
                                 </Button>
                             </Box>
                         </Form>
@@ -946,3 +977,4 @@ export const TradingForm: FC = () => {
         </div>
     );
 };
+

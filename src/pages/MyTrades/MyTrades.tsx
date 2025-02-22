@@ -1,10 +1,15 @@
 import { AvatarWithPlace } from '@/components/AvatarWithPlace';
-import { Box, Button, Tab, Tabs, Typography, Paper, Drawer, Select, MenuItem, SelectChangeEvent } from '@mui/material';
+import { Box, Button, Typography, Drawer, Select, MenuItem, SelectChangeEvent } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import usdtIcon from '@/assets/images/usdt.png';
-import { PlusWithBorder } from '@/components/icons';
+import { IoIosArrowDown, PlusWithBorder } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { CACHE_OPTIONS_FAST } from '@/constants';
+import { CountIndicator, PositionCard, OrderCard } from './components';
+import tonIcon from '@/assets/images/ton.png';
+import usdtIcon from '@/assets/images/usdt.png';
+
 
 const UserHeader = styled(Box)({
   padding: '12px 16px',
@@ -43,26 +48,49 @@ const StyledDrawer = styled(Drawer)({
 });
 
 const PairSelector = styled(Select)({
-  backgroundColor: 'rgba(255,255,255,0.1)',
+  backgroundColor: '#282825',
   padding: '12px 16px',
-  margin: '16px',
+  marginBottom: '20px',
   borderRadius: '8px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  cursor: 'pointer'
+  cursor: 'pointer',
+  '& .MuiSelect-select': {
+    padding: 0,
+  },
+  '& .MuiSelect-icon': {
+    color: '#fff',
+    opacity: 0.7
+  },
+  '& .MuiPaper-root': {
+    backgroundColor: '#282825',
+    maxHeight: '500px',
+    marginTop: '8px',
+  },
+  '& .MuiMenu-list': {
+    padding: 0,
+  },
+  '& .MuiMenuItem-root': {
+    padding: '12px 16px',
+    '&:hover': {
+      backgroundColor: 'rgba(255, 255, 255, 0.05)'
+    }
+  }
 });
 
 const ActionButtons = styled(Box)({
   display: 'flex',
-  gap: '12px',
-  padding: '0 16px'
+  gap: '5px',
+  marginBottom: '30px',
 });
 
 const LongButton = styled(Button)({
   flex: 1,
+  height: '49px',
   backgroundColor: '#4CAF50',
   color: 'white',
+  borderRadius: '10px',
   '&:hover': {
     backgroundColor: '#388E3C'
   }
@@ -70,24 +98,12 @@ const LongButton = styled(Button)({
 
 const ShortButton = styled(Button)({
   flex: 1,
+  height: '49px',
   backgroundColor: '#f44336',
   color: 'white',
+  borderRadius: '10px',
   '&:hover': {
     backgroundColor: '#d32f2f'
-  }
-});
-
-const StyledTabs = styled(Tabs)({
-  '& .MuiTabs-indicator': {
-    backgroundColor: '#FFD700'
-  },
-  '& .MuiTab-root': {
-    color: '#fff',
-    opacity: 0.7,
-    '&.Mui-selected': {
-      color: '#FFD700',
-      opacity: 1
-    }
   }
 });
 
@@ -126,71 +142,93 @@ const TabsContainer = styled(Box)({
     }
   }));
 
-const CreateOrderButton = styled(Button)({
-  margin: '16px',
-  border: '1px solid rgba(255,255,255,0.3)',
-  color: '#fff',
-  '&:hover': {
-    border: '1px solid rgba(255,255,255,0.5)'
-  }
-});
-
-const OrderCard = styled(Paper)({
-  backgroundColor: 'rgba(255,255,255,0.05)',
-  margin: '16px',
-  padding: '16px',
-  borderRadius: '8px'
-});
-
-const OrderRow = styled(Box)({
+const TradeTabsWrapper = styled(Box)({
   display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  padding: '8px 0',
-  color: 'rgba(255,255,255,0.7)'
+  position: 'relative',
+  borderRadius: '5px',
 });
+
+const TradeTab = styled(Typography)(({ active }: { active?: boolean }) => ({
+  color: active ? '#FFFFFF' : "#CFD1D3",
+  background: active ? '#4B5563' : 'transparent',
+  position: 'relative',
+  textTransform: 'none',
+  fontSize: '15px',
+  fontWeight: 500,
+  cursor: 'pointer',
+  padding: '6px 0px',
+  alignItems: 'center',
+  justifyContent: 'center',
+  display: 'flex',
+  flex: 1,
+  height: '26px',
+}));
 
 interface Market {
     name: string;
+    label: string;
     config: {
+      address: string;
+      ticker: string;
       imageLink: string;
       description: string;
+      baseAsset: string;
+      quoteAsset: string;
+      settlementToken: string;
     };
   }
   
 
 export const MyTrades = () => {
-    const [markets, setMarkets] = useState<Market[]>([]);
-    const [selectedMarket, setSelectedMarket] = useState('');
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+
+    const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
+    const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
+    const [activeTab, setActiveTab] = useState('positions');
+
+    const { data: markets = [] } = useQuery<Market[]>({
+      queryKey: ['markets'],
+      queryFn: async () => {
+        const response = await fetch('https://api5.storm.tg/api/markets');
+        return response.json();
+      },
+      ...CACHE_OPTIONS_FAST
+    });
+
+    console.log('---markets',markets);
+    console.log('---selectedMarket',selectedMarket);
 
     useEffect(() => {
-      const fetchMarkets = async () => {
-        try {
-          const response = await fetch('https://api5.storm.tg/api/markets');
-          const data = await response.json();
-          setMarkets(data);
-        } catch (error) {
-          console.error('Error fetching markets:', error);
+      if (markets.length) {
+        const filteredMarkets = markets.filter(m => m.config.settlementToken === 'USD');
+        const market = filteredMarkets.find(m => 
+          m.config?.baseAsset === 'TON' && 
+          m.config?.quoteAsset === 'USD'
+        );
+        setFilteredMarkets(filteredMarkets);
+      
+        if(market) {
+          setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker});
         }
-      };
-  
-      fetchMarkets();
-    }, []); 
+      }
+    }, [markets]);
 
     const handleChange = (event: SelectChangeEvent<unknown>) => {
-      setSelectedMarket(event.target.value as string);
+      const marketName = event.target.value as string;
+      const selected = filteredMarkets.find(market => market.config.ticker === marketName);
+      console.log('--selected',selected, '--marketName',marketName)
+      if(selected) {
+        setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker});
+      }
     };
 
     const handlePositionOpen = (type: 'long' | 'short') => {
       navigate(`/social-trade/open-position?type=${type}`);
     };
 
-    console.log(markets);
-
 
   return (
-    <Box sx={{height: '100vh', background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)', }}>
+    <Box sx={{height: '100vh', background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)', overflowY: 'auto' }}>
       <UserHeader>
         <UserInfo>
           <AvatarWithPlace place={1}/>
@@ -206,23 +244,63 @@ export const MyTrades = () => {
       <StyledDrawer
         anchor="bottom"
         open={true}
-        disableScrollLock
       >
-        <Box sx={{ p: 2 }}>
+        <Box sx={{ p: 2, overflowY: 'auto'}}>
 
         <TabsContainer>
             <TabButton>Information</TabButton>
             <TabButton active>My Trades</TabButton>
           </TabsContainer>
 
-          <PairSelector value={selectedMarket} onChange={handleChange} displayEmpty>
-            {markets.map((market, index) => (
-              <MenuItem key={index} value={market.name}>
+          <PairSelector 
+            value={selectedMarket?.name || ''}
+            onChange={handleChange}
+            displayEmpty
+            IconComponent={() => <IoIosArrowDown color='#fff' />}
+            MenuProps={{
+              PaperProps: {
+                sx: {
+                  backgroundColor: '#282825',
+                  maxHeight: 400,
+                  '& .MuiMenuItem-root': {
+                    padding: '12px 16px'
+                  }
+                }
+              }
+            }}
+          >
+            {filteredMarkets.map((market) => (
+              <MenuItem key={market.config.address} value={market.config.ticker}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <img src={market.config.imageLink} width={24} height={24} alt={market.name} style={{ marginRight: 8 }} />
+                  <img 
+                    src={market.config.imageLink} 
+                    width={29} 
+                    height={29} 
+                    alt={market.config.ticker} 
+                    style={{ marginRight: 8 }} 
+                  />
                   <Box>
-                    <Typography variant="subtitle1">{market.name}</Typography>
-                    <Typography variant="caption" sx={{ opacity: 0.7 }}>{market.config.description}</Typography>
+                    <Typography 
+                      sx={{ 
+                        fontSize: '15px',
+                        fontWeight: 600,
+                        lineHeight: '18px',
+                        color: '#fff'
+                      }}
+                    >
+                      {market.config.ticker}
+                    </Typography>
+                    <Typography 
+                      sx={{ 
+                        fontSize: '12px',
+                        fontWeight: 400,
+                        opacity: 0.7,
+                        lineHeight: '15px',
+                        color: '#fff'
+                      }}
+                    >
+                      {market.config.description}
+                    </Typography>
                   </Box>
                 </Box>
               </MenuItem>
@@ -234,63 +312,53 @@ export const MyTrades = () => {
             <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
           </ActionButtons>
 
-          <StyledTabs value={0}>
-            <Tab label="Positions (1)" />
-            <Tab label="Orders (2)" />
-          </StyledTabs>
-
-          <CreateOrderButton fullWidth>
-            CREATE ORDER
-          </CreateOrderButton>
-
-          <OrderCard>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <Typography>Long</Typography>
-              </Box>
-              <Typography sx={{ color: '#4CAF50' }}>ACTIVE</Typography>
+          <TradeTabsWrapper>
+            <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
+              <TradeTab active={activeTab === 'positions'} onClick={() => setActiveTab('positions')}>
+                Positions
+                <CountIndicator count={1} />
+              </TradeTab>
             </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopRightRadius: '5px', borderBottomRightRadius: '5px'}}>
+              <TradeTab active={activeTab === 'orders'} onClick={() => setActiveTab('orders')}>
+                Orders
+                <CountIndicator count={1} />
+              </TradeTab>
+            </Box>
+          </TradeTabsWrapper>
 
-            <Typography sx={{ opacity: 0.7, mb: 2 }}>Stop loss</Typography>
-
-            <OrderRow>
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <img src="/ton-logo.png" width={20} height={20} alt="TON" style={{ marginRight: 8 }} />
-                <Typography>TON/USD</Typography>
-              </Box>
-              <Typography>0.186305 TON</Typography>
-            </OrderRow>
-
-            <OrderRow>
-              <Typography>Trigger price:</Typography>
-              <Typography>2.68414</Typography>
-            </OrderRow>
-
-            <OrderRow>
-              <Typography>Margin in:</Typography>
-              <Typography>USDT</Typography>
-            </OrderRow>
-
-            <OrderRow>
-              <Typography>Date:</Typography>
-              <Typography>15.11.2024, 15:17:31</Typography>
-            </OrderRow>
-
-            <Button 
-              fullWidth 
-              variant="outlined"
-              sx={{ 
-                mt: 2,
-                color: '#f44336',
-                borderColor: '#f44336',
-                '&:hover': {
-                  borderColor: '#d32f2f'
+          {/* <CreateOrderButton fullWidth>
+            CREATE ORDER
+          </CreateOrderButton> */}
+          {activeTab === 'orders' ? (
+            <OrderCard
+            type='Long'
+            status='ACTIVE'
+            pair={{name: 'TON/USD', collateral: 'USDT', icons: {first: tonIcon, second: usdtIcon}}}
+            amount='1000'
+            triggerPrice='2.45'
+            marginIn='1000'
+            date='12.03.2024 12:45' />
+          ) : (
+            <PositionCard
+              type="Long"
+              profit={{ amount: -0.1, percentage: "-10.48%" }}
+              pair={{
+                name: "TON/USD",
+                icons: {
+                  first: tonIcon,
+                  second: usdtIcon
                 }
               }}
-            >
-              CANCEL
-            </Button>
-          </OrderCard>
+              amount="0.186305 TON"
+              entryPrice="5.36165"
+              estLiqPrice="0.026866"
+              unrealizedPnL={{ amount: -0.05, percentage: -4.89 }}
+              realizedPnL={{ amount: -0.06, percentage: -5.52 }}
+              margin="1.00 USDT"
+              leverage="x1"
+            />
+          )}
         </Box>
       </StyledDrawer>
     </Box>
