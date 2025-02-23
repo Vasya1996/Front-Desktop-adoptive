@@ -340,6 +340,7 @@ export const TradingForm: FC = () => {
                                     bgcolor: '#1E1E1E', 
                                     p: 2, 
                                     color: '#fff',
+                                    paddingBottom: '30px'
                                 }}
                             >
                                 {/* Order Type Toggle */}
