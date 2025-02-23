@@ -26,6 +26,11 @@ export default defineConfig({
 		// Uncomment this line if you want to expose your dev server and access it from the devices
 		// in the same network.
 		host: true,
+		allowedHosts: [
+            'radio-chem-concentrate-depression.trycloudflare.com',
+            'localhost',
+            '127.0.0.1'
+        ],
 	},
 	optimizeDeps: {
 		esbuildOptions: {

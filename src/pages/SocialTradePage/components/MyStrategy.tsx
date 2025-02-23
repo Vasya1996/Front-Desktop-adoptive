@@ -67,7 +67,7 @@ export const MyStrategy: FC = () => {
                     value: Math.random() * 100
                     }))
                 }}
-                handleMyStrategyClick={() => navigate('/social-trade/strategy')}
+                handleMyStrategyClick={() => navigate('/my-trades')}
                 index={0}
             />
         </Box>

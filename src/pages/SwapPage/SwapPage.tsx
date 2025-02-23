@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useMemo } from "react";
 import { Box, Button, Divider, IconButton, Typography, Paper, Avatar, TextField, Skeleton } from '@mui/material';
 import { Blockchain, SettlementMethod, useOmniston, useTrackTrade } from "@ston-fi/omniston-sdk-react";
@@ -65,7 +66,7 @@ export const SwapPage = () => {
   const {
     data: status,
   } = useTrackTrade({
-      quoteId: swapQuoteId,
+      quoteId: swapQuoteId ?? "",
       traderWalletAddress: {
       blockchain: Blockchain.TON,
       address: userFriendlyAddress
@@ -161,7 +162,7 @@ export const SwapPage = () => {
       SetIsLoadingTransaction(true);
       setLocalStorageWithEvent(LocalStorageKeys.quoteId, String(omnistonQuote?.quoteId));
       const tx = await omniston.buildTransfer({
-        quote: omnistonQuote,
+        quote: omnistonQuote as any,
         sourceAddress: {
           blockchain: Blockchain.TON,
           address: userFriendlyAddress, // sender wallet address on `offerBlockchain`
@@ -182,7 +183,7 @@ export const SwapPage = () => {
       };
       await tonConnect.sendTransaction({
         validUntil: Date.now() + 1000000,
-        messages: messages.map((message: Record<string, string>) => ({
+        messages: messages.map((message: any) => ({
           address: message.targetAddress,
           amount: message.sendAmount,
           payload: message.payload,

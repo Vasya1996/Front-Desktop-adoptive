@@ -38,5 +38,8 @@ export * from "./UsdtIcon";
 export * from "./TradersIcon";
 export * from "./WarningIcon";
 export * from "./CheckmarkIcon";
+export * from "./PlusWithBorder";
+export * from "./LongPositionArrow";
+export * from "./PlusInSquare";
 // export * from "./SocialAvatar";
 // export * from "./InviteBonus";

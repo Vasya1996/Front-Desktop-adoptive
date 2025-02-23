@@ -40,7 +40,14 @@ export const trustApiEndpoints = {
   getPaymentStatus: '/payment/status',
   createStrategy: '/strategy/create',
   getStrategy: '/strategy/get',
-  getStrategyList: '/strategy/list'
+  getStrategyList: '/strategy/list',
+  openPosition: (strategy_id: string) => `/strategy/${strategy_id}/deal/open`
+};
+
+export const smartContractEndpoints = {
+  createAddress: '/create-address',
+  createStrategy: '/strategy/create',
+  getPaymentStatus: '/payment/status'
 };
 
 export default endpoints;

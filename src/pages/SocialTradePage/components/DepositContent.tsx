@@ -17,6 +17,7 @@ interface DepositContentProps {
     collateral: string;
     protocol: string;
     price: number;
+    isLoadingAddress: boolean;
 }
 
 const TOKEN_ICONS = {
@@ -35,7 +36,8 @@ export const DepositContent: FC<DepositContentProps> = ({
     description,
     collateral,
     protocol,
-    price
+    price,
+    isLoadingAddress = true
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     console.log('description', description, collateral, protocol);
@@ -218,7 +220,7 @@ export const DepositContent: FC<DepositContentProps> = ({
             <button 
                 className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"
                 onClick={onInvest}
-                disabled={!canDoSwap || !sendTokenAmount || usdAmount < 100}
+                disabled={!canDoSwap || !sendTokenAmount || usdAmount < 100 || isLoadingAddress}
             >
                 Invest
             </button>

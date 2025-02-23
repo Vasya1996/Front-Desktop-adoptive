@@ -4,8 +4,8 @@ import { useElementIntersection } from '@/hooks/useElementIntersection';
 import { downgradeFontSize } from '@/utils';
 import { Select, MenuItem } from '@mui/material';
 import { IoIosArrowDown } from '@/components/icons';
-import notcoinIcon from '@/assets/images/notcoin.png';
-import usdtIcon from '@/assets/images/usdt.png';
+// import notcoinIcon from '@/assets/images/notcoin.png';
+// import usdtIcon from '@/assets/images/usdt.png';
 import tonIcon from '@/assets/images/ton.png';
 
 interface CollateralToken {
@@ -16,34 +16,34 @@ interface CollateralToken {
 }
 
 const collateralTokens: CollateralToken[] = [
-    {
-        value: 'USDT',
-        name: 'Tether',
-        ticker: 'USDT',
-        icon: (
-            <img 
-                src={usdtIcon} 
-                alt="USDT" 
-                width="26" 
-                height="26" 
-                style={{ borderRadius: '50%' }}
-            />
-        )
-    },
-    {
-        value: 'NOT',
-        name: 'Notcoin',
-        ticker: 'NOT',
-        icon: (
-            <img 
-                src={notcoinIcon} 
-                alt="Notcoin" 
-                width="26" 
-                height="26" 
-                style={{ borderRadius: '50%' }}
-            />
-        )
-    },
+    // {
+    //     value: 'USDT',
+    //     name: 'Tether',
+    //     ticker: 'USDT',
+    //     icon: (
+    //         <img 
+    //             src={usdtIcon} 
+    //             alt="USDT" 
+    //             width="26" 
+    //             height="26" 
+    //             style={{ borderRadius: '50%' }}
+    //         />
+    //     )
+    // },
+    // {
+    //     value: 'NOT',
+    //     name: 'Notcoin',
+    //     ticker: 'NOT',
+    //     icon: (
+    //         <img 
+    //             src={notcoinIcon} 
+    //             alt="Notcoin" 
+    //             width="26" 
+    //             height="26" 
+    //             style={{ borderRadius: '50%' }}
+    //         />
+    //     )
+    // },
     {
         value: 'TON',
         name: 'Toncoin',
@@ -64,7 +64,7 @@ export const TraderSettings: FC = () => {
     const [description, setDescription] = useState('');
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const { fontSizeCounter, element1Ref, element2Ref } = useElementIntersection();    
-    const [collateral, setCollateral] = useState('USDT');
+    const [collateral, setCollateral] = useState('TON');
     const [protocol, setProtocol] = useState('STORM');
 
     const handleOpenDepositModal = () => {

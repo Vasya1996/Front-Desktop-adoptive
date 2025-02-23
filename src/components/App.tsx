@@ -186,7 +186,7 @@ export const App: FC = () => {
                             ))}
                             <Route path="*" element={<Navigate to="/" />} />
                         </Routes>
-                        {location?.pathname !== "/connect" && (
+                        {location?.pathname !== "/connect" && !location?.pathname.includes("/social-trade/open-position") && (
                             <>
                                 <img 
                                     src={bottomImage} 
@@ -233,7 +233,7 @@ export const App: FC = () => {
                             </>
                         )}
                         <DepositSuccessModal />
-                        {showConnectBtn && !isAuthenticated && location?.pathname !== "/connect" ? (
+                        {showConnectBtn && !isAuthenticated && location?.pathname !== "/connect"  ? (
                             <Link to="/connect?from=link">
                                 <div className="absolute bottom-10 left-0 flex justify-center w-full">
                                     <a

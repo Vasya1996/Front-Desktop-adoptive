@@ -106,5 +106,26 @@ testTrustApiClient.interceptors.request.use(
   }
 );
 
+export const testSmartApiClient = axios.create({
+  baseURL: 'https://test.tractioneye.ru:8080',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+testSmartApiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    console.error('Request error:', error);
+    return Promise.reject(error);
+  }
+);
+
 
 export default apiClient;

@@ -19,6 +19,16 @@ interface CreateStrategyPayload {
 	trader_funds?: string;
 }
 
+export interface OpenPositionPayload {
+    amount: number;
+    deal_type: 'market' | 'limit' | 'stop';
+    direction: 'long' | 'short';
+    leverage: number;
+    limit_price: number;
+    pair: string;
+    stop_trigger_price: number;
+}
+
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
 		try {
@@ -77,6 +87,18 @@ export const TRUST_API = {
 			const response = await testTrustApiClient.post(
 				trustApiEndpoints.getStrategyList,
 				{ count: 0, offset: 0 }
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting strategy list:", error);
+			throw error;
+		}
+	},
+	openPosition: async ({strategy_id, payload}: {strategy_id: string, payload: OpenPositionPayload}) => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.openPosition(strategy_id),
+				payload
 			);
 			return response.data;
 		} catch (error) {
