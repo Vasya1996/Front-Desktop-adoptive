@@ -1,12 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { AvatarWithPlace } from '@/components/AvatarWithPlace';
-import { Box, Button, Typography, Drawer, Select, MenuItem, SelectChangeEvent } from '@mui/material';
+import { Box, Button, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown, PlusWithBorder } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from '@/constants';
-import { CountIndicator, PositionCard, OrderCard } from './components';
+import { CountIndicator, PositionCard, OrderCard, ClosePositionDrawer, AddMarginDrawer, RemoveMarginDrawer } from './components';
 import tonIcon from '@/assets/images/ton.png';
 import usdtIcon from '@/assets/images/usdt.png';
 
@@ -36,15 +37,13 @@ const Balance = styled(Box)({
 });
 
 
-const StyledDrawer = styled(Drawer)({
-  '& .MuiPaper-root': {
-    backgroundColor: '#1C1C1E',
-    borderTopLeftRadius: '30px',
-    borderTopRightRadius: '30px',
-    borderTop: '1px solid #FFD700',
-    height: 'calc(100vh - 110px)',
-    overflow: 'hidden'
-  }
+const StyledBox = styled(Box)({
+  backgroundColor: '#1C1C1E',
+  borderTopLeftRadius: '30px',
+  borderTopRightRadius: '30px',
+  borderTop: '1px solid #FFD700',
+  height: 'calc(100vh - 110px)',
+  overflowY: 'auto'
 });
 
 const PairSelector = styled(Select)({
@@ -176,6 +175,7 @@ interface Market {
       quoteAsset: string;
       settlementToken: string;
     };
+    market?: any;
   }
   
 
@@ -185,7 +185,9 @@ export const MyTrades = () => {
     const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
     const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
     const [activeTab, setActiveTab] = useState('positions');
-
+    const [isClosePositionOpen, setIsClosePositionOpen] = useState(false);
+    const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
+    const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
     const { data: markets = [] } = useQuery<Market[]>({
       queryKey: ['markets'],
       queryFn: async () => {
@@ -194,9 +196,6 @@ export const MyTrades = () => {
       },
       ...CACHE_OPTIONS_FAST
     });
-
-    console.log('---markets',markets);
-    console.log('---selectedMarket',selectedMarket);
 
     useEffect(() => {
       if (markets.length) {
@@ -208,7 +207,7 @@ export const MyTrades = () => {
         setFilteredMarkets(filteredMarkets);
       
         if(market) {
-          setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker});
+          setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker, market: market});
         }
       }
     }, [markets]);
@@ -218,12 +217,16 @@ export const MyTrades = () => {
       const selected = filteredMarkets.find(market => market.config.ticker === marketName);
       console.log('--selected',selected, '--marketName',marketName)
       if(selected) {
-        setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker});
+        setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker, market: selected});
       }
     };
 
     const handlePositionOpen = (type: 'long' | 'short') => {
-      navigate(`/social-trade/open-position?type=${type}`);
+      navigate(`/social-trade/open-position?type=${type}`, {
+        state: {
+          market: selectedMarket?.market
+        }
+      });
     };
 
 
@@ -241,11 +244,8 @@ export const MyTrades = () => {
         </Balance>
       </UserHeader>
 
-      <StyledDrawer
-        anchor="bottom"
-        open={true}
-      >
-        <Box sx={{ p: 2, overflowY: 'auto'}}>
+      <StyledBox>
+        <Box sx={{ p: 2, overflowY: 'auto', marginBottom: '50px'}}>
 
         <TabsContainer>
             <TabButton>Information</TabButton>
@@ -357,10 +357,16 @@ export const MyTrades = () => {
               realizedPnL={{ amount: -0.06, percentage: -5.52 }}
               margin="1.00 USDT"
               leverage="x1"
+              onClosePosition={() => setIsClosePositionOpen(true)}
+              onAddMargin={() => setIsAddMarginOpen(true)}
+              onRemoveMargin={() => setIsRemoveMarginOpen(true)}
             />
           )}
         </Box>
-      </StyledDrawer>
+      </StyledBox>
+      <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
+      <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
+      <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
     </Box>
   );
 };

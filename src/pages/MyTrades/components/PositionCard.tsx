@@ -22,6 +22,10 @@ const OrderRow = styled(Box)({
 
 interface PositionCardProps {
   type: 'Long' | 'Short';
+  profit: {
+    amount: number;
+    percentage: string;
+  };
   pair: {
     name: string;
     icons: {
@@ -30,10 +34,6 @@ interface PositionCardProps {
     }
   };
   amount: string;
-  profit: {
-    amount: number;
-    percentage: string;
-  };
   entryPrice: string;
   estLiqPrice: string;
   unrealizedPnL: {
@@ -46,6 +46,9 @@ interface PositionCardProps {
   };
   margin: string;
   leverage: string;
+  onClosePosition: () => void;
+  onAddMargin: () => void;
+  onRemoveMargin: () => void;
 }
 
 export const PositionCard: React.FC<PositionCardProps> = ({
@@ -58,7 +61,10 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   unrealizedPnL,
   realizedPnL,
   margin,
-  leverage
+  leverage,
+  onClosePosition,
+  onAddMargin,
+  onRemoveMargin
 }) => {
 
     console.log('--profit.amount',Number(profit.amount) < 0);
@@ -113,21 +119,22 @@ export const PositionCard: React.FC<PositionCardProps> = ({
 
       <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '36px', marginBottom: '32px' }}>
         <Button 
-              fullWidth 
-              variant="outlined"
-              sx={{ 
-                mt: 2,
-                color: '#AFAFAF',
-                fontSize: '15px',
-                height: 30,
-                width: 130,
-                borderColor: '#AFAFAF',
-                borderRadius: '5px',
-                textTransform: 'none',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Close position
+          fullWidth 
+          variant="outlined"
+          onClick={onClosePosition}
+          sx={{ 
+            mt: 2,
+            color: '#AFAFAF',
+            fontSize: '15px',
+            height: 30,
+            width: 130,
+            borderColor: '#AFAFAF',
+            borderRadius: '5px',
+            textTransform: 'none',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Close position
         </Button>
       </Box>
 
@@ -159,6 +166,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
                 height: 30,
                 textTransform: 'none'
               }}
+              onClick={onAddMargin}
             >
               Add <PlusInSquare size={13} className='ml-[11px]' />
         </Button>
@@ -179,6 +187,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
                 height: 30,
                 textTransform: 'none'
               }}
+              onClick={onRemoveMargin}
             >
               <LargeMinus size={13} className='mr-[11px]' />Remove
         </Button>

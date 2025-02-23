@@ -73,7 +73,7 @@ export const useSwapAssets = (): SwapAssetsResponse => {
   }), [omnistonAssets, formattedExternalData]);
 
   return {
-    assets: mergedAssetList ?? [],
+    assets: mergedAssetList as SwapAsset[] ?? [],
     refetchBalances: refetch,
   };
 };

@@ -13,6 +13,7 @@ import {
     MenuItem
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import { useLocation } from 'react-router-dom';
 import { IoIosArrowDown, WarningIcon, CheckMarkIcon } from '@/components/icons';
 import tonIcon from '@/assets/images/ton.png';
 import Slider from '@mui/material/Slider';
@@ -28,7 +29,7 @@ import { OpenPositionPayload, TRUST_API } from '@/api/trustApi';
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
     background: '#1A1A1A',
-    borderRadius: '16px',
+    borderRadius: '12px',
     width: '100%',
     height: '47px',
     border: '1px solid #30313D',
@@ -166,6 +167,7 @@ const initialValues: TradingFormValues = {
 
 export const TradingForm: FC = () => {
     const [searchParams] = useSearchParams();
+    const { state } = useLocation();
     const type = searchParams.get('type');
     const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM"; //useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
@@ -180,8 +182,6 @@ export const TradingForm: FC = () => {
     const tonPrice = formatNumber(nativeToken?.price_usd || 0);
     const tonDecimals = nativeToken?.decimals || 9;
     const tonAmount = nativeToken ? nativeToken.amount / Math.pow(10, tonDecimals) : 0;
-
-    console.log('--tonPrice',tonPrice);
 
     const openPositionMutation = useMutation({
         mutationFn: TRUST_API.openPosition,
@@ -225,49 +225,19 @@ export const TradingForm: FC = () => {
     const [ammSettings, setAmmSettings] = useState<AmmSettings | null>(null);
     const [marketPrice, setMarketPrice] = useState(0);
 
-    console.log('--ammState', ammState, 'ammSettings', ammSettings, 'marketPrice', marketPrice);
-    // Получаем данные с API Storm Trade
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await fetch('https://api5.storm.tg/api/markets');
-                const markets = await response.json();
-                
-                if (Array.isArray(markets) && markets.length > 0) {
-                    console.log('--markets', markets);
-                    const market = markets.find(m => 
-                        m.config?.baseAsset === 'TON' && 
-                        m.config?.quoteAsset === 'USD'
-                    );
-                    
-                    console.log('--market', market);
-                    if (market) {
-                        setAmmState(market.amm);
-                        setAmmSettings(market.settings);
-                        setMarketPrice(Number(market.amm?.indexPrice || 0));
+        try {
+            const market = state?.market;
+            if (market) {
+                setAmmState(market.amm);
+                setAmmSettings(market.settings);
+                setMarketPrice(Number(formatNumber(Number(market.amm?.indexPrice ?? 1) / 1e9)));
 
-                        console.log('--market data:', {
-                            name: market.config?.name,
-                            price: market.amm?.indexPrice,
-                            baseAsset: market.config?.baseAsset,
-                            quoteAsset: market.config?.quoteAsset
-                        });
-                    }
-                }
-            } catch (error) {
-                console.error('Ошибка при получении данных рынка:', error);
             }
-        };
-
-        fetchData();
-    }, []);
-
-    // const getPriceImpactFunc = (beforePrice: number, afterPrice: number) => {
-    //     return getPriceImpact(
-    //         bn(beforePrice * 1e9), 
-    //         bn(afterPrice * 1e9)
-    //     ).div(bn(1e9)).toNumber();
-    // };
+        } catch (error) {
+            console.error('Ошибка при получении данных рынка:', error);
+        }
+    }, [state?.market]);
 
     return (
         <div 
@@ -277,7 +247,8 @@ export const TradingForm: FC = () => {
                 touchAction: 'pan-y pinch-zoom',
                 height: '100dvh',
                 padding: 0,
-                margin: 0
+                margin: 0,
+                backgroundColor: '#1E1E1E', 
             }}
         >
             <Formik
@@ -297,7 +268,6 @@ export const TradingForm: FC = () => {
                                 indexPrice : 
                                 Number(values.limitPrice);
 
-                            console.log('--price',price);
                             const order = {
                                 leverage: bn(values.leverage).times(1e9),
                                 settlementOraclePrice: bn(price / indexPrice * 1e9),
@@ -306,7 +276,6 @@ export const TradingForm: FC = () => {
                             };
 
                             const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
-                            console.log('--order',order.settlementOraclePrice);
 
                             const leverage = order.leverage ? order.leverage.div(1e9) : bn(0);
                             const settlementOraclePrice = (order.settlementOraclePrice ?? bn(0)).div(1e9);
@@ -326,18 +295,15 @@ export const TradingForm: FC = () => {
                                 amountIn = amountIn.negated();
                             }
 
-                            console.log('--settlementOraclePrice',settlementOraclePrice, '--isShort',isShort);
                             let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
                             baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);
                             
-                            console.log('--ammState', adjAmmState);
                             const fraction = order.direction === 'long' ? 
                                 adjAmmState.latestLongPremiumFraction : 
                                 adjAmmState.latestShortPremiumFraction;
                                 
                             const openNotional = amountIn.multipliedBy(settlementOraclePrice).abs();
 
-                            console.log('--baseAssetOutput',baseAssetOutput); 
                             const position = {
                                 size: baseAssetOutput.negated().decimalPlaces(0, BigNumber.ROUND_DOWN),
                                 notional: openNotional.decimalPlaces(0, BigNumber.ROUND_DOWN),
@@ -374,7 +340,6 @@ export const TradingForm: FC = () => {
                                     bgcolor: '#1E1E1E', 
                                     p: 2, 
                                     color: '#fff', 
-                                    pb: '140px',
                                 }}
                             >
                                 {/* Order Type Toggle */}
@@ -529,7 +494,7 @@ export const TradingForm: FC = () => {
                                         <StyledTextField
                                             fullWidth
                                             name={values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'}
-                                            value={values.orderType === 'market' ? tonPrice : 
+                                            value={values.orderType === 'market' ? marketPrice : 
                                                    values.orderType === 'limit' ? values.limitPrice : values.stopPrice}
                                             onChange={handleChange}
                                             onBlur={handleBlur}
@@ -660,12 +625,10 @@ export const TradingForm: FC = () => {
                                         min={2}
                                         max={75}
                                         marks={[
-                                            { value: 2, label: 'x2' },
-                                            { value: 15, label: 'x15' },
-                                            { value: 30, label: 'x30' },
-                                            { value: 45, label: 'x45' },
-                                            { value: 60, label: 'x60' },
-                                            { value: 75, label: 'x75' },
+                                            { value: 15, label: '' },
+                                            { value: 30, label: '' },
+                                            { value: 45, label: '' },
+                                            { value: 60, label: '' },
                                         ]}
                                         sx={{
                                             color: '#FFD235',
@@ -862,7 +825,7 @@ export const TradingForm: FC = () => {
                                 </Box>
 
                                 {/* Take Profit Section */}
-                                <Box sx={{ mb: 3 }}>
+                                <Box sx={{ mb: '51px' }}>
                                     <Box sx={{ 
                                         display: 'flex', 
                                         justifyContent: 'space-between', 
@@ -956,19 +919,24 @@ export const TradingForm: FC = () => {
                                 </Box>
 
                                 {/* Submit Button */}
-                                <Button 
-                                    type="submit"
-                                    variant="contained" 
-                                    color={type === 'short' ? 'error' : 'success'}
-                                    fullWidth
-                                    size="large"
-                                    disabled={openPositionMutation.isPending}
-                                >
-                                    {openPositionMutation.isPending ? 'Opening...' : 
-                                        `${values.orderType === 'market' ? 'Market' : 
-                                          values.orderType === 'limit' ? 'Limit' : 
-                                          values.selectedStopType === 'Stop Limit' ? 'Stop Limit' : 'Stop Market'} ${type?.toUpperCase()}`}
-                                </Button>
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <Typography sx={{ color: 'rgba(255, 255, 255, 0.3)', fontSize: '15px' }}>
+                                        Fee 0.5 TON
+                                    </Typography>
+                                    <Button 
+                                        type="submit"
+                                        variant="contained" 
+                                        color={type === 'short' ? 'error' : 'success'}
+                                        size="large"
+                                        disabled={openPositionMutation.isPending}
+                                        sx={{ width: '175px', height: '40px', borderRadius: '10px' }}
+                                    >
+                                        {openPositionMutation.isPending ? 'Opening...' : 
+                                            `${values.orderType === 'market' ? 'Market' : 
+                                              values.orderType === 'limit' ? 'Limit' : 
+                                              values.selectedStopType === 'Stop Limit' ? 'Stop Limit' : 'Stop Market'} ${type?.toUpperCase()}`}
+                                    </Button>
+                                </Box>
                             </Box>
                         </Form>
                     );
