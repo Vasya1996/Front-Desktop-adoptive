@@ -248,7 +248,7 @@ export const TradingForm: FC = () => {
                 height: '100dvh',
                 padding: 0,
                 margin: 0,
-                backgroundColor: '#1E1E1E', 
+                backgroundColor: '#1E1E1E',
             }}
         >
             <Formik
@@ -339,7 +339,7 @@ export const TradingForm: FC = () => {
                                 sx={{ 
                                     bgcolor: '#1E1E1E', 
                                     p: 2, 
-                                    color: '#fff', 
+                                    color: '#fff',
                                 }}
                             >
                                 {/* Order Type Toggle */}
@@ -919,7 +919,7 @@ export const TradingForm: FC = () => {
                                 </Box>
 
                                 {/* Submit Button */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
                                     <Typography sx={{ color: 'rgba(255, 255, 255, 0.3)', fontSize: '15px' }}>
                                         Fee 0.5 TON
                                     </Typography>
