@@ -1,0 +1,263 @@
+import { useState } from 'react';
+import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import { IoIosArrowDown } from '@/components/icons';
+import { useNavigate } from 'react-router-dom';
+import { CountIndicator, PositionCard, OrderCard } from './';
+import tonIcon from '@/assets/images/ton.png';
+import usdtIcon from '@/assets/images/usdt.png';
+
+const PairSelector = styled(Select)({
+  backgroundColor: '#282825',
+  padding: '12px 16px',
+  marginBottom: '20px',
+  borderRadius: '8px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  cursor: 'pointer',
+  '& .MuiSelect-select': {
+    padding: 0,
+  },
+  '& .MuiSelect-icon': {
+    color: '#fff',
+    opacity: 0.7
+  },
+  '& .MuiPaper-root': {
+    backgroundColor: '#282825',
+    maxHeight: '500px',
+    marginTop: '8px',
+  },
+  '& .MuiMenu-list': {
+    padding: 0,
+  },
+  '& .MuiMenuItem-root': {
+    padding: '12px 16px',
+    '&:hover': {
+      backgroundColor: 'rgba(255, 255, 255, 0.05)'
+    }
+  }
+});
+
+const ActionButtons = styled(Box)({
+  display: 'flex',
+  gap: '5px',
+  marginBottom: '30px',
+});
+
+const LongButton = styled(Box)({
+  flex: 1,
+  height: '49px',
+  backgroundColor: '#4CAF50',
+  color: 'white',
+  borderRadius: '10px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  '&:hover': {
+    backgroundColor: '#388E3C'
+  }
+});
+
+const ShortButton = styled(Box)({
+  flex: 1,
+  height: '49px',
+  backgroundColor: '#f44336',
+  color: 'white',
+  borderRadius: '10px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  '&:hover': {
+    backgroundColor: '#d32f2f'
+  }
+});
+
+const TradeTabsWrapper = styled(Box)({
+  display: 'flex',
+  position: 'relative',
+  borderRadius: '5px',
+});
+
+const TradeTab = styled(Typography)(({ active }: { active?: boolean }) => ({
+  color: active ? '#FFFFFF' : "#CFD1D3",
+  background: active ? '#4B5563' : 'transparent',
+  position: 'relative',
+  textTransform: 'none',
+  fontSize: '15px',
+  fontWeight: 500,
+  cursor: 'pointer',
+  padding: '6px 0px',
+  alignItems: 'center',
+  justifyContent: 'center',
+  display: 'flex',
+  flex: 1,
+  height: '26px',
+}));
+
+interface Market {
+  name: string;
+  label: string;
+  config: {
+    address: string;
+    ticker: string;
+    imageLink: string;
+    description: string;
+    baseAsset: string;
+    quoteAsset: string;
+    settlementToken: string;
+  };
+}
+
+interface TradeSectionProps {
+  filteredMarkets: Market[];
+  selectedMarket: Market | null;
+  setSelectedMarket: (market: Market) => void;
+  setIsClosePositionOpen: (isOpen: boolean) => void;
+  setIsAddMarginOpen: (isOpen: boolean) => void;
+  setIsRemoveMarginOpen: (isOpen: boolean) => void;
+}
+
+export const TradeSection = ({
+  filteredMarkets,
+  selectedMarket,
+  setSelectedMarket,
+  setIsClosePositionOpen,
+  setIsAddMarginOpen,
+  setIsRemoveMarginOpen
+}: TradeSectionProps) => {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('positions');
+
+  const handleChange = (event: SelectChangeEvent<unknown>) => {
+    const marketName = event.target.value as string;
+    const selected = filteredMarkets.find(market => market.config.ticker === marketName);
+    if(selected) {
+      setSelectedMarket(selected);
+    }
+  };
+
+  const handlePositionOpen = (type: 'long' | 'short') => {
+    navigate('/social-trade/open-position', {
+      state: {
+        type,
+        market: selectedMarket
+      }
+    });
+  };
+
+  return (
+    <Box>
+      <PairSelector 
+        value={selectedMarket?.name || ''}
+        onChange={handleChange}
+        displayEmpty
+        IconComponent={() => <IoIosArrowDown color='#fff' />}
+        MenuProps={{
+          PaperProps: {
+            sx: {
+              backgroundColor: '#282825',
+              maxHeight: 400,
+              '& .MuiMenuItem-root': {
+                padding: '12px 16px'
+              }
+            }
+          }
+        }}
+      >
+        {filteredMarkets.map((market) => (
+          <MenuItem key={market.config.address} value={market.config.ticker}>
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+              <img 
+                src={market.config.imageLink} 
+                width={29} 
+                height={29} 
+                alt={market.config.ticker} 
+                style={{ marginRight: 8 }} 
+              />
+              <Box>
+                <Typography 
+                  sx={{ 
+                    fontSize: '15px',
+                    fontWeight: 600,
+                    lineHeight: '18px',
+                    color: '#fff'
+                  }}
+                >
+                  {market.config.ticker}
+                </Typography>
+                <Typography 
+                  sx={{ 
+                    fontSize: '12px',
+                    fontWeight: 400,
+                    opacity: 0.7,
+                    lineHeight: '15px',
+                    color: '#fff'
+                  }}
+                >
+                  {market.config.description}
+                </Typography>
+              </Box>
+            </Box>
+          </MenuItem>
+        ))}
+      </PairSelector>
+
+      <ActionButtons>
+        <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
+        <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
+      </ActionButtons>
+
+      <TradeTabsWrapper>
+        <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
+          <TradeTab active={activeTab === 'positions'} onClick={() => setActiveTab('positions')}>
+            Positions
+            <CountIndicator count={1} />
+          </TradeTab>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopRightRadius: '5px', borderBottomRightRadius: '5px'}}>
+          <TradeTab active={activeTab === 'orders'} onClick={() => setActiveTab('orders')}>
+            Orders
+            <CountIndicator count={1} />
+          </TradeTab>
+        </Box>
+      </TradeTabsWrapper>
+
+      {activeTab === 'orders' ? (
+        <OrderCard
+          type='Long'
+          status='ACTIVE'
+          pair={{name: 'TON/USD', collateral: 'USDT', icons: {first: tonIcon, second: usdtIcon}}}
+          amount='1000'
+          triggerPrice='2.45'
+          marginIn='1000'
+          date='12.03.2024 12:45' 
+        />
+      ) : (
+        <PositionCard
+          type="Long"
+          profit={{ amount: -0.1, percentage: "-10.48%" }}
+          pair={{
+            name: "TON/USD",
+            icons: {
+              first: tonIcon,
+              second: usdtIcon
+            }
+          }}
+          amount="0.186305 TON"
+          entryPrice="5.36165"
+          estLiqPrice="0.026866"
+          unrealizedPnL={{ amount: -0.05, percentage: -4.89 }}
+          realizedPnL={{ amount: -0.06, percentage: -5.52 }}
+          margin="1.00 USDT"
+          leverage="x1"
+          onClosePosition={() => setIsClosePositionOpen(true)}
+          onAddMargin={() => setIsAddMarginOpen(true)}
+          onRemoveMargin={() => setIsRemoveMarginOpen(true)}
+        />
+      )}
+    </Box>
+  );
+}; 
