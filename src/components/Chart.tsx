@@ -29,9 +29,10 @@ export interface ChartProps {
     onMouseDown?: () => void;
     onMouseUp?: () => void;
     onSelectPoint: (point: SelectedPoint) => void;
+    chartHeight?: number;
 }
 
-export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp, onSelectPoint }: ChartProps) {
+export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp, onSelectPoint, chartHeight = 120 }: ChartProps) {
     const [isMouseDown, setIsMouseDown] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState<number | undefined>(undefined);
     const [activeX, setActiveX] = useState<number | null>(null);
@@ -112,7 +113,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
     };
 
     return (
-        <ResponsiveContainer className="pb-2" width="100%" height={120}>
+        <ResponsiveContainer className="pb-2" width="100%" height={chartHeight}>
             <LineChart
                 data={transformed_chart}
                 onMouseMove={handleChartMouseMove}
