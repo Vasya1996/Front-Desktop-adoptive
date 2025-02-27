@@ -123,11 +123,12 @@ export function ChartStrategy({
 
 	if (isLoadingMainChartData) {
 		return (
-			<div className="pb-4 mb-14">
-				<div className="px-4">
-					<Skeleton className="w-20 h-4 bg-gray-700 mb-1 rounded-xl" />
-					<Skeleton className="w-40 h-10 bg-gray-700 rounded-xl" />
-					<Skeleton className="w-32 h-4 bg-gray-700 mt-1 rounded-xl" />
+			<div className="pb-4 mb-14 min-h-[310px]">
+				<div className="px-4 flex justify-end">
+					<div className="flex flex-col items-end mt-[10px]">
+						<Skeleton className="w-[170px] h-4 bg-gray-700 mb-1 rounded-xl" />
+						<Skeleton className="w-[100px] h-4 bg-gray-700 rounded-xl" />
+					</div>
 				</div>
 			</div>
 		);
@@ -160,7 +161,7 @@ export function ChartStrategy({
                         </span>
                 </div>
 			</div>
-			<div className="h-[310px]">
+			<div className="min-h-[310px]">
 				<Chart
 					worth_chart={updatedChartData}
 					onSelectPoint={handleSelectPoint}
