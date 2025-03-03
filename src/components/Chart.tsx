@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useTonAddress } from "@tonconnect/ui-react";
 import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis} from "recharts";
 import { ChartData } from "@/types";
 import { GoogleAnalytics } from "@/services";
@@ -33,10 +34,13 @@ export interface ChartProps {
 }
 
 export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp, onSelectPoint, chartHeight = 120 }: ChartProps) {
+    const walletAddress = useTonAddress();
+
     const [isMouseDown, setIsMouseDown] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState<number | undefined>(undefined);
     const [activeX, setActiveX] = useState<number | null>(null);
     const [activeY, setActiveY] = useState<number | null>(null);
+    
 
     const mouseDownTimeRef = useRef<number | null>(null);
 
@@ -119,6 +123,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 onMouseMove={handleChartMouseMove}
                 onMouseDown={handleMouseDown}
                 onMouseUp={handleMouseUp}
+                margin={walletAddress ? {} : { bottom: 83 }}
             >
                 <Line
                     type="monotone"
@@ -132,10 +137,10 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 <YAxis hide dataKey="price" domain={['auto', 'auto']} />
 
                 {activeX !== null && (
-                    <ReferenceLine x={activeX} stroke="#82ca9d" strokeDasharray="3 3" />
+                    <ReferenceLine x={activeX} stroke="#82ca9d" />
                 )}
                 {activeY !== null && (
-                    <ReferenceLine y={activeY} stroke="#82ca9d" strokeDasharray="3 3" />
+                    <ReferenceLine y={activeY} stroke="#82ca9d" />
                 )}
                 <Tooltip cursor={false} content={<div></div>} />
             </LineChart>

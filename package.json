@@ -11,7 +11,8 @@
     "lint:fix": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0 --fix",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "tunnel": "cloudflared tunnel --url http://localhost:5173/"
+    "tunnel": "./start-tunnel.sh",
+    "dev:tunnel": "concurrently \"npm run dev\" \"npm run tunnel\""
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

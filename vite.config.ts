@@ -27,6 +27,7 @@ export default defineConfig({
 		// in the same network.
 		host: true,
 		allowedHosts: [
+			'heritage-plane-reliance-cars.trycloudflare.com',
             'radio-chem-concentrate-depression.trycloudflare.com',
             'localhost',
             '127.0.0.1'

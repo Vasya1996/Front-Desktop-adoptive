@@ -120,8 +120,8 @@ export const ProtocolsList: FC<ProtocolsListProps> = ({
 
 	return (
 		<div className="tools mt-7">
-			<p className="font-semibold flex items-center text-xl mb-6">
-				<IoMdGitNetwork className="mr-2" /> Protocols
+			<p className="font-semibold flex items-center text-xl mb-6 text-white">
+				<IoMdGitNetwork className="mr-2" color="#fff"/> Protocols
 			</p>
 
 			<ul>

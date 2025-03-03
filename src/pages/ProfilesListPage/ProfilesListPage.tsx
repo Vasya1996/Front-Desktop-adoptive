@@ -60,7 +60,7 @@ const ProfilesListPage: FC = () => {
             await tonConnectUI.disconnect();
             postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'success' });
             alert('Successfuly removed!');
-            navigate('/connect');
+            navigate('/');
           } catch (error) {
             console.error('Failed to disconnect:', error);
           }

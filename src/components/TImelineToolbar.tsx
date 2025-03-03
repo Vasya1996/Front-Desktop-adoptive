@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { postEvent } from "@telegram-apps/sdk";
-import { useTonAddress } from "@tonconnect/ui-react";
 import { TimelineKeys, TIMELINES, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 
 interface TimelineToolbarProps {
@@ -8,8 +7,7 @@ interface TimelineToolbarProps {
     friendWalletAddress?: string;
 }
 
-export const TimelineToolbar = ({onTimelineSelect, friendWalletAddress}: TimelineToolbarProps) => {
-    const walletAddress = useTonAddress();
+export const TimelineToolbar = ({onTimelineSelect}: TimelineToolbarProps) => {
 
     const [selectedTimeline, setSelectedTimeline] = useState<keyof typeof TIMELINES_INTERVALS_SECONDS>(TimelineKeys.Month);
 
@@ -20,12 +18,8 @@ export const TimelineToolbar = ({onTimelineSelect, friendWalletAddress}: Timelin
 
     };
 
-    if(!walletAddress || !friendWalletAddress) {
-         return null;
-    }
-
     return (
-        <div className="mt-3 flex justify-center text-sm">
+        <div className=" flex justify-center text-sm">
             <ul className="flex gap-1 bg-black py-1 px-1 rounded-xl">
                 {TIMELINES.map((timeline) => (
                     <li

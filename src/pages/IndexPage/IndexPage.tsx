@@ -22,6 +22,8 @@ import { useTelegramShare } from "@/hooks";
 import { shareButtonStyles } from "./styles/styles";
 import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
+import walletConnect from "@/assets/images/walletConnect.png";
+import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 
 export const shortenWallet = (
 	wallet: string,
@@ -39,6 +41,7 @@ export const IndexPage: FC = () => {
 	const { initDataRaw, initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
 	const { isFromRefLink } = useAuthStore();
+	const { connectWallet, isLoading } = useTonConnectLogin();
 
 	useEffect(() => {
 		document.body.style.overflow = 'hidden';
@@ -56,10 +59,10 @@ export const IndexPage: FC = () => {
 			navigate("/friend");
 		}
 		if (walletAddress) return;
-		setTimeout(() => {
-			console.log("nav connect");
-			navigate("/connect");
-		}, 300);
+		// setTimeout(() => {
+		// 	console.log("nav connect");
+		// 	navigate("/connect");
+		// }, 300);
 	}, [walletAddress]);
 
 	const { data: userData } = useQuery<UserResponse>({
@@ -114,15 +117,17 @@ export const IndexPage: FC = () => {
 				<div className="container m-0 p-0" >
 					<div className="hero h-72 flex flex-col">
 						<div className="userdata px-4 flex justify-between items-center mt-1">
-							<Link to={"/profiles"} onClick={handleOpenProfile}>
-								<div className="flex items-center">
-									<Logo className="h-11 w-11 py-3 px-2 bg-black rounded-full mr-3" />
-									<div className="items-center">
-										<p className="text-gray-400 font-light">{shortenWallet(walletAddress)}</p>
+							{walletAddress && (
+								<Link to={"/profiles"} onClick={handleOpenProfile}>
+									<div className="flex items-center">
+										<Logo className="h-11 w-11 py-3 px-2 bg-black rounded-full mr-3" />
+										<div className="items-center">
+											<p className="text-gray-400 font-light">{shortenWallet(walletAddress)}</p>
+										</div>
+										<MdOutlineKeyboardArrowRight color={Colors.zincLight} className="my-auto text-2xl" />
 									</div>
-									<MdOutlineKeyboardArrowRight color={Colors.zincLight} className="my-auto text-2xl" />
-								</div>
-							</Link>
+								</Link>
+							)}
 
 							{userData?.referral_link && walletAddress && (
 								<Button
@@ -152,13 +157,42 @@ export const IndexPage: FC = () => {
 							height: "100%", 
 							width: "100%", 
 							margin: 0,
-							padding: '20px 20px 128px 20px'
+							padding: '20px 20px 128px 20px',
+							backgroundColor: '#1C1C1E',
+							borderTop: '1px solid #FFD235',
 						}}
 						className="rounded-t-3xl bg-gray-50"
 					>
 						<AssetList />
-						<NFTList />
-						<ProtocolsList />
+						{walletAddress ? (
+							<>
+								<NFTList />
+								<ProtocolsList />
+							</>
+						) : (
+							<div className="w-full mt-[62px] flex flex-col justify-center items-center">
+								<p className="text-white text-[20px] leading-[22px] w-[239px] text-center mb-[30px]">Connect wallet to track your performance</p>
+								<Button 
+									variant="contained" 
+									onClick={connectWallet}
+									disabled={isLoading}
+									sx={{ 
+										width: '310px',
+										backgroundColor: '#FFD235 !important',
+										color: 'black',
+										fontSize: '15px',
+										'&:hover': {
+											backgroundColor: '#E5BD30 !important'
+										},
+										textTransform: 'none',
+										borderRadius: '10px',
+									}}
+								>
+									<img src={walletConnect} alt="walletConnect" className="w-[27px] h-[27px] mr-[5px]" />
+									{isLoading ? 'Connecting...' : 'Connect wallet'}
+								</Button>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>

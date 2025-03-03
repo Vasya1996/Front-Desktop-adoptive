@@ -44,6 +44,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
         queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+        enabled: !!userFriendlyAddress,
         ...CACHE_OPTIONS_FAST
     });
 

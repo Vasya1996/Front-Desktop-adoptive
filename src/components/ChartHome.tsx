@@ -18,7 +18,7 @@ import {
 	getTimelinePeriodAndIntervalKey,
 	updateChartPnlData,
 } from "@/utils";
-import { TIMELINES_INTERVALS_SECONDS, CACHE_OPTIONS } from "@/constants";
+import { TIMELINES_INTERVALS_SECONDS, CACHE_OPTIONS, TimelineKeys } from "@/constants";
 import { PNL_API } from "@/api/pnl";
 import { ChartData } from "@/types";
 import { TON_CENTER_API } from "@/api/tonCenter";
@@ -29,6 +29,71 @@ interface ChartHomeProps {
 	onMouseUp?: () => void;
 	friendWalletAddress?: string;
 }
+
+// Функция для генерации пустых данных для графика
+const generateEmptyChartData = (timeline: keyof typeof TIMELINES_INTERVALS_SECONDS): ChartData[] => {
+	const now = new Date().getTime(); // Используем текущее время в миллисекундах
+	const data: ChartData[] = [];
+	
+	// Определяем интервал между точками в зависимости от таймлайна
+	let intervalMs = 7 * 24 * 60 * 60 * 1000; // По умолчанию 1 неделя
+	let totalPoints = 52; // По умолчанию год
+	
+	switch (timeline) {
+		case TimelineKeys.Day:
+			intervalMs = 60 * 60 * 1000; // 1 час
+			totalPoints = 24;
+			break;
+		case TimelineKeys.Week:
+			intervalMs = 24 * 60 * 60 * 1000 / 7; // 1/7 дня
+			totalPoints = 7;
+			break;
+		case TimelineKeys.Month:
+			intervalMs = 24 * 60 * 60 * 1000; // 1 день
+			totalPoints = 30;
+			break;
+		case TimelineKeys.Year:
+			intervalMs = 24 * 60 * 60 * 1000 * 30; // 30 дней
+			totalPoints = 12;
+			break;
+		case TimelineKeys.MAX:
+			intervalMs = 24 * 60 * 60 * 1000 * 30; // 30 дней
+			totalPoints = 36; // 3 года
+			break;
+	}
+	
+	// Генерируем точки
+	for (let i = 0; i < totalPoints; i++) {
+		// Вычисляем временную метку для каждой точки
+		const timestamp = Math.floor(now - (totalPoints - i - 1) * intervalMs);
+		
+		// Проверяем, что временная метка валидна
+		if (timestamp > 0 && timestamp <= now) {
+			data.push({
+				net_worth: 0,
+				balance: 0,
+				timestamp,
+				pnl_usd: 0,
+				pnl_percentage: 0,
+				total_price: 0
+			});
+		}
+	}
+	
+	// Убедимся, что у нас есть хотя бы одна точка с текущим временем
+	if (data.length === 0) {
+		data.push({
+			net_worth: 0,
+			balance: 0,
+			timestamp: now,
+			pnl_usd: 0,
+			pnl_percentage: 0,
+			total_price: 0
+		});
+	}
+	
+	return data;
+};
 
 export function ChartHome({
 	timeline,
@@ -96,9 +161,17 @@ export function ChartHome({
 		return updateChartPnlData(mainChartData);
 	}, [mainChartData]);
 
+	// Генерируем пустые данные, если нет реальных данных
+	const chartDataToUse = useMemo(() => {
+		if (updatedChartData && updatedChartData.length > 0) {
+			return updatedChartData;
+		}
+		return generateEmptyChartData(timeline);
+	}, [updatedChartData, timeline]);
+
 	const lastChartData = useMemo(
-		() => updatedChartData?.[updatedChartData?.length - 1],
-		[updatedChartData]
+		() => chartDataToUse[chartDataToUse.length - 1],
+		[chartDataToUse]
 	);
 
 	useEffect(() => {
@@ -143,9 +216,7 @@ export function ChartHome({
 		setSelectedPoint(data);
 	};
 
-	if (!hasMainChartData) {
-		return null;
-	}
+	console.log('hasMainChartData', hasMainChartData);
 
 	return (
 		<>
@@ -196,7 +267,7 @@ export function ChartHome({
 				</div>
 			</div>
 			<Chart
-				worth_chart={updatedChartData}
+				worth_chart={chartDataToUse}
 				onSelectPoint={handleSelectPoint}
 				onMouseDown={onMouseDown}
 				onMouseUp={onMouseUp}
