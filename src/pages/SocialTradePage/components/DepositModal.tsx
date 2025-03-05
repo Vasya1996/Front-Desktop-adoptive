@@ -12,6 +12,7 @@ import { CACHE_OPTIONS_FAST } from "@/constants";
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
+import { Address } from 'ton-core';
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -104,14 +105,16 @@ export const DepositModal: FC<DepositModalProps> = ({
             const addressResult = await createAddress();
             toast.success(`Address created successfully: ${addressResult?.address}`, { duration: 5000 });
             
+            const address = Address.parse("0:" + addressResult.address).toString();
+            toast.success(`Address : ${address}`, { duration: 5000 });
             // Продолжаем выполнение только после успешного создания адреса
-            if (addressResult) {
+            if (address) {
                 toast.success(`Transaction creation started: ${userId}`, { duration: 5000 });
-                const sendTransactionResult = await sendTransaction(`0:${addressResult.address}`, sendTokenAmount);
+                const sendTransactionResult = await sendTransaction(address, sendTokenAmount);
                 toast.success(`Transaction sent successfully: ${JSON.stringify(sendTransactionResult)}`, { duration: 5000 });
                 // Создаем стратегию с правильными параметрами
                 const strategyPayload: CreateStrategyPayload = {
-                    address: `0:${addressData?.address}` || "",
+                    address,
                     collateral: collateral,
                     description: description,
                     investor_id: userId || -1,
@@ -153,7 +156,7 @@ export const DepositModal: FC<DepositModalProps> = ({
 
     const sendTransaction = async (toAddress: string, amount: string) => {
         try {
-            const amountNano = (BigInt(Math.round(Number(amount) * 10000000))).toString();
+            const amountNano = (BigInt(Math.round(Number(amount) * 1000000000))).toString();
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут
                 messages: [
