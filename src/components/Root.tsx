@@ -29,7 +29,7 @@ const Inner: FC = () => {
 
   return (
     <OmnistonProvider apiUrl="wss://omni-ws.ston.fi">
-      <TonConnectUIProvider manifestUrl={manifestUrl}>
+      <TonConnectUIProvider manifestUrl="https://tractioneye.ru/tonconnect-manifest.json">
           <SDKProvider acceptCustomStyles debug={debug}>
             <App/>
           </SDKProvider>

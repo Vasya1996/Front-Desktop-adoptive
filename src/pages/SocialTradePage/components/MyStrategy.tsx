@@ -7,7 +7,7 @@ import { Box } from '@mui/material';
 
 export const MyStrategy: FC = () => {
     const navigate = useNavigate();
-    const [hasStrategy, _] = useState(false);
+    const [hasStrategy, _] = useState(true);
 
     const handleCreateStrategy = () => {
         navigate('/social-trade/create-strategy');

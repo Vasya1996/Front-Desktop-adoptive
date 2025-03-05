@@ -27,7 +27,7 @@ export default defineConfig({
 		// in the same network.
 		host: true,
 		allowedHosts: [
-            'radio-chem-concentrate-depression.trycloudflare.com',
+            'optimization-batman-meant-dealers.trycloudflare.com',
             'localhost',
             '127.0.0.1'
         ],
