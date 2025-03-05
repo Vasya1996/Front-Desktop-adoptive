@@ -36,9 +36,8 @@ export const DepositModal: FC<DepositModalProps> = ({
 }) => {
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
-    const username = initData?.user?.username as string;
 
-    const [sendTokenAmount, setSendTokenAmount] = useState("");
+    const [sendTokenAmount, setSendTokenAmount] = useState("xs");
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
 
@@ -80,14 +79,12 @@ export const DepositModal: FC<DepositModalProps> = ({
         }
     }, [addressData, error]);
 
-    const { amount, canDoSwap, price } = useMemo(() => {
+    const { canDoSwap } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
             asset.address === TOKEN_ADDRESSES[collateral as keyof typeof TOKEN_ADDRESSES]
         );
-        const amount = sendToken?.amount ? +sendToken.amount / Math.pow(10, +(sendToken?.decimals ?? 0)) : 0;
-        const canDoSwap = amount ? amount >= Number(sendTokenAmount): false;
-        const price = sendToken?.price_usd;
-        return { amount, canDoSwap, price };
+        const canDoSwap = sendToken?.amount ? sendToken.amount >= Number(sendTokenAmount): false;
+        return { canDoSwap };
     }, [externalData?.assets, sendTokenAmount, collateral]);
 
     // const createPaymentMutation = useMutation({
@@ -205,15 +202,10 @@ export const DepositModal: FC<DepositModalProps> = ({
             <DepositContent 
                 onClose={onClose}
                 onInvest={handleInvest}
-                amount={amount}
                 sendTokenAmount={sendTokenAmount}
                 setSendTokenAmount={setSendTokenAmount}
                 canDoSwap={canDoSwap}
-                description={description}
                 collateral={collateral}
-                protocol={protocol}
-                price={price ?? 0}
-                isLoadingAddress={!addressData?.address}
             />
         </Drawer>
     );

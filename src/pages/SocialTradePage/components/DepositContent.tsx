@@ -7,7 +7,7 @@ import { Colors } from '@/constants';
 import notcoinIcon from '@/assets/images/notcoin.png';
 import usdtIcon from '@/assets/images/usdt.png';
 import tonIcon from '@/assets/images/ton.png';
-import { useTonAddress } from '@tonconnect/ui-react';
+// import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 
@@ -17,7 +17,6 @@ interface DepositContentProps {
     sendTokenAmount: string;
     setSendTokenAmount: (value: string) => void;
     canDoSwap: boolean;
-    isLoadingAddress: boolean;
     collateral: string;
 }
 
@@ -34,9 +33,7 @@ export const DepositContent: FC<DepositContentProps> = ({
     onInvest,
     sendTokenAmount,
     setSendTokenAmount,
-    canDoSwap,
     collateral,
-    isLoadingAddress = true
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = 'UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM';//useTonAddress();
