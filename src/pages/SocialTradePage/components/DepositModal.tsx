@@ -102,13 +102,13 @@ export const DepositModal: FC<DepositModalProps> = ({
         try {
             // Вызываем API для создания адреса и ждем результата
             const addressResult = await createAddress();
-            toast.success(`Address created successfully: ${addressResult?.address}`);
+            toast.success(`Address created successfully: ${addressResult?.address}`, { duration: 5000 });
             
             // Продолжаем выполнение только после успешного создания адреса
             if (addressResult) {
-                toast.success(`Transaction creation started`);
+                toast.success(`Transaction creation started`, { duration: 5000 });
                 const sendTransactionResult = await sendTransaction(addressResult.address, sendTokenAmount);
-                toast.success(`Transaction sent successfully: ${JSON.stringify(sendTransactionResult)}`);
+                toast.success(`Transaction sent successfully: ${JSON.stringify(sendTransactionResult)}`, { duration: 5000 });
                 // Создаем стратегию с правильными параметрами
                 const strategyPayload: CreateStrategyPayload = {
                     address: addressData?.address || "",
@@ -123,20 +123,20 @@ export const DepositModal: FC<DepositModalProps> = ({
                 // Вызываем API для создания стратегии
                 const strategyResult = await createStrategy(strategyPayload);
                 console.log("Strategy created successfully:", strategyResult);
-                toast.success(`Strategy created successfully: ${strategyResult.payment_id}`);
+                toast.success(`Strategy created successfully: ${strategyResult.payment_id}`, { duration: 5000 });
                 if (strategyResult && strategyResult.payment_id) {
                     setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
-                    toast.success(`Payment created successfully, saved to local storage: ${strategyResult.payment_id}`);
+                    toast.success(`Payment created successfully, saved to local storage: ${strategyResult.payment_id}`, { duration: 5000 });
                 }
                 
                 
                 // Закрываем модальное окно после успешного инвестирования
                 onClose();
-                toast.success("Investment successful!");
+                toast.success("Investment successful!", { duration: 5000 });
             }
         } catch (error) {
             console.error("Investment failed:", error);
-            toast.error(`Failed to invest. Please try again. ${error}`);
+            toast.error(`Failed to invest. Please try again. ${error}`, { duration: 5000 });
         }
     };
 
@@ -162,23 +162,24 @@ export const DepositModal: FC<DepositModalProps> = ({
                     }
                 ]
             };
-            toast.success(`Transaction sending started ${JSON.stringify(transaction)}`);
+            onClose();
+            toast.success(`Transaction sending started ${transaction.messages[0].amount}, ${transaction.messages[0].address}`, { duration: 5000 });
             const result = await tonConnectUI.sendTransaction(transaction);
-            toast.success(`Transaction sent successfully: ${result}`);
+            toast.success(`Transaction sent successfully: ${result}`, { duration: 5000 });
             return result;
         } catch (error: unknown) {
             if (error instanceof Error && 'code' in error && typeof error.code === 'number') {
                 if (error.code === 3) {
-                    toast.error(`User rejected the transaction: ${JSON.stringify(error)}`);
+                    toast.error(`User rejected the transaction: ${JSON.stringify(error)}`, { duration: 5000 });
                 }
                 else if (error.code === 4) {
-                    toast.error(`Insufficient funds: ${JSON.stringify(error)}`);
+                    toast.error(`Insufficient funds: ${JSON.stringify(error)}`, { duration: 5000 });
                 }
                 else {
-                    toast.error(`Transaction error: ${JSON.stringify(error)}`);
+                    toast.error(`Transaction error: ${JSON.stringify(error)}`, { duration: 5000 });
                 }
             } else {
-                toast.error(`Transaction error: ${JSON.stringify(error)}`);
+                toast.error(`Transaction error: ${JSON.stringify(error)}`, { duration: 5000 });
             }
             throw error;
         }
