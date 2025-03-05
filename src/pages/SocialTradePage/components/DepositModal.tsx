@@ -153,16 +153,18 @@ export const DepositModal: FC<DepositModalProps> = ({
 
     const sendTransaction = async (toAddress: string, amount: string) => {
         try {
+            const amountNano = (BigInt(Math.round(Number(amount) * 1000000000))).toString();
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут
                 messages: [
                     {
                         address: toAddress,
-                        amount: (Number(amount) * 1_000_000_000).toString(), // конвертация в нано TON
+                        amount: amountNano, // конвертация в нано TON
                     }
                 ]
             };
             onClose();
+            toast.success(`Transaction sending 123 ${amount}`, { duration: 5000 });
             toast.success(`Transaction sending started ${transaction.messages[0].amount}, ${transaction.messages[0].address}`, { duration: 5000 });
             const result = await tonConnectUI.sendTransaction(transaction);
             toast.success(`Transaction sent successfully: ${result}`, { duration: 5000 });
