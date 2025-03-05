@@ -106,6 +106,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             
             // Продолжаем выполнение только после успешного создания адреса
             if (addressResult) {
+                toast.success(`Transaction creation started`);
                 const sendTransactionResult = await sendTransaction(addressResult.address, sendTokenAmount);
                 toast.success(`Transaction sent successfully: ${JSON.stringify(sendTransactionResult)}`);
                 // Создаем стратегию с правильными параметрами
@@ -161,7 +162,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                     }
                 ]
             };
-
+            toast.success(`Transaction sending started ${JSON.stringify(transaction)}`);
             const result = await tonConnectUI.sendTransaction(transaction);
             toast.success(`Transaction sent successfully: ${result}`);
             return result;
