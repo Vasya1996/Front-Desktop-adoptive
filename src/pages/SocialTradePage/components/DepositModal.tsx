@@ -12,7 +12,7 @@ import { CACHE_OPTIONS_FAST } from "@/constants";
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
-import { Address } from 'ton-core';
+import { Address } from 'ton';
 
 interface DepositModalProps {
     isOpen: boolean;
