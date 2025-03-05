@@ -169,16 +169,16 @@ export const DepositModal: FC<DepositModalProps> = ({
         } catch (error: unknown) {
             if (error instanceof Error && 'code' in error && typeof error.code === 'number') {
                 if (error.code === 3) {
-                    toast.error('User rejected the transaction');
+                    toast.error(`User rejected the transaction: ${JSON.stringify(error)}`);
                 }
                 else if (error.code === 4) {
-                    toast.error('Insufficient funds');
+                    toast.error(`Insufficient funds: ${JSON.stringify(error)}`);
                 }
                 else {
-                    toast.error('Transaction error');
+                    toast.error(`Transaction error: ${JSON.stringify(error)}`);
                 }
             } else {
-                toast.error('Transaction error');
+                toast.error(`Transaction error: ${JSON.stringify(error)}`);
             }
             throw error;
         }
