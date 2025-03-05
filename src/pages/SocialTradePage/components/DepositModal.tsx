@@ -106,12 +106,12 @@ export const DepositModal: FC<DepositModalProps> = ({
             
             // Продолжаем выполнение только после успешного создания адреса
             if (addressResult) {
-                toast.success(`Transaction creation started`, { duration: 5000 });
-                const sendTransactionResult = await sendTransaction(addressResult.address, sendTokenAmount);
+                toast.success(`Transaction creation started: ${userId}`, { duration: 5000 });
+                const sendTransactionResult = await sendTransaction(`0:${addressResult.address}`, sendTokenAmount);
                 toast.success(`Transaction sent successfully: ${JSON.stringify(sendTransactionResult)}`, { duration: 5000 });
                 // Создаем стратегию с правильными параметрами
                 const strategyPayload: CreateStrategyPayload = {
-                    address: addressData?.address || "",
+                    address: `0:${addressData?.address}` || "",
                     collateral: collateral,
                     description: description,
                     investor_id: userId || -1,
