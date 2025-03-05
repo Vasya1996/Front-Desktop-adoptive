@@ -1,5 +1,6 @@
 import { LocalStorageKeys } from '@/constants/localStorage';
 import axios from 'axios';
+import { toast } from 'react-hot-toast';
 
 const apiClient = axios.create({
   baseURL: 'https://tractioneye.ru/backend_api/',
@@ -107,7 +108,7 @@ testTrustApiClient.interceptors.request.use(
 );
 
 export const testSmartApiClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru:8080',
+  baseURL: 'https://test.tractioneye.ru/trust_smart/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -122,6 +123,7 @@ testSmartApiClient.interceptors.request.use(
     return config;
   },
   (error) => {
+    toast.error(`Request error: ${JSON.stringify(error)}`);
     console.error('Request error:', error);
     return Promise.reject(error);
   }

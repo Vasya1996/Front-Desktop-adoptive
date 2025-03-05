@@ -138,7 +138,9 @@ export const ConnectPage = () => {
 
 				navigate({ pathname: "/", search: "", hash: '' });
 			} catch (err) {
-				tonConnectUI?.disconnect();
+				// tonConnectUI?.disconnect();
+				setIsAuthenticated(true);
+				navigate({ pathname: "/", search: "", hash: '' });
 			}
 		})();
 	}, [

@@ -11,6 +11,7 @@ import { CACHE_OPTIONS_FAST } from "@/constants";
 // import { PaymentKind } from '@/api/trustApi';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
+import { LocalStorageKeys } from '@/constants/localStorage';
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -101,43 +102,44 @@ export const DepositModal: FC<DepositModalProps> = ({
     // });
 
     const handleInvest = async () => {
-        if(addressData?.address) {
-            try {
-                const result = await sendTransaction(addressData.address, sendTokenAmount);
+        try {
+            // Вызываем API для создания адреса и ждем результата
+            const addressResult = await createAddress();
+            toast.success(`Address created successfully: ${addressResult?.address}`);
+            
+            // Продолжаем выполнение только после успешного создания адреса
+            if (addressResult) {
+                const sendTransactionResult = await sendTransaction(addressResult.address, sendTokenAmount);
+                toast.success(`Transaction sent successfully: ${JSON.stringify(sendTransactionResult)}`);
+                // Создаем стратегию с правильными параметрами
+                const strategyPayload: CreateStrategyPayload = {
+                    address: addressData?.address || "",
+                    collateral: collateral,
+                    description: description,
+                    investor_id: userId || -1,
+                    protocol: protocol,
+                    trader_funds: Number(sendTokenAmount) || 0,
+                    trader_name: ""
+                };
                 
-                if(result) {
-                    await createStrategy({
-                        address: addressData.address,
-                        trader_name: username,
-                        investor_id: userId?.toString(),
-                        description,
-                        collateral,
-                        protocol
-                    });
+                // Вызываем API для создания стратегии
+                const strategyResult = await createStrategy(strategyPayload);
+                console.log("Strategy created successfully:", strategyResult);
+                toast.success(`Strategy created successfully: ${strategyResult.payment_id}`);
+                if (strategyResult && strategyResult.payment_id) {
+                    setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
+                    toast.success(`Payment created successfully, saved to local storage: ${strategyResult.payment_id}`);
                 }
-                toast.success('Transaction sent successfully');
-            } catch (error: unknown) {
-                if (error instanceof Error && 'code' in error) {
-                    if (error.code === 3) {
-                        toast.error('Transaction rejected by user');
-                    }
-                    else if (error.code === 4) {
-                        toast.error('Insufficient funds');
-                    }
-                    else {
-                        toast.error('Transaction failed');
-                    }
-                } else {
-                    toast.error('Transaction failed');
-                }
+                
+                
+                // Закрываем модальное окно после успешного инвестирования
+                onClose();
+                toast.success("Investment successful!");
             }
+        } catch (error) {
+            console.error("Investment failed:", error);
+            toast.error(`Failed to invest. Please try again. ${error}`);
         }
-        // createPaymentMutation.mutate({
-        //     address: userFriendlyAddress,
-        //     amount: sendTokenAmount,
-        //     token: collateral,
-        //     kind: PaymentKind.INIT_STRATEGY
-        // });
     };
 
     const handleClose = () => {
@@ -164,21 +166,21 @@ export const DepositModal: FC<DepositModalProps> = ({
             };
 
             const result = await tonConnectUI.sendTransaction(transaction);
-            console.log('result', result);
+            toast.success(`Transaction sent successfully: ${result}`);
             return result;
         } catch (error: unknown) {
             if (error instanceof Error && 'code' in error && typeof error.code === 'number') {
                 if (error.code === 3) {
-                    console.error('User rejected the transaction');
+                    toast.error('User rejected the transaction');
                 }
                 else if (error.code === 4) {
-                    console.error('Insufficient funds');
+                    toast.error('Insufficient funds');
                 }
                 else {
-                    console.error('Transaction error:', error);
+                    toast.error('Transaction error');
                 }
             } else {
-                console.error('Transaction error:', error);
+                toast.error('Transaction error');
             }
             throw error;
         }

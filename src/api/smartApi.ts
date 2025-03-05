@@ -8,11 +8,12 @@ export interface CreateAddressResponse {
 
 export interface CreateStrategyPayload {
   address: string;
-  trader_name: string;
-  investor_id: string;
-  description: string;
   collateral: string;
+  description: string;
+  investor_id: number;
   protocol: string;
+  trader_funds: number;
+  trader_name: string;
 }
 
 export interface CreateStrategyResponse {
