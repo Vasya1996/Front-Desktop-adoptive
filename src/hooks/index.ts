@@ -5,3 +5,4 @@ export * from "./useLocalStorageSubscription";
 export * from "./useSwapAssets";
 export * from "./useQuote";
 export * from "./useFilteredNfts";
+export * from "./useSmallScreen";

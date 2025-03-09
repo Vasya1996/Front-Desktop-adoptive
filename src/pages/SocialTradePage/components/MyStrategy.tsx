@@ -4,10 +4,12 @@ import MyStrategyIcon from '@/assets/images/MyStrategyIcon.png';
 import { WarningIcon } from '@/components/icons';
 import { LeaderboardCard } from './Leaderboard/LeaderboardCard';
 import { Box } from '@mui/material';
+import { useSmallScreen } from '@/hooks';
 
 export const MyStrategy: FC = () => {
     const navigate = useNavigate();
-    const [hasStrategy, _] = useState(true);
+    const isSmallScreen = useSmallScreen();
+    const [hasStrategy, _] = useState(false);
 
     const handleCreateStrategy = () => {
         navigate('/social-trade/create-strategy');
@@ -22,13 +24,13 @@ export const MyStrategy: FC = () => {
                         alt="Strategy Icon" 
                         width={98} 
                         height={98}
-                        className="my-[20px]"
+                        className={`${isSmallScreen ? 'my-[16px]' : 'my-[20px]'}`}
                     />
                 </div>
-                <h2 className="text-white text-2xl font-bold mb-10 px-2">
-                    Hi! You haven&apos;t started using trader strategies yet <span className="text-red-500">*</span>
+                <h2 className={`text-white text-2xl font-bold px-2 ${isSmallScreen ? 'mb-[16px]' : 'mb-10'}`}>
+                    Hi! You haven&apos;t started using trader strategies yet
                 </h2>
-                <div className="text-left w-full mb-10 px-2">
+                <div className={`text-left w-full px-2 ${isSmallScreen ? 'mb-[32px]' : 'mb-10'}`}>
                     <h3 className="text-white text-xl mb-4">
                         Experienced trader?
                     </h3>
