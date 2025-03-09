@@ -7,7 +7,7 @@ import { Box } from '@mui/material';
 
 export const MyStrategy: FC = () => {
     const navigate = useNavigate();
-    const [hasStrategy, _] = useState(true);
+    const [hasStrategy, _] = useState(false);
 
     const handleCreateStrategy = () => {
         navigate('/social-trade/create-strategy');
@@ -26,7 +26,7 @@ export const MyStrategy: FC = () => {
                     />
                 </div>
                 <h2 className="text-white text-2xl font-bold mb-10 px-2">
-                    Hi! You haven&apos;t started using trader strategies yet <span className="text-red-500">*</span>
+                    Hi! You haven&apos;t started using trader strategies yet
                 </h2>
                 <div className="text-left w-full mb-10 px-2">
                     <h3 className="text-white text-xl mb-4">
