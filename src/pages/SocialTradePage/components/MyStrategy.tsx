@@ -27,7 +27,7 @@ export const MyStrategy: FC = () => {
                     />
                 </div>
                 <h2 className="text-white text-2xl font-bold mb-10 px-2">
-                    Hi! You haven&apos;t started using trader strategies yet
+                    Hi! You haven&apos;t started using trader strategies yet <span className="text-red-500">*</span>
                 </h2>
                 <div className="text-left w-full mb-10 px-2">
                     <h3 className="text-white text-xl mb-4">
