@@ -1,20 +1,19 @@
-import { FC } from 'react';
-// import { FC, useState } from 'react';
+import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MyStrategyIcon from '@/assets/images/MyStrategyIcon.png';
 import { WarningIcon } from '@/components/icons';
-// import { LeaderboardCard } from './Leaderboard/LeaderboardCard';
-// import { Box } from '@mui/material';
+import { LeaderboardCard } from './Leaderboard/LeaderboardCard';
+import { Box } from '@mui/material';
 
 export const MyStrategy: FC = () => {
     const navigate = useNavigate();
-    // const [hasStrategy, _] = useState(true);
+    const [hasStrategy, _] = useState(true);
 
     const handleCreateStrategy = () => {
         navigate('/social-trade/create-strategy');
     };
 
-    // if(hasStrategy) {
+    if(!hasStrategy) {
         return (
             <div className="flex flex-col items-center px-5 text-center">
                 <div>
@@ -52,25 +51,25 @@ export const MyStrategy: FC = () => {
                 </button>
             </div>
         );
-    // }
+    }
 
 
-    // return (
-    //     <Box className="h-full w-full p-[20px]">
-    //         <LeaderboardCard
-    //             trader={{
-    //                 id: 0,
-    //                 username: `trader${0}`,
-    //                 roi: Math.random() * 100 - 50, // от -50% до +50%
-    //                 days: Math.floor(Math.random() * 30) + 1,
-    //                 profit: Math.random() * 10000 - 5000, // от -5000 до +5000
-    //                 chartData: Array.from({ length: 40 }, () => ({
-    //                 value: Math.random() * 100
-    //                 }))
-    //             }}
-    //             handleMyStrategyClick={() => navigate('/my-trades')}
-    //             index={0}
-    //         />
-    //     </Box>
-    // )
+    return (
+        <Box className="h-full w-full p-[20px]">
+            <LeaderboardCard
+                trader={{
+                    id: 0,
+                    username: `trader${0}`,
+                    roi: Math.random() * 100 - 50, // от -50% до +50%
+                    days: Math.floor(Math.random() * 30) + 1,
+                    profit: Math.random() * 10000 - 5000, // от -5000 до +5000
+                    chartData: Array.from({ length: 40 }, () => ({
+                    value: Math.random() * 100
+                    }))
+                }}
+                handleMyStrategyClick={() => navigate('/my-trades')}
+                index={0}
+            />
+        </Box>
+    )
 }; 
