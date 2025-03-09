@@ -4,6 +4,7 @@ import { useElementIntersection } from '@/hooks/useElementIntersection';
 import { downgradeFontSize } from '@/utils';
 import { Select, MenuItem } from '@mui/material';
 import { IoIosArrowDown } from '@/components/icons';
+import { useSmallScreen } from '@/hooks';
 // import notcoinIcon from '@/assets/images/notcoin.png';
 // import usdtIcon from '@/assets/images/usdt.png';
 import tonIcon from '@/assets/images/ton.png';
@@ -62,6 +63,8 @@ const collateralTokens: CollateralToken[] = [
 ];
 
 export const TraderSettings: FC = () => {
+    const isSmallScreen = useSmallScreen();
+
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const { fontSizeCounter, element1Ref, element2Ref } = useElementIntersection();    
     const [collateral, setCollateral] = useState('TON');
@@ -134,12 +137,12 @@ export const TraderSettings: FC = () => {
             </div>
 
             <div className="flex flex-col flex-1 px-5 pt-[10px]">
-                <div className="mb-6">
+                <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
                     <div className="flex items-center justify-between gap-2">
                         <span className={`text-white ${downgradeFontSize("text-2xl", fontSizeCounter)} whitespace-nowrap`} ref={element1Ref}>
                             Strategy description<span className="text-red-500">*</span>
                         </span>
-                        <span className={`text-white ${downgradeFontSize("text-xl", fontSizeCounter)} whitespace-nowrap`} ref={element2Ref}>
+                        <span className={`text-white ${downgradeFontSize("text-2xl", fontSizeCounter)} whitespace-nowrap`} ref={element2Ref}>
                             (increase the trust of potential followers)
                         </span>
                     </div>
@@ -185,7 +188,8 @@ export const TraderSettings: FC = () => {
                     </Select>
                 </div>
 
-                <div className="mb-6">
+
+                <div className={`${isSmallScreen ? 'mb-[24px]' : 'mb-6'}`}>
                     <label className="text-white text-[17px] block mb-2">
                         Select a trading protocol
                     </label>
@@ -206,7 +210,7 @@ export const TraderSettings: FC = () => {
                     </Select>
                 </div>
 
-                <div className="flex-1" />
+                {!isSmallScreen && <div className="flex-1" />}
 
                 <div className="mb-[143px]">
                     <button 
