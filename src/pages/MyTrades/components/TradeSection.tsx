@@ -48,7 +48,7 @@ const ActionButtons = styled(Box)({
 const LongButton = styled(Box)({
   flex: 1,
   height: '49px',
-  backgroundColor: '#4CAF50',
+  backgroundColor: '#16A34A',
   color: 'white',
   borderRadius: '10px',
   display: 'flex',
@@ -63,7 +63,7 @@ const LongButton = styled(Box)({
 const ShortButton = styled(Box)({
   flex: 1,
   height: '49px',
-  backgroundColor: '#f44336',
+  backgroundColor: '#E01B3C',
   color: 'white',
   borderRadius: '10px',
   display: 'flex',

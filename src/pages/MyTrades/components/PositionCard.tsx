@@ -82,10 +82,8 @@ export const PositionCard: React.FC<PositionCardProps> = ({
       
       <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
 
-      <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 700, margin: '10px 0px' }}>Stop loss</Typography>
-
       <OrderRow>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', marginTop: '10px' }}>
           <img src={pair.icons.first} width={29} height={29} alt={pair.name} style={{ borderRadius: '50%' }} />
           <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
         <Typography sx={{ color: '#fff', fontSize: '15px'}}>{pair.name}</Typography>
