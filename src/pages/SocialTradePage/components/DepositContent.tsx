@@ -1,4 +1,4 @@
-import { FC, useMemo, useRef } from 'react';
+import { FC, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Box, IconButton, Typography, Avatar, TextField, Divider } from '@mui/material';
 import { WalletIcon, CloseIcon, WarningIcon } from '@/components/icons';
@@ -37,6 +37,7 @@ export const DepositContent: FC<DepositContentProps> = ({
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = 'UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM';//useTonAddress();
+    const [investAttempted, setInvestAttempted] = useState(false);
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -90,6 +91,16 @@ export const DepositContent: FC<DepositContentProps> = ({
 
     const usdAmount = useMemo(() => Number(sendTokenAmount) * tonPrice || 0, [sendTokenAmount, tonPrice]);
 
+    const handleInvest = () => {
+        setInvestAttempted(true);
+        if (usdAmount >= 100) {
+            onInvest();
+        } else {
+            // Фокус на поле ввода, если сумма меньше минимальной
+            inputRef.current?.focus();
+        }
+    };
+
     return (
         <Box className="p-5">
             <Box className="relative flex flex-col items-center mb-4">
@@ -114,7 +125,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                 <Divider 
                     sx={{ 
                         width: '100%',
-                        borderColor: '#707579'
+                        borderColor: '#7075794F'
                     }} 
                 />
             </Box>
@@ -124,7 +135,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     <Typography 
                         sx={{ 
                             color: '#707579',
-                            fontSize: '8px'
+                            fontSize: '10px'
                         }}
                     >
                         You invest
@@ -137,7 +148,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                                 ml: "5.5px", 
                                 color: Colors.blue, 
                                 cursor: 'pointer',
-                                fontSize: '8px'
+                                fontSize: '10px'
                             }}
                         >
                             {tonAmount ?? 0}
@@ -195,6 +206,13 @@ export const DepositContent: FC<DepositContentProps> = ({
                         value={sendTokenAmount}
                         sx={{
                             width: '160px',
+                            '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
+                                '-webkit-appearance': 'none',
+                                margin: 0,
+                            },
+                            '& input[type=number]': {
+                                '-moz-appearance': 'textfield',
+                            },
                             '& .MuiInputBase-input': {
                                 fontSize: '17px',
                                 fontWeight: 500,
@@ -224,7 +242,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                 <Typography 
                     sx={{ 
                         color: '#707579',
-                        fontSize: '9px',
+                        fontSize: '10px',
                         textAlign: 'right'
                     }}
                 >
@@ -235,11 +253,11 @@ export const DepositContent: FC<DepositContentProps> = ({
             <Divider 
                     sx={{ 
                         width: '100%',
-                        borderColor: '#707579'
+                        borderColor: '#7075794F'
                     }} 
                 />
             {/* Warning */}
-            {(usdAmount < 100 && sendTokenAmount) ? (
+            {(investAttempted && usdAmount < 100 && sendTokenAmount) ? (
                 <Box sx={{ 
                     display: 'flex', 
                     flexDirection: 'row', 
@@ -274,7 +292,7 @@ export const DepositContent: FC<DepositContentProps> = ({
             )}
             <button 
                 className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"
-                onClick={onInvest}
+                onClick={handleInvest}
                 // disabled={!canDoSwap || !sendTokenAmount || usdAmount < 100 || isLoadingAddress}
             >
                 Invest
