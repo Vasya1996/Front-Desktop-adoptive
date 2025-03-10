@@ -143,7 +143,7 @@ export const TraderSettings: FC = () => {
                             Strategy description<span className="text-red-500">*</span>
                         </span>
                         <span className={`text-white ${downgradeFontSize("text-2xl", fontSizeCounter)} whitespace-nowrap`} ref={element2Ref}>
-                            (increase the trust of potential followers)
+                            (Boost follower trust)
                         </span>
                     </div>
                     <textarea 
@@ -203,7 +203,7 @@ export const TraderSettings: FC = () => {
                     >
                         <MenuItem value="STORM">
                             <div className="flex items-center gap-2">
-                                <img src={stormTradeLogo} alt="Storm Trade DEX" width="20" height="20" className='rounded-full' />
+                                <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-full' />
                                 <span>Storm Trade DEX</span>
                             </div>
                         </MenuItem>
