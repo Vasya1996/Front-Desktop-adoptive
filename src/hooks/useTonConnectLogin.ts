@@ -10,7 +10,7 @@ import { useAuthStore } from '@/store/store';
 import { GoogleAnalytics } from '@/services';
 import toast from 'react-hot-toast';
 
-export const useTonConnectLogin = () => {
+export const useTonConnectLogin = (withRedirect = true) => {
     const [tonConnectUI] = useTonConnectUI();
     const userFriendlyAddress = useTonAddress();
     const navigate = useNavigate();
@@ -92,8 +92,10 @@ export const useTonConnectLogin = () => {
                     const { token } = await loginMutation.mutateAsync(initDataRaw);
                     if (token && userFriendlyAddress === walletAddress && isFirstLogin) {
                         setIsAuthenticated(true);
-                        navigate("/");
-                        toast.success('Successfully logged in!');
+                        if (withRedirect) {
+                            navigate("/");
+                            toast.success('Successfully logged in!');
+                        }
                         return;
                     }
 
@@ -124,7 +126,9 @@ export const useTonConnectLogin = () => {
                         setIsAuthenticated(true);
                         toast.success('Wallet connected successfully!');
 
-                        navigate("/");
+                        if (withRedirect) {
+                            navigate("/");
+                        }
                     } catch (error) {
                         toast.error('Failed to setup wallet. Please try again.');
                         console.error('Wallet setup error:', error);
@@ -143,7 +147,7 @@ export const useTonConnectLogin = () => {
                 clearTimeout(timeoutId);
             }
         };
-    }, [userFriendlyAddress, initDataRaw, walletAddress, isDisconnected]);
+    }, [userFriendlyAddress, initDataRaw, walletAddress, isDisconnected, withRedirect, navigate]);
 
     const connectWallet = () => {
         try {

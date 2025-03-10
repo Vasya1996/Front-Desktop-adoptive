@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useEffect } from 'react';
 import { AvatarWithPlace } from '@/components/AvatarWithPlace';
 import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { PlusWithBorder } from '@/components/icons';
-import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from '@/constants';
 import { ChartStrategy } from '@/components/ChartStrategy';
@@ -13,6 +13,7 @@ import { useTonAddress } from '@tonconnect/ui-react';
 import { TradeSection } from './components/TradeSection';
 import { InfoSection } from './components/InfoSection';
 import { AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer } from './components';
+import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 
 const UserHeader = styled(Box)({
   padding: '12px 16px',
@@ -38,7 +39,8 @@ const Balance = styled(Box)({
   padding: '6px 18px',
   borderRadius: '20px',
   border: '1px solid #FFD700',
-  color: '#FFD700'
+  color: '#FFD700',
+  cursor: 'pointer'
 });
 
 
@@ -104,9 +106,18 @@ interface Market {
 
 export const MyTrades = () => {
     const walletAddress = useTonAddress();
+    const { isConnected, connectWallet } = useTonConnectLogin(false);
     const [isClosePositionOpen, setIsClosePositionOpen] = useState(false);
     const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
     const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
+
+    // Эффект для отслеживания подключения кошелька
+    useEffect(() => {
+        if (isConnected) {
+            console.log('Wallet connected:', walletAddress);
+            // Здесь можно добавить дополнительную логику после подключения кошелька
+        }
+    }, [isConnected, walletAddress]);
 
     const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
     const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
@@ -159,10 +170,17 @@ export const MyTrades = () => {
           <AvatarWithPlace place={1}/>
           <Typography sx={{ color: 'white' }}>voxdecaelo</Typography>
         </UserInfo>
-        <Balance>
+        <Balance onClick={() => {
+          if (isConnected) {
+            console.log('connected');
+          } else {
+            connectWallet();
+          }
+        }}>
           <PlusWithBorder />
-          <Typography sx={{ color: '#fff', fontSize: 15 }}>Add liquidity</Typography>
-          {/* <img src={usdtIcon} alt="Diamond" style={{ width: 16, height: 16 }} /> */}
+          <Typography sx={{ color: '#fff', fontSize: 15 }}>
+            Add liquidity
+          </Typography>
         </Balance>
       </UserHeader>
 

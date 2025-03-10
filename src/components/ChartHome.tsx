@@ -154,12 +154,12 @@ export function ChartHome({
 	});
 
 	const updatedChartData = useMemo(() => {
-		if (!mainChartData) {
+		if (!mainChartData || !targetAddress) {
 			return [];
 		}
 
 		return updateChartPnlData(mainChartData);
-	}, [mainChartData]);
+	}, [mainChartData, targetAddress]);
 
 	// Генерируем пустые данные, если нет реальных данных
 	const chartDataToUse = useMemo(() => {
@@ -210,7 +210,7 @@ export function ChartHome({
 		);
 	}
 
-	const hasMainChartData = updatedChartData && updatedChartData?.length > 0;
+	const hasMainChartData = updatedChartData && updatedChartData?.length > 0 && targetAddress;
 
 	const handleSelectPoint = (data: SelectedPoint) => {
 		setSelectedPoint(data);
