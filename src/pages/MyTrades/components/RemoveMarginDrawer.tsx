@@ -8,7 +8,6 @@ import * as Yup from 'yup';
 import { useQuery } from '@tanstack/react-query';
 import { Form } from 'formik';
 import { Formik } from 'formik';
-import { formatNumber } from '@/utils/formatNumber';
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
@@ -47,19 +46,6 @@ const StyledTextField = styled(TextField)({
         padding: '10px 20px',
         textAlign: 'right',
         flex: 1
-    }
-});
-
-const MaxButton = styled(Button)({
-    color: '#fff',
-    padding: '16px 20px',
-    minWidth: 'unset',
-    fontSize: '15px',
-    borderLeft: '1px solid #30313D',
-    borderRadius: 0,
-    height: '100%',
-    '&:hover': {
-        background: 'transparent'
     }
 });
 
@@ -121,7 +107,7 @@ export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, on
             console.log('Form submitted:', values);
           }}
         >
-          {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => (
+          {({ values, errors, touched, handleChange, handleBlur }) => (
             <Form>
               <Box sx={{ mb: "10px" }}>
                 <StyledTextField
@@ -143,14 +129,6 @@ export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, on
                         />
                         <Typography sx={{ color: '#FFFFFF', opacity: 0.3 }}>Amount</Typography>
                       </Box>
-                    ),
-                    endAdornment: (
-                      <MaxButton 
-                        onClick={() => setFieldValue('amount', formatNumber(tonAmount, true, 6).toString())}
-                        disableRipple
-                      >
-                        MAX
-                      </MaxButton>
                     )
                   }}
                 />

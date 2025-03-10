@@ -41,6 +41,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     const [sendTokenAmount, setSendTokenAmount] = useState("xs");
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
+    const [keyboardHeight, setKeyboardHeight] = useState(0);
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -79,6 +80,20 @@ export const DepositModal: FC<DepositModalProps> = ({
             console.error('Failed to create address:', error);
         }
     }, [addressData, error]);
+
+    useEffect(() => {
+        const handleResize = () => {
+            const isKeyboardOpen = window.innerHeight < window.outerHeight;
+            if (isKeyboardOpen) {
+                setKeyboardHeight(window.outerHeight - window.innerHeight);
+            } else {
+                setKeyboardHeight(0);
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     const { canDoSwap } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
@@ -201,7 +216,11 @@ export const DepositModal: FC<DepositModalProps> = ({
                     borderTopLeftRadius: '30px',
                     borderTopRightRadius: '30px',
                     borderTop: '1px solid #FFD235',
-                    WebkitTransform: 'translate3d(0,0,0)'
+                    WebkitTransform: 'translate3d(0,0,0)',
+                    maxHeight: `calc(100% - ${keyboardHeight}px)`,
+                    position: 'fixed',
+                    bottom: keyboardHeight,
+                    transition: 'bottom 0.3s, max-height 0.3s'
                 }
             }}
         >

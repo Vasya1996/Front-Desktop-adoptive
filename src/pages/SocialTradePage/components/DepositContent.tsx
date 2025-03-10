@@ -1,4 +1,4 @@
-import { FC, useMemo, useRef, useState } from 'react';
+import { FC, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Box, IconButton, Typography, Avatar, TextField, Divider } from '@mui/material';
 import { WalletIcon, CloseIcon, WarningIcon } from '@/components/icons';
@@ -37,7 +37,6 @@ export const DepositContent: FC<DepositContentProps> = ({
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = 'UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM';//useTonAddress();
-    const [investAttempted, setInvestAttempted] = useState(false);
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -92,7 +91,6 @@ export const DepositContent: FC<DepositContentProps> = ({
     const usdAmount = useMemo(() => Number(sendTokenAmount) * tonPrice || 0, [sendTokenAmount, tonPrice]);
 
     const handleInvest = () => {
-        setInvestAttempted(true);
         if (usdAmount >= 100) {
             onInvest();
         } else {
@@ -257,8 +255,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     }} 
                 />
             {/* Warning */}
-            {(investAttempted && usdAmount < 100 && sendTokenAmount) ? (
-                <Box sx={{ 
+            <Box sx={{ 
                     display: 'flex', 
                     flexDirection: 'row', 
                     alignItems: 'center', 
@@ -271,25 +268,10 @@ export const DepositContent: FC<DepositContentProps> = ({
                     borderRadius: "4px", 
                     color: "#FFD235", 
                     margin: '20px 0px 21px'
-                }}>
-                    <WarningIcon size={18} className="mr-[10px]" />
-                    Minimum deposit to create a pool is $100 ≈ {minAmountOfDeposit} TON
-                </Box>
-            ) : (
-                <Box className="mt-4 mb-4">
-                    <Typography 
-                        sx={{ 
-                            color: 'white',
-                            fontSize: '10px',
-                            textAlign: 'center',
-                            mt: '32px',
-                            mb: '29px'
-                        }}
-                    >
-                        Your assets will be available for withdrawal at any time
-                    </Typography>
-                </Box>
-            )}
+            }}>
+                <WarningIcon size={18} className="mr-[10px]" />
+                Minimum deposit to create a pool is $100 ≈ {minAmountOfDeposit} TON
+            </Box>
             <button 
                 className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"
                 onClick={handleInvest}
