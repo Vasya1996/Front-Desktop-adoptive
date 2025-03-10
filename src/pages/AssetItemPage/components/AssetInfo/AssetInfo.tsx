@@ -64,7 +64,7 @@ export const AssetInfo = ({
                                 <span ref={element3Ref} className={`${downgradeFontSize("text-base", bottomFontSizeCounter)} whitespace-nowrap text-gray-400 justify-center items-center flex font-semibold leading-extra-tight`}>
                                     <PiApproximateEqualsBold className="mr-1" /> {formatNumber(price, false)}$
                                 </span>
-                                <span className={`${downgradeFontSize("text-sm", bottomFontSizeCounter)} whitespace-nowrap text-gray-400 flex justify-end leading-extra-tight`}>{getDateAndTime(timestamp)}</span>
+                                {timestamp && <span className={`${downgradeFontSize("text-sm", bottomFontSizeCounter)} whitespace-nowrap text-gray-400 flex justify-end leading-extra-tight`}>{getDateAndTime(timestamp)}</span>}
                             </div>
                             <p ref={element4Ref as MutableRefObject<HTMLParagraphElement | null>} className="text-gray-300 text-xs font-extralight mt-1">{name}</p>
                         </div>

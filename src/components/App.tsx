@@ -11,13 +11,13 @@ import {
     useViewport,
 } from "@telegram-apps/sdk-react";
 import React, { type FC, useEffect, useMemo, useState } from "react";
-import { Link, Navigate, Route, Router, Routes } from "react-router-dom";
+import {  Navigate, Route, Router, Routes } from "react-router-dom";
 import { postEvent } from "@telegram-apps/sdk";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TonConnectUIProvider, useTonAddress } from "@tonconnect/ui-react";
 import { Toaster } from "react-hot-toast";
 import { routes } from "@/navigation/routes.tsx";
-import { SocialCap, AssetsOff, IoMdWallet, SocialTrade } from "./icons";
+import { SocialCap, AssetsOff, SocialTrade } from "./icons";
 import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
 import bottomImage from '@/assets/images/bottom.png';
@@ -161,16 +161,6 @@ export const App: FC = () => {
         }
     }, [location?.pathname]);
 
-    const [showConnectBtn, setShowConnectBtn] = useState(false);
-
-    useEffect(() => {
-        if (isAuthenticated) {
-            setShowConnectBtn(false);
-            return;
-        }
-        setShowConnectBtn(true);
-    }, [isAuthenticated]);
-
     return (
         <div 
             className="fixed inset-0 overflow-hidden overscroll-none"
@@ -205,11 +195,11 @@ export const App: FC = () => {
                                     showLabels
                                     className="fixed bottom-0 w-full z-50 pb-safe"
                                     sx={{
-                                        height: location?.pathname === "/friend" || 90,
+                                        height: location?.pathname === "/friend" ? 0 : 90,
                                         background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
                                         padding: 0,
                                         margin: 0,
-                                        border: 'none',
+                                        border: "none",
                                         '& .MuiBottomNavigationAction-root': {
                                             padding: 0,
                                             minWidth: 'auto'

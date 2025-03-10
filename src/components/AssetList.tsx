@@ -2,7 +2,7 @@ import AssetItem from "./AssetItem";
 import { useQuery } from "@tanstack/react-query";
 import { API } from "@/api/api";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TbCircleDotted, IoIosArrowDown } from "@/components/icons";
+import { IoIosArrowDown } from "@/components/icons";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useStore } from "@/store/store";
 import { FC, useEffect, useState } from "react";
@@ -40,22 +40,22 @@ const AssetList: FC<AssetListProps>  = ({ friendWalletAddress }) => {
 
 	const assetsArr = data?.assets;
 
-	// if (isFetching && !assetsArr) {
-	// 	return (
-	// 		<div>
-	// 			{/* Skeleton loaders */}
-	// 			{[...Array(3)].map((_, index) => (
-	// 				<div key={index} className="flex items-center space-x-4 py-4">
-	// 					<Skeleton className="h-12 w-12 rounded-full bg-gray-300" />
-	// 					<div className="space-y-2">
-	// 						<Skeleton className="h-3 w-56 bg-gray-300" />
-	// 						<Skeleton className="h-3 w-40 bg-gray-300" />
-	// 					</div>
-	// 				</div>
-	// 			))}
-	// 		</div>
-	// 	);
-	// }
+	if (isFetching && !assetsArr && userFriendlyAddress) {
+		return (
+			<div>
+				{/* Skeleton loaders */}
+				{[...Array(3)].map((_, index) => (
+					<div key={index} className="flex items-center space-x-4 py-4">
+						<Skeleton className="h-12 w-12 rounded-full bg-gray-300" />
+						<div className="space-y-2">
+							<Skeleton className="h-3 w-56 bg-gray-300" />
+							<Skeleton className="h-3 w-40 bg-gray-300" />
+						</div>
+					</div>
+				))}
+			</div>
+		);
+	}
 
 	// if (!assetsArr) return <div className="text-white text-2xl">No assets</div>;
 
@@ -84,7 +84,6 @@ const AssetList: FC<AssetListProps>  = ({ friendWalletAddress }) => {
 		<div className="relative">
 			<div className="assets mb-4">
 				<p className="font-semibold flex items-center text-[22px] mb-3 text-white">
-					{/* <TbCircleDotted className="mr-2 text-yellow-700 size-5" /> */}
 					Assets
 					<span className="ml-1 text-gray-400 text-base">
 						({sortedAssets.length ? "$" : ""}{sortedAssets.length})
