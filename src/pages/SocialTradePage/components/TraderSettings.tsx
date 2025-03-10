@@ -4,9 +4,11 @@ import { useElementIntersection } from '@/hooks/useElementIntersection';
 import { downgradeFontSize } from '@/utils';
 import { Select, MenuItem } from '@mui/material';
 import { IoIosArrowDown } from '@/components/icons';
+import { useSmallScreen } from '@/hooks';
 // import notcoinIcon from '@/assets/images/notcoin.png';
 // import usdtIcon from '@/assets/images/usdt.png';
 import tonIcon from '@/assets/images/ton.png';
+import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
 
 interface CollateralToken {
     value: string;
@@ -61,18 +63,32 @@ const collateralTokens: CollateralToken[] = [
 ];
 
 export const TraderSettings: FC = () => {
-    const [description, setDescription] = useState('');
+    const isSmallScreen = useSmallScreen();
+
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const { fontSizeCounter, element1Ref, element2Ref } = useElementIntersection();    
     const [collateral, setCollateral] = useState('TON');
     const [protocol, setProtocol] = useState('STORM');
+    const [strategyDescription, setStrategyDescription] = useState('');
+    const [descriptionError, setDescriptionError] = useState(false);
 
     const handleOpenDepositModal = () => {
+        if (!strategyDescription.trim()) {
+            setDescriptionError(true);
+            return;
+        }
         setIsDepositModalOpen(true);
     };
 
     const handleCloseDepositModal = () => {
         setIsDepositModalOpen(false);
+    };
+
+    const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setStrategyDescription(e.target.value);
+        if (e.target.value.trim()) {
+            setDescriptionError(false);
+        }
     };
 
     const selectStyles = {
@@ -121,24 +137,31 @@ export const TraderSettings: FC = () => {
             </div>
 
             <div className="flex flex-col flex-1 px-5 pt-[10px]">
-                <div className="mb-6">
+                <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
                     <div className="flex items-center justify-between gap-2">
                         <span className={`text-white ${downgradeFontSize("text-2xl", fontSizeCounter)} whitespace-nowrap`} ref={element1Ref}>
-                            Strategy description
+                            Strategy description<span className="text-red-500">*</span>
                         </span>
-                        <span className={`text-white ${downgradeFontSize("text-base", fontSizeCounter)} whitespace-nowrap`} ref={element2Ref}>
-                            (increase the trust of potential followers)
+                        <span className={`text-white ${downgradeFontSize("text-2xl", fontSizeCounter)} whitespace-nowrap`} ref={element2Ref}>
+                            (Boost follower trust)
                         </span>
                     </div>
                     <textarea 
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        className="w-full h-[134px] mt-2 bg-[#000000]/20 border border-[#FFD235]/30 rounded-2xl p-3 text-white text-[11px] placeholder:text-gray-400 focus:outline-none"
+                        value={strategyDescription}
+                        onChange={handleDescriptionChange}
+                        className={`w-full h-[134px] mt-2 bg-[#000000]/20 border ${
+                            descriptionError ? 'border-red-500' : 'border-[#FFD235]/30'
+                        } rounded-2xl p-3 text-white text-[11px] placeholder:text-gray-400 focus:outline-none`}
                         placeholder="specify the recommended deposit for your strategy, maximum leverage used, maximum possible losses per day, minimum trade duration, maximum trade duration and trading pairs."
                         maxLength={300}
                     />
-                    <div className="text-right text-gray-400 text-[13px] mt-1">
-                        {description.length}/300
+                    <div className="flex justify-between text-[13px] mt-1">
+                        {descriptionError && (
+                            <div className="text-red-500">This field is required</div>
+                        )}
+                        <div className={`text-gray-400 ${descriptionError ? '' : 'ml-auto'}`}>
+                            {strategyDescription.length}/300
+                        </div>
                     </div>
                 </div>
 
@@ -165,7 +188,8 @@ export const TraderSettings: FC = () => {
                     </Select>
                 </div>
 
-                <div className="mb-6">
+
+                <div className={`${isSmallScreen ? 'mb-[24px]' : 'mb-6'}`}>
                     <label className="text-white text-[17px] block mb-2">
                         Select a trading protocol
                     </label>
@@ -179,20 +203,18 @@ export const TraderSettings: FC = () => {
                     >
                         <MenuItem value="STORM">
                             <div className="flex items-center gap-2">
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                    <path d="M10 2L3 6V14L10 18L17 14V6L10 2Z" stroke="#FFD235" strokeWidth="1.5"/>
-                                </svg>
+                                <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-full' />
                                 <span>Storm Trade DEX</span>
                             </div>
                         </MenuItem>
                     </Select>
                 </div>
 
-                <div className="flex-1" />
+                {!isSmallScreen && <div className="flex-1" />}
 
                 <div className="mb-[143px]">
                     <button 
-                        className="w-full h-[40px] bg-[#FFD235] text-black rounded-[10px] font-medium text-[17px]"
+                        className="w-full py-2 rounded-lg font-medium h-[40px] bg-[#FFD235] text-black"
                         onClick={handleOpenDepositModal}
                     >
                         Deposit
@@ -203,7 +225,7 @@ export const TraderSettings: FC = () => {
             <DepositModal 
                 isOpen={isDepositModalOpen} 
                 onClose={handleCloseDepositModal}
-                description={description}
+                description={strategyDescription}
                 collateral={collateral}
                 protocol={protocol}
             />

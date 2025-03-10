@@ -2,15 +2,18 @@ import { FC, useState, useEffect } from 'react';
 import { Tabs, Tab, Box } from '@mui/material';
 import { MyStrategy } from './components/MyStrategy';
 import { Leaderboard } from './components/Leaderboard';
+import { useNavigate } from 'react-router-dom';
 
 export const SocialTradePage: FC = () => {
+    const navigate = useNavigate();
+
     const [tabValue, setTabValue] = useState(0);
     const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
         setTabValue(newValue);
     };
 
     const handleMyStrategyClick = () => {
-        setTabValue(1);
+        navigate('/my-trades');
     };
 
     useEffect(() => {

@@ -17,7 +17,6 @@ import { useLocation } from 'react-router-dom';
 import { IoIosArrowDown, WarningIcon, CheckMarkIcon } from '@/components/icons';
 import tonIcon from '@/assets/images/ton.png';
 import Slider from '@mui/material/Slider';
-import { useSearchParams } from 'react-router-dom';
 // import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { API } from '@/api/api';
@@ -166,9 +165,8 @@ const initialValues: TradingFormValues = {
 };
 
 export const TradingForm: FC = () => {
-    const [searchParams] = useSearchParams();
     const { state } = useLocation();
-    const type = searchParams.get('type');
+    const type = state.type;
     const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM"; //useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -941,10 +939,10 @@ export const TradingForm: FC = () => {
                                             }
                                         }}
                                     >
-                                        {openPositionMutation.isPending ? 'Opening...' : 
-                                            `${values.orderType === 'market' ? 'Market' : 
+                                            {openPositionMutation.isPending ? 'Opening...' : 
+                                             `${(values.orderType === 'market' ? 'Market' : 
                                               values.orderType === 'limit' ? 'Limit' : 
-                                              values.selectedStopType === 'Stop Limit' ? 'Stop Limit' : 'Stop Market'} ${type?.toUpperCase()}`}
+                                              'Stop') + " " +type?.toUpperCase()}`}
                                     </Button>
                                 </Box>
                             </Box>

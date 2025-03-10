@@ -1,7 +1,7 @@
 import { SDKProvider, useLaunchParams } from '@telegram-apps/sdk-react';
 import { TonConnectUIProvider } from '@tonconnect/ui-react';
 import { OmnistonProvider } from "@ston-fi/omniston-sdk-react";
-import { type FC, useMemo } from 'react';
+import { type FC } from 'react';
 
 import { App } from '@/components/App.tsx';
 import { ErrorBoundary } from '@/components/ErrorBoundary.tsx';
@@ -23,13 +23,13 @@ const ErrorBoundaryError: FC<{ error: unknown }> = ({ error }) => (
 
 const Inner: FC = () => {
   const debug = useLaunchParams().startParam === 'debug';
-  const manifestUrl = useMemo(() => {
-    return new URL('tonconnect-manifest.json', window.location.href).toString();
-  }, []);
+  // const manifestUrl = useMemo(() => {
+  //   return new URL('tonconnect-manifest.json', window.location.href).toString();
+  // }, []);
 
   return (
     <OmnistonProvider apiUrl="wss://omni-ws.ston.fi">
-      <TonConnectUIProvider manifestUrl={manifestUrl}>
+      <TonConnectUIProvider manifestUrl="https://tractioneye.ru/tonconnect-manifest.json">
           <SDKProvider acceptCustomStyles debug={debug}>
             <App/>
           </SDKProvider>

@@ -45,11 +45,9 @@ const Balance = styled(Box)({
 
 
 const StyledBox = styled(Box)({
-  backgroundColor: '#1C1C1E',
   borderTopLeftRadius: '30px',
   borderTopRightRadius: '30px',
   borderTop: '1px solid #FFD700',
-  // height: 'calc(100vh - 110px)',
   overflowY: 'auto'
 });
 
@@ -65,8 +63,8 @@ const TabsContainer = styled(Box)({
     bottom: 11,
     left: 0,
     right: 0,
-    height: '2px',
-    background: '#FFD700',
+    height: '1px',
+    background: '#7075794F',
     opacity: 0.3
   }
 });
@@ -164,7 +162,13 @@ export const MyTrades = () => {
 
 
   return (
-    <Box sx={{height: '100vh', background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)', overflowY: 'auto' }}>
+    <Box sx={{
+      height: '100vh', 
+      background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)',
+      backgroundAttachment: 'scroll',
+      backgroundSize: '100% 100vh',
+      overflowY: 'auto' 
+    }}>
       <UserHeader>
         <UserInfo>
           <AvatarWithPlace place={1}/>

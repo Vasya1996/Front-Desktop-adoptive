@@ -3,17 +3,17 @@ import { Box, Drawer, IconButton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { useLocalStorageSubscription, setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
+import { LocalStorageKeys } from '@/constants/localStorage';
 import SuccessIcon from '@/assets/images/SuccessIcon.png';
 import { CloseIcon } from '@/components/icons';
 
 export const DepositSuccessModal: FC = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const paymentId = useLocalStorageSubscription('paymentCreated');
+    const paymentId = useLocalStorageSubscription(LocalStorageKeys.paymentCreated);
 
     const { data: paymentStatus } = useQuery({
         queryKey: ['paymentStatus', paymentId],
-        // queryFn: () => TRUST_API.getPaymentStatus('8' || ''),
-        queryFn: () => TRUST_API.getPaymentStatus('8'),
+        queryFn: () => TRUST_API.getPaymentStatus(paymentId || ''),
         enabled: !!paymentId,
         refetchInterval: 10000,
         staleTime: 0,
@@ -27,7 +27,7 @@ export const DepositSuccessModal: FC = () => {
 
     const handleClose = () => {
         setIsOpen(false);
-        setLocalStorageWithEvent('paymentCreated', '');
+        setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
     };
 
     if (!paymentId) return null;

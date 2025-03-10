@@ -41,5 +41,6 @@ export * from "./CheckmarkIcon";
 export * from "./PlusWithBorder";
 export * from "./LongPositionArrow";
 export * from "./PlusInSquare";
+export * from "./LongArrow";
 // export * from "./SocialAvatar";
 // export * from "./InviteBonus";

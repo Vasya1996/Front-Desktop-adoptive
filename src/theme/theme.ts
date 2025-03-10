@@ -7,10 +7,10 @@ export const theme = createTheme({
             main: '#FFD235'
         },
         success: {
-            main: '#4CAF50'
+            main: '#16A34A'
         },
         error: {
-            main: '#f44336'
+            main: '#E01B3C'
         }
     },
     components: {

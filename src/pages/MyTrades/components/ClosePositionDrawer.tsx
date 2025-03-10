@@ -1,7 +1,7 @@
 import { Box, Button, Typography, Drawer, ToggleButtonGroup, ToggleButton, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
-import { CloseIcon } from '@/components/icons';
+import { CloseIcon, LongArrow } from '@/components/icons';
 import { useState } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
@@ -46,19 +46,6 @@ const StyledTextField = styled(TextField)({
       textAlign: 'right',
       flex: 1
   }
-});
-
-const MaxButton = styled(Button)({
-    color: '#fff',
-    padding: '16px 20px',
-    minWidth: 'unset',
-    fontSize: '15px',
-    borderLeft: '1px solid #30313D',
-    borderRadius: 0,
-    height: '100%',
-    '&:hover': {
-        background: 'transparent'
-    }
 });
 
 interface ClosePositionDrawerProps {
@@ -124,7 +111,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
             console.log('Form submitted:', values);
           }}
         >
-          {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => (
+          {({ values, errors, touched, handleChange, handleBlur }) => (
             <Form>
               <Box sx={{ mb: "10px" }}>
                 <StyledTextField
@@ -147,14 +134,6 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                         <Typography sx={{ color: '#FFFFFF', opacity: 0.3 }}>Amount</Typography>
                       </Box>
                     ),
-                    endAdornment: (
-                      <MaxButton 
-                        onClick={() => setFieldValue('amount', tonAmount.toString())}
-                        disableRipple
-                      >
-                        MAX
-                      </MaxButton>
-                    )
                   }}
                 />
                 <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '10px', mt: '10px' }}>
@@ -207,7 +186,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                   <Typography sx={{ color: '#fff', fontSize: '15px' }}>Fee</Typography>
                   <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-                    <Box component="span" sx={{ color: '#939392' }}>-0.001141</Box> → -0.001046 USDT
+                    <Box component="span" sx={{ color: '#939392' }}>-0.001141 <LongArrow className="inline-block mx-[3px]" /></Box> -0.001046 USDT
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
