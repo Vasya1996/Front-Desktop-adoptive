@@ -2,7 +2,6 @@ import type { ComponentType, JSX } from "react";
 
 import IndexPage from "../pages/IndexPage/IndexPage";
 import { SwapPage } from "../pages/SwapPage";
-import { ConnectPage } from "../pages/ConnectPage/ConnectPage";
 import ProfilesListPage from "../pages/ProfilesListPage/ProfilesListPage";
 import NFTListPage from "../pages/NFTListPage/NFTListPage";
 import NFTItemPage from "../pages/NFTItemPage/NFTItemPage";
@@ -25,7 +24,6 @@ interface Route {
 export const routes: Route[] = [
     { path: "/", Component: IndexPage },
     { path: "/referral", Component: SocialScorePage },
-    { path: "/connect", Component: ConnectPage },
     { path: "/swap", Component: SwapPage },
     { path: "/social-trade", Component: SocialTradePage },
     { path: "/my-trades", Component: MyTrades },

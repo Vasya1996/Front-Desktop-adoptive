@@ -71,6 +71,7 @@ export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, on
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
         queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+        enabled: !!userFriendlyAddress,
         ...CACHE_OPTIONS_FAST
     });
 

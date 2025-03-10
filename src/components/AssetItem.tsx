@@ -41,17 +41,17 @@ const AssetItem: FC<AssetItemProps> = ({
                 >
                     <img src={icon} alt={name} className="w-12 h-12 mr-2 rounded-full" />
                     <div className="grid">
-                        <span className="text-xs">{formatNumber(amount)}</span>
+                        <span className="text-xs text-white">{formatNumber(amount)}</span>
                         <span className="text-gray-400 font-semibold text-xs">{name}</span>
                     </div>
                 </Link>
             </td>
-            <td className="py-2 px-3 text-xs">
+            <td className="py-2 px-3 text-xs text-white">
                 <Link to={`/asset/${address}`} onClick={handleAssetClick} state={{ name, icon, amount, price, friendWalletAddress }}>
                     {formatNumber(price)}$
                 </Link>
             </td>
-            <td className="py-2 px-3 text-end text-xs">
+            <td className="py-2 px-3 text-end text-xs text-white">
                 <Link to={`/asset/${address}`} onClick={handleAssetClick} state={{ name, icon, amount, price, friendWalletAddress }}>
                     {formatNumber(usdValue, false)}$
                 </Link>

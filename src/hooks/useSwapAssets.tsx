@@ -35,6 +35,7 @@ export const useSwapAssets = (): SwapAssetsResponse => {
   const { data: externalData, refetch } = useQuery({
     queryKey: ["assets", userFriendlyAddress],
     queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+    enabled: !!userFriendlyAddress,
     ...CACHE_OPTIONS_FAST
   });
 

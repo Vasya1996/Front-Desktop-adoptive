@@ -48,18 +48,6 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: () => void }> = ({ h
                     width: "4px",
                 },
             }}
-            onTouchStart={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            }}
-            onTouchMove={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            }}
-            onTouchEnd={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            }}
         >
             <ListComponent width="100%" height={window.innerHeight - 140} itemCount={testData.length} itemSize={120}>
                 {rowRenderer}

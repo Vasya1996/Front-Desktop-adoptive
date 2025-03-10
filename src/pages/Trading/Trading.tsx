@@ -173,6 +173,7 @@ export const TradingForm: FC = () => {
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
         queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+        enabled: !!userFriendlyAddress,
         ...CACHE_OPTIONS_FAST
     });
 
@@ -925,10 +926,18 @@ export const TradingForm: FC = () => {
                                     <Button 
                                         type="submit"
                                         variant="contained" 
-                                        color={type === 'short' ? 'error' : 'success'}
-                                        size="large"
                                         disabled={openPositionMutation.isPending}
-                                        sx={{ width: '175px', height: '40px', borderRadius: '10px' }}
+                                        className="bg-[#FFD235] text-black hover:bg-[#E5BD30]"
+                                        sx={{ 
+                                            width: '175px', 
+                                            height: '40px', 
+                                            borderRadius: '10px',
+                                            bgcolor: '#FFD235 !important',
+                                            color: '#000000 !important',
+                                            '&:hover': {
+                                                bgcolor: '#E5BD30 !important'
+                                            }
+                                        }}
                                     >
                                             {openPositionMutation.isPending ? 'Opening...' : 
                                              `${(values.orderType === 'market' ? 'Market' : 
