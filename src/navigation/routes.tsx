@@ -14,6 +14,8 @@ import { TraderSettings } from '../pages/SocialTradePage/components/TraderSettin
 import { TradingForm } from "@/pages/Trading/Trading";
 import { TraderStrategy } from "@/pages/TraderStrategy";
 import { MyTrades } from "@/pages/MyTrades";
+import { TraderCode } from "@/pages/TraderCode";
+
 interface Route {
     path: string;
     Component: ComponentType;
@@ -36,4 +38,5 @@ export const routes: Route[] = [
     { path: "/asset/:id", Component: AssetItemPage },
     { path: "/premium", Component: PremiumBuyPage },
     { path: '/social-trade/create-strategy', Component: TraderSettings },
+    { path: '/trader-code', Component: TraderCode },
 ];

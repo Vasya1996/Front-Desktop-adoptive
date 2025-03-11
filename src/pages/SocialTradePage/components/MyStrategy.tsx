@@ -12,7 +12,8 @@ export const MyStrategy: FC = () => {
     const [hasStrategy, _] = useState(false);
 
     const handleCreateStrategy = () => {
-        navigate('/social-trade/create-strategy');
+        navigate('/trader-code');
+        // navigate('/social-trade/create-strategy');
     };
 
     if(!hasStrategy) {
