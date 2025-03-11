@@ -129,7 +129,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                     type="monotone"
                     dataKey="price"
                     dot={false}
-                    stroke="#82ca9d"
+                    stroke="#35E731"
                     strokeOpacity={highlightedIndex !== undefined ? 0.7 : 1} // Example: Dim the line if a point is highlighted
                 />
 
@@ -137,10 +137,10 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 <YAxis hide dataKey="price" domain={['auto', 'auto']} />
 
                 {activeX !== null && (
-                    <ReferenceLine x={activeX} stroke="#82ca9d" />
+                    <ReferenceLine x={activeX} stroke="#35E731" />
                 )}
                 {activeY !== null && (
-                    <ReferenceLine y={activeY} stroke="#82ca9d" />
+                    <ReferenceLine y={activeY} stroke="#35E731" />
                 )}
                 <Tooltip cursor={false} content={<div></div>} />
             </LineChart>

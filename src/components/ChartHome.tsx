@@ -210,17 +210,15 @@ export function ChartHome({
 		);
 	}
 
-	const hasMainChartData = updatedChartData && updatedChartData?.length > 0 && targetAddress;
+	// const hasMainChartData = updatedChartData && updatedChartData?.length > 0 && targetAddress;
 
 	const handleSelectPoint = (data: SelectedPoint) => {
 		setSelectedPoint(data);
 	};
 
-	console.log('hasMainChartData', hasMainChartData);
-
 	return (
 		<>
-			<div className="px-5">
+			<div className="px-5 relative z-10000">
 				<p className="text-gray-400 mt-2 font-light">NetWorth</p>
 				<div className="flex items-center justify-between">
 					<h2
@@ -244,7 +242,7 @@ export function ChartHome({
 								)} ${
 									Number(currentPnlData?.pnl_percentage) >= 0 ||
 									!currentPnlData.pnl_percentage
-										? "text-green-600"
+										? "text-[#35E731]"
 										: "text-red-600"
 								} flex justify-end whitespace-nowrap`}
 							>
@@ -258,7 +256,7 @@ export function ChartHome({
 								className={`${downgradeFontSize(
 									"text-xs",
 									fontSizeCounter
-								)} text-gray-400 flex justify-end leading-extra-tight whitespace-nowrap`}
+								)} text-[#D1D5DB] flex justify-end leading-extra-tight whitespace-nowrap`}
 							>
 								{getDateAndTime(currentTimestamp)}
 							</span>

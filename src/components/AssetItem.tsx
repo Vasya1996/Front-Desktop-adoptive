@@ -46,12 +46,12 @@ const AssetItem: FC<AssetItemProps> = ({
                     </div>
                 </Link>
             </td>
-            <td className="py-2 px-3 text-xs text-white">
+            <td className="py-2 text-xs text-left text-white">
                 <Link to={`/asset/${address}`} onClick={handleAssetClick} state={{ name, icon, amount, price, friendWalletAddress }}>
                     {formatNumber(price)}$
                 </Link>
             </td>
-            <td className="py-2 px-3 text-end text-xs text-white">
+            <td className="py-2 text-right text-xs text-white">
                 <Link to={`/asset/${address}`} onClick={handleAssetClick} state={{ name, icon, amount, price, friendWalletAddress }}>
                     {formatNumber(usdValue, false)}$
                 </Link>
