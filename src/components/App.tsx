@@ -68,6 +68,8 @@ export const App: FC = () => {
     useEffect(() => {
         if (userFriendlyAddress) {
             setIsAuthenticated(true);
+        } else {
+            navigator.push("/social-trade");
         }
     }, [userFriendlyAddress]);
 
