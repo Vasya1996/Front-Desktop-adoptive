@@ -83,7 +83,7 @@ const AssetList: FC<AssetListProps>  = ({ friendWalletAddress }) => {
 	return (
 		<div className="relative">
 			<div className="assets mb-4">
-				<p className="font-semibold flex items-center text-[22px] mb-3 text-white">
+				<p className="font-semibold flex items-center text-[22px] text-white">
 					Assets
 					<span className="ml-1 text-gray-400 text-base">
 						({sortedAssets.length ? "$" : ""}{sortedAssets.length})
@@ -92,13 +92,13 @@ const AssetList: FC<AssetListProps>  = ({ friendWalletAddress }) => {
 				<table className="min-w-full rounded-lg overflow-hidden">
 					<thead>
 						<tr>
-							<th className="py-2 px-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+							<th className="py-[10px] text-left text-xs font-medium text-[#9CA3AF] uppercase tracking-wider">
 								ASSET/AMOUNT
 							</th>
-							<th className="py-2 px-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+							<th className="py-[10px] text-left text-xs font-medium text-[#9CA3AF] uppercase tracking-wider">
 								PRICE
 							</th>
-							<th className="py-2 px-3 text-end text-xs font-medium text-gray-500 uppercase tracking-wider">
+							<th className="py-[10px] text-end text-xs font-medium text-[#9CA3AF] uppercase tracking-wider">
 								USD VALUE
 							</th>
 						</tr>

@@ -67,7 +67,6 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   onRemoveMargin
 }) => {
 
-    console.log('--profit.amount',Number(profit.amount) < 0);
   return (
     <Card>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '22px', marginTop: '10px' }}>

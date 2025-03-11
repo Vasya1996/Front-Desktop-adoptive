@@ -24,6 +24,7 @@ import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
 import walletConnect from "@/assets/images/walletConnect.png";
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
+import cyber from '@/assets/images/grid.png';
 
 export const shortenWallet = (
 	wallet: string,
@@ -110,10 +111,13 @@ export const IndexPage: FC = () => {
 				touchAction: 'pan-y pinch-zoom',
 				height: '100dvh',
 				padding: 0,
-				margin: 0
+				margin: 0,
+				background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)',
+				backgroundAttachment: 'scroll',
+				backgroundSize: '100% 100vh',
 			}}
 		>
-			<div className="bg-gray-800 min-h-screen m-0 p-0">
+			<div className="min-h-screen m-0 p-0">
 				<div className="container m-0 p-0" >
 					<div className="hero h-72 flex flex-col">
 						<div className="userdata px-4 flex justify-between items-center mt-1">
@@ -141,12 +145,19 @@ export const IndexPage: FC = () => {
 										);
 									}}
 								>
-									<ShareIcon size={12} className="mr-1" />
+									<ShareIcon size={12} color="#FFD235" className="mr-1" />
 									Share portfolio
 								</Button>
 							)}
 						</div>
-						<div style={{ touchAction: "none" }} className="mt-auto">
+						<div style={{ touchAction: "none" }} className="mt-auto relative">
+							<div className="absolute inset-0 z-0">
+								<img 
+									src={cyber}
+									alt="Grid" 
+									className="w-full h-[130px] pointer-events-none bottom-0 absolute"
+								/>
+							</div>
 							<ChartHome timeline={selectedTimeline} />
 							<TimelineToolbar friendWalletAddress={walletAddress} onTimelineSelect={handleTimelineSelect} />
 						</div>
@@ -158,7 +169,7 @@ export const IndexPage: FC = () => {
 							width: "100%", 
 							margin: 0,
 							padding: '20px 20px 128px 20px',
-							backgroundColor: '#1C1C1E',
+							backgroundColor: 'transparent',
 							borderTop: '1px solid #FFD235',
 						}}
 						className="rounded-t-3xl bg-gray-50"
@@ -170,7 +181,7 @@ export const IndexPage: FC = () => {
 								<ProtocolsList />
 							</>
 						) : (
-							<div className="w-full mt-[62px] flex flex-col justify-center items-center">
+							<div className="w-full mt-[62px] flex flex-col justify-center items-center mb-[78px]">
 								<p className="text-white text-[20px] leading-[22px] w-[239px] text-center mb-[30px]">Connect wallet to track your performance</p>
 								<Button 
 									variant="contained" 

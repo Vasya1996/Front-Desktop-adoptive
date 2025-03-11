@@ -56,15 +56,15 @@ export const AssetInfo = ({
                                 <h1 ref={element1Ref as MutableRefObject<HTMLHeadingElement | null>} className={`${downgradeFontSize("text-lg", fontSizeCounter)} whitespace-nowrap flex justify-start text-white font-semibold leading-extra-tight`}>
                                     {formatNumber(amount)}
                                 </h1>
-                                <span ref={element2Ref as MutableRefObject<HTMLHeadingElement | null>} className={`${downgradeFontSize("text-base", fontSizeCounter)} whitespace-nowrap ${(Number(pnl_percentage) >= 0 || !pnl_percentage) ? "text-green-600" : "text-red-600"} flex items-center justify-end leading-extra-tight`}>
+                                <span ref={element2Ref as MutableRefObject<HTMLHeadingElement | null>} className={`${downgradeFontSize("text-base", fontSizeCounter)} whitespace-nowrap ${(Number(pnl_percentage) >= 0 || !pnl_percentage) ? "text-[#35E731]" : "text-red-600"} flex items-center justify-end leading-extra-tight`}>
                                     {pnl}
                                 </span>
                             </div>
                             <div  className="flex justify-between items-center w-full">
-                                <span ref={element3Ref} className={`${downgradeFontSize("text-base", bottomFontSizeCounter)} whitespace-nowrap text-gray-400 justify-center items-center flex font-semibold leading-extra-tight`}>
+                                <span ref={element3Ref} className={`${downgradeFontSize("text-base", bottomFontSizeCounter)} whitespace-nowrap text-[#D1D5DB] justify-center items-center flex font-semibold leading-extra-tight`}>
                                     <PiApproximateEqualsBold className="mr-1" /> {formatNumber(price, false)}$
                                 </span>
-                                {timestamp && <span className={`${downgradeFontSize("text-sm", bottomFontSizeCounter)} whitespace-nowrap text-gray-400 flex justify-end leading-extra-tight`}>{getDateAndTime(timestamp)}</span>}
+                                {timestamp && <span className={`${downgradeFontSize("text-sm", bottomFontSizeCounter)} whitespace-nowrap text-[#D1D5DB] flex justify-end leading-extra-tight`}>{getDateAndTime(timestamp)}</span>}
                             </div>
                             <p ref={element4Ref as MutableRefObject<HTMLParagraphElement | null>} className="text-gray-300 text-xs font-extralight mt-1">{name}</p>
                         </div>
