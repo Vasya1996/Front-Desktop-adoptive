@@ -71,7 +71,7 @@ export const App: FC = () => {
             setIsAuthenticated(true);
         } else {
             const walletAddress = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
-            if (walletAddress) {
+            if (!walletAddress) {
                 navigator.push("/social-trade");
             }
         }
