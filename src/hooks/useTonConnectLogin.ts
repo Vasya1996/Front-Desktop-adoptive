@@ -94,7 +94,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
                         setIsAuthenticated(true);
                         if (withRedirect) {
                             navigate("/");
-                            toast.success('Successfully logged in!');
                         }
                         return;
                     }

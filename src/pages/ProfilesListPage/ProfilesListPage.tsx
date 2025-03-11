@@ -59,7 +59,7 @@ const ProfilesListPage: FC = () => {
             localStorage.removeItem(LocalStorageKeys.user_service_wallet_address);
             await tonConnectUI.disconnect();
             postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'success' });
-            alert('Successfuly removed!');
+            alert('Successfully removed!');
             navigate('/');
           } catch (error) {
             console.error('Failed to disconnect:', error);
