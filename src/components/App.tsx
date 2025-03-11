@@ -22,6 +22,7 @@ import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
 import bottomImage from '@/assets/images/bottom.png';
 import { DepositSuccessModal } from "@/pages/SocialTradePage/components/DepositSuccessModal";
+import { LocalStorageKeys } from "@/constants/localStorage";
 const queryClient = new QueryClient();
 
 export const App: FC = () => {
@@ -69,7 +70,10 @@ export const App: FC = () => {
         if (userFriendlyAddress) {
             setIsAuthenticated(true);
         } else {
-            navigator.push("/social-trade");
+            const walletAddress = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
+            if (!walletAddress) {
+                navigator.push("/social-trade");
+            }
         }
     }, [userFriendlyAddress]);
 
