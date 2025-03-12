@@ -1,19 +1,35 @@
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MyStrategyIcon from '@/assets/images/MyStrategyIcon.png';
 import { WarningIcon } from '@/components/icons';
 import { LeaderboardCard } from './Leaderboard/LeaderboardCard';
 import { Box } from '@mui/material';
 import { useSmallScreen } from '@/hooks';
+import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
 
 export const MyStrategy: FC = () => {
     const navigate = useNavigate();
+    const { isConnected, connectWallet } = useTonConnectLogin(false);
     const isSmallScreen = useSmallScreen();
     const [hasStrategy] = useState(false);
+    const [hasClickedCreate, setHasClickedCreate] = useState(false);
 
     const handleCreateStrategy = () => {
-        navigate('/trader-code');
+        if (isConnected) {
+            navigate('/trader-code');
+          } else {
+            setHasClickedCreate(true);
+            connectWallet();
+          }
     };
+
+
+    // Эффект для отслеживания подключения кошелька
+    useEffect(() => {
+        if (isConnected && hasClickedCreate) {
+            navigate('/trader-code');
+        }
+    }, [isConnected]);
 
     if(!hasStrategy) {
         return (

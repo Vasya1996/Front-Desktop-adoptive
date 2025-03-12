@@ -154,7 +154,6 @@ const TraderCode: React.FC = () => {
           elevation={0} 
           sx={{ 
             width: '100%', 
-            maxWidth: 500, 
             borderRadius: '20px',
             padding: '16px',
             marginBottom: '40px',
