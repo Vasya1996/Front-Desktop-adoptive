@@ -9,11 +9,10 @@ import { useSmallScreen } from '@/hooks';
 export const MyStrategy: FC = () => {
     const navigate = useNavigate();
     const isSmallScreen = useSmallScreen();
-    const [hasStrategy, _] = useState(false);
+    const [hasStrategy] = useState(false);
 
     const handleCreateStrategy = () => {
         navigate('/trader-code');
-        // navigate('/social-trade/create-strategy');
     };
 
     if(!hasStrategy) {

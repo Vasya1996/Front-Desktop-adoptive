@@ -3,6 +3,7 @@ import { Box, Typography, Button, TextField, Link, Container, Paper } from '@mui
 import { useNavigate } from 'react-router-dom';
 import { postEvent } from '@telegram-apps/sdk';
 import { TwitterIcon } from '@/components/icons';
+import { toast } from 'react-hot-toast';
 
 const TraderCode: React.FC = () => {
   const navigate = useNavigate();
@@ -109,18 +110,33 @@ const TraderCode: React.FC = () => {
   // Автоматическая отправка кода при заполнении всех полей
   useEffect(() => {
     if (code.every(digit => digit !== '')) {
-      // Все поля заполнены, можно автоматически отправить код
-      // Раскомментируйте следующую строку, если нужна автоматическая отправка
-      // handleSubmit();
+      // Все поля заполнены, проверяем код
+      const fullCode = code.join('');
+      if (fullCode === '1111') {
+        // Если код правильный, выполняем редирект
+        handleSubmit();
+      }
     }
   }, [code]);
   
   const handleSubmit = () => {
     const fullCode = code.join('');
     console.log('Submitted code:', fullCode);
-    // Здесь будет логика проверки кода
-    postEvent('web_app_trigger_haptic_feedback', { type: 'impact', impact_style: 'light' });
-    navigate('/social-trade');
+    
+    // Проверяем код
+    if (fullCode === '1111') {
+      // Если код правильный, выполняем редирект
+      postEvent('web_app_trigger_haptic_feedback', { type: 'impact', impact_style: 'light' });
+      navigate('/social-trade/create-strategy');
+    } else {
+      // Если код неправильный, можно добавить обработку ошибки
+      postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'error' });
+      toast.error('Invalid code');
+      // Например, очистить поля или показать сообщение об ошибке
+      setCode(['', '', '', '']);
+      // Фокус на первое поле
+      inputRefs.current[0]?.focus();
+    }
   };
   
   const handleFollowClick = () => {
@@ -226,11 +242,12 @@ const TraderCode: React.FC = () => {
                 height: '40px',
                 backgroundColor: '#FFD235', 
                 color: 'black', 
-                fontWeight: 'bold',
+                fontWeight: 500,
                 fontSize: '15px',
                 py: '9px',
                 borderRadius: '10px',
                 marginBottom: '14px',
+                textTransform: 'none',
                 '&:hover': {
                     backgroundColor: '#E6C200',
                 }
