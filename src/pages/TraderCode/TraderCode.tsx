@@ -110,18 +110,6 @@ const TraderCode: React.FC = () => {
     }
   };
   
-  // Автоматическая отправка кода при заполнении всех полей
-  useEffect(() => {
-    if (code.every(digit => digit !== '')) {
-      // Все поля заполнены, проверяем код
-      const fullCode = code.join('');
-      if (fullCode === '1111') {
-        // Если код правильный, выполняем редирект
-        handleSubmit();
-      }
-    }
-  }, [code]);
-  
   const handleSubmit = () => {
     const fullCode = code.join('');
     console.log('Submitted code:', fullCode);
