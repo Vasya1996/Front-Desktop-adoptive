@@ -67,7 +67,7 @@ export function ChartStrategy({
 		refetch: refetchMainChartData,
 	} = useQuery<ChartData[]>({
 		queryKey: [
-			"mainChartData",
+			"strategyChartData",
 			timelineData?.period,
 			timelineData?.interval,
 			targetAddress,
@@ -80,7 +80,7 @@ export function ChartStrategy({
 			}),
 		enabled:
 			!!targetAddress && !!timelineData?.period && !!timelineData?.interval,
-		refetchOnWindowFocus: false,
+		refetchOnWindowFocus: true,
 		...CACHE_OPTIONS,
 	});
 
@@ -123,7 +123,7 @@ export function ChartStrategy({
 
 	if (isLoadingMainChartData) {
 		return (
-			<div className="pb-4 mb-14 min-h-[310px]">
+			<div className="pb-4 mb-[10px] min-h-[320px]">
 				<div className="px-4 flex justify-end">
 					<div className="flex flex-col items-end mt-[10px]">
 						<Skeleton className="w-[170px] h-4 bg-gray-700 mb-1 rounded-xl" />
@@ -134,25 +134,19 @@ export function ChartStrategy({
 		);
 	}
 
-	const hasMainChartData = updatedChartData && updatedChartData?.length > 0;
-
 	const handleSelectPoint = (data: SelectedPoint) => {
 		setSelectedPoint(data);
 	};
 
-	if (!hasMainChartData) {
-		return null;
-	}
-
 	return (
-		<div className="h-[370px]">
+		<div className="h-[320px] mb-[10px]">
 			<div className="px-5 mt-[10px] mb-[27px]">
                 <div
                     ref={element2Ref as MutableRefObject<HTMLDivElement | null>}
                     className="flex flex-col items-end"
                 >
                         <span className="text-[12px] text-[#16A34A] leading-[22px] flex justify-end whitespace-nowrap">
-                            <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>+ 12.32% ($1,021.04)
+                            <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{""}+ 12.32% ($1,021.04)
                         </span>
                         <span
                             className="text-[10px] text-[#9CA3AF]"
@@ -161,13 +155,13 @@ export function ChartStrategy({
                         </span>
                 </div>
 			</div>
-			<div className="min-h-[310px]">
+			<div className="min-h-[265px] max-h-[265px]">
 				<Chart
 					worth_chart={updatedChartData}
 					onSelectPoint={handleSelectPoint}
 					onMouseDown={onMouseDown}
 					onMouseUp={onMouseUp}
-					chartHeight={310}
+					chartHeight={265}
 				/>
 			</div>
 		</div>
