@@ -4,9 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { postEvent } from '@telegram-apps/sdk';
 import { TwitterIcon } from '@/components/icons';
 import { toast } from 'react-hot-toast';
+import { useUtils } from '@telegram-apps/sdk-react';
 
 const TraderCode: React.FC = () => {
   const navigate = useNavigate();
+  const utils = useUtils(); // Initialize utilities
+
   const [code, setCode] = useState(['', '', '', '']);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   
@@ -140,11 +143,11 @@ const TraderCode: React.FC = () => {
   };
   
   const handleFollowClick = () => {
-    window.open('https://twitter.com/TractionEye', '_blank');
+    utils.openLink('https://twitter.com/TractionEye');
   };
   
   const handleMessageClick = () => {
-    window.open('https://t.me/TractionEye', '_blank');
+    utils.openLink('https://t.me/TractionEye');
   };
   
   return (
@@ -277,7 +280,6 @@ const TraderCode: React.FC = () => {
               <Typography variant="body1" sx={{ color: 'white', mr: '5px', fontSize: '12px', lineHeight: '22px' }}>
                 1. 
               </Typography>
-              <Link 
                 component="button" 
                 onClick={handleFollowClick} 
                 sx={{ color: '#1C66E0', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: '15px', lineHeight: '22px' }}
