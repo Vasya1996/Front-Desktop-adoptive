@@ -42,5 +42,6 @@ export * from "./PlusWithBorder";
 export * from "./LongPositionArrow";
 export * from "./PlusInSquare";
 export * from "./LongArrow";
+export * from "./TwitterIcon";
 // export * from "./SocialAvatar";
 // export * from "./InviteBonus";
