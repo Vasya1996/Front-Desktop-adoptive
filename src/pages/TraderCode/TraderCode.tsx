@@ -280,6 +280,7 @@ const TraderCode: React.FC = () => {
               <Typography variant="body1" sx={{ color: 'white', mr: '5px', fontSize: '12px', lineHeight: '22px' }}>
                 1. 
               </Typography>
+            <Link 
                 component="button" 
                 onClick={handleFollowClick} 
                 sx={{ color: '#1C66E0', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: '15px', lineHeight: '22px' }}
