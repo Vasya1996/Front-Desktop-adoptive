@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { postEvent } from "@telegram-apps/sdk";
-import { TimelineKeys, TIMELINES, TIMELINES_INTERVALS_SECONDS } from "@/constants";
+import { TimelineKeys, TIMELINES, TIMELINES_STRATEGY, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 
 interface TimelineToolbarProps {
     onTimelineSelect: (timeline: keyof typeof TIMELINES_INTERVALS_SECONDS) => void;
     friendWalletAddress?: string;
+    timelines?: typeof TIMELINES | typeof TIMELINES_STRATEGY;
 }
 
-export const TimelineToolbar = ({onTimelineSelect}: TimelineToolbarProps) => {
+export const TimelineToolbar = ({onTimelineSelect, timelines = TIMELINES}: TimelineToolbarProps) => {
 
     const [selectedTimeline, setSelectedTimeline] = useState<keyof typeof TIMELINES_INTERVALS_SECONDS>(TimelineKeys.Month);
 
@@ -21,7 +22,7 @@ export const TimelineToolbar = ({onTimelineSelect}: TimelineToolbarProps) => {
     return (
         <div className="relative z-100 flex justify-center text-sm mb-[5px]">
             <ul className="flex gap-1 bg-black px-1 rounded-xl h-[30px] border-[#FFFFFF4D] border-[1px] items-center">
-                {TIMELINES.map((timeline) => (
+                {timelines.map((timeline) => (
                     <li
                         key={timeline}
                         onClick={() => handleTimelineSelect(timeline)}

@@ -137,10 +137,10 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 <YAxis hide dataKey="price" domain={['auto', 'auto']} />
 
                 {activeX !== null && (
-                    <ReferenceLine x={activeX} stroke="#35E731" />
+                    <ReferenceLine x={activeX} stroke="#4B5563" strokeDasharray="6 4" />
                 )}
                 {activeY !== null && (
-                    <ReferenceLine y={activeY} stroke="#35E731" />
+                    <ReferenceLine y={activeY} stroke="#4B5563" strokeDasharray="6 4" />
                 )}
                 <Tooltip cursor={false} content={<div></div>} />
             </LineChart>

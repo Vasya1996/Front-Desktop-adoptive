@@ -3,7 +3,7 @@ import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
-import { InfoIcon, WarningIcon } from '@/components/icons';
+import { InfoIcon, ShareIcon, WarningIcon } from '@/components/icons';
 import usdtIcon from '@/assets/images/usdt.png';
 
 const Card = styled(Box)({
@@ -59,15 +59,17 @@ const InfoLabel = styled(Box)({
 const InfoValue = styled(Typography)({
     color: 'white',
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: 'medium',
 });
 
-const WithdrawButton = styled(Button)({
+const ActionButton = styled(Button)({
     width: '100%',
-    height: '50px',
-    borderRadius: '20px',
-    border: '1px solid rgba(255, 255, 255, 0.3)',
-    color: 'white',
+    height: '40px',
+    borderRadius: '10px',
+    border: '1px solid #AFAFAF',
+    color: '#AFAFAF',
+    textTransform: 'none',
+    fontSize: '15px',
     '&:hover': {
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
     }
@@ -120,7 +122,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 fontSize: '10px', 
                 border: "1px solid #FFD235", 
                 borderRadius: "4px", 
-                color: "#FFD235" 
+                color: "#FFD235",
+                '@media (max-width: 390px)': {
+                    fontSize: '8px',
+                }
             }}>
                 <WarningIcon size={24} className="mr-[10px]" />
                 This pool will be unavailable to new users if your balance falls below 10% of the total assets under your management.
@@ -238,9 +243,14 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 {strategyDescription}
             </StrategyDescription>
 
-            <WithdrawButton onClick={onWithdraw}>
-                Withdraw
-            </WithdrawButton>
+            <Box className="flex gap-[10px]">
+                <ActionButton onClick={() => {}}>
+                    <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy
+                </ActionButton>
+                <ActionButton onClick={onWithdraw}>
+                    Withdraw
+                </ActionButton>
+            </Box>
         </Card>
         <Typography sx={{ color: 'white', fontSize: 15, mt: "20px", marginBottom: '10px' }}>
             Rewards

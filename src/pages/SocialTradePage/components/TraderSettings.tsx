@@ -1,7 +1,5 @@
 import { FC, useState } from 'react';
 import { DepositModal } from './DepositModal';
-import { useElementIntersection } from '@/hooks/useElementIntersection';
-import { downgradeFontSize } from '@/utils';
 import { Select, MenuItem } from '@mui/material';
 import { IoIosArrowDown } from '@/components/icons';
 import { useSmallScreen } from '@/hooks';
@@ -66,7 +64,6 @@ export const TraderSettings: FC = () => {
     const isSmallScreen = useSmallScreen();
 
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
-    const { fontSizeCounter, element1Ref, element2Ref } = useElementIntersection();    
     const [collateral, setCollateral] = useState('TON');
     const [protocol, setProtocol] = useState('STORM');
     const [strategyDescription, setStrategyDescription] = useState('');
@@ -139,10 +136,10 @@ export const TraderSettings: FC = () => {
             <div className="flex flex-col flex-1 px-5 pt-[10px]">
                 <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
                     <div className="flex items-center justify-between gap-2">
-                        <span className={`text-white ${downgradeFontSize("text-2xl", fontSizeCounter)} whitespace-nowrap`} ref={element1Ref}>
+                        <span className="text-white text-[15px] whitespace-nowrap">
                             Strategy description<span className="text-red-500">*</span>
                         </span>
-                        <span className={`text-white ${downgradeFontSize("text-2xl", fontSizeCounter)} whitespace-nowrap`} ref={element2Ref}>
+                        <span className="text-[#AFAFAF] text-[10px] whitespace-nowrap">
                             (Boost follower trust)
                         </span>
                     </div>
@@ -151,7 +148,7 @@ export const TraderSettings: FC = () => {
                         onChange={handleDescriptionChange}
                         className={`w-full h-[134px] mt-2 bg-[#000000]/20 border ${
                             descriptionError ? 'border-red-500' : 'border-[#FFD235]/30'
-                        } rounded-2xl p-3 text-white text-[11px] placeholder:text-gray-400 focus:outline-none`}
+                        } rounded-2xl p-3 text-white text-[11px] placeholder:text-[#AFAFAF] focus:outline-none`}
                         placeholder="specify the recommended deposit for your strategy, maximum leverage used, maximum possible losses per day, minimum trade duration, maximum trade duration and trading pairs."
                         maxLength={300}
                     />
@@ -166,7 +163,7 @@ export const TraderSettings: FC = () => {
                 </div>
 
                 <div className="mb-5">
-                    <label className="text-white text-[17px] block mb-2">
+                    <label className="text-white text-[15px] block mb-2">
                         Select collateral
                     </label>
                     <Select
@@ -190,7 +187,7 @@ export const TraderSettings: FC = () => {
 
 
                 <div className={`${isSmallScreen ? 'mb-[24px]' : 'mb-6'}`}>
-                    <label className="text-white text-[17px] block mb-2">
+                    <label className="text-white text-[15px] block mb-2">
                         Select a trading protocol
                     </label>
                     <Select

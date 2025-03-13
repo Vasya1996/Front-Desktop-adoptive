@@ -5,17 +5,19 @@ import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { PlusWithBorder } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
-import { CACHE_OPTIONS_FAST } from '@/constants';
-import { ChartStrategy } from '@/components/ChartStrategy';
-import { TimelineToolbarStrategy } from "@/components/TimelineToolbarStrategy";
-import { TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
+import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TradeSection } from './components/TradeSection';
 import { InfoSection } from './components/InfoSection';
-import { AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer } from './components';
+import { AddLiquidityDrawer, AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer } from './components';
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
+import { TimelineToolbar } from '@/components/TImelineToolbar';
+import { ChartStrategy } from '@/components/ChartStrategy';
 
 const UserHeader = styled(Box)({
+  position: 'sticky',
+  top: 0,
+  zIndex: 1000,
   padding: '12px 16px',
   display: 'flex',
   justifyContent: 'space-between',
@@ -31,7 +33,7 @@ const UserInfo = styled(Box)({
 
 const Balance = styled(Box)({
   width: 150,
-  height: 30,
+  minHeight: 30,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -65,7 +67,8 @@ const TabsContainer = styled(Box)({
     right: 0,
     height: '1px',
     background: '#7075794F',
-    opacity: 0.3
+    opacity: 0.3,
+    margin: '0px -32px'
   }
 });
   
@@ -74,6 +77,7 @@ const TabButton = styled(Typography)(({ active }: { active?: boolean }) => ({
   opacity: active ? 1 : 0.7,
   position: 'relative',
   display: 'inline-block',
+  paddingBottom: '5px',
   '&:after': {
     content: '""',
     position: 'absolute',
@@ -108,6 +112,7 @@ export const MyTrades = () => {
     const [isClosePositionOpen, setIsClosePositionOpen] = useState(false);
     const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
     const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
+    const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false);
 
     // Эффект для отслеживания подключения кошелька
     useEffect(() => {
@@ -176,7 +181,7 @@ export const MyTrades = () => {
         </UserInfo>
         <Balance onClick={() => {
           if (isConnected) {
-            console.log('connected');
+            setIsAddLiquidityOpen(true);
           } else {
             connectWallet();
           }
@@ -188,9 +193,11 @@ export const MyTrades = () => {
         </Balance>
       </UserHeader>
 
-      <div style={{ touchAction: "none" }} className="mt-auto h-[370px]">
+      <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative">
         <ChartStrategy timeline={selectedTimeline} />
-        <TimelineToolbarStrategy friendWalletAddress={walletAddress} onTimelineSelect={handleTimelineSelect} />
+        <div className='mb-[-30px]'>
+          <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
+        </div>
       </div>
 
       <StyledBox>
@@ -232,6 +239,11 @@ export const MyTrades = () => {
           )}
           </Box>
         </StyledBox>
+        <AddLiquidityDrawer           
+          isOpen={isAddLiquidityOpen} 
+          onClose={() => setIsAddLiquidityOpen(false)}
+          collateral="TON"
+        />
         <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
         <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
