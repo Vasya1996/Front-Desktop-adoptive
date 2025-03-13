@@ -123,7 +123,7 @@ export function ChartStrategy({
 
 	if (isLoadingMainChartData) {
 		return (
-			<div className="pb-4 mb-[10px] min-h-[320px]">
+			<div className="my-[10px] min-h-[320px]">
 				<div className="px-4 flex justify-end">
 					<div className="flex flex-col items-end mt-[10px]">
 						<Skeleton className="w-[170px] h-4 bg-gray-700 mb-1 rounded-xl" />

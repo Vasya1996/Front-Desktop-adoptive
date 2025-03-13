@@ -33,7 +33,7 @@ const UserInfo = styled(Box)({
 
 const Balance = styled(Box)({
   width: 150,
-  height: 30,
+  minHeight: 30,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -67,7 +67,8 @@ const TabsContainer = styled(Box)({
     right: 0,
     height: '1px',
     background: '#7075794F',
-    opacity: 0.3
+    opacity: 0.3,
+    margin: '0px -32px'
   }
 });
   
@@ -76,6 +77,7 @@ const TabButton = styled(Typography)(({ active }: { active?: boolean }) => ({
   opacity: active ? 1 : 0.7,
   position: 'relative',
   display: 'inline-block',
+  paddingBottom: '5px',
   '&:after': {
     content: '""',
     position: 'absolute',
