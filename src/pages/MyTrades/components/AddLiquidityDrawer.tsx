@@ -11,6 +11,7 @@ interface AddLiquidityDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     collateral: string;
+    isAddLiquidity: boolean;
 }
 
 const TOKEN_ADDRESSES = {
@@ -23,6 +24,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     isOpen, 
     onClose, 
     collateral,
+    isAddLiquidity = false
 }) => {
 
     const [sendTokenAmount, setSendTokenAmount] = useState("xs");
@@ -108,6 +110,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                 setSendTokenAmount={setSendTokenAmount}
                 canDoSwap={canDoSwap}
                 collateral={collateral}
+                isAddLiquidity={isAddLiquidity}
             />
         </Drawer>
     );

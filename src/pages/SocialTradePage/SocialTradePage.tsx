@@ -1,7 +1,7 @@
 import { FC, useState, useEffect } from 'react';
 import { Tabs, Tab, Box } from '@mui/material';
 import { MyStrategy } from './components/MyStrategy';
-import { Leaderboard } from './components/Leaderboard';
+import { Leaderboard } from './components/Leaderboard/Leaderboard';
 import { useNavigate } from 'react-router-dom';
 
 export const SocialTradePage: FC = () => {

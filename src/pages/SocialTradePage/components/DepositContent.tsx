@@ -18,6 +18,7 @@ interface DepositContentProps {
     setSendTokenAmount: (value: string) => void;
     canDoSwap: boolean;
     collateral: string;
+    isAddLiquidity?: boolean;
 }
 
 const TOKEN_ICONS = {
@@ -34,6 +35,7 @@ export const DepositContent: FC<DepositContentProps> = ({
     sendTokenAmount,
     setSendTokenAmount,
     collateral,
+    isAddLiquidity = false
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = 'UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM';//useTonAddress();
@@ -270,7 +272,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     margin: '20px 0px 21px'
             }}>
                 <WarningIcon size={18} className="mr-[10px]" />
-                Minimum deposit to create a pool is $100 ≈ {minAmountOfDeposit} TON
+                {isAddLiquidity ? `Minimum deposit: 1 TON` : `Minimum deposit to create a pool is $100 ≈ ${minAmountOfDeposit} TON`}
             </Box>
             <button 
                 className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"

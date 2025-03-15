@@ -4,9 +4,12 @@ interface ChartDataPoint {
 
 export interface TraderData {
     id: number;
-    username: string;
+    trader_name: string;
+    collateral: string;
+    followers_amount: number;
+    rating: number;
+    roi_percentage: number;
     roi: number;
-    days: number;
     profit: number;
-    chartData: ChartDataPoint[];
+    roi_chart: ChartDataPoint[];
   }

@@ -145,8 +145,8 @@ export function ChartStrategy({
                     ref={element2Ref as MutableRefObject<HTMLDivElement | null>}
                     className="flex flex-col items-end"
                 >
-                        <span className="text-[12px] text-[#16A34A] leading-[22px] flex justify-end whitespace-nowrap">
-                            <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{""}+ 12.32% ($1,021.04)
+                        <span className="text-[12px] text-[#35E731] leading-[22px] flex justify-end whitespace-nowrap">
+                            <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{" "}+12.32% ($1,021.04)
                         </span>
                         <span
                             className="text-[10px] text-[#9CA3AF]"

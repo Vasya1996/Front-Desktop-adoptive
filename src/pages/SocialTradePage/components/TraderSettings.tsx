@@ -3,8 +3,6 @@ import { DepositModal } from './DepositModal';
 import { Select, MenuItem } from '@mui/material';
 import { IoIosArrowDown } from '@/components/icons';
 import { useSmallScreen } from '@/hooks';
-// import notcoinIcon from '@/assets/images/notcoin.png';
-// import usdtIcon from '@/assets/images/usdt.png';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
 
