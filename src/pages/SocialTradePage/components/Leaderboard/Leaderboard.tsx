@@ -3,28 +3,23 @@ import React from "react";
 import { FixedSizeList, ListChildComponentProps, FixedSizeListProps } from "react-window";
 import { Box } from "@mui/material";
 import { LeaderboardCard } from "./LeaderboardCard";
-import { TraderData } from "./types";
-
-const generateTestData = (count: number): TraderData[] => {
-    return Array.from({ length: count }, (_, index) => ({
-        id: index,
-        username: `trader${index}`,
-        roi: Math.random() * 100 - 50, // от -50% до +50%
-        days: Math.floor(Math.random() * 30) + 1,
-        profit: Math.random() * 10000 - 5000, // от -5000 до +5000
-        chartData: Array.from({ length: 40 }, () => ({
-            value: Math.random() * 100,
-        })),
-    }));
-};
-
-const testData = generateTestData(100);
-
+import { useQuery } from "@tanstack/react-query";
+import { TRUST_API } from "@/api/trustApi";
+import { CACHE_OPTIONS_FAST } from "@/constants";
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
 export const Leaderboard: React.FC<{ handleMyStrategyClick: () => void }> = ({ handleMyStrategyClick }) => {
+
+    const { data: strategiesData } = useQuery({
+        queryKey: ['strategyList'],
+        queryFn: TRUST_API.getStrategyList,
+        refetchOnWindowFocus: false,
+        ...CACHE_OPTIONS_FAST
+    });
+    
+
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
-        const item = testData[index];
+        const item = strategiesData[index];
 
         return (
             <div style={{ ...style, padding: "0 20px 20px", marginTop: "20px" }}>
@@ -49,7 +44,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: () => void }> = ({ h
                 },
             }}
         >
-            <ListComponent width="100%" height={window.innerHeight - 140} itemCount={testData.length} itemSize={120}>
+            <ListComponent width="100%" height={window.innerHeight - 140} itemCount={strategiesData?.length ?? 0} itemSize={120}>
                 {rowRenderer}
             </ListComponent>
         </Box>

@@ -90,7 +90,7 @@ const TabButton = styled(Typography)(({ active }: { active?: boolean }) => ({
   }
 }));
 
-interface Market {
+export interface Market {
     name: string;
     label: string;
     config: {
@@ -243,6 +243,7 @@ export const MyTrades = () => {
           isOpen={isAddLiquidityOpen} 
           onClose={() => setIsAddLiquidityOpen(false)}
           collateral="TON"
+          isAddLiquidity={true}
         />
         <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />

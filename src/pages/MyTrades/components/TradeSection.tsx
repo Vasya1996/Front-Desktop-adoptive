@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { CountIndicator, PositionCard, OrderCard } from './';
 import tonIcon from '@/assets/images/ton.png';
 import usdtIcon from '@/assets/images/usdt.png';
+import { Market } from '../MyTrades';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -97,20 +98,6 @@ const TradeTab = styled(Typography)(({ active }: { active?: boolean }) => ({
   height: '26px',
 }));
 
-interface Market {
-  name: string;
-  label: string;
-  config: {
-    address: string;
-    ticker: string;
-    imageLink: string;
-    description: string;
-    baseAsset: string;
-    quoteAsset: string;
-    settlementToken: string;
-  };
-}
-
 interface TradeSectionProps {
   filteredMarkets: Market[];
   selectedMarket: Market | null;
@@ -135,7 +122,7 @@ export const TradeSection = ({
     const marketName = event.target.value as string;
     const selected = filteredMarkets.find(market => market.config.ticker === marketName);
     if(selected) {
-      setSelectedMarket(selected);
+      setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker, market: selected.market});
     }
   };
 
@@ -231,9 +218,9 @@ export const TradeSection = ({
           status='ACTIVE'
           pair={{name: 'TON/USD', collateral: 'USDT', icons: {first: tonIcon, second: usdtIcon}}}
           amount='1000'
-          triggerPrice='2.45'
-          marginIn='1000'
-          date='12.03.2024 12:45' 
+          triggerPrice='2.45321'
+          marginIn='TON'
+          date='12.03.2024, 12:45:11' 
         />
       ) : (
         <PositionCard

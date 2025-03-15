@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FC, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MyStrategyIcon from '@/assets/images/MyStrategyIcon.png';
@@ -6,13 +7,28 @@ import { LeaderboardCard } from './Leaderboard/LeaderboardCard';
 import { Box } from '@mui/material';
 import { useSmallScreen } from '@/hooks';
 import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
+import { useQuery } from '@tanstack/react-query';
+import { TRUST_API } from '@/api/trustApi';
+import { CACHE_OPTIONS_FAST } from '@/constants';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { FixedSizeList, ListChildComponentProps, FixedSizeListProps } from "react-window";
+const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
 export const MyStrategy: FC = () => {
     const navigate = useNavigate();
     const { isConnected, connectWallet } = useTonConnectLogin(false);
     const isSmallScreen = useSmallScreen();
-    const [hasStrategy] = useState(false);
     const [hasClickedCreate, setHasClickedCreate] = useState(false);
+
+    const { initData } = retrieveLaunchParams();
+    const userId = initData?.user?.id as number;
+
+    const { data: userStrategies } = useQuery({
+        queryKey: ['userStrategies', userId],
+        queryFn: () => TRUST_API.getUserStrategies(userId),
+        refetchOnWindowFocus: false,
+        ...CACHE_OPTIONS_FAST
+    });
 
     const handleCreateStrategy = () => {
         if (isConnected) {
@@ -31,7 +47,18 @@ export const MyStrategy: FC = () => {
         }
     }, [isConnected]);
 
-    if(!hasStrategy) {
+
+    const rowRenderer = ({ index, style }: ListChildComponentProps) => {
+        const item = userStrategies[index];
+
+        return (
+            <div style={{ ...style, padding: "0 20px 20px", marginTop: "20px" }}>
+                <LeaderboardCard trader={item} handleMyStrategyClick={() => navigate('/my-trades')} index={index} />
+            </div>
+        );
+    };
+
+    if(userStrategies?.length === 0) {
         return (
             <div className="flex flex-col items-center px-5 text-center">
                 <div>
@@ -73,21 +100,24 @@ export const MyStrategy: FC = () => {
 
 
     return (
-        <Box className="h-full w-full p-[20px]">
-            <LeaderboardCard
-                trader={{
-                    id: 0,
-                    username: `trader${0}`,
-                    roi: Math.random() * 100 - 50, // от -50% до +50%
-                    days: Math.floor(Math.random() * 30) + 1,
-                    profit: Math.random() * 10000 - 5000, // от -5000 до +5000
-                    chartData: Array.from({ length: 40 }, () => ({
-                    value: Math.random() * 100
-                    }))
-                }}
-                handleMyStrategyClick={() => navigate('/my-trades')}
-                index={0}
-            />
-        </Box>
+        <Box
+        className="h-full w-full touch-none"
+        sx={{
+            overflow: "hidden",
+            WebkitOverflowScrolling: "touch",
+            touchAction: "pan-y pinch-zoom",
+            "&::-webkit-scrollbar-thumb": {
+                background: "#FFD235",
+                borderRadius: "4px",
+            },
+            "&::-webkit-scrollbar": {
+                width: "4px",
+            },
+        }}
+    >
+        <ListComponent width="100%" height={window.innerHeight - 140} itemCount={userStrategies?.length ?? 0} itemSize={120}>
+            {rowRenderer}
+        </ListComponent>
+    </Box>
     )
 }; 

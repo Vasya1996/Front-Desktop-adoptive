@@ -65,12 +65,12 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 700, margin: '10px 0px' }}>Stop loss</Typography>
 
       <OrderRow>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <img src={pair.icons.first} width={29} height={29} alt={pair.name} style={{ borderRadius: '50%' }} />
-          <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
+          <Box sx={{ display: 'flex', alignItems: 'flex-start'}}>
+            <img src={pair.icons.first} width={29} height={29} alt={pair.name} style={{ borderRadius: '50%' }} />
+            <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
           <Box>
-            <Typography sx={{ color: '#fff', fontSize: '15px'}}>{pair.name}</Typography>
-            <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.3}}>{pair.collateral}</Typography>
+            <Typography sx={{ color: '#fff', fontSize: '15px', lineHeight: '18px'}}>{pair.name}</Typography>
+            <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.3, lineHeight: '14px'}}>{pair.collateral}</Typography>
           </Box>
         </Box>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount} TON</Typography>

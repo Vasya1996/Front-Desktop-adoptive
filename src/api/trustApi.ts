@@ -86,11 +86,47 @@ export const TRUST_API = {
 		try {
 			const response = await testTrustApiClient.post(
 				trustApiEndpoints.getStrategyList,
-				{ count: 0, offset: 0 }
+				{ count: 50, offset: 0 }
 			);
+
+			if (Array.isArray(response.data)) {
+				response.data = response.data.map(item => {
+					if (item.roi_chart && Array.isArray(item.roi_chart)) {
+						item.roi_chart = item.roi_chart.map((value: string) => ({ 
+							value: Number(value)
+						}));
+					}
+					return item;
+				});
+			}
+			
 			return response.data;
 		} catch (error) {
 			console.error("Error getting strategy list:", error);
+			throw error;
+		}
+	},
+	getUserStrategies: async (userId: number) => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getUserStrategies,
+				{ user_id: userId }
+			);
+
+			if (Array.isArray(response.data)) {
+				response.data = response.data.map(item => {
+					if (item.roi_chart && Array.isArray(item.roi_chart)) {
+						item.roi_chart = item.roi_chart.map((value: string) => ({ 
+							value: Number(value)
+						}));
+					}
+					return item;
+				});
+			}
+			
+			return response.data;
+		} catch (error) {
+			console.error("Error getting user strategies:", error);
 			throw error;
 		}
 	},
