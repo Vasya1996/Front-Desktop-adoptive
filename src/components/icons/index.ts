@@ -43,5 +43,6 @@ export * from "./LongPositionArrow";
 export * from "./PlusInSquare";
 export * from "./LongArrow";
 export * from "./TwitterIcon";
+export * from "./TractionCoin";
 // export * from "./SocialAvatar";
 // export * from "./InviteBonus";
