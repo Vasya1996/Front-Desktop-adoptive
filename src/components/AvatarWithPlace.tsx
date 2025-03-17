@@ -1,6 +1,7 @@
 import { CupIcon } from '@/pages/SocialTradePage/components/Leaderboard/icons/CupIcon';
 import { Box, Avatar } from '@mui/material';
 import socialAvatar from '@/assets/images/socialAvatar.png';
+import { useMemo } from 'react';
 
 const TROPHY_COLORS = {
   GOLD: '#FFD700',
@@ -10,27 +11,51 @@ const TROPHY_COLORS = {
 
 interface AvatarWithPlaceProps {
   place: number;
+  size?: number;
+  variant?: PLACE_VARIANTS;
+  src?: string;
 }
 
-export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ place }) => {
+export enum PLACE_VARIANTS {
+  SOCIAL_SCORE = 'social_score',
+  LEADERBOARD = 'leaderboard'
+}
+
+export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ place, size = 40, variant = PLACE_VARIANTS.SOCIAL_SCORE, src}) => {
+
+  const placeStyle = useMemo(() => {
+    if (variant === PLACE_VARIANTS.LEADERBOARD) {
+      return {
+        top: place <= 2 ? '27px' : '31px',
+        right: place <= 2 ? '3px' : (place < 100 ? '4px' : '2px')
+      }
+    }
+
+    return {
+      top: place <= 2 ? '23px' : '23px',
+      right: place <= 2 ? '4px' : (place < 100 ? '4px' : '2px')
+    }
+  }, [place, variant, size])
+  
+  console.log(placeStyle, variant);
   return (
     <Box className="relative">
-      <Avatar sx={{ height: "40px", width: "40px", marginRight: "4px", backgroundColor: "transparent" }}>
-        <img src={socialAvatar} alt="Avatar" />
+      <Avatar sx={{ height: size, width: size, marginRight: "4px", backgroundColor: "transparent" }}>
+        <img src={src ?? socialAvatar} alt="Avatar" />
       </Avatar>
-      <Box className="absolute" sx={{ top: place <= 2 ? '27px' : '31px', right: place <= 2 ? '3px' : (place < 100 ? '4px' : '2px') }}>
+      <Box className="absolute" sx={placeStyle}>
         <div className="relative">
           {place <= 2 ? (
             <>
               <CupIcon
-                size={20}
+                size={size * 0.5}
                 color={
                   place === 0 ? TROPHY_COLORS.GOLD : 
                   place === 1 ? TROPHY_COLORS.SILVER : 
                   TROPHY_COLORS.BRONZE
                 }  
               />
-              <div className="absolute top-[42%] left-[42%] -translate-x-1/2 -translate-y-1/2 text-[11px] font-medium text-[#1B223A] -rotate-[18deg]">
+              <div className={`absolute top-[43%] left-[45%] -translate-x-1/2 -translate-y-1/2 text-[${variant === PLACE_VARIANTS.LEADERBOARD ? '11px' : '9px'}] font-medium text-[#1B223A] -rotate-[18deg]`}>
                 {place + 1}
               </div>
             </>

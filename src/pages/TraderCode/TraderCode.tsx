@@ -146,7 +146,7 @@ const TraderCode: React.FC = () => {
         display: 'flex', 
         flexDirection: 'column',
         padding: '20px',
-        background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)',
+        background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
       }}
     >
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>

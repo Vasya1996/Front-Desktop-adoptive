@@ -112,7 +112,7 @@ export const IndexPage: FC = () => {
 				height: '100dvh',
 				padding: 0,
 				margin: 0,
-				background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)',
+				background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
 				backgroundAttachment: 'scroll',
 				backgroundSize: '100% 100vh',
 			}}

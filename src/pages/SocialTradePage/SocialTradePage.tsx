@@ -47,7 +47,7 @@ export const SocialTradePage: FC = () => {
             }}
         >
             <Box className="min-h-screen touch-none" sx={{ 
-                background: 'linear-gradient(60deg, #494433 0%, #000 35%, #000 65%, #494433 100%)',
+                background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
                 overflow: 'hidden',
             }}>
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
