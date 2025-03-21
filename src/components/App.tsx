@@ -69,13 +69,19 @@ export const App: FC = () => {
     useEffect(() => {
         if (userFriendlyAddress) {
             setIsAuthenticated(true);
+        } else if(initData?.startParam && initData?.startParam?.split("__strategyId=").length > 1) {
+            const refLink = initData?.startParam?.split("__wallet=")[0];
+			if (refLink) {
+				localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
+			}
+			navigator.push(`/social-trade/strategy?id=${initData?.startParam?.split("__strategyId=")[1]}`);
         } else {
             const walletAddress = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
             if (!walletAddress) {
                 navigator.push("/social-trade");
             }
         }
-    }, [userFriendlyAddress]);
+    }, [userFriendlyAddress, initData, userId]);
 
     useEffect(() => {
         switch (true) {
