@@ -25,6 +25,7 @@ import { GoogleAnalytics } from "@/services";
 import walletConnect from "@/assets/images/walletConnect.png";
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 import cyber from '@/assets/images/grid.png';
+import { LocalStorageKeys } from "@/constants/localStorage";
 
 export const shortenWallet = (
 	wallet: string,
@@ -43,6 +44,7 @@ export const IndexPage: FC = () => {
 	const { shareContent } = useTelegramShare();
 	const { isFromRefLink } = useAuthStore();
 	const { connectWallet, isLoading } = useTonConnectLogin();
+	const userId = initData?.user?.id;
 
 	useEffect(() => {
 		document.body.style.overflow = 'hidden';
@@ -58,13 +60,18 @@ export const IndexPage: FC = () => {
 			initData?.startParam?.split("__wallet=").length > 1 && !isFromRefLink
 		) {
 			navigate("/friend");
-		}
-		if (walletAddress) return;
+		} else if (initData?.startParam && initData?.startParam?.split("__strategyId=").length > 1) {
+			const refLink = initData?.startParam?.split("__wallet=")[0];
+			if (refLink) {
+				localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
+			}
+			navigate(`/social-trade/strategy?id=${initData?.startParam?.split("__strategyId=")[1]}`);
+		} else if (walletAddress) return;
 		// setTimeout(() => {
 		// 	console.log("nav connect");
 		// 	navigate("/connect");
 		// }, 300);
-	}, [walletAddress]);
+	}, [walletAddress, userId]);
 
 	const { data: userData } = useQuery<UserResponse>({
 		queryKey: ["userData", walletAddress],

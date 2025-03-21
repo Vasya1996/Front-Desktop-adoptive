@@ -8,7 +8,7 @@ import { TRUST_API } from "@/api/trustApi";
 import { CACHE_OPTIONS_FAST } from "@/constants";
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
-export const Leaderboard: React.FC<{ handleMyStrategyClick: () => void }> = ({ handleMyStrategyClick }) => {
+export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void }> = ({ handleMyStrategyClick }) => {
 
     const { data: strategiesData } = useQuery({
         queryKey: ['strategyList'],
@@ -23,7 +23,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: () => void }> = ({ h
 
         return (
             <div style={{ ...style, padding: "0 20px 20px", marginTop: "20px" }}>
-                <LeaderboardCard trader={item} handleMyStrategyClick={handleMyStrategyClick} index={index} />
+                <LeaderboardCard trader={item} handleMyStrategyClick={() => handleMyStrategyClick(item.id)} index={index} />
             </div>
         );
     };

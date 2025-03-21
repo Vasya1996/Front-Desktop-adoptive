@@ -53,7 +53,7 @@ export const MyStrategy: FC = () => {
 
         return (
             <div style={{ ...style, padding: "0 20px 20px", marginTop: "20px" }}>
-                <LeaderboardCard trader={item} handleMyStrategyClick={() => navigate('/my-trades')} index={index} />
+                <LeaderboardCard trader={item} handleMyStrategyClick={() => navigate(`/social-trade/strategy?id=${item.id}`)} index={index} />
             </div>
         );
     };
