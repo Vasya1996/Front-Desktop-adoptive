@@ -272,7 +272,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     margin: '20px 0px 21px'
             }}>
                 <WarningIcon size={18} className="mr-[10px]" />
-                {isAddLiquidity ? `Minimum deposit: 1 TON` : `Minimum deposit to create a pool is $100 ≈ ${minAmountOfDeposit} TON`}
+                {isAddLiquidity ? `Minimum deposit: 1 TON. Your assets will be available for withdrawal at any time.` : `Minimum deposit to create a pool is $100 ≈ ${minAmountOfDeposit} TON`}
             </Box>
             <button 
                 className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"

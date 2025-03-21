@@ -37,6 +37,17 @@ const PairSelector = styled(Select)({
     '&:hover': {
       backgroundColor: 'rgba(255, 255, 255, 0.05)'
     }
+  },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    border: '1px solid #323232 !important',
+    boxShadow: 'none !important'
+  },
+  '& .MuiOutlinedInput-root.Mui-focused': {
+    outline: 'none !important',
+    boxShadow: 'none !important'
+  },
+  '&:focus-visible': {
+    outline: 'none !important'
   }
 });
 
