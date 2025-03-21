@@ -3,10 +3,10 @@ import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/mater
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate } from 'react-router-dom';
-import { CountIndicator, PositionCard, OrderCard } from './';
+import { CountIndicator, PositionCard, OrderCard } from '.';
 import tonIcon from '@/assets/images/ton.png';
 import usdtIcon from '@/assets/images/usdt.png';
-import { Market } from '../MyTrades';
+import { Market } from '../TraderStrategy';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',

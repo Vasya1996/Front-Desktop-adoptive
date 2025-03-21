@@ -5,6 +5,12 @@ import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
 import { InfoIcon, ShareIcon, WarningIcon } from '@/components/icons';
 import usdtIcon from '@/assets/images/usdt.png';
+import { useTelegramShare } from '@/hooks';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { useQuery } from '@tanstack/react-query';
+import { useTonAddress } from '@tonconnect/ui-react';
+import { UserResponse } from '@/types/user';
+import { UserServiceApi } from '@/api/userServiceApi';
 
 const Card = styled(Box)({
     background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
@@ -93,6 +99,7 @@ interface InfoSectionProps {
     tradingDays: number;
     strategyDescription: string;
     onWithdraw: () => void;
+    strategyId: string;
 }
 
 export const InfoSection: React.FC<InfoSectionProps> = ({
@@ -104,8 +111,25 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     tradingFrequency,
     tradingDays,
     strategyDescription,
-    onWithdraw
+    onWithdraw,
+    strategyId
 }) => {
+    const { initData } = retrieveLaunchParams();
+	const { shareContent } = useTelegramShare();
+
+    const userFriendlyAddress = useTonAddress();
+
+    const { data: userData } = useQuery<UserResponse>({
+        queryKey: ["userData", userFriendlyAddress],
+        queryFn: () => UserServiceApi.getUser(userFriendlyAddress),
+        retry: false,
+        refetchOnWindowFocus: false,
+        staleTime: Infinity,
+        enabled: !!userFriendlyAddress,
+    });
+
+    const languageCode = initData?.user?.languageCode || 'en';
+    
     const traderPercentage = Math.round((traderFunds / (traderFunds + aum)) * 100);
     const aumPercentage = 100 - traderPercentage;
 
@@ -244,7 +268,13 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             </StrategyDescription>
 
             <Box className="flex gap-[10px]">
-                <ActionButton onClick={() => {}}>
+                <ActionButton 	
+                    onClick={() => {
+                    shareContent(
+                        `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}__strategyId=${strategyId}`,
+                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 👁" : "Smart money here—join our pool and earn on alpha trader’s edge effortlessly in just 3 clicks 👁",
+                    );
+                }}>
                     <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy
                 </ActionButton>
                 <ActionButton onClick={onWithdraw}>

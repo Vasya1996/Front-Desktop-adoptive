@@ -1,46 +1,260 @@
-import { FC } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Box, Button } from '@mui/material';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useEffect } from 'react';
+import { AvatarWithPlace } from '@/components/AvatarWithPlace';
+import { Box, Typography } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import { PlusWithBorder } from '@/components/icons';
+import { useQuery } from '@tanstack/react-query';
+import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
+import { useTonAddress } from '@tonconnect/ui-react';
+import { TradeSection } from './components/TradeSection';
+import { InfoSection } from './components/InfoSection';
+import { AddLiquidityDrawer, AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer } from './components';
+import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
+import { TimelineToolbar } from '@/components/TImelineToolbar';
+import { ChartStrategy } from '@/components/ChartStrategy';
+import { useSearchParams } from 'react-router-dom';
 
-export const TraderStrategy: FC = () => {
-    const navigate = useNavigate();
+const UserHeader = styled(Box)({
+  position: 'sticky',
+  top: 0,
+  zIndex: 1000,
+  padding: '12px 16px',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
+});
 
-    const handleClick = (type: 'short' | 'long') => {
-        navigate(`/social-trade/open-position?type=${type}`);
+const UserInfo = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px'
+});
+
+const Balance = styled(Box)({
+  width: 150,
+  minHeight: 30,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '5px',
+  padding: '6px 18px',
+  borderRadius: '20px',
+  border: '1px solid #FFD700',
+  color: '#FFD700',
+  cursor: 'pointer'
+});
+
+
+const StyledBox = styled(Box)({
+  borderTopLeftRadius: '30px',
+  borderTopRightRadius: '30px',
+  borderTop: '1px solid #FFD700',
+  overflowY: 'auto'
+});
+
+const TabsContainer = styled(Box)({
+  display: 'flex',
+  justifyContent: 'center',
+  gap: '24px',
+  position: 'relative',
+  padding: '12px 0',
+  '&:after': {
+    content: '""',
+    position: 'absolute',
+    bottom: 11,
+    left: 0,
+    right: 0,
+    height: '1px',
+    background: '#7075794F',
+    opacity: 0.3,
+    margin: '0px -32px'
+  }
+});
+  
+const TabButton = styled(Typography)(({ active }: { active?: boolean }) => ({
+  color: active ? '#FFD700' : '#FFFFFF',
+  opacity: active ? 1 : 0.7,
+  position: 'relative',
+  display: 'inline-block',
+  paddingBottom: '5px',
+  '&:after': {
+    content: '""',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '2px',
+    background: active ? '#FFD700' : 'transparent',
+    width: '100%',
+  }
+}));
+
+export interface Market {
+    name: string;
+    label: string;
+    config: {
+      address: string;
+      ticker: string;
+      imageLink: string;
+      description: string;
+      baseAsset: string;
+      quoteAsset: string;
+      settlementToken: string;
+    };
+    market?: any;
+  }
+  
+
+export const TraderStrategy = () => {
+    const walletAddress = useTonAddress();
+    const { isConnected, connectWallet } = useTonConnectLogin(false);
+    const [isClosePositionOpen, setIsClosePositionOpen] = useState(false);
+    const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
+    const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
+    const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false);
+
+    const [searchParams] = useSearchParams();
+    const strategyId = searchParams.get('id');
+
+    console.log('strategyId', strategyId);
+
+    // Эффект для отслеживания подключения кошелька
+    useEffect(() => {
+        if (isConnected) {
+            console.log('Wallet connected:', walletAddress);
+            // Здесь можно добавить дополнительную логику после подключения кошелька
+        }
+    }, [isConnected, walletAddress]);
+
+    const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
+    const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
+    const [activeTab, setActiveTab] = useState('info');
+    // State for selected timeline
+    const [selectedTimeline, setSelectedTimeline] = useState<
+      keyof typeof TIMELINES_INTERVALS_SECONDS
+    >(TimelineKeys.Month);
+
+    const handleTimelineSelect = (
+      timeline: keyof typeof TIMELINES_INTERVALS_SECONDS
+    ) => {
+      setSelectedTimeline(timeline);
     };
 
-    return (
-        <Box sx={{ 
-            display: 'flex', 
-            gap: 2,
-            mt: 2
+    const { data: markets = [] } = useQuery<Market[]>({
+      queryKey: ['markets'],
+      queryFn: async () => {
+        const response = await fetch('https://api5.storm.tg/api/markets');
+        return response.json();
+      },
+      ...CACHE_OPTIONS_FAST
+    });
+
+    useEffect(() => {
+      if (markets.length) {
+        const filteredMarkets = markets.filter(m => m.config.settlementToken === 'USD');
+        const market = filteredMarkets.find(m => 
+          m.config?.baseAsset === 'TON' && 
+          m.config?.quoteAsset === 'USD'
+        );
+        setFilteredMarkets(filteredMarkets);
+      
+        if(market) {
+          setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker, market: market});
+        }
+      }
+    }, [markets]);
+
+    const handleWithdraw = () => {
+      console.log('Withdraw clicked');
+      // Добавьте здесь логику для вывода средств
+    };
+
+
+  return (
+    <Box sx={{
+      height: '100vh', 
+      background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+      backgroundAttachment: 'scroll',
+      backgroundSize: '100% 100vh',
+      overflowY: 'auto' 
+    }}>
+      <UserHeader>
+        <UserInfo>
+          <AvatarWithPlace place={1}/>
+          <Typography sx={{ color: 'white' }}>voxdecaelo</Typography>
+        </UserInfo>
+        <Balance onClick={() => {
+          if (isConnected) {
+            setIsAddLiquidityOpen(true);
+          } else {
+            connectWallet();
+          }
         }}>
-            <Button
-                fullWidth
-                variant="contained"
-                color="error"
-                onClick={() => handleClick('short')}
-                sx={{
-                    height: '48px',
-                    fontSize: '15px',
-                    fontWeight: 600
-                }}
+          <PlusWithBorder />
+          <Typography sx={{ color: '#fff', fontSize: 15 }}>
+            Add liquidity
+          </Typography>
+        </Balance>
+      </UserHeader>
+
+      <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative">
+        <ChartStrategy timeline={selectedTimeline} />
+        <div className='mb-[-30px]'>
+          <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
+        </div>
+      </div>
+
+      <StyledBox>
+        <Box sx={{ p: 2, overflowY: 'auto', marginBottom: '100px'}}>
+          <TabsContainer>
+            <TabButton 
+              active={activeTab === 'info'} 
+              onClick={() => setActiveTab('info')}
             >
-                SHORT
-            </Button>
-            <Button
-                fullWidth
-                variant="contained"
-                color="success" 
-                onClick={() => handleClick('long')}
-                sx={{
-                    height: '48px',
-                    fontSize: '15px',
-                    fontWeight: 600
-                }}
+              Information
+            </TabButton>
+            <TabButton 
+              active={activeTab === 'trades'} 
+              onClick={() => setActiveTab('trades')}
             >
-                LONG
-            </Button>
-        </Box>
-    );
+              My Trades
+            </TabButton>
+          </TabsContainer>
+
+          {activeTab === 'info' ? (
+            <InfoSection 
+              traderFunds={16288}
+              aum={15288}
+              totalWinRate={57.89}
+              tradingFrequency={70}
+              tradingDays={10}
+              strategyDescription="specify the recommended deposit for your strategy, maximum leverage used, maximum possible losses per day, minimum trade duration, maximum trade duration, etc."
+              onWithdraw={handleWithdraw}
+              strategyId={strategyId as string}
+            />
+          ) : (
+            <TradeSection
+              filteredMarkets={filteredMarkets}
+              selectedMarket={selectedMarket}
+              setSelectedMarket={setSelectedMarket}
+              setIsClosePositionOpen={setIsClosePositionOpen}
+              setIsAddMarginOpen={setIsAddMarginOpen}
+              setIsRemoveMarginOpen={setIsRemoveMarginOpen}
+            />
+          )}
+          </Box>
+        </StyledBox>
+        <AddLiquidityDrawer           
+          isOpen={isAddLiquidityOpen} 
+          onClose={() => setIsAddLiquidityOpen(false)}
+          collateral="TON"
+          isAddLiquidity={true}
+        />
+        <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
+        <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
+        <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
+    </Box>
+  );
 };

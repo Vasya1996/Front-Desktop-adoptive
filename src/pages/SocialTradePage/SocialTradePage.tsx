@@ -12,8 +12,8 @@ export const SocialTradePage: FC = () => {
         setTabValue(newValue);
     };
 
-    const handleMyStrategyClick = () => {
-        navigate('/my-trades');
+    const handleMyStrategyClick = (id: string) => {
+        navigate(`/social-trade/strategy?id=${id}`);
     };
 
     useEffect(() => {

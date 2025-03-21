@@ -1,1 +1,1 @@
-export * from './TraderStrategy';
+export { TraderStrategy } from './TraderStrategy';
