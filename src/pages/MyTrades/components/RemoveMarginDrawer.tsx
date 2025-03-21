@@ -143,6 +143,10 @@ export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, on
                     <Typography sx={{ color: '#fff' }}>x1</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
+                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>Margin ration</Typography>
+                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>0.582</Typography>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Est. Liq. Price</Typography>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>0.84 USDT</Typography>
                 </Box>
