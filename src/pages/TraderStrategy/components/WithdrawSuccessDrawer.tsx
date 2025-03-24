@@ -8,7 +8,7 @@ import DollarWithWingsIcon from '@/assets/images/dollarWithWings.png';
 import { CloseIcon } from '@/components/icons';
 
 export const WithdrawSuccessDrawer: FC = () => {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
     const paymentId = useLocalStorageSubscription(LocalStorageKeys.paymentCreated);
 
     const { data: paymentStatus } = useQuery({
