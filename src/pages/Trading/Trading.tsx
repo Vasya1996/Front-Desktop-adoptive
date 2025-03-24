@@ -927,7 +927,6 @@ export const TradingForm: FC = () => {
                                         type="submit"
                                         variant="contained" 
                                         disabled={openPositionMutation.isPending}
-                                        // className="bg-[#FFD235] text-black hover:bg-[#E5BD30]"
                                         sx={{ 
                                             width: '175px', 
                                             height: '40px', 
