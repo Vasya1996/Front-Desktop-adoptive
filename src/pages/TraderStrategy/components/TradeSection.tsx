@@ -132,7 +132,6 @@ export const TradeSection = ({
   const handleChange = (event: SelectChangeEvent<unknown>) => {
     const marketName = event.target.value as string;
     const selected = filteredMarkets.find(market => market.config.ticker === marketName);
-    console.log('--selected', selected);
     if(selected) {
       setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker, market: selected.market, amm: selected.amm, settings: selected.settings});
     }
