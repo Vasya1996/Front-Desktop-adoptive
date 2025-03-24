@@ -14,6 +14,7 @@ import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 import { TimelineToolbar } from '@/components/TImelineToolbar';
 import { ChartStrategy } from '@/components/ChartStrategy';
 import { useSearchParams } from 'react-router-dom';
+import { AmmSettings, AmmState } from '@storm-trade/dex-math';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -104,6 +105,8 @@ export interface Market {
       settlementToken: string;
     };
     market?: any;
+    amm?: AmmState;
+    settings?: AmmSettings;
   }
   
 
@@ -162,7 +165,7 @@ export const TraderStrategy = () => {
       setFilteredMarkets(filteredMarkets);
     
       if(market) {
-        setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker, market: market});
+        setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker, market: market, amm: market.amm, settings: market.settings});
       }
     }
   }, [markets]);

@@ -133,7 +133,7 @@ export const TradeSection = ({
     const marketName = event.target.value as string;
     const selected = filteredMarkets.find(market => market.config.ticker === marketName);
     if(selected) {
-      setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker, market: selected.market});
+      setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker, market: selected.market, amm: selected.amm, settings: selected.settings});
     }
   };
 
