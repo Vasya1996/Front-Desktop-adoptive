@@ -9,7 +9,7 @@ import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVA
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TradeSection } from './components/TradeSection';
 import { InfoSection } from './components/InfoSection';
-import { AddLiquidityDrawer, AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer } from './components';
+import { AddLiquidityDrawer, AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer, WithdrawDrawer } from './components';
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 import { TimelineToolbar } from '@/components/TImelineToolbar';
 import { ChartStrategy } from '@/components/ChartStrategy';
@@ -108,69 +108,70 @@ export interface Market {
   
 
 export const TraderStrategy = () => {
-    const walletAddress = useTonAddress();
-    const { isConnected, connectWallet } = useTonConnectLogin(false);
-    const [isClosePositionOpen, setIsClosePositionOpen] = useState(false);
-    const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
-    const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
-    const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false);
+  const walletAddress = useTonAddress();
+  const { isConnected, connectWallet } = useTonConnectLogin(false);
+  const [isClosePositionOpen, setIsClosePositionOpen] = useState(false);
+  const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
+  const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
+  const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
 
-    const [searchParams] = useSearchParams();
-    const strategyId = searchParams.get('id');
+  const [searchParams] = useSearchParams();
+  const strategyId = searchParams.get('id');
 
-    console.log('strategyId', strategyId);
+  console.log('strategyId', strategyId);
 
-    // Эффект для отслеживания подключения кошелька
-    useEffect(() => {
-        if (isConnected) {
-            console.log('Wallet connected:', walletAddress);
-            // Здесь можно добавить дополнительную логику после подключения кошелька
-        }
-    }, [isConnected, walletAddress]);
-
-    const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
-    const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
-    const [activeTab, setActiveTab] = useState('info');
-    // State for selected timeline
-    const [selectedTimeline, setSelectedTimeline] = useState<
-      keyof typeof TIMELINES_INTERVALS_SECONDS
-    >(TimelineKeys.Month);
-
-    const handleTimelineSelect = (
-      timeline: keyof typeof TIMELINES_INTERVALS_SECONDS
-    ) => {
-      setSelectedTimeline(timeline);
-    };
-
-    const { data: markets = [] } = useQuery<Market[]>({
-      queryKey: ['markets'],
-      queryFn: async () => {
-        const response = await fetch('https://api5.storm.tg/api/markets');
-        return response.json();
-      },
-      ...CACHE_OPTIONS_FAST
-    });
-
-    useEffect(() => {
-      if (markets.length) {
-        const filteredMarkets = markets.filter(m => m.config.settlementToken === 'USD');
-        const market = filteredMarkets.find(m => 
-          m.config?.baseAsset === 'TON' && 
-          m.config?.quoteAsset === 'USD'
-        );
-        setFilteredMarkets(filteredMarkets);
-      
-        if(market) {
-          setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker, market: market});
-        }
+  // Эффект для отслеживания подключения кошелька
+  useEffect(() => {
+      if (isConnected) {
+          console.log('Wallet connected:', walletAddress);
+          // Здесь можно добавить дополнительную логику после подключения кошелька
       }
-    }, [markets]);
+  }, [isConnected, walletAddress]);
 
-    const handleWithdraw = () => {
-      console.log('Withdraw clicked');
-      // Добавьте здесь логику для вывода средств
-    };
+  const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
+  const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
+  const [activeTab, setActiveTab] = useState('info');
+  // State for selected timeline
+  const [selectedTimeline, setSelectedTimeline] = useState<
+    keyof typeof TIMELINES_INTERVALS_SECONDS
+  >(TimelineKeys.Month);
 
+  const handleTimelineSelect = (
+    timeline: keyof typeof TIMELINES_INTERVALS_SECONDS
+  ) => {
+    setSelectedTimeline(timeline);
+  };
+
+  const { data: markets = [] } = useQuery<Market[]>({
+    queryKey: ['markets'],
+    queryFn: async () => {
+      const response = await fetch('https://api5.storm.tg/api/markets');
+      return response.json();
+    },
+    ...CACHE_OPTIONS_FAST
+  });
+
+  useEffect(() => {
+    if (markets.length) {
+      const filteredMarkets = markets.filter(m => m.config.settlementToken === 'USD');
+      const market = filteredMarkets.find(m => 
+        m.config?.baseAsset === 'TON' && 
+        m.config?.quoteAsset === 'USD'
+      );
+      setFilteredMarkets(filteredMarkets);
+    
+      if(market) {
+        setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker, market: market});
+      }
+    }
+  }, [markets]);
+
+  const handleWithdraw = () => {
+    console.log('Withdraw clicked');
+    setIsWithdrawOpen(true);
+    // Добавьте здесь логику для вывода средств
+  };
 
   return (
     <Box sx={{
@@ -255,6 +256,7 @@ export const TraderStrategy = () => {
         <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
         <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
+        <WithdrawDrawer isOpen={isWithdrawOpen} onClose={() => setIsWithdrawOpen(false)} />
     </Box>
   );
 };

@@ -22,6 +22,7 @@ import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
 import bottomImage from '@/assets/images/bottom.png';
 import { DepositSuccessModal } from "@/pages/SocialTradePage/components/DepositSuccessModal";
+import { WithdrawSuccessDrawer } from "@/pages/TraderStrategy/components/WithdrawSuccessDrawer";
 import { LocalStorageKeys } from "@/constants/localStorage";
 const queryClient = new QueryClient();
 
@@ -245,6 +246,7 @@ export const App: FC = () => {
                             </>
                         )}
                         <DepositSuccessModal />
+                        <WithdrawSuccessDrawer />
                     </Router>
                 </QueryClientProvider>
             </TonConnectUIProvider>
