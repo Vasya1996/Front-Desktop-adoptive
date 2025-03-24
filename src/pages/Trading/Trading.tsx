@@ -254,6 +254,7 @@ export const TradingForm: FC = () => {
                 enableReinitialize
                 initialValues={{
                     ...initialValues,
+                    direction: type as 'long' | 'short',
                     limitPrice: tonPrice.toString()
                 }}
                 validationSchema={validationSchema}
