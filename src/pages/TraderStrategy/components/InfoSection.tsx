@@ -4,7 +4,6 @@ import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
 import { InfoIcon, ShareIcon, WarningIcon } from '@/components/icons';
-import usdtIcon from '@/assets/images/usdt.png';
 import { useTelegramShare } from '@/hooks';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { useQuery } from '@tanstack/react-query';
@@ -272,7 +271,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     onClick={() => {
                     shareContent(
                         `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}__strategyId=${strategyId}`,
-                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 👁" : "Smart money here—join our pool and earn on alpha trader’s edge effortlessly in just 3 clicks 👁",
+                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷" : "Smart money here — join our pool and earn on alpha trader’s edge effortlessly in just 3 clicks 🥷",
                     );
                 }}>
                     <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy
@@ -290,12 +289,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'space-between' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <img 
-                            src={usdtIcon}
-                            alt="USDT" 
+                            src={tonIcon}
+                            alt="TON" 
                             className='rounded-full h-[24px] w-[24px] mr-[6px]'
                         />
                         <Typography sx={{ color: 'white', fontSize: 15, fontWeight: 500, lineHeight: '22px' }}>
-                            USDT
+                            TON
                         </Typography>
                     </Box>
                     <Typography sx={{ color: 'white', fontSize: 15 }}>
