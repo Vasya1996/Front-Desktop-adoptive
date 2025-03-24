@@ -272,7 +272,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     onClick={() => {
                     shareContent(
                         `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}__strategyId=${strategyId}`,
-                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 👁" : "Smart money here—join our pool and earn on alpha trader’s edge effortlessly in just 3 clicks 👁",
+                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷" : "Smart money here — join our pool and earn on alpha trader’s edge effortlessly in just 3 clicks 🥷",
                     );
                 }}>
                     <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy
