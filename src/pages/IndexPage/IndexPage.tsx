@@ -1,11 +1,8 @@
 import { FC, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AssetList from "@/components/AssetList";
-import {
-	Logo,
-	MdOutlineKeyboardArrowRight,
-	ShareIcon,
-} from "@/components/icons";
+import { ShareIcon } from "@/components/icons";
+import ProfileAvatar from '@/pages/IndexPage/TELogo.svg'; 
 import NFTList from "@/components/NFTList";
 import { ProtocolsList } from "@/components/ProtocolList";
 import { useTonAddress } from "@tonconnect/ui-react";
@@ -14,7 +11,7 @@ import { API } from "@/api/api";
 import { useQuery } from "@tanstack/react-query";
 import { ChartHome } from "@/components/ChartHome";
 import { TimelineToolbar } from "@/components/TImelineToolbar";
-import { Colors, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
+import { TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { Button } from "@mui/material";
 import { UserResponse } from "@/types";
 import { UserServiceApi } from "@/api/userServiceApi";
@@ -124,11 +121,10 @@ export const IndexPage: FC = () => {
 							{walletAddress && (
 								<Link to={"/profiles"} onClick={handleOpenProfile}>
 									<div className="flex items-center">
-										<Logo className="h-11 w-11 py-3 px-2 bg-black rounded-full mr-3" />
+										<img src={ProfileAvatar} alt="pfp" className="h-[47px] w-[47px] py-3 px-2 mr-[10px]" />
 										<div className="items-center">
 											<p className="text-gray-400 font-light">{shortenWallet(walletAddress)}</p>
 										</div>
-										<MdOutlineKeyboardArrowRight color={Colors.zincLight} className="my-auto text-2xl" />
 									</div>
 								</Link>
 							)}

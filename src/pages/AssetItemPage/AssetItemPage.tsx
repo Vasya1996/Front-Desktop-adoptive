@@ -25,6 +25,7 @@ import { PNL_API } from "@/api/pnl";
 import { ChartData } from "@/types";
 import { TON_CENTER_API } from "@/api/tonCenter";
 import { useAuthStore } from "@/store/store";
+import cyber from '@/assets/images/grid.png';
 // import { API } from "@/api/api";
 
 // const TEST_WALLETS = ["UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM", "UQBghyYO1PSqiHO70FNCE5NpU94rTE3pfxjGpzB2aD6fWVCO", "UQAiuSciIC6VfkKODF9xsrogE44Okn13XGvdzXq1uCoOH40Z"];
@@ -180,10 +181,13 @@ const AssetItemPage: FC = () => {
 			style={{ 
 				WebkitOverflowScrolling: 'touch',
 				touchAction: 'pan-y pinch-zoom',
-				height: '100dvh'
+				height: '100dvh',
+				background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+				backgroundAttachment: 'scroll',
+				backgroundSize: '100% 100vh',
 			}}
 		>
-			<div className="bg-gray-800">
+			<div>
 				<div className="flex flex-col h-72">
 					<AssetInfo
 						icon={state.icon}
@@ -194,7 +198,14 @@ const AssetItemPage: FC = () => {
 						pnl_percentage={currentPnlData?.pnl_percentage}
 						timestamp={currentTimestamp}
 					/>
-					<div className="max-w-full mt-auto">
+					<div className="max-w-full mt-auto relative">
+							<div className="absolute inset-0 z-0">
+								<img 
+									src={cyber}
+									alt="Grid" 
+									className="w-full h-[130px] pointer-events-none bottom-0 absolute"
+								/>
+							</div>
 						{updatedChartData ? (
 							<Chart
 								onSelectPoint={handleSelectPoint}
@@ -204,11 +215,16 @@ const AssetItemPage: FC = () => {
 						<TimelineToolbar onTimelineSelect={handleTimelineSelect} />
 					</div>
 				</div>
-				<div className="h-full bg-gray-50 rounded-t-3xl relative">
-					<ul className="gap-3 p-7 text-base">
+				<div className="h-full rounded-t-3xl relative" 
+					style={{
+						backgroundColor: 'transparent',
+						borderTop: '1px solid #FFD235',
+					}}
+				>
+					<ul className="gap-3 p-7 text-base h-[calc(100vh-60px)]">
 						<li className="flex justify-between mb-5">
-							<div className="text-black font-semibold">Price</div>
-							<div className="font-semibold flex items-center text-gray-500">
+							<div className="text-[#A6A9AE] font-semibold">Price</div>
+							<div className="font-semibold flex items-center text-[#FFFFFF]">
 								{formatNumber(state.price, false) ?? (
 									<Skeleton className="w-12 ml-1 h-4 bg-gray-200" />
 								)}
@@ -216,7 +232,7 @@ const AssetItemPage: FC = () => {
 							</div>
 						</li>
 						<li className="flex justify-between mb-5 relative">
-							<div className="text-black font-semibold flex items-center">
+							<div className="text-[#A6A9AE] font-semibold flex items-center">
 								Average price{" "}
 								<MdOutlineInfo
 									className="ml-1 text-gray-500 cursor-pointer"
@@ -230,12 +246,12 @@ const AssetItemPage: FC = () => {
 								)}
 							</div>
 							{/* <div className="font-semibold flex items-center text-gray-500">{jettonData?.average_price ? formatNumber(jettonData?.average_price, false) : <Skeleton className="w-12 ml-1 h-4 bg-gray-200" />}$</div> */}
-							<div className="font-semibold flex items-center text-gray-500">
+							<div className="font-semibold flex items-center text-[#FFFFFF]">
 								{"\u2014"} $
 							</div>
 						</li>
 						<li className="flex justify-between mb-5 relative">
-							<div className="text-black font-semibold flex items-center">
+							<div className="text-[#A6A9AE] font-semibold flex items-center">
 								Commissions{" "}
 								<MdOutlineInfo
 									className="ml-1 text-gray-500 cursor-pointer"
@@ -248,15 +264,15 @@ const AssetItemPage: FC = () => {
 								)}
 							</div>
 							{/* <div className="font-semibold flex items-center text-gray-500">{jettonData?.commisions ? formatNumber(jettonData?.commisions, false) : <Skeleton className="w-12 ml-1 h-4 bg-gray-200" />}$</div> */}
-							<div className="font-semibold flex items-center text-gray-500">
+							<div className="font-semibold flex items-center text-[#FFFFFF]">
 								{"\u2014"} $
 							</div>
 						</li>
 						<li className="flex justify-between mb-5 relative">
-							<div className="text-black font-semibold flex items-center">
+							<div className="text-[#A6A9AE] font-semibold flex items-center">
 								Market Cap{" "}
 								<MdOutlineInfo
-									className="ml-1 text-gray-500 cursor-pointer"
+									className="ml-1 text-[#FFFFFF] cursor-pointer"
 									onClick={() => toggleTooltip("marketCap")}
 								/>
 								{tooltip === "marketCap" && (
@@ -266,7 +282,7 @@ const AssetItemPage: FC = () => {
 									</div>
 								)}
 							</div>
-							<div className="font-semibold text-gray-500">{"\u2014"} $</div>
+							<div className="font-semibold text-[#FFFFFF]">{"\u2014"} $</div>
 						</li>
 						{isReady && !showConnectBtn && isAuthenticated && !isOnFriendPage && (
 							<button
