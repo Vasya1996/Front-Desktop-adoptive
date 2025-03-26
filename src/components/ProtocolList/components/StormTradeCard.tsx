@@ -1,4 +1,4 @@
-import { formatNumber } from "@/utils";
+	import { formatNumber } from "@/utils";
 import { PoolHeader } from "./PoolHeader";
 import { ProtocolNames } from "@/constants";
 import { FC, ReactElement } from "react";
@@ -63,7 +63,7 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 											<img src={pool.icon[0]} className="w-[30px] h-[30px]" />
 											<img src={pool.icon[1]} className="-ml-2 w-[30px] h-[30px]" />
 										</div>
-										<p className="ml-[20px] opacity-80 py-4">{pool.name}</p>
+										<p className="ml-[5px] opacity-80 py-4">{pool.name}</p>
 									</div>
 									<p
 										className={`${
