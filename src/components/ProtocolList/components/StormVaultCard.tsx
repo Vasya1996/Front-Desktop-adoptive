@@ -55,63 +55,61 @@ export const StormVaultCard: FC<LiquidityPoolCardProps> = ({ poolData, hasIcon, 
 								</p>
 							</div>
 							<div>
-								{/* <div className="grid grid-cols-3 text-gray-500 text-sm">
-								 */}
-								<div className="flex w-full justify-between text-sm flex-col">
-									<div className="grid grid-cols-3 w-full">
-										<div className="flex flex-col">
-											<p className="py-2 px-1 text-sm font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
+								<div className="flex w-full justify-between text-xs flex-col">
+									<div className="grid grid-cols-12 w-full gap-2">
+										<div className="col-span-5 flex flex-col">
+											<p className="py-2 pr-1 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
 												Supplied
 											</p>
 											<div className="flex items-center">
 												<img src={pool.icon} className="w-[30px] h-[30px]" alt="" />
-												<p className="py-2 ml-[20px] text-xs text-white uppercase tracking-wider whitespace-nowrap">
+												<p className="py-2 ml-[5px] text-xs text-white uppercase tracking-wider whitespace-nowrap">
 													{pool.name}
 												</p>
 											</div>
 										</div>
-										<div className="flex flex-col">
-											<p className="py-2 px-1 text-sm font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
+										<div className="col-span-4 flex flex-col">
+											<p className="py-2 pr-1 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
 												Amount
 											</p>
-											<p className="py-2 px-1 text-xs text-white uppercase tracking-wider whitespace-nowrap">
+											<p className="py-2 pr-1 text-xs text-white uppercase tracking-wider whitespace-nowrap">
 												{formatNumber(pool.lp_balance, true)}
 											</p>
 										</div>
-										<div className="flex flex-col">
-											<p className="py-2 px-1 text-sm font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap text-right">
+										<div className="col-span-3 flex flex-col">
+											<p className="py-2 pr-1 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap text-right">
 												USD Value
 											</p>
-											<p className="py-2 px-1 text-right text-xs text-white uppercase tracking-wider whitespace-nowrap">
+											<p className="py-2 pr-1 text-right text-xs text-white uppercase tracking-wider whitespace-nowrap">
 												{formatNumber(pool.entry_usd, false)}
 											</p>
 										</div>
 									</div>
-									<div className="grid grid-cols-3 w-full">
-										<div className="flex flex-col">
-											<p className="py-2 px-1 text-sm font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
+									<div className="grid grid-cols-12 w-full gap-2 mt-4">
+										<div className="col-span-5 flex flex-col">
+											<p className="py-2 pr-1 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
 												Rewarded
 											</p>
 											<div className="flex items-center">
 												<img src={pool.icon} className="w-[30px] h-[30px]" alt="" />
-												<p className="py-2 ml-[20px] text-xs text-white uppercase tracking-wider whitespace-nowrap">
+												<p className="py-2 ml-[5px] text-xs text-white uppercase tracking-wider whitespace-nowrap">
 													{pool.name}
 												</p>
 											</div>
 										</div>
-										<div className="flex flex-col">
-											<p className="py-2 px-1 text-sm font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
+										<div className="col-span-4 flex flex-col">
+											<p className="py-2 pr-1 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
 												Amount
 											</p>
-											<p className="py-2 px-1 text-xs text-white uppercase tracking-wider whitespace-nowrap">
+											<p className="py-2 pr-1 text-xs text-white uppercase tracking-wider whitespace-nowrap">
 												{formatNumber(pool.rewards_token, true)}
 											</p>
 										</div>
-										<div className="flex flex-col">
-											<p className="py-2 px-1 text-sm font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap text-right">
+										<div className="col-span-3 flex flex-col">
+											<p className="py-2 pr-1 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap text-right">
 												USD Value
 											</p>
-											<p className="py-2 px-1 text-right text-xs text-white uppercase tracking-wider whitespace-nowrap">
+											<p className="py-2 pr-1 text-right text-xs text-white uppercase tracking-wider whitespace-nowrap">
 												{formatNumber(pool.rewards_usd, false)}
 											</p>
 										</div>
