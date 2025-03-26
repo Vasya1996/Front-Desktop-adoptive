@@ -40,14 +40,17 @@ const NFTListPage: FC = () => {
             style={{ 
                 WebkitOverflowScrolling: 'touch',
                 touchAction: 'pan-y pinch-zoom',
-                height: '100dvh'
+                height: '100dvh',
+                background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+				backgroundAttachment: 'scroll',
+				backgroundSize: '100% 100vh',
             }}
         >
-            <div className="p-4 pb-[108px] bg-gray-50 flex flex-col items-center">
+            <div className="p-4 pb-[108px] flex flex-col items-center">
                 <div className="flex justify-start mb-5 w-full">
-                    <span className="font-semibold flex items-center text-center text-lg">
+                    <span className="font-semibold flex items-center text-center text-lg text-[#9CA3AF]">
                         The Open Network
-                        <span className="flex ml-2 items-center text-gray-500 text-base">
+                        <span className="flex ml-2 items-center text-[#9CA3AF] text-base">
                             ({nfts.length})
                             <img className="ml-2 h-7" src={TONLogo} alt="TON Logo" />
                         </span>

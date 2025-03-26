@@ -204,7 +204,7 @@ export const App: FC = () => {
                                 <img 
                                     src={bottomImage} 
                                     alt="bottom" 
-                                    className="fixed bottom-[89px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-40 touch-none"
+                                    className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-40 touch-none"
                                     style={{ aspectRatio: 'auto' }}
                                 />
                                 <BottomNavigation

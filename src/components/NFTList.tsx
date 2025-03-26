@@ -1,10 +1,11 @@
 import { FC } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { Box, IconButton } from "@mui/material";
 import NFTCard from "@/components/NFTCard";
-import { PiImages, FaArrowRight } from "@/components/icons";
+import { IoIosArrowDown, NFTIcon } from "@/components/icons";
 import { NFT } from "@/types/index";
 import { useQuery } from "@tanstack/react-query";
-import { useTonAddress } from "@tonconnect/ui-react";
+// import { useTonAddress } from "@tonconnect/ui-react";
 import NFTSkeletons from "./skeletons/NFTSkeletons";
 import { API } from "@/api/api";
 import { CACHE_OPTIONS_FAST } from "@/constants";
@@ -15,7 +16,8 @@ interface NFTListProps {
 }
 
 const NFTList: FC<NFTListProps> = ({ friendWalletAddress }) => {
-    const userFriendlyAddress = useTonAddress();
+    const navigate = useNavigate();
+    const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM";//useTonAddress();
 
     const targetAddress = friendWalletAddress || userFriendlyAddress;
 
@@ -30,10 +32,7 @@ const NFTList: FC<NFTListProps> = ({ friendWalletAddress }) => {
 
 	const handleClickNFTsLink = () => {
         GoogleAnalytics.openNFTsListPage();
-    }
-
-    if (isFetching) {
-        return <NFTSkeletons />;
+        navigate("/nfts");
     }
 
     if (error) {
@@ -41,31 +40,50 @@ const NFTList: FC<NFTListProps> = ({ friendWalletAddress }) => {
     }
 
     return (
-        <div className="nfts mb-4">
-            <div className="shadow-sm h-36 rounded-lg p-3">
-                <p className="font-semibold text-xl items-center flex text-white">
-                    <PiImages size={16} className="mr-1" /> NFTs{" "}
-                    <span className="ml-1 text-gray-400 text-base">({nfts.length})</span>
-                </p>
-                <div className="nft-preview py-5">
-                    <div className="flex justify-center items-center gap-3">
-                        {nfts.slice(0, 3).map((nft: NFT) => (
-                            <NFTCard key={nft.nft_address} nft={nft} />
-                        ))}
-
-                        {nfts.length === 0 ? (
-                            <span className="text-white items-center mt-5">No NFTs in Your Wallet</span>
-                        ) : (
-                            <Link to={"/nfts"} onClick={handleClickNFTsLink}>
-                                <span className="h-16 shadow-md w-16 items-center flex justify-center bg-[#1C1C1E] rounded-xl">
-                                    <FaArrowRight size={16} className="text-gray-700" />
+        <Box
+            className="nfts"
+            sx={{
+                mb: 2,
+                height: '147px',
+                bgcolor: '#C8CCCF',
+                backdropFilter: 'blur(100px)',
+                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                borderRadius: '20px',
+            }}
+        >
+            <div className="shadow-sm h-36 rounded-lg p-[20px]">
+                <Box className="flex items-center justify-between">
+                    <p className="font-semibold text-[12px] leading-[22px] items-center flex text-[#9CA3AF] font-[500]">
+                        <NFTIcon className="mr-[5px]" /> NFTs
+                    </p>
+                    {(!isFetching && nfts.length > 0) && (
+                        <IconButton disabled={isFetching} sx={{ p: "2px" }} onClick={handleClickNFTsLink}>
+                            <IoIosArrowDown size={18} className="text-[#FFD235] text-[14px] items-center flex transform rotate-[-90deg]" />
+                        </IconButton>
+                    )}
+                </Box>
+                {isFetching ? (
+                    <NFTSkeletons />
+                ) : (
+                    <div className="nft-preview pt-[15px] pb-[22px]">
+                        <div className="flex items-center mx-[44px] gap-[12px]">
+                            {nfts.slice(0, 3).map((nft: NFT) => (
+                                <NFTCard key={nft.nft_address} nft={nft} />
+                            ))}
+                            {nfts.length > 3 && (
+                                <span onClick={handleClickNFTsLink} className="h-[42px] w-[42px] items-center flex justify-center bg-[#D9D9D92E] rounded-[6.5px] text-[#9CA3AF] text-[12px] leading-[22px] cursor-pointer">
+                                    {`+${nfts.length - 3}`}
                                 </span>
-                            </Link>
+                            )}
+
+                        {nfts.length === 0 && (
+                            <span className="text-white items-center mt-5">No NFTs in Your Wallet</span>
                         )}
+                        </div>
                     </div>
-                </div>
+                )}
             </div>
-        </div>
+        </Box>
     );
 };
 

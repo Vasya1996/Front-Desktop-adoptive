@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChartData } from '@/types';
 import { PNL_API } from '@/api/pnl';
 import { CACHE_OPTIONS } from '@/constants';
+import { Box, Divider, Typography } from '@mui/material';
 
 
 const profiles = [
@@ -77,16 +78,25 @@ const ProfilesListPage: FC = () => {
   };
 
   return (
-    <div className='h-screen p-4 bg-gray-50 flex flex-col items-center'>
-      <div className="flex justify-end mb-5 w-full">
+    <div className='h-screen px-[20px] py-[10px] flex flex-col items-center' style={{
+      background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+      backgroundAttachment: 'scroll',
+      backgroundSize: '100% 100vh',
+    }}>
+      <Typography sx={{ color: '#fff', fontSize: '15px', lineHeight: '22px', fontWeight: 700, mb: '9px' }}>
+        Settings
+      </Typography>
+      <Box sx={{ width: 'calc(100% + 32px)', mx: -4, mb: '9px' }}>
+        <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)' }}/>
+      </Box>
+      <div className="flex justify-end mb-[10px] w-full">
         <span className='cursor-pointer' onClick={() => handleClick('manageSwitch')}>
-          {isManaged ? <p className='text-gray-400'>Manage</p> : 'Manage'}
+          <p className='text-white text-[12px] leading-[22px]'>Manage</p>
         </span>
       </div>
 
       {!isManaged ?
         <div className='mb-5 w-full'>
-          <h2 className='font-semibold text-center text-xl mb-4'>Tap Account to Log In</h2>
           <ul className="profiles-list w-full">
             {profiles.map((profile) => (
               <ProfileItem
@@ -98,23 +108,22 @@ const ProfilesListPage: FC = () => {
               />
             ))}
           </ul>
-          <div className="buttons flex mx-auto mt-10 flex-col gap-4 w-4/5">
+          <div className="buttons flex mx-auto mt-[59px] flex-col">
             {/* <button onClick={() => handleClick('premium')} className='flex bg-yellow-400 p-3 items-center justify-center rounded-xl w-100'>
               <img className='h-5 mr-2' src={AddWallet} alt="Add Wallet Icon" />
               Add Account
             </button> */}
             <button
               onClick={() => handleClick('disconnect')}
-              className='flex bg-gray-300 p-3 items-center justify-center rounded-xl w-100'
+              className='flex bg-[#AAAAAAED] p-3 items-center justify-center rounded-[10px] max-w-[350px] w-full h-[40px] text-[18px] leading-[22px] font-[300] text-black'
             >
-              <RxExit className='h-5 mr-2' />
+              <RxExit className='h-[18px] mr-[11px]' />
               Disconnect
             </button>
           </div>
         </div>
         :
         <div className='mb-5 w-full'>
-          <h2 className='font-semibold text-center text-xl mb-4'>Manage Profiles</h2>
           <ul className="profiles-list w-full">
             {profiles.map((profile) => (
               <ProfileItem
@@ -128,16 +137,6 @@ const ProfilesListPage: FC = () => {
           </ul>
         </div>
       }
-
-      {/* Total Balance */}
-      <div className='flex flex-col mx-auto justify-center'>
-      <h3 className='text-center font-semibold'>
-        ${ totalBalance % 1 === 0 ?  totalBalance.toFixed(0) : totalBalance.toFixed(2) }
-      </h3>
-
-
-        <span className='text-sm'>Total Balance of all profiles</span>
-      </div>
     </div>
   );
 };

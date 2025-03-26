@@ -40,12 +40,12 @@ export const AssetInfo = ({
     },[pnl_percentage, pnl_usd])
 
     return (
-        <div className="hero px-0.5 sticky top-0 py-3.5 bg-opacity-90 rounded-b-2xl backdrop-blur-sm">
+        <div className="hero px-0.5 top-0 py-3.5 rounded-b-2xl">
             <div className="userdata">
                 <div className="flex items-center justify-start">
                     <div className="flex flex-shrink-0">
                         <img
-                            className="h-13 w-13 mr-2 ml-2 rounded-full"
+                            className="h-[46px] w-[46px] mr-2 ml-2 rounded-full"
                             src={icon}
                             alt={name}
                         />
@@ -53,20 +53,20 @@ export const AssetInfo = ({
                     <div className="items-start w-full pr-5">
                         <div className="flex flex-col items-start">
                             <div className="flex justify-between items-center w-full">
-                                <h1 ref={element1Ref as MutableRefObject<HTMLHeadingElement | null>} className={`${downgradeFontSize("text-lg", fontSizeCounter)} whitespace-nowrap flex justify-start text-white font-semibold leading-extra-tight`}>
+                                <h1 ref={element1Ref as MutableRefObject<HTMLHeadingElement | null>} className={`text-[15px] whitespace-nowrap flex justify-start text-white font-semibold leading-extra-tight`}>
                                     {formatNumber(amount)}
                                 </h1>
-                                <span ref={element2Ref as MutableRefObject<HTMLHeadingElement | null>} className={`${downgradeFontSize("text-base", fontSizeCounter)} whitespace-nowrap ${(Number(pnl_percentage) >= 0 || !pnl_percentage) ? "text-[#35E731]" : "text-red-600"} flex items-center justify-end leading-extra-tight`}>
+                                <span ref={element2Ref as MutableRefObject<HTMLHeadingElement | null>} className={`text-[${12 - fontSizeCounter}px] whitespace-nowrap ${(Number(pnl_percentage) >= 0 || !pnl_percentage) ? "text-[#35E731]" : "text-red-600"} flex items-center justify-end leading-extra-tight`}>
                                     {pnl}
                                 </span>
                             </div>
                             <div  className="flex justify-between items-center w-full">
-                                <span ref={element3Ref} className={`${downgradeFontSize("text-base", bottomFontSizeCounter)} whitespace-nowrap text-[#D1D5DB] justify-center items-center flex font-semibold leading-extra-tight`}>
+                                <span ref={element3Ref} className={`text-[12px] whitespace-nowrap text-[#D1D5DB] justify-center items-center flex font-semibold leading-extra-tight`}>
                                     <PiApproximateEqualsBold className="mr-1" /> {formatNumber(price, false)}$
                                 </span>
                                 {timestamp && <span className={`${downgradeFontSize("text-sm", bottomFontSizeCounter)} whitespace-nowrap text-[#D1D5DB] flex justify-end leading-extra-tight`}>{getDateAndTime(timestamp)}</span>}
                             </div>
-                            <p ref={element4Ref as MutableRefObject<HTMLParagraphElement | null>} className="text-gray-300 text-xs font-extralight mt-1">{name}</p>
+                            <p ref={element4Ref as MutableRefObject<HTMLParagraphElement | null>} className="text-gray-300 text-[10px] font-extralight mt-1">{name}</p>
                         </div>
                     </div>
                 </div>
