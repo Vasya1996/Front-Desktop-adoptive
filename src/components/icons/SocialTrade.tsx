@@ -19,16 +19,6 @@ export const SocialTrade: React.FC<SocialTradeProps> = ({ size = 44, isActive = 
             <g filter="url(#filter0_f_3623_4925)">
                 <circle cx="19" cy="19" r="18" fill="url(#paint0_linear_3623_4925)"/>
             </g>
-            <foreignObject x="-3.25" y="-3.85791" width="44.3232" height="45.6226">
-                <div 
-                    style={{
-                        backdropFilter: 'blur(2px)',
-                        clipPath: 'url(#bgblur_0_3623_4925_clip_path)',
-                        height: '100%',
-                        width: '100%'
-                    }}
-                />
-            </foreignObject>
             <path data-figma-bg-blur-radius="4" d="M36.8233 18.9534C36.8233 29.2044 28.8039 37.5147 18.9116 37.5147C9.01942 37.5147 1 29.2044 1 18.9534C1 8.70238 9.01942 0.39209 18.9116 0.39209C28.8039 0.39209 36.8233 8.70238 36.8233 18.9534Z" stroke={isActive ? "#3E4040" : "#A6A9AE"} strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M35.4996 25.9553C33.3586 31.4011 24.197 34.7845 15.0354 33.5119C8.72464 32.6357 3.79685 29.7073 2.32227 25.9562" stroke={isActive ? "#3E4040" : "#A6A9AE"} strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M36.8233 18.9531C36.8233 24.8323 28.8039 29.5995 18.9116 29.5995C9.01942 29.5995 1 24.8332 1 18.9531" stroke={isActive ? "#3E4040" : "#A6A9AE"} strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round"/>
