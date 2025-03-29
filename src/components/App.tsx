@@ -135,7 +135,7 @@ export const App: FC = () => {
                 miniApp.setBgColor("#000000");
                 break;
             case location.pathname === "/trader-code":
-                postEvent("web_app_setup_back_button", { is_visible: false });
+                postEvent("web_app_setup_back_button", { is_visible: true });
                 miniApp.setHeaderColor("#000000");
                 miniApp.setBgColor("#000000");
                 break;
