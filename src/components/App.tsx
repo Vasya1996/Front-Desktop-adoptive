@@ -134,6 +134,11 @@ export const App: FC = () => {
                 miniApp.setHeaderColor("#000000");
                 miniApp.setBgColor("#000000");
                 break;
+            case location.pathname === "/trader-code":
+                postEvent("web_app_setup_back_button", { is_visible: false });
+                miniApp.setHeaderColor("#000000");
+                miniApp.setBgColor("#000000");
+                break;
             case location.pathname === "/social-trade/open-position":
                 postEvent("web_app_setup_back_button", { is_visible: true });
                 miniApp.setHeaderColor("#000000");
@@ -172,7 +177,7 @@ export const App: FC = () => {
     useEffect(() => {
         if (location?.pathname === "/referral") {
             setValue(2);
-        } else if (location?.pathname === "/social-trade") {
+        } else if (location?.pathname.includes("/social-trade")) {
             setValue(1);
         } else {
             setValue(0);
