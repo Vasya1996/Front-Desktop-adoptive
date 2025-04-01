@@ -233,7 +233,6 @@ export const App: FC = () => {
                                     <BottomNavigationAction 
                                         icon={<SocialTrade isActive={value === 1} />}
                                         onClick={() => {
-                                            console.log("social trade");
                                             navigator.push("/social-trade");
                                         }}
                                         sx={{
