@@ -20,10 +20,16 @@ export const DepositSuccessModal: FC = () => {
     });
 
     useEffect(() => {
-        if (paymentStatus?.status === 'ok') {
+        if (paymentStatus?.status === 'ok' || paymentStatus?.status === 'created') {
             setIsOpen(true);
         }
     }, [paymentStatus]);
+
+    useEffect(() => {
+        if (isOpen) {
+            setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
+        }
+    }, [isOpen]);
 
     const handleClose = () => {
         setIsOpen(false);

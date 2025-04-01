@@ -25,6 +25,12 @@ export const WithdrawSuccessDrawer: FC = () => {
         }
     }, [paymentStatus]);
 
+    useEffect(() => {
+        if (isOpen) {
+            setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
+        }
+    }, [isOpen]);
+
     const handleClose = () => {
         setIsOpen(false);
         setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');

@@ -36,8 +36,7 @@ export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ place, size = 
       right: place <= 2 ? '4px' : (place < 100 ? '4px' : '2px')
     }
   }, [place, variant, size])
-  
-  console.log(placeStyle, variant);
+
   return (
     <Box className="relative">
       <Avatar sx={{ height: size, width: size, marginRight: "4px", backgroundColor: "transparent" }}>
