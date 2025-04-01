@@ -22,7 +22,7 @@ import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
 import bottomImage from '@/assets/images/bottom.png';
 import { DepositSuccessModal } from "@/pages/SocialTradePage/components/DepositSuccessModal";
-import { WithdrawSuccessDrawer } from "@/pages/TraderStrategy/components/WithdrawSuccessDrawer";
+// import { WithdrawSuccessDrawer } from "@/pages/TraderStrategy/components/WithdrawSuccessDrawer";
 import { LocalStorageKeys } from "@/constants/localStorage";
 const queryClient = new QueryClient();
 
@@ -177,7 +177,7 @@ export const App: FC = () => {
     useEffect(() => {
         if (location?.pathname === "/referral") {
             setValue(2);
-        } else if (location?.pathname.includes("/social-trade")) {
+        } else if (location?.pathname.includes("/social-trade") || location?.pathname == '/trader-code') {
             setValue(1);
         } else {
             setValue(0);
@@ -251,7 +251,7 @@ export const App: FC = () => {
                             </>
                         )}
                         <DepositSuccessModal />
-                        <WithdrawSuccessDrawer />
+                        {/* <WithdrawSuccessDrawer /> */}
                     </Router>
                 </QueryClientProvider>
             </TonConnectUIProvider>

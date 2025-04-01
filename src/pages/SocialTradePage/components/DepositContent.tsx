@@ -10,6 +10,7 @@ import tonIcon from '@/assets/images/ton.png';
 // import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
+import { useTonAddress } from '@tonconnect/ui-react';
 
 interface DepositContentProps {
     onClose: () => void;
@@ -38,7 +39,8 @@ export const DepositContent: FC<DepositContentProps> = ({
     isAddLiquidity = false
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
-    const userFriendlyAddress = 'UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM';//useTonAddress();
+
+    const userFriendlyAddress = useTonAddress();
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -93,12 +95,12 @@ export const DepositContent: FC<DepositContentProps> = ({
     const usdAmount = useMemo(() => Number(sendTokenAmount) * tonPrice || 0, [sendTokenAmount, tonPrice]);
 
     const handleInvest = () => {
-        if (usdAmount >= 100) {
+        // if (usdAmount >= 100) {
             onInvest();
-        } else {
-            // Фокус на поле ввода, если сумма меньше минимальной
-            inputRef.current?.focus();
-        }
+    //     } else {
+    //         // Фокус на поле ввода, если сумма меньше минимальной
+    //         inputRef.current?.focus();
+    //     }
     };
 
     return (

@@ -12,7 +12,6 @@ import { CACHE_OPTIONS_FAST } from "@/constants";
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
-import { Address } from 'ton';
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -121,8 +120,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             const addressResult = await createAddress();
             toast.success(`Address created successfully: ${addressResult?.address}`, { duration: 5000 });
             
-            const address = Address.parse("0:" + addressResult.address).toString();
-            toast.success(`Address : ${address}`, { duration: 5000 });
+            const address = addressResult.address;
             // Продолжаем выполнение только после успешного создания адреса
             if (address) {
                 toast.success(`Transaction creation started: ${userId}`, { duration: 5000 });

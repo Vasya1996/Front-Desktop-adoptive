@@ -58,7 +58,7 @@ export const MyStrategy: FC = () => {
         );
     };
 
-    if(userStrategies?.length === 0) {
+    if(userStrategies?.length === 0 || !userStrategies) {
         return (
             <div className="flex flex-col items-center px-5 text-center">
                 <div>
