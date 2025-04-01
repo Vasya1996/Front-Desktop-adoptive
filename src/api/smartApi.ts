@@ -1,5 +1,5 @@
-import { testSmartApiClient } from "./apiClient";
-import { smartContractEndpoints } from './endpoints';
+import { testSmartApiClient, testTrustApiClient} from "./apiClient";
+import { smartContractEndpoints, trustApiEndpoints } from './endpoints';
 
 export interface CreateAddressResponse {
   userId: string;
@@ -36,12 +36,12 @@ export const SMART_API = {
   },
 
   createStrategy: async (payload: CreateStrategyPayload): Promise<CreateStrategyResponse> => {
-    const { data } = await testSmartApiClient.post(`${smartContractEndpoints.createStrategy}`, payload);
+    const { data } = await testTrustApiClient.post(`${trustApiEndpoints.createStrategy}`, payload);
     return data;
   },
 
   getPaymentStatus: async (id: string): Promise<PaymentStatusResponse> => {
-    const { data } = await testSmartApiClient.post(`${smartContractEndpoints.getPaymentStatus}`, {
+    const { data } = await testTrustApiClient.post(`${trustApiEndpoints.getPaymentStatus}`, {
       id
     });
     return data;

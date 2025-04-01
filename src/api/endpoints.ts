@@ -47,8 +47,6 @@ export const trustApiEndpoints = {
 
 export const smartContractEndpoints = {
   createAddress: '/create-address',
-  createStrategy: '/strategy/create',
-  getPaymentStatus: '/payment/status'
 };
 
 export default endpoints;

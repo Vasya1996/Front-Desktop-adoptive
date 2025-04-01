@@ -36,8 +36,6 @@ export const DepositSuccessModal: FC = () => {
         setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
     };
 
-    if (!paymentId) return null;
-
     return (
         <Drawer
             anchor="bottom"
