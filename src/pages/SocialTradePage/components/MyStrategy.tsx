@@ -115,9 +115,15 @@ export const MyStrategy: FC = () => {
             },
         }}
     >
-        <ListComponent width="100%" height={window.innerHeight - 140} itemCount={userStrategies?.length ?? 0} itemSize={120}>
+        <ListComponent width="100%" height={window.innerHeight - 280} itemCount={userStrategies?.length ?? 0} itemSize={120}>
             {rowRenderer}
         </ListComponent>
+        <button 
+            className="w-full bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px]"
+            onClick={handleCreateStrategy}
+        >
+            Create strategy
+        </button>
     </Box>
     )
 }; 
