@@ -140,7 +140,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                             fontSize: '10px'
                         }}
                     >
-                        You invest
+                        You invest*
                     </Typography>
                     <Box className="flex items-center">
                         <WalletIcon color={Colors.blue} size={9} />
@@ -186,7 +186,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                         inputRef={inputRef}
                         placeholder="0.00"
                         onChange={(e) => {
-                            const value = e.target.value.replace(/^0+(?=\d)/, ''); // удаляем ведущие нули
+                            // const value = e.target.value.replace(/^0+(?=\d)/, ''); // удаляем ведущие нули
                             
                             // // Проверяем, чтобы введенное значение не превышало доступный баланс минус комиссия
                             // if (nativeToken) {
@@ -200,7 +200,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                             //     }
                             // }
                             
-                            setSendTokenAmount(value);
+                            setSendTokenAmount(e.target.value);
                         }}
                         type="number"
                         variant="outlined"
