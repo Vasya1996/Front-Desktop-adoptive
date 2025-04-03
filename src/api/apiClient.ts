@@ -3,7 +3,7 @@ import axios from 'axios';
 import { toast } from 'react-hot-toast';
 
 const apiClient = axios.create({
-  baseURL: 'https://tractioneye.ru/backend_api/',
+  baseURL: 'https://test.tractioneye.ru/backend_api/',
   headers: {
     'Content-Type': 'application/json',
   },
