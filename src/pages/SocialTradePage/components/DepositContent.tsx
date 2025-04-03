@@ -188,17 +188,17 @@ export const DepositContent: FC<DepositContentProps> = ({
                         onChange={(e) => {
                             const value = e.target.value.replace(/^0+(?=\d)/, ''); // удаляем ведущие нули
                             
-                            // Проверяем, чтобы введенное значение не превышало доступный баланс минус комиссия
-                            if (nativeToken) {
-                                const maxAmount = (nativeToken.amount / Math.pow(10, tonDecimals)) - TON_COMMISSION;
-                                const numValue = parseFloat(value);
+                            // // Проверяем, чтобы введенное значение не превышало доступный баланс минус комиссия
+                            // if (nativeToken) {
+                            //     const maxAmount = (nativeToken.amount / Math.pow(10, tonDecimals)) - TON_COMMISSION;
+                            //     const numValue = parseFloat(value);
                                 
-                                if (!isNaN(numValue) && numValue > maxAmount) {
-                                    // Если введенное значение больше доступного баланса с учетом комиссии, устанавливаем максимально доступное
-                                    setSendTokenAmount(String(Math.max(0, maxAmount)));
-                                    return;
-                                }
-                            }
+                            //     if (!isNaN(numValue) && numValue > maxAmount) {
+                            //         // Если введенное значение больше доступного баланса с учетом комиссии, устанавливаем максимально доступное
+                            //         setSendTokenAmount(String(Math.max(0, maxAmount)));
+                            //         return;
+                            //     }
+                            // }
                             
                             setSendTokenAmount(value);
                         }}

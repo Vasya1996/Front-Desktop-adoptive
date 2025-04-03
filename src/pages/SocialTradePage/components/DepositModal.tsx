@@ -7,6 +7,7 @@ import { DepositContent } from './DepositContent';
 import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from "@/constants";
+import { Address } from '@ton/core';
 // import { TRUST_API } from '@/api/trustApi';
 // import { PaymentKind } from '@/api/trustApi';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
@@ -118,38 +119,59 @@ export const DepositModal: FC<DepositModalProps> = ({
 
     const handleInvest = async () => {
         try {
-            // Вызываем API для создания адреса и ждем результата
-            const addressResult = await createAddress();
-            
-            const address = addressResult.address;
-            // Продолжаем выполнение только после успешного создания адреса
-            if (address) {
-                await sendTransaction(address, sendTokenAmount);
-                // Создаем стратегию с правильными параметрами
-                const strategyPayload: CreateStrategyPayload = {
-                    address,
-                    collateral: collateral,
-                    description: description,
-                    investor_id: userId || -1,
-                    protocol: protocol,
-                    trader_funds: Number(sendTokenAmount) || 0,
-                    trader_name: ""
-                };
-                
-                // Вызываем API для создания стратегии
-                const strategyResult = await createStrategy(strategyPayload);
-                if (strategyResult && strategyResult.payment_id) {
-                    setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
-                }
-                
-                
-                // Закрываем модальное окно после успешного инвестирования
-                onClose();
-                navigate("/social-trade");
+            if (!addressData || !addressData.address) {
+                throw new Error('No deposit address available');
             }
+            
+            // Преобразуем адрес в правильный формат
+            const rawAddress = addressData.address;
+            
+            let formattedAddress;
+            try {
+                const addr = Address.parse(rawAddress);
+                formattedAddress = `${addr.workChain}:${addr.hash.toString('hex')}`;
+            } catch (e) {
+                console.error('Address parsing error:', e);
+                throw new Error('Invalid address format');
+            }
+
+            const amountNano = (BigInt(Math.round(Number(sendTokenAmount) * 1000000000))).toString();
+            const transaction = {
+                validUntil: Math.floor(Date.now() / 1000) + 600,
+                messages: [
+                    {
+                        address: formattedAddress,
+                        amount: amountNano,
+                        bounce: false
+                    }
+                ]
+            };
+
+            console.log('Sending transaction:', transaction);
+            const txResult = await tonConnectUI.sendTransaction(transaction);
+            console.log('Transaction sent:', txResult);
+
+            // Создаем стратегию только после успешной транзакции
+            const strategyPayload: CreateStrategyPayload = {
+                address: formattedAddress,
+                collateral: collateral,
+                description: description,
+                investor_id: userId || -1,
+                protocol: protocol,
+                trader_funds: Number(sendTokenAmount) || 0,
+                trader_name: ""
+            };
+            
+            const strategyResult = await createStrategy(strategyPayload);
+            if (strategyResult && strategyResult.payment_id) {
+                setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
+            }
+            
+            onClose();
+            navigate("/social-trade");
         } catch (error) {
             console.error("Investment failed:", error);
-            toast.error(`Failed to invest. Please try again. ${error}`, { duration: 5000 });
+            toast.error(`Failed to invest. Please try again.`, { duration: 5000 });
         }
     };
 
@@ -162,38 +184,6 @@ export const DepositModal: FC<DepositModalProps> = ({
             onClose();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 30);
-    };
-
-    const sendTransaction = async (toAddress: string, amount: string) => {
-        try {
-            const amountNano = (BigInt(Math.round(Number(amount) * 1000000000))).toString();
-            const transaction = {
-                validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут
-                messages: [
-                    {
-                        address: toAddress,
-                        amount: amountNano, // конвертация в нано TON
-                    }
-                ]
-            };
-            const result = await tonConnectUI.sendTransaction(transaction);
-            return result;
-        } catch (error: unknown) {
-            if (error instanceof Error && 'code' in error && typeof error.code === 'number') {
-                if (error.code === 3) {
-                    toast.error(`User rejected the transaction`, { duration: 5000 });
-                }
-                else if (error.code === 4) {
-                    toast.error(`Insufficient funds`, { duration: 5000 });
-                }
-                else {
-                    toast.error(`Transaction error`, { duration: 5000 });
-                }
-            } else {
-                toast.error(`Transaction error`, { duration: 5000 });
-            }
-            throw error;
-        }
     };
 
     return (

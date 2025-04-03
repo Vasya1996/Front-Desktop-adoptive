@@ -28,7 +28,7 @@
     "@telegram-apps/react-router-integration": "^1.0.0",
     "@telegram-apps/sdk-react": "^1.0.0",
     "@telegram-apps/telegram-ui": "^2.1.5",
-    "@tonconnect/ui-react": "^2.0.6",
+    "@tonconnect/ui-react": "^2.1.0",
     "@types/react-window": "^1.8.8",
     "axios": "^1.7.2",
     "bignumber.js": "^9.1.2",
