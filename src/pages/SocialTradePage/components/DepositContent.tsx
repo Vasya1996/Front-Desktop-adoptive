@@ -103,6 +103,17 @@ export const DepositContent: FC<DepositContentProps> = ({
     //     }
     };
 
+    const handleFocus = () => {
+        // Небольшая задержка, чтобы клавиатура успела появиться
+        // и чтобы scrollIntoView сработал после изменения layout
+        setTimeout(() => {
+            inputRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest', // Скроллим минимально, чтобы элемент стал видимым
+            });
+        }, 150); // Задержку можно подстроить
+    };
+
     return (
         <Box className="p-5">
             <Box className="relative flex flex-col items-center mb-4">
@@ -185,6 +196,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     <TextField
                         inputRef={inputRef}
                         placeholder="0.00"
+                        onFocus={handleFocus}
                         onChange={(e) => {
                             // const value = e.target.value.replace(/^0+(?=\d)/, ''); // удаляем ведущие нули
                             
