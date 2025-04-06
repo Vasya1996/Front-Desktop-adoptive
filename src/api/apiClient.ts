@@ -24,7 +24,7 @@ apiClient.interceptors.request.use(
 );
 
 export const newApiClient = axios.create({
-  baseURL: 'https://tractioneye.ru/',
+  baseURL: 'https://test.tractioneye.ru/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -52,7 +52,7 @@ export const tonCenterApi = axios.create({
 });
 
 export const userServiceClient = axios.create({
-  baseURL: 'https://tractioneye.ru/referral/',
+  baseURL: 'https://test.tractioneye.ru/referral/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -73,14 +73,14 @@ userServiceClient.interceptors.request.use(
   }
 );
 export const settleTonClient = axios.create({
-  baseURL: 'https://tractioneye.ru/settleton_api/',
+  baseURL: 'https://test.tractioneye.ru/settleton_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 export const stormTonClient = axios.create({
-  baseURL: 'https://tractioneye.ru/stormtrade_api/',
+  baseURL: 'https://test.tractioneye.ru/stormtrade_api/',
   headers: {
     'Content-Type': 'application/json',
   },
