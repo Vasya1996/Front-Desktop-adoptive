@@ -111,6 +111,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                 canDoSwap={canDoSwap}
                 collateral={collateral}
                 isAddLiquidity={isAddLiquidity}
+                keyboardHeight={keyboardHeight}
             />
         </Drawer>
     );
