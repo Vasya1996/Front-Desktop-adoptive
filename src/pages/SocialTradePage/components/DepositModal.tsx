@@ -7,7 +7,7 @@ import { DepositContent } from './DepositContent';
 import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from "@/constants";
-import { Address } from '@ton/core';
+// import { Address } from '@ton/core';
 // import { TRUST_API } from '@/api/trustApi';
 // import { PaymentKind } from '@/api/trustApi';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
@@ -126,21 +126,22 @@ export const DepositModal: FC<DepositModalProps> = ({
             // Преобразуем адрес в правильный формат
             const rawAddress = addressData.address;
             
-            let formattedAddress;
-            try {
-                const addr = Address.parse(rawAddress);
-                formattedAddress = `${addr.workChain}:${addr.hash.toString('hex')}`;
-            } catch (e) {
-                console.error('Address parsing error:', e);
-                throw new Error('Invalid address format');
-            }
+            console.log('rawAddress', rawAddress);
+            // let formattedAddress;
+            // try {
+            //     // const addr = Address.parse(rawAddress);
+            //     // formattedAddress = `${addr.workChain}:${addr.hash.toString('hex')}`;
+            // } catch (e) {
+            //     console.error('Address parsing error:', e);
+            //     throw new Error('Invalid address format');
+            // }
 
             const amountNano = (BigInt(Math.round(Number(sendTokenAmount) * 1000000000))).toString();
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
                 messages: [
                     {
-                        address: formattedAddress,
+                        address: "0QCgeDsxICBlAVGThm2vDt2fRHaE-WMvJbGDJq10JiRXXf__",
                         amount: amountNano,
                         bounce: false
                     }
@@ -153,7 +154,7 @@ export const DepositModal: FC<DepositModalProps> = ({
 
             // Создаем стратегию только после успешной транзакции
             const strategyPayload: CreateStrategyPayload = {
-                address: formattedAddress,
+                address: "0QCgeDsxICBlAVGThm2vDt2fRHaE-WMvJbGDJq10JiRXXf__",
                 collateral: collateral,
                 description: description,
                 investor_id: userId || -1,
