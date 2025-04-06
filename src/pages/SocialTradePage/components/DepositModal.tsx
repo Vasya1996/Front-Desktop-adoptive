@@ -218,8 +218,10 @@ export const DepositModal: FC<DepositModalProps> = ({
         }, 30);
     };
 
+    // Рассчитываем максимальную высоту модального окна
     const drawerMaxHeight = useMemo(() => {
-        const topMargin = 20;
+        // Увеличиваем отступ сверху, чтобы инпут был лучше виден
+        const topMargin = 40; // Было 20
         return viewportHeight - topMargin; 
     }, [viewportHeight]);
 
@@ -240,7 +242,8 @@ export const DepositModal: FC<DepositModalProps> = ({
                     height: 'auto',
                     position: 'fixed',
                     bottom: keyboardHeight > 0 ? keyboardHeight : 0,
-                    transition: 'bottom 0.3s ease-out, max-height 0.2s ease-out'
+                    // Делаем переход более плавным
+                    transition: 'bottom 0.35s ease-in-out, max-height 0.3s ease-in-out' // Изменили timing function и длительность
                 }
             }}
         >
