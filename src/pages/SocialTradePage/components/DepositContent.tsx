@@ -20,6 +20,7 @@ interface DepositContentProps {
     canDoSwap: boolean;
     collateral: string;
     isAddLiquidity?: boolean;
+    keyboardHeight: number;
 }
 
 const TOKEN_ICONS = {
@@ -36,7 +37,8 @@ export const DepositContent: FC<DepositContentProps> = ({
     sendTokenAmount,
     setSendTokenAmount,
     collateral,
-    isAddLiquidity = false
+    isAddLiquidity = false,
+    keyboardHeight
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -103,19 +105,14 @@ export const DepositContent: FC<DepositContentProps> = ({
     //     }
     };
 
-    const handleFocus = () => {
-        // Небольшая задержка, чтобы клавиатура успела появиться
-        // и чтобы scrollIntoView сработал после изменения layout
-        setTimeout(() => {
-            inputRef.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'nearest', // Скроллим минимально, чтобы элемент стал видимым
-            });
-        }, 150); // Задержку можно подстроить
-    };
-
     return (
-        <Box className="p-5">
+        <Box 
+            className="p-5" 
+            sx={{ 
+                pb: keyboardHeight > 0 ? `${keyboardHeight + 20}px` : '20px',
+                transition: 'padding-bottom 0.3s ease-in-out'
+            }}
+        >
             <Box className="relative flex flex-col items-center mb-4">
                 <Box className="relative flex items-center justify-center w-full mb-[10px]">
                     <Typography className="text-white text-[20px] font-medium">
@@ -196,22 +193,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     <TextField
                         inputRef={inputRef}
                         placeholder="0.00"
-                        onFocus={handleFocus}
                         onChange={(e) => {
-                            // const value = e.target.value.replace(/^0+(?=\d)/, ''); // удаляем ведущие нули
-                            
-                            // // Проверяем, чтобы введенное значение не превышало доступный баланс минус комиссия
-                            // if (nativeToken) {
-                            //     const maxAmount = (nativeToken.amount / Math.pow(10, tonDecimals)) - TON_COMMISSION;
-                            //     const numValue = parseFloat(value);
-                                
-                            //     if (!isNaN(numValue) && numValue > maxAmount) {
-                            //         // Если введенное значение больше доступного баланса с учетом комиссии, устанавливаем максимально доступное
-                            //         setSendTokenAmount(String(Math.max(0, maxAmount)));
-                            //         return;
-                            //     }
-                            // }
-                            
                             setSendTokenAmount(e.target.value);
                         }}
                         type="number"

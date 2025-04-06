@@ -254,6 +254,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 setSendTokenAmount={setSendTokenAmount}
                 canDoSwap={canDoSwap}
                 collateral={collateral}
+                keyboardHeight={keyboardHeight}
             />
         </Drawer>
     );
