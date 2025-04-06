@@ -221,7 +221,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     // Рассчитываем максимальную высоту модального окна
     const drawerMaxHeight = useMemo(() => {
         // Увеличиваем отступ сверху, чтобы инпут был лучше виден
-        const topMargin = 40; // Было 20
+        const topMargin = 80; // Было 20
         return viewportHeight - topMargin; 
     }, [viewportHeight]);
 
