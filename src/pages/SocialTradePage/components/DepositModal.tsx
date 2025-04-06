@@ -15,6 +15,22 @@ import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
 
+// Объявляем тип для Telegram WebApp API
+declare global {
+    interface Window {
+        Telegram?: { // Делаем Telegram опциональным
+            WebApp: { // Определяем структуру WebApp
+                viewportHeight: number;
+                viewportStableHeight: number;
+                isClosing: boolean;
+                onEvent: (eventType: string, eventHandler: () => void) => void;
+                offEvent: (eventType: string, eventHandler: () => void) => void;
+                // Добавьте другие свойства/методы WebApp по мере необходимости
+            };
+        };
+    }
+}
+
 interface DepositModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -43,7 +59,9 @@ export const DepositModal: FC<DepositModalProps> = ({
     const [sendTokenAmount, setSendTokenAmount] = useState("xs");
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
+    const WebApp = window.Telegram?.WebApp;
     const [keyboardHeight, setKeyboardHeight] = useState(0);
+    const [viewportHeight, setViewportHeight] = useState(WebApp?.viewportStableHeight || window.innerHeight);
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -85,18 +103,31 @@ export const DepositModal: FC<DepositModalProps> = ({
     }, [addressData, error]);
 
     useEffect(() => {
-        const handleResize = () => {
-            const isKeyboardOpen = window.innerHeight < window.outerHeight;
-            if (isKeyboardOpen) {
-                setKeyboardHeight(window.outerHeight - window.innerHeight);
-            } else {
-                setKeyboardHeight(0);
-            }
+        if (!WebApp) {
+            console.warn('Telegram WebApp API not available.');
+            return;
+        }
+
+        const handleViewportChanged = () => {
+            if (WebApp.isClosing) return;
+            
+            const currentViewportHeight = WebApp.viewportHeight;
+            const stableViewportHeight = WebApp.viewportStableHeight;
+
+            setViewportHeight(currentViewportHeight);
+            
+            const calculatedKeyboardHeight = stableViewportHeight - currentViewportHeight;
+            
+            setKeyboardHeight(calculatedKeyboardHeight > 0 ? calculatedKeyboardHeight : 0);
         };
 
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+        WebApp.onEvent('viewportChanged', handleViewportChanged);
+        handleViewportChanged();
+
+        return () => {
+            WebApp.offEvent('viewportChanged', handleViewportChanged);
+        };
+    }, [WebApp]);
 
     const { canDoSwap } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
@@ -187,6 +218,11 @@ export const DepositModal: FC<DepositModalProps> = ({
         }, 30);
     };
 
+    const drawerMaxHeight = useMemo(() => {
+        const topMargin = 20;
+        return viewportHeight - topMargin; 
+    }, [viewportHeight]);
+
     return (
         <Drawer
             anchor="bottom"
@@ -200,10 +236,11 @@ export const DepositModal: FC<DepositModalProps> = ({
                     borderTopRightRadius: '30px',
                     borderTop: '1px solid #FFD235',
                     WebkitTransform: 'translate3d(0,0,0)',
-                    maxHeight: `calc(100% - ${keyboardHeight}px)`,
+                    maxHeight: `${drawerMaxHeight}px`,
+                    height: 'auto',
                     position: 'fixed',
-                    bottom: keyboardHeight,
-                    transition: 'bottom 0.3s, max-height 0.3s'
+                    bottom: keyboardHeight > 0 ? keyboardHeight : 0,
+                    transition: 'bottom 0.3s ease-out, max-height 0.2s ease-out'
                 }
             }}
         >
