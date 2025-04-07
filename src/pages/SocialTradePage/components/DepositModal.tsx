@@ -40,7 +40,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
 
-    const [sendTokenAmount, setSendTokenAmount] = useState("xs");
+    const [sendTokenAmount, setSendTokenAmount] = useState("0");
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
     
@@ -166,7 +166,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             //     throw new Error('Invalid address format');
             // }
 
-            const amountNano = (BigInt(Math.round(Number(sendTokenAmount) * 1000000000))).toString();
+            const amountNano = (BigInt(Math.round(Number(sendTokenAmount.replace(/,/g, '.')) * 1000000000))).toString();
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
                 messages: [
@@ -178,7 +178,6 @@ export const DepositModal: FC<DepositModalProps> = ({
                 ]
             };
 
-            console.log('Sending transaction:', transaction);
             const txResult = await tonConnectUI.sendTransaction(transaction);
             console.log('Transaction sent:', txResult);
 
@@ -223,7 +222,15 @@ export const DepositModal: FC<DepositModalProps> = ({
             anchor="bottom"
             open={isOpen}
             onClose={handleClose}
-            disableScrollLock
+            BackdropProps={{
+                style: {
+                    overscrollBehavior: 'contain', // Запрещаем скролл на Backdrop
+                    touchAction: 'none'
+                },
+                onTouchMove: (event) => {
+                    event.preventDefault(); // Отменяем стандартное поведение скролла на Backdrop
+                }
+            }}
             PaperProps={{
                 sx: {
                     backgroundColor: '#1C1C1E',
@@ -231,11 +238,14 @@ export const DepositModal: FC<DepositModalProps> = ({
                     borderTopRightRadius: '30px',
                     borderTop: '1px solid #FFD235',
                     WebkitTransform: 'translate3d(0,0,0)',
-                    maxHeight: '46vh',
+                    maxHeight: 350,
                     height: 'auto',
                     position: 'fixed',
                     bottom: keyboardHeight > 0 ? keyboardHeight - 100 : 0,
-                    transition: 'bottom 0.5s cubic-bezier(0.17, 0.67, 0.16, 0.99), max-height 0.4s ease-out, padding-bottom 0.4s ease-out'
+                    transition: 'bottom 0.5s cubic-bezier(0.17, 0.67, 0.16, 0.99), max-height 0.4s ease-out, padding-bottom 0.4s ease-out',
+                    overflow: 'hidden',
+                    overscrollBehavior: 'none',
+                    touchAction: 'none'
                 }
             }}
         >
