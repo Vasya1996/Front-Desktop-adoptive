@@ -192,7 +192,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             navigate("/social-trade");
         } catch (error) {
             console.error("Investment failed:", error);
-            toast.error(`Failed to invest. Please try again.`, { duration: 5000 });
+            toast.error(`Failed to invest. Please try again. ${JSON.stringify(error)}`, { duration: 5000 });
         }
     };
 
