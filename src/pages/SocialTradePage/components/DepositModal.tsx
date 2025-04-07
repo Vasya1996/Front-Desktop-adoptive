@@ -15,22 +15,6 @@ import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
 
-// Объявляем тип для Telegram WebApp API
-declare global {
-    interface Window {
-        Telegram?: { // Делаем Telegram опциональным
-            WebApp: { // Определяем структуру WebApp
-                viewportHeight: number;
-                viewportStableHeight: number;
-                isClosing: boolean;
-                onEvent: (eventType: string, eventHandler: () => void) => void;
-                offEvent: (eventType: string, eventHandler: () => void) => void;
-                // Добавьте другие свойства/методы WebApp по мере необходимости
-            };
-        };
-    }
-}
-
 interface DepositModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -59,9 +43,10 @@ export const DepositModal: FC<DepositModalProps> = ({
     const [sendTokenAmount, setSendTokenAmount] = useState("xs");
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
-    const WebApp = window.Telegram?.WebApp;
+    
+    // Состояния для обработки клавиатуры
     const [keyboardHeight, setKeyboardHeight] = useState(0);
-    const [viewportHeight, setViewportHeight] = useState(WebApp?.viewportStableHeight || window.innerHeight);
+    const [initialHeight] = useState(window.innerHeight);
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -82,8 +67,7 @@ export const DepositModal: FC<DepositModalProps> = ({
         mutationFn: (payload: CreateStrategyPayload) => SMART_API.createStrategy(payload)
     });
 
-    console.log('addressData', addressData);
-
+    // Создание адреса при открытии модального окна
     useEffect(() => {
         if (isOpen && userId) {
             createAddress()
@@ -93,6 +77,7 @@ export const DepositModal: FC<DepositModalProps> = ({
         }
     }, [isOpen, userId]);
 
+    // Сохранение адреса в localStorage
     useEffect(() => {
         if (addressData) {
             setLocalStorageWithEvent('deposit_address', addressData.address);
@@ -102,32 +87,46 @@ export const DepositModal: FC<DepositModalProps> = ({
         }
     }, [addressData, error]);
 
+    // Отслеживаем клавиатуру через стандартное window API
     useEffect(() => {
-        if (!WebApp) {
-            console.warn('Telegram WebApp API not available.');
-            return;
+        // Проверяем доступность Visual Viewport API
+        if (window.visualViewport) {
+            const handleResize = () => {
+                // Используем Visual Viewport API для более точного определения клавиатуры
+                const viewportHeight = window.visualViewport?.height || 0;
+                const windowHeight = window.innerHeight;
+                
+                // Если viewport меньше window И инпут в фокусе, считаем что клавиатура открыта
+                const heightDiff = windowHeight - viewportHeight;
+                const isKeyboardVisible = heightDiff > 100;
+                
+                console.log('Keyboard detection:', { 
+                    heightDiff,
+                    viewportHeight,
+                    windowHeight,
+                    isVisible: isKeyboardVisible 
+                });
+                
+                // Устанавливаем высоту клавиатуры с дополнительным отступом
+                setKeyboardHeight(isKeyboardVisible ? heightDiff + 20 : 0);
+            };
+            
+            window.visualViewport.addEventListener('resize', handleResize);
+            return () => window.visualViewport?.removeEventListener('resize', handleResize);
+        } else {
+            // Запасной вариант если Visual Viewport API не доступен
+            const handleResize = () => {
+                
+                const heightDiff = initialHeight - window.innerHeight;
+                const isKeyboardVisible = heightDiff > 100;
+                
+                setKeyboardHeight(isKeyboardVisible ? heightDiff + 20 : 0);
+            };
+            
+            window.addEventListener('resize', handleResize);
+            return () => window.removeEventListener('resize', handleResize);
         }
-
-        const handleViewportChanged = () => {
-            if (WebApp.isClosing) return;
-            
-            const currentViewportHeight = WebApp.viewportHeight;
-            const stableViewportHeight = WebApp.viewportStableHeight;
-
-            setViewportHeight(currentViewportHeight);
-            
-            const calculatedKeyboardHeight = stableViewportHeight - currentViewportHeight;
-            
-            setKeyboardHeight(calculatedKeyboardHeight > 0 ? calculatedKeyboardHeight : 0);
-        };
-
-        WebApp.onEvent('viewportChanged', handleViewportChanged);
-        handleViewportChanged();
-
-        return () => {
-            WebApp.offEvent('viewportChanged', handleViewportChanged);
-        };
-    }, [WebApp]);
+    }, [initialHeight]);
 
     const { canDoSwap } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
@@ -218,12 +217,6 @@ export const DepositModal: FC<DepositModalProps> = ({
         }, 30);
     };
 
-    // Рассчитываем максимальную высоту модального окна
-    const drawerMaxHeight = useMemo(() => {
-        // Увеличиваем отступ сверху, чтобы инпут был лучше виден
-        const topMargin = 80; // Было 20
-        return viewportHeight - topMargin; 
-    }, [viewportHeight]);
 
     return (
         <Drawer
@@ -238,12 +231,11 @@ export const DepositModal: FC<DepositModalProps> = ({
                     borderTopRightRadius: '30px',
                     borderTop: '1px solid #FFD235',
                     WebkitTransform: 'translate3d(0,0,0)',
-                    maxHeight: `${drawerMaxHeight}px`,
+                    maxHeight: '46vh',
                     height: 'auto',
                     position: 'fixed',
-                    bottom: keyboardHeight > 0 ? keyboardHeight : 0,
-                    // Делаем переход более плавным
-                    transition: 'bottom 0.35s ease-in-out, max-height 0.3s ease-in-out' // Изменили timing function и длительность
+                    bottom: keyboardHeight > 0 ? keyboardHeight - 100 : 0,
+                    transition: 'bottom 0.5s cubic-bezier(0.17, 0.67, 0.16, 0.99), max-height 0.4s ease-out, padding-bottom 0.4s ease-out'
                 }
             }}
         >

@@ -196,10 +196,16 @@ export const DepositContent: FC<DepositContentProps> = ({
                         onChange={(e) => {
                             setSendTokenAmount(e.target.value);
                         }}
-                        type="number"
+                        type="text"
                         variant="outlined"
                         size="small"
                         value={sendTokenAmount}
+                        inputProps={{
+                            inputMode: 'decimal',
+                            pattern: '[0-9]*[.]?[0-9]*',
+                            step: '0.01',
+                            min: '0'
+                        }}
                         sx={{
                             width: '160px',
                             '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
