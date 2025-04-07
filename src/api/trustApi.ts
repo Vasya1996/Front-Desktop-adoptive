@@ -142,4 +142,19 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
+	createAddress: async (user_id: number): Promise<{ wallet: string }> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.createAddress,
+				{
+					user_id
+				}
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error creating address:", error);
+			throw error;
+		}
+	},
 };

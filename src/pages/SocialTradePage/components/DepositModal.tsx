@@ -14,6 +14,7 @@ import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
+import { TRUST_API } from '@/api/trustApi';
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -60,7 +61,7 @@ export const DepositModal: FC<DepositModalProps> = ({
         data: addressData, 
         error,
     } = useMutation({
-        mutationFn: () => SMART_API.createAddress(userId?.toString())
+        mutationFn: () => TRUST_API.createAddress(Number(userId))
     });
 
     const { mutateAsync: createStrategy } = useMutation({
@@ -80,7 +81,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     // Сохранение адреса в localStorage
     useEffect(() => {
         if (addressData) {
-            setLocalStorageWithEvent('deposit_address', addressData.address);
+            setLocalStorageWithEvent('deposit_address', addressData.wallet);
         }
         if (error) {
             console.error('Failed to create address:', error);
@@ -149,29 +150,19 @@ export const DepositModal: FC<DepositModalProps> = ({
 
     const handleInvest = async () => {
         try {
-            if (!addressData || !addressData.address) {
+            if (!addressData || !addressData.wallet) {
                 throw new Error('No deposit address available');
             }
             
             // Преобразуем адрес в правильный формат
-            const rawAddress = addressData.address;
-            
-            console.log('rawAddress', rawAddress);
-            // let formattedAddress;
-            // try {
-            //     // const addr = Address.parse(rawAddress);
-            //     // formattedAddress = `${addr.workChain}:${addr.hash.toString('hex')}`;
-            // } catch (e) {
-            //     console.error('Address parsing error:', e);
-            //     throw new Error('Invalid address format');
-            // }
+            const address = addressData.wallet;
 
             const amountNano = (BigInt(Math.round(Number(sendTokenAmount.replace(/,/g, '.')) * 1000000000))).toString();
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
                 messages: [
                     {
-                        address: "0QC3GDS4QWdBElwj7nLOm6P_3K4O9bbrQtoPpdLwDMexmrCV",
+                        address,
                         amount: amountNano,
                         bounce: false
                     }
@@ -183,7 +174,7 @@ export const DepositModal: FC<DepositModalProps> = ({
 
             // Создаем стратегию только после успешной транзакции
             const strategyPayload: CreateStrategyPayload = {
-                address: "0QC3GDS4QWdBElwj7nLOm6P_3K4O9bbrQtoPpdLwDMexmrCV",
+                address,
                 collateral: collateral,
                 description: description,
                 investor_id: userId || -1,
