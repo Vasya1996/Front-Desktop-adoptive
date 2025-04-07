@@ -148,7 +148,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                             fontSize: '10px'
                         }}
                     >
-                        You invest*
+                        You invest
                     </Typography>
                     <Box className="flex items-center">
                         <WalletIcon color={Colors.blue} size={9} />
