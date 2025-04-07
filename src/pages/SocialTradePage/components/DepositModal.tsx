@@ -171,7 +171,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 validUntil: Math.floor(Date.now() / 1000) + 600,
                 messages: [
                     {
-                        address: "0QCgeDsxICBlAVGThm2vDt2fRHaE-WMvJbGDJq10JiRXXf__",
+                        address: "0QC3GDS4QWdBElwj7nLOm6P_3K4O9bbrQtoPpdLwDMexmrCV",
                         amount: amountNano,
                         bounce: false
                     }
@@ -183,7 +183,7 @@ export const DepositModal: FC<DepositModalProps> = ({
 
             // Создаем стратегию только после успешной транзакции
             const strategyPayload: CreateStrategyPayload = {
-                address: "0QCgeDsxICBlAVGThm2vDt2fRHaE-WMvJbGDJq10JiRXXf__",
+                address: "0QC3GDS4QWdBElwj7nLOm6P_3K4O9bbrQtoPpdLwDMexmrCV",
                 collateral: collateral,
                 description: description,
                 investor_id: userId || -1,
