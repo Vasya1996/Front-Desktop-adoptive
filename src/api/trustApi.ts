@@ -21,7 +21,7 @@ interface CreateStrategyPayload {
 
 export interface OpenPositionPayload {
     amount: number;
-    deal_type: 'market' | 'limit' | 'stop';
+    deal_type: 'market' | 'limit' | 'stop' | 'stopLimit';
     direction: 'long' | 'short';
     leverage: number;
     limit_price: number;

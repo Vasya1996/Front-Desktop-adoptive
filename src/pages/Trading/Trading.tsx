@@ -123,6 +123,7 @@ const validationSchema = Yup.object({
         .test('valid-amount', 'Invalid amount', value => !isNaN(Number(value)))
         .test('max-amount', 'Exceeds balance', function(value) {
             const amount = Number(value);
+            console.log('=this.parent,this.parent',this.parent);
             return amount <= this.parent.maxAmount;
         }),
     leverage: Yup.number()
@@ -167,7 +168,9 @@ const initialValues: TradingFormValues = {
 
 export const TradingForm: FC = () => {
     const { state } = useLocation();
+    const selectedMarket = state.market;
     const type = state.type;
+    const strategy_id = state.id;
     const userFriendlyAddress = useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -199,22 +202,44 @@ export const TradingForm: FC = () => {
 
     const handleSubmit = async (values: TradingFormValues) => {
         try {
-            // const indexPrice = Number(ammState?.indexPrice || 0) / 1e9;
-            // const price = values.orderType === 'market' ? 
-            //     indexPrice : 
-            //     Number(values.limitPrice);
+            let deal_type: 'market' | 'stopLimit' = 'market';
+            let limit_price = 0;
+            let stop_trigger_price = 0;
+
+            // Определяем параметры payload на основе типа ордера
+            if (values.orderType === 'market') {
+                deal_type = 'market';
+                limit_price = 0;
+                stop_trigger_price = 0;
+            } else if (values.orderType === 'limit') {
+                deal_type = 'stopLimit';
+                limit_price = Number(values.limitPrice);
+                stop_trigger_price = 0;
+            } else if (values.orderType === 'stop') {
+                if (values.selectedStopType === 'Stop Market') {
+                    deal_type = 'market';
+                    limit_price = 0;
+                    stop_trigger_price = Number(values.stopPrice);
+                } else if (values.selectedStopType === 'Stop Limit') {
+                    deal_type = 'stopLimit';
+                    limit_price = Number(values.limitPrice);
+                    stop_trigger_price = Number(values.stopPrice);
+                }
+            }
 
             const payload: OpenPositionPayload = {
-                amount: Number(values.amount) * 1e9,
-                deal_type: values.orderType,
+                amount: Number(values.amount),
+                deal_type: deal_type,
                 direction: type as 'long' | 'short' || 'long',
-                leverage: Number(values.leverage) * 1e9,
-                limit_price: values.orderType === 'market' ? 0 : Number(values.limitPrice) * 1e9,
-                pair: "TON/USDT",
-                stop_trigger_price: values.orderType === 'stop' ? Number(values.stopPrice) * 1e9 : 0
+                leverage: Number(values.leverage),
+                limit_price: limit_price,
+                pair: selectedMarket.config.name,
+                stop_trigger_price: stop_trigger_price
             };
 
-            await openPositionMutation.mutateAsync({strategy_id: '1', payload});
+            console.log('Sending payload:', payload); // Добавим лог для проверки
+
+            await openPositionMutation.mutateAsync({ strategy_id, payload });
             
         } catch (error) {
             console.error('Submit error:', error);
@@ -241,9 +266,8 @@ export const TradingForm: FC = () => {
 
     return (
         <div 
-            className="h-full overflow-y-auto overscroll-none"
+            className="h-full overflow-y-auto"
             style={{ 
-                WebkitOverflowScrolling: 'touch',
                 touchAction: 'pan-y pinch-zoom',
                 height: '100dvh',
                 padding: 0,
@@ -256,7 +280,8 @@ export const TradingForm: FC = () => {
                 initialValues={{
                     ...initialValues,
                     direction: type as 'long' | 'short',
-                    limitPrice: tonPrice.toString()
+                    limitPrice: tonPrice.toString(),
+                    maxAmount: tonAmount
                 }}
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
@@ -677,7 +702,7 @@ export const TradingForm: FC = () => {
                                         mb: '20px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px' }}>Position size</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{values.positionSize} TON</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{Number(values.amount) * Number(values.leverage)} TON</Typography>
                                     </Box>
 
                                     <Box sx={{ 

@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { FC, useState } from 'react';
 import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
-import { useNavigate } from 'react-router-dom';
-import { CountIndicator, PositionCard, OrderCard } from '.';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Market } from '../TraderStrategy';
 import tonIcon from '@/assets/images/ton.png';
 import usdtIcon from '@/assets/images/usdt.png';
-import { Market } from '../TraderStrategy';
+import { OrderCard, PositionCard, CountIndicator } from '.';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -118,16 +118,21 @@ interface TradeSectionProps {
   setIsRemoveMarginOpen: (isOpen: boolean) => void;
 }
 
-export const TradeSection = ({
+export const TradeSection: FC<TradeSectionProps> = ({
   filteredMarkets,
   selectedMarket,
   setSelectedMarket,
   setIsClosePositionOpen,
   setIsAddMarginOpen,
   setIsRemoveMarginOpen
-}: TradeSectionProps) => {
+}) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
+
+  // Извлекаем id из URL search params
+  const searchParams = new URLSearchParams(location.search);
+  const strategyId = searchParams.get('id');
 
   const handleChange = (event: SelectChangeEvent<unknown>) => {
     const marketName = event.target.value as string;
@@ -137,11 +142,17 @@ export const TradeSection = ({
     }
   };
 
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+  };
+
+  console.log('selectedMarket', selectedMarket);
   const handlePositionOpen = (type: 'long' | 'short') => {
     navigate('/social-trade/open-position', {
       state: {
         type,
-        market: selectedMarket
+        market: selectedMarket,
+        id: strategyId
       }
     });
   };
@@ -210,13 +221,13 @@ export const TradeSection = ({
 
       <TradeTabsWrapper>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
-          <TradeTab active={activeTab === 'positions'} onClick={() => setActiveTab('positions')}>
+          <TradeTab active={activeTab === 'positions'} onClick={() => handleTabChange('positions')}>
             Positions
             <CountIndicator count={1} />
           </TradeTab>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopRightRadius: '5px', borderBottomRightRadius: '5px'}}>
-          <TradeTab active={activeTab === 'orders'} onClick={() => setActiveTab('orders')}>
+          <TradeTab active={activeTab === 'orders'} onClick={() => handleTabChange('orders')}>
             Orders
             <CountIndicator count={1} />
           </TradeTab>
