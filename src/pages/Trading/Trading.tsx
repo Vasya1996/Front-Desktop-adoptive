@@ -173,6 +173,7 @@ export const TradingForm: FC = () => {
     const strategy_id = state.id;
     const userFriendlyAddress = useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
+    const [warningMessage, setWarningMessage] = useState<string | null>(null);
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -359,6 +360,75 @@ export const TradingForm: FC = () => {
                         }
                     }, [values.amount, values.leverage, values.direction, values.limitPrice, ammState, ammSettings, marketPrice]);
 
+                    // Warning Logic
+                    useEffect(() => {
+                        setWarningMessage(null); // Reset warning on each change
+                        const limitPriceNum = Number(values.limitPrice);
+                        const stopPriceNum = Number(values.stopPrice);
+                        const isLong = values.direction === 'long';
+                        const marketPriceNum = Number(marketPrice); // Убедимся, что marketPrice - число
+
+                        // Scenario 1: Limit Orders
+                        if (values.orderType === 'limit') {
+                            const minLimitLong = marketPriceNum / 2;
+                            const maxLimitLong = marketPriceNum;
+                            const maxLimitShort = marketPriceNum * 2;
+                            const minLimitShort = marketPriceNum;
+
+                            if (isLong) {
+                                if (limitPriceNum < minLimitLong) {
+                                    setWarningMessage(`The Limit price is too low. Min price ${formatNumber(minLimitLong)} USD.`);
+                                } else if (limitPriceNum > maxLimitLong) {
+                                    setWarningMessage(`The Limit price is too high. Max price ${formatNumber(maxLimitLong)} USD (order might execute immediately).`);
+                                }
+                            } else { // Short
+                                if (limitPriceNum > maxLimitShort) {
+                                    setWarningMessage(`The Limit price is too high. Max price ${formatNumber(maxLimitShort)} USD.`);
+                                } else if (limitPriceNum < minLimitShort) {
+                                    setWarningMessage(`The Limit price is too low. Min price ${formatNumber(minLimitShort)} USD (order might execute immediately).`);
+                                }
+                            }
+                        }
+                        // Scenario 2: Stop Market Orders
+                        else if (values.orderType === 'stop' && values.selectedStopType === 'Stop Market') {
+                            if (isLong && stopPriceNum <= marketPriceNum) {
+                                setWarningMessage(`The Stop price is too low. Min price should be above ${formatNumber(marketPriceNum)} USD.`);
+                            } else if (!isLong && stopPriceNum >= marketPriceNum) {
+                                setWarningMessage(`The Stop price is too high. Max price should be below ${formatNumber(marketPriceNum)} USD.`);
+                            }
+                        }
+                        // Scenario 3: Stop Limit Orders
+                        else if (values.orderType === 'stop' && values.selectedStopType === 'Stop Limit') {
+                            const maxStop = marketPriceNum * 2;
+                            const minStop = marketPriceNum / 2;
+                            if (isLong) {
+                                if (limitPriceNum < stopPriceNum) {
+                                    setWarningMessage('Limit price must be above Stop price.');
+                                } else if (stopPriceNum > maxStop) {
+                                    setWarningMessage(`The Stop price is too high. Max Stop price is ${formatNumber(maxStop)} USD.`);
+                                } else if (stopPriceNum < minStop) {
+                                    setWarningMessage(`The Stop price is too low. Min Stop price is ${formatNumber(minStop)} USD.`);
+                                }
+                            } else { // Short
+                                if (limitPriceNum > stopPriceNum) {
+                                    setWarningMessage('Limit price must be below Stop price.');
+                                } else if (stopPriceNum > maxStop) {
+                                    setWarningMessage(`The Stop price is too high. Max Stop price is ${formatNumber(maxStop)} USD.`);
+                                } else if (stopPriceNum < minStop) {
+                                    setWarningMessage(`The Stop price is too low. Min Stop price is ${formatNumber(minStop)} USD.`);
+                                }
+                            }
+                        }
+                    }, [
+                        values.orderType,
+                        values.limitPrice,
+                        values.stopPrice,
+                        values.direction,
+                        values.selectedStopType,
+                        marketPrice,
+                        setWarningMessage // Include setter in dependency array
+                    ]);
+
                     return (
                         <Form>
                             <Box 
@@ -499,12 +569,12 @@ export const TradingForm: FC = () => {
                                         <Box sx={{ mb: 2 }}>
                                             <StyledTextField
                                                 fullWidth
-                                                name="stopLimitPrice"
+                                                name="limitPrice"
                                                 value={values.limitPrice}
                                                 onChange={handleChange}
                                                 onBlur={handleBlur}
-                                                error={touched.stopLimitPrice && Boolean(errors.stopLimitPrice)}
-                                                helperText={touched.stopLimitPrice && errors.stopLimitPrice}
+                                                error={touched.limitPrice && Boolean(errors.limitPrice)}
+                                                helperText={touched.limitPrice && errors.limitPrice}
                                                 variant="standard"
                                                 InputProps={{
                                                     startAdornment: (
@@ -545,24 +615,24 @@ export const TradingForm: FC = () => {
                                     </Box>
                                 )}
 
-                                {/* Warning */}
-                                <Box sx={{ 
-                                    display: 'flex', 
-                                    flexDirection: 'row', 
-                                    alignItems: 'center', 
-                                    mb: 2, 
-                                    height: '35px', 
-                                    padding: '9px 16px', 
-                                    fontSize: '14px', 
-                                    border: "1px solid #FFD235", 
-                                    borderRadius: "4px", 
-                                    color: "#FFD235" 
-                                }}>
-                                    <WarningIcon size={18} className="mr-[10px]" />
-                                    The Limit price is too low. Min price 2.69
-                                    {/* {values.orderType === 'limit' ? 'The Limit price is too low. Min price 2.69' : 
-                                     values.orderType === 'stop' ? 'The Stop price is too low. Min price 2.69' : null} */}
-                                </Box>
+                                {/* Warning - Render only if warningMessage exists */}
+                                {warningMessage && (
+                                    <Box sx={{ 
+                                        display: 'flex', 
+                                        flexDirection: 'row', 
+                                        alignItems: 'center', 
+                                        mb: 2, 
+                                        height: '35px', 
+                                        padding: '9px 16px', 
+                                        fontSize: '14px', 
+                                        border: "1px solid #FFD235", 
+                                        borderRadius: "4px", 
+                                        color: "#FFD235" 
+                                    }}>
+                                        <WarningIcon size={18} className="mr-[10px]" />
+                                        {warningMessage}
+                                    </Box>
+                                )}
 
                                 {/* Amount Input */}
                                 <Box sx={{ mb: "10px" }}>
@@ -953,15 +1023,22 @@ export const TradingForm: FC = () => {
                                     <Button 
                                         type="submit"
                                         variant="contained" 
-                                        disabled={openPositionMutation.isPending}
+                                        disabled={openPositionMutation.isPending || !!warningMessage}
                                         sx={{ 
                                             width: '175px', 
                                             height: '40px', 
                                             borderRadius: '10px',
                                             bgcolor: type === 'long' ? '#16A34A' : '#E01B3C',
                                             color: '#fff',
+                                            transition: 'background-color 0.3s, opacity 0.3s',
                                             '&:hover': {
-                                                bgcolor: type === 'long' ? '#16A34A' : '#E01B3C'
+                                                bgcolor: type === 'long' ? '#16A34A' : '#E01B3C',
+                                                opacity: 0.9
+                                            },
+                                            '&:disabled': {
+                                                bgcolor: type === 'long' ? '#117733' : '#a01028',
+                                                color: 'rgba(255, 255, 255, 0.5)',
+                                                opacity: 0.7
                                             }
                                         }}
                                     >
