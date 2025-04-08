@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Chart, { SelectedPoint } from "./Chart";
-// import { useTonAddress } from "@tonconnect/ui-react";
+import { useTonAddress } from "@tonconnect/ui-react";
 import { useElementIntersection } from "@/hooks";
 import { Skeleton } from "./ui/skeleton";
 import {
@@ -32,7 +32,7 @@ export function ChartStrategy({
 	onMouseUp,
 	friendWalletAddress,
 }: ChartStrategyProps) {
-	const walletAddress = 'UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM';//useTonAddress();
+	const walletAddress = useTonAddress();
 	const { element2Ref, checkIntersection } =
 		useElementIntersection();
 

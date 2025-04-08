@@ -8,6 +8,7 @@ import * as Yup from 'yup';
 import { useQuery } from '@tanstack/react-query';
 import { API } from '@/api/api';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
+import { useTonAddress } from '@tonconnect/ui-react';
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
@@ -68,7 +69,7 @@ const validationSchema = Yup.object({
 });
 
 export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, onClose }) => {
-  const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM";
+  const userFriendlyAddress = useTonAddress();
   const [closePositionPercentage, setClosePositionPercentage] = useState<number>(100);
 
   const { data: assets } = useQuery({

@@ -5,7 +5,7 @@ import { WalletIcon, CloseIcon } from '@/components/icons';
 import { API } from '@/api/api';
 import { Colors } from '@/constants';
 import tonIcon from '@/assets/images/ton.png';
-// import { useTonAddress } from '@tonconnect/ui-react';
+import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 
@@ -25,7 +25,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     setWithdrawalTokenAmount,
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
-    const userFriendlyAddress = 'UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM';//useTonAddress();
+    const userFriendlyAddress = useTonAddress();
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],

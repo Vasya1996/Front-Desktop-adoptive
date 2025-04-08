@@ -8,7 +8,7 @@ import * as Yup from 'yup';
 import { useQuery } from '@tanstack/react-query';
 import { Form } from 'formik';
 import { Formik } from 'formik';
-
+import { useTonAddress } from '@tonconnect/ui-react';
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
   padding: '20px',
@@ -66,7 +66,7 @@ const validationSchema = Yup.object({
   
 
 export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, onClose }) => {
-    const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM"; //useTonAddress();
+    const userFriendlyAddress = useTonAddress();
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
