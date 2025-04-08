@@ -40,6 +40,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     const navigate = useNavigate();
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
+    const username = initData?.user?.username as string;
 
     const [sendTokenAmount, setSendTokenAmount] = useState("0");
     const userFriendlyAddress = useTonAddress();
@@ -180,7 +181,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 investor_id: userId || -1,
                 protocol: protocol,
                 trader_funds: Number(sendTokenAmount) || 0,
-                trader_name: ""
+                trader_name: username
             };
             
             const strategyResult = await createStrategy(strategyPayload);
