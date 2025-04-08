@@ -25,6 +25,7 @@ import { formatNumber } from '@/utils';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState } from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
 import { OpenPositionPayload, TRUST_API } from '@/api/trustApi';
+import { useTonAddress } from '@tonconnect/ui-react';
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
     background: '#1A1A1A',
@@ -167,7 +168,7 @@ const initialValues: TradingFormValues = {
 export const TradingForm: FC = () => {
     const { state } = useLocation();
     const type = state.type;
-    const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM"; //useTonAddress();
+    const userFriendlyAddress = useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
 
     const { data: assets } = useQuery({
