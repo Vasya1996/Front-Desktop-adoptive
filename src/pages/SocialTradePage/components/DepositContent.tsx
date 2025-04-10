@@ -29,7 +29,7 @@ const TOKEN_ICONS = {
     'NOT': notcoinIcon
 } as const;
 
-const TON_COMMISSION = 0.25;
+const TON_COMMISSION = 0.1;
 
 export const DepositContent: FC<DepositContentProps> = ({
     onClose,
@@ -153,7 +153,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     <Box className="flex items-center">
                         <WalletIcon color={Colors.blue} size={9} />
                         <Typography 
-                            onClick={() => setSendTokenAmount(String(Number(tonAmount) - TON_COMMISSION) ?? "0")}
+                            onClick={() => setSendTokenAmount(String((Number(tonAmount) - TON_COMMISSION).toFixed(2)) ?? "0")}
                             sx={{ 
                                 ml: "5.5px", 
                                 color: Colors.blue, 

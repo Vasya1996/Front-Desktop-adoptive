@@ -27,6 +27,8 @@ import { BigNumber } from 'bignumber.js';
 import { OpenPositionPayload, TRUST_API } from '@/api/trustApi';
 import { useTonAddress } from '@tonconnect/ui-react';
 
+const TON_COMMISSION = 0.1;
+
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
     background: '#1A1A1A',
     borderRadius: '12px',
@@ -658,7 +660,7 @@ export const TradingForm: FC = () => {
                                             ),
                                             endAdornment: (
                                                 <MaxButton 
-                                                    onClick={() => setFieldValue('amount', tonAmount.toString())}
+                                                    onClick={() => setFieldValue('amount', ((tonAmount - TON_COMMISSION).toFixed(2)).toString())}
                                                     disableRipple
                                                 >
                                                     MAX
