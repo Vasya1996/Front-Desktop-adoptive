@@ -1,4 +1,4 @@
-import { FC, useState, useMemo, useEffect } from 'react';
+import { FC, useState, useMemo } from 'react';
 import { useTonAddress } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
 import { Drawer } from '@mui/material';
@@ -29,7 +29,10 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
 
     const [sendTokenAmount, setSendTokenAmount] = useState<string | null>(null);
     const userFriendlyAddress = useTonAddress();
-    const [keyboardHeight, setKeyboardHeight] = useState(0);
+    
+    // Упрощенная логика клавиатуры - только фокус и fixed значение
+    const [isInputFocused, setIsInputFocused] = useState(false);
+    const keyboardHeight = isInputFocused ? 280 : 0;
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -38,20 +41,6 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         ...CACHE_OPTIONS_FAST
     });
 
-    useEffect(() => {
-        const handleResize = () => {
-            const isKeyboardOpen = window.innerHeight < window.outerHeight;
-            if (isKeyboardOpen) {
-                setKeyboardHeight(window.outerHeight - window.innerHeight);
-            } else {
-                setKeyboardHeight(0);
-            }
-        };
-
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
     const { canDoSwap } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
             asset.address === TOKEN_ADDRESSES[collateral as keyof typeof TOKEN_ADDRESSES]
@@ -59,7 +48,6 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         const canDoSwap = sendToken?.amount ? sendToken.amount >= Number(sendTokenAmount): false;
         return { canDoSwap };
     }, [externalData?.assets, sendTokenAmount, collateral]);
-
 
     const handleInvest = async () => {
         try {
@@ -83,12 +71,29 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         }, 30);
     };
 
+    const handleInputFocus = () => {
+        setIsInputFocused(true);
+    };
+    
+    const handleInputBlur = () => {
+        setIsInputFocused(false);
+    };
+
     return (
         <Drawer
             anchor="bottom"
             open={isOpen}
             onClose={handleClose}
             disableScrollLock
+            BackdropProps={{
+                style: {
+                    overscrollBehavior: 'contain', // Запрещаем скролл на Backdrop
+                    touchAction: 'none'
+                },
+                onTouchMove: (event) => {
+                    event.preventDefault() // Отменяем стандартное поведение скролла на Backdrop
+                }
+            }}
             PaperProps={{
                 sx: {
                     backgroundColor: '#1C1C1E',
@@ -96,10 +101,12 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     borderTopRightRadius: '30px',
                     borderTop: '1px solid #FFD235',
                     WebkitTransform: 'translate3d(0,0,0)',
-                    maxHeight: `calc(100% - ${keyboardHeight}px)`,
+                    height: 'auto',
                     position: 'fixed',
                     bottom: keyboardHeight,
-                    transition: 'bottom 0.3s, max-height 0.3s'
+                    transition: 'bottom 0.3s ease, max-height 0.3s ease',
+                    overflow: 'hidden',
+                    overscrollBehavior: 'none'
                 }
             }}
         >
@@ -111,7 +118,8 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                 canDoSwap={canDoSwap}
                 collateral={collateral}
                 isAddLiquidity={isAddLiquidity}
-                keyboardHeight={keyboardHeight}
+                onInputFocus={handleInputFocus}
+                onInputBlur={handleInputBlur}
             />
         </Drawer>
     );
