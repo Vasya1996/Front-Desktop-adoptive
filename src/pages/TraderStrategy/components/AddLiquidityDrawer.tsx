@@ -27,7 +27,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     isAddLiquidity = false
 }) => {
 
-    const [sendTokenAmount, setSendTokenAmount] = useState("xs");
+    const [sendTokenAmount, setSendTokenAmount] = useState<string | null>(null);
     const userFriendlyAddress = useTonAddress();
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -76,7 +76,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
         }
-        setSendTokenAmount("0");
+        setSendTokenAmount(null);
         setTimeout(() => {
             onClose();
             window.scrollTo({ top: 0, behavior: 'smooth' });

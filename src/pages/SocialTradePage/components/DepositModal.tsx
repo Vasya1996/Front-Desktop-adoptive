@@ -42,7 +42,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     const userId = initData?.user?.id as number;
     const username = initData?.user?.username as string;
 
-    const [sendTokenAmount, setSendTokenAmount] = useState("0");
+    const [sendTokenAmount, setSendTokenAmount] = useState<string | null>(null);
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
     
@@ -158,7 +158,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             // Преобразуем адрес в правильный формат
             const address = addressData.wallet;
 
-            const amountNano = (BigInt(Math.round(Number(sendTokenAmount.replace(/,/g, '.')) * 1000000000))).toString();
+            const amountNano = (BigInt(Math.round(Number(sendTokenAmount?.replace(/,/g, '.') ?? "0") * 1000000000))).toString();
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
                 messages: [
@@ -201,7 +201,7 @@ export const DepositModal: FC<DepositModalProps> = ({
         if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
         }
-        setSendTokenAmount("0");
+        setSendTokenAmount(null);
         setTimeout(() => {
             onClose();
             window.scrollTo({ top: 0, behavior: 'smooth' });

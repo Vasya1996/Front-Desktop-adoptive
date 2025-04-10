@@ -7,7 +7,6 @@ import { Colors } from '@/constants';
 import notcoinIcon from '@/assets/images/notcoin.png';
 import usdtIcon from '@/assets/images/usdt.png';
 import tonIcon from '@/assets/images/ton.png';
-// import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 import { useTonAddress } from '@tonconnect/ui-react';
@@ -15,8 +14,8 @@ import { useTonAddress } from '@tonconnect/ui-react';
 interface DepositContentProps {
     onClose: () => void;
     onInvest: () => void;
-    sendTokenAmount: string;
-    setSendTokenAmount: (value: string) => void;
+    sendTokenAmount: string | null;
+    setSendTokenAmount: (value: string | null) => void;
     canDoSwap: boolean;
     collateral: string;
     isAddLiquidity?: boolean;
@@ -77,7 +76,7 @@ export const DepositContent: FC<DepositContentProps> = ({
         if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
         }
-        setSendTokenAmount("0");
+        setSendTokenAmount(null);
 
         // Проверяем, была ли открыта клавиатура
         const isKeyboardOpen = window.innerHeight < window.outerHeight;
@@ -153,7 +152,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     <Box className="flex items-center">
                         <WalletIcon color={Colors.blue} size={9} />
                         <Typography 
-                            onClick={() => setSendTokenAmount(String((Number(tonAmount) - TON_COMMISSION).toFixed(2)) ?? "0")}
+                            onClick={() => setSendTokenAmount(String((Number(tonAmount) - TON_COMMISSION).toFixed(2)) ?? null)}
                             sx={{ 
                                 ml: "5.5px", 
                                 color: Colors.blue, 
@@ -194,7 +193,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                         inputRef={inputRef}
                         placeholder="0.00"
                         onChange={(e) => {
-                            setSendTokenAmount(e.target.value);
+                            setSendTokenAmount(e.target.value.replace(/,/g, '.'));
                         }}
                         type="text"
                         variant="outlined"
@@ -279,7 +278,8 @@ export const DepositContent: FC<DepositContentProps> = ({
             <button 
                 className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"
                 onClick={handleInvest}
-                // disabled={!canDoSwap || !sendTokenAmount || usdAmount < 100 || isLoadingAddress}
+                // disabled={!canDoSwap || !sendTokenAmount || usdAmount < 100 || issLoadingAddress}
+                disabled={Number(sendTokenAmount) <= 0 || Number.isNaN(Number(sendTokenAmount))}
             >
                 Invest
             </button>
