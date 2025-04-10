@@ -19,7 +19,8 @@ interface DepositContentProps {
     canDoSwap: boolean;
     collateral: string;
     isAddLiquidity?: boolean;
-    keyboardHeight: number;
+    onInputFocus?: () => void;
+    onInputBlur?: () => void;
 }
 
 const TOKEN_ICONS = {
@@ -37,9 +38,11 @@ export const DepositContent: FC<DepositContentProps> = ({
     setSendTokenAmount,
     collateral,
     isAddLiquidity = false,
-    keyboardHeight
+    onInputFocus,
+    onInputBlur,
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
 
     const userFriendlyAddress = useTonAddress();
 
@@ -104,12 +107,46 @@ export const DepositContent: FC<DepositContentProps> = ({
     //     }
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === 'Return') {
+            // Blur the input field to hide keyboard
+            if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
+            
+            // If the amount is valid, trigger invest
+            if (sendTokenAmount && Number(sendTokenAmount) > 0 && !Number.isNaN(Number(sendTokenAmount))) {
+                handleInvest();
+            }
+        }
+    };
+
+    // Обработчики для фокуса и блюра
+    const handleFocus = () => {
+        if (onInputFocus) {
+            onInputFocus();
+        }
+    };
+    
+    const handleBlur = () => {
+        if (onInputBlur) {
+            onInputBlur();
+        }
+    };
+
     return (
         <Box 
+            ref={containerRef}
             className="p-5" 
             sx={{ 
-                pb: keyboardHeight > 0 ? `${keyboardHeight + 20}px` : '20px',
-                transition: 'padding-bottom 0.3s ease-in-out'
+                backgroundColor: '#1C1C1E',
+                borderTopLeftRadius: '30px',
+                borderTopRightRadius: '30px',
+                borderTop: '1px solid #FFD235',
+                pb: '20px',
+                overflowY: 'auto',
+                flexGrow: 1,
+                touchAction: 'none',
             }}
         >
             <Box className="relative flex flex-col items-center mb-4">
@@ -195,6 +232,9 @@ export const DepositContent: FC<DepositContentProps> = ({
                         onChange={(e) => {
                             setSendTokenAmount(e.target.value.replace(/,/g, '.'));
                         }}
+                        onFocus={handleFocus}
+                        onBlur={handleBlur}
+                        onKeyDown={handleKeyDown}
                         type="text"
                         variant="outlined"
                         size="small"
@@ -203,7 +243,8 @@ export const DepositContent: FC<DepositContentProps> = ({
                             inputMode: 'decimal',
                             pattern: '[0-9]*[.]?[0-9]*',
                             step: '0.01',
-                            min: '0'
+                            min: '0',
+                            enterKeyHint: 'done',
                         }}
                         sx={{
                             width: '160px',

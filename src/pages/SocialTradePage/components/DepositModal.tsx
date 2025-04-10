@@ -46,9 +46,9 @@ export const DepositModal: FC<DepositModalProps> = ({
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
     
-    // Состояния для обработки клавиатуры
-    const [keyboardHeight, setKeyboardHeight] = useState(0);
-    const [initialHeight] = useState(window.innerHeight);
+    // Упрощенная логика клавиатуры - только фокус и fixed значение
+    const [isInputFocused, setIsInputFocused] = useState(false);
+    const keyboardHeight = isInputFocused ? 280 : 0;
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -89,46 +89,10 @@ export const DepositModal: FC<DepositModalProps> = ({
         }
     }, [addressData, error]);
 
-    // Отслеживаем клавиатуру через стандартное window API
+    // Для отладки
     useEffect(() => {
-        // Проверяем доступность Visual Viewport API
-        if (window.visualViewport) {
-            const handleResize = () => {
-                // Используем Visual Viewport API для более точного определения клавиатуры
-                const viewportHeight = window.visualViewport?.height || 0;
-                const windowHeight = window.innerHeight;
-                
-                // Если viewport меньше window И инпут в фокусе, считаем что клавиатура открыта
-                const heightDiff = windowHeight - viewportHeight;
-                const isKeyboardVisible = heightDiff > 100;
-                
-                console.log('Keyboard detection:', { 
-                    heightDiff,
-                    viewportHeight,
-                    windowHeight,
-                    isVisible: isKeyboardVisible 
-                });
-                
-                // Устанавливаем высоту клавиатуры с дополнительным отступом
-                setKeyboardHeight(isKeyboardVisible ? heightDiff + 20 : 0);
-            };
-            
-            window.visualViewport.addEventListener('resize', handleResize);
-            return () => window.visualViewport?.removeEventListener('resize', handleResize);
-        } else {
-            // Запасной вариант если Visual Viewport API не доступен
-            const handleResize = () => {
-                
-                const heightDiff = initialHeight - window.innerHeight;
-                const isKeyboardVisible = heightDiff > 100;
-                
-                setKeyboardHeight(isKeyboardVisible ? heightDiff + 20 : 0);
-            };
-            
-            window.addEventListener('resize', handleResize);
-            return () => window.removeEventListener('resize', handleResize);
-        }
-    }, [initialHeight]);
+        console.log('DepositModal isInputFocused:', isInputFocused, 'keyboardHeight:', keyboardHeight);
+    }, [isInputFocused, keyboardHeight]);
 
     const { canDoSwap } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
@@ -137,17 +101,6 @@ export const DepositModal: FC<DepositModalProps> = ({
         const canDoSwap = sendToken?.amount ? sendToken.amount >= Number(sendTokenAmount): false;
         return { canDoSwap };
     }, [externalData?.assets, sendTokenAmount, collateral]);
-
-    // const createPaymentMutation = useMutation({
-    //     mutationFn: TRUST_API.createPayment,
-    //     onSuccess: (data) => {
-    //         setLocalStorageWithEvent('paymentCreated', data.id);
-    //         onClose();
-    //     },
-    //     onError: (error) => {
-    //         console.error('Failed to create payment:', error);
-    //     }
-    // });
 
     const handleInvest = async () => {
         try {
@@ -208,6 +161,13 @@ export const DepositModal: FC<DepositModalProps> = ({
         }, 30);
     };
 
+    const handleInputFocus = () => {
+        setIsInputFocused(true);
+    };
+    
+    const handleInputBlur = () => {
+        setIsInputFocused(false);
+    };
 
     return (
         <Drawer
@@ -230,14 +190,12 @@ export const DepositModal: FC<DepositModalProps> = ({
                     borderTopRightRadius: '30px',
                     borderTop: '1px solid #FFD235',
                     WebkitTransform: 'translate3d(0,0,0)',
-                    maxHeight: 350,
                     height: 'auto',
-                    position: 'fixed',
-                    bottom: keyboardHeight > 0 ? keyboardHeight - 100 : 0,
-                    transition: 'bottom 0.5s cubic-bezier(0.17, 0.67, 0.16, 0.99), max-height 0.4s ease-out, padding-bottom 0.4s ease-out',
+                    transition: 'bottom 0.3s ease, max-height 0.3s ease',
                     overflow: 'hidden',
                     overscrollBehavior: 'none',
-                    touchAction: 'none'
+                    position: 'fixed',
+                    bottom: keyboardHeight,
                 }
             }}
         >
@@ -248,7 +206,8 @@ export const DepositModal: FC<DepositModalProps> = ({
                 setSendTokenAmount={setSendTokenAmount}
                 canDoSwap={canDoSwap}
                 collateral={collateral}
-                keyboardHeight={keyboardHeight}
+                onInputFocus={handleInputFocus}
+                onInputBlur={handleInputBlur}
             />
         </Drawer>
     );
