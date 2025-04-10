@@ -134,6 +134,21 @@ export const DepositContent: FC<DepositContentProps> = ({
         }
     };
 
+    // Обработчик изменения значения в инпуте с валидацией положительных значений
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value.replace(/,/g, '.');
+        
+        // Проверка на отрицательные значения
+        if (value === '-' || value.startsWith('-')) {
+            return; // Игнорируем отрицательные значения
+        }
+        
+        // Разрешаем пустую строку, цифры и одну точку
+        if (value === '' || /^(\d+)?\.?(\d+)?$/.test(value)) {
+            setSendTokenAmount(value);
+        }
+    };
+
     return (
         <Box 
             ref={containerRef}
@@ -229,9 +244,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     <TextField
                         inputRef={inputRef}
                         placeholder="0.00"
-                        onChange={(e) => {
-                            setSendTokenAmount(e.target.value.replace(/,/g, '.'));
-                        }}
+                        onChange={handleInputChange}
                         onFocus={handleFocus}
                         onBlur={handleBlur}
                         onKeyDown={handleKeyDown}
