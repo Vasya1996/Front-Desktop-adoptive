@@ -157,14 +157,6 @@ const AssetItemPage: FC = () => {
 
 	const isOnFriendPage = Boolean(state.friendWalletAddress?.length);
 
-	console.log(
-		"SHOW SWAP",
-		isAuthenticated,
-		showConnectBtn,
-		!showConnectBtn || isAuthenticated,
-		location
-	);
-
 	const [isReady, setIsReady] = useState(false);
 
 	useEffect(() => {
