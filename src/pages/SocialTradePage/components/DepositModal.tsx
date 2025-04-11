@@ -19,6 +19,7 @@ import { TRUST_API } from '@/api/trustApi';
 interface DepositModalProps {
     isOpen: boolean;
     onClose: () => void;
+    onOpen: () => void;
     description: string;
     collateral: string;
     protocol: string;
@@ -32,7 +33,8 @@ const TOKEN_ADDRESSES = {
 
 export const DepositModal: FC<DepositModalProps> = ({ 
     isOpen, 
-    onClose, 
+    onClose,
+    onOpen,
     description,
     collateral,
     protocol 
@@ -108,10 +110,12 @@ export const DepositModal: FC<DepositModalProps> = ({
                 throw new Error('No deposit address available');
             }
             
-            // Преобразуем адрес в правильный формат
+            // Сохраняем необходимые данные для использования после закрытия модального окна
             const address = addressData.wallet;
-
-            const amountNano = (BigInt(Math.round(Number(sendTokenAmount?.replace(/,/g, '.') ?? "0") * 1000000000))).toString();
+            const amount = sendTokenAmount;
+            const amountNano = (BigInt(Math.round(Number(amount?.replace(/,/g, '.') ?? "0") * 1000000000))).toString();
+            
+            // Формируем транзакцию заранее
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
                 messages: [
@@ -122,31 +126,55 @@ export const DepositModal: FC<DepositModalProps> = ({
                     }
                 ]
             };
-
-            const txResult = await tonConnectUI.sendTransaction(transaction);
-            console.log('Transaction sent:', txResult);
-
-            // Создаем стратегию только после успешной транзакции
+            
+            // Сохраняем данные для создания стратегии
             const strategyPayload: CreateStrategyPayload = {
                 address,
                 collateral: collateral,
                 description: description,
                 investor_id: userId || -1,
                 protocol: protocol,
-                trader_funds: Number(sendTokenAmount) || 0,
+                trader_funds: Number(amount) || 0,
                 trader_name: username
             };
             
+            // Сначала закрываем текущее модальное окно, чтобы избежать перекрытия
+            onClose();
+            
+            // Задержка перед открытием окна кошелька
+            await new Promise(resolve => setTimeout(resolve, 300));
+            
+            console.log('Opening TonConnect wallet...');
+            // Если не подключен - открываем модальное окно подключения
+            if (!tonConnectUI.connected) {
+                await tonConnectUI.openModal();
+                // Даем время на подключение
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Проверяем, успешно ли подключились
+                if (!tonConnectUI.connected) {
+                    throw new Error('Wallet connection failed. Please try again.');
+                }
+            }
+            
+            // Отправляем транзакцию
+            console.log('Sending transaction to wallet...');
+            const txResult = await tonConnectUI.sendTransaction(transaction);
+            console.log('Transaction sent:', txResult);
+            
+            // Создаем стратегию
             const strategyResult = await createStrategy(strategyPayload);
+            toast.success(`Deposit successful`, { duration: 5000 });
             if (strategyResult && strategyResult.payment_id) {
                 setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
             }
             
-            onClose();
+            // Переходим на страницу социальной торговли
             navigate("/social-trade");
         } catch (error) {
             console.error("Investment failed:", error);
-            toast.error(`Failed to invest. Please try again. ${JSON.stringify(error)}`, { duration: 5000 });
+            toast.error(`Failed to invest. Please try again ${JSON.stringify(error)}`, { duration: 5000 });
+            onOpen();
         }
     };
 
