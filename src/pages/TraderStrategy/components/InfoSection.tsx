@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
@@ -39,6 +39,7 @@ const ProgressSection = styled(Box)<{ color: string }>(({ color }) => ({
     borderLeft: 'none',
     margin: 0,
     padding: 0,
+    minWidth: '25px',
 }));
 
 const InfoRow = styled(Box)({
@@ -99,19 +100,19 @@ interface InfoSectionProps {
     strategyDescription: string;
     onWithdraw: () => void;
     strategyId: string;
+    isLoading?: boolean;
 }
 
 export const InfoSection: React.FC<InfoSectionProps> = ({
     traderFunds,
     aum,
-    // tradingProtocol,
-    // collateral,
     totalWinRate,
     tradingFrequency,
     tradingDays,
     strategyDescription,
     onWithdraw,
-    strategyId
+    strategyId,
+    isLoading = false
 }) => {
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
@@ -129,8 +130,43 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     const languageCode = initData?.user?.languageCode || 'en';
     
-    const traderPercentage = Math.round((traderFunds / (traderFunds + aum)) * 100);
-    const aumPercentage = 100 - traderPercentage;
+    const progressData = useMemo(() => {
+        const traderPercentage = Math.round((traderFunds / (traderFunds + aum)) * 100) || 0;
+        const aumPercentage = 100 - traderPercentage;
+
+        let displayTraderPercentage = traderPercentage;
+        let displayAumPercentage = aumPercentage;
+        
+        if (traderPercentage >= 0 && traderPercentage < 6) {
+            displayTraderPercentage = 6;
+            displayAumPercentage = 94;
+        } else if (aumPercentage >= 0 && aumPercentage < 6) {
+            displayAumPercentage = 6;
+            displayTraderPercentage = 94;
+        }
+
+        const formattedTraderFunds = Number(traderFunds).toFixed(2);
+        const formattedAum = Number(aum).toFixed(2);
+        const formattedWinRate = totalWinRate.toFixed(2);
+        const formattedTradingFrequency = tradingFrequency.toFixed(2);
+        const formattedTradingDays = tradingDays;
+
+        return {
+            traderPercentage,
+            aumPercentage,
+            displayTraderPercentage,
+            displayAumPercentage,
+            formattedTraderFunds,
+            formattedAum,
+            formattedWinRate,
+            formattedTradingFrequency,
+            formattedTradingDays
+        };
+    }, [traderFunds, aum, totalWinRate, tradingFrequency, tradingDays]);
+
+    if (isLoading) {
+        return <Box sx={{ p: 2, color: 'white' }}>Loading strategy data...</Box>;
+    }
 
     return (
         <>
@@ -157,22 +193,22 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 <ProgressSection
                     color="#53BC4C" 
                     sx={{ 
-                        width: `${traderPercentage}%`, 
+                        width: `${progressData.displayTraderPercentage}%`, 
                         fontSize: 12,
                         background: 'linear-gradient(90deg, #53BC4C 0%, #265623 100%)'
                     }}
                 >
-                    {traderPercentage}%
+                    {progressData.traderPercentage}%
                 </ProgressSection>
                 <ProgressSection 
                     color="#D4AF37" 
                     sx={{ 
-                        width: `${aumPercentage}%`, 
+                        width: `${progressData.displayAumPercentage}%`, 
                         fontSize: 12,
                         background: 'linear-gradient(90deg, #FFD235 0%, #997E20 100%)'
                     }}
                 >
-                    {aumPercentage}%
+                    {progressData.aumPercentage}%
                 </ProgressSection>
             </ProgressBar>
 
@@ -187,7 +223,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                             </Box>
                         </Box>
                     </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${traderFunds.toLocaleString()}</InfoValue>
+                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedTraderFunds}</InfoValue>
                 </InfoColumn>
 
                 <InfoColumn sx={{ marginLeft: '52px' }}>
@@ -200,7 +236,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                             </Box>
                         </Box>
                     </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${aum.toLocaleString()}</InfoValue>
+                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedAum}</InfoValue>
                 </InfoColumn>
             </Box>
 
@@ -235,7 +271,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoIcon withFill={false} />
                     </Box>
                 </InfoLabel>
-                <InfoValue>{totalWinRate}%</InfoValue>
+                <InfoValue>{progressData.formattedWinRate}%</InfoValue>
             </InfoRow>
 
             <InfoRow>
@@ -245,7 +281,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoIcon withFill={false} />
                     </Box>
                 </InfoLabel>
-                <InfoValue>{tradingFrequency}</InfoValue>
+                <InfoValue>{progressData.formattedTradingFrequency}</InfoValue>
             </InfoRow>
 
             <InfoRow>
@@ -255,7 +291,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoIcon withFill={false} />
                     </Box>
                 </InfoLabel>
-                <InfoValue>{tradingDays}</InfoValue>
+                <InfoValue>{progressData.formattedTradingDays}</InfoValue>
             </InfoRow>
 
             <Typography sx={{ color: 'white', fontSize: 15,  mb: 1 }}>
@@ -271,7 +307,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     onClick={() => {
                     shareContent(
                         `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}__strategyId=${strategyId}`,
-                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷" : "Smart money here — join our pool and earn on alpha trader’s edge effortlessly in just 3 clicks 🥷",
+                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷" : "Smart money here — join our pool and earn on alpha trader's edge effortlessly in just 3 clicks 🥷",
                     );
                 }}>
                     <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy

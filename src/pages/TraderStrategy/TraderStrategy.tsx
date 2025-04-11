@@ -15,6 +15,7 @@ import { TimelineToolbar } from '@/components/TImelineToolbar';
 import { ChartStrategy } from '@/components/ChartStrategy';
 import { useSearchParams } from 'react-router-dom';
 import { AmmSettings, AmmState } from '@storm-trade/dex-math';
+import { TRUST_API } from '@/api/trustApi';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -122,7 +123,13 @@ export const TraderStrategy = () => {
   const [searchParams] = useSearchParams();
   const strategyId = searchParams.get('id');
 
-  console.log('strategyId', strategyId);
+  // Запрос данных стратегии через react-query
+  const { data: strategyData } = useQuery({
+    queryKey: ['strategy', strategyId],
+    queryFn: () => TRUST_API.getStrategy(strategyId as string),
+    enabled: !!strategyId,
+    ...CACHE_OPTIONS_FAST,
+  });
 
   // Эффект для отслеживания подключения кошелька
   useEffect(() => {
@@ -171,9 +178,7 @@ export const TraderStrategy = () => {
   }, [markets]);
 
   const handleWithdraw = () => {
-    console.log('Withdraw clicked');
     setIsWithdrawOpen(true);
-    // Добавьте здесь логику для вывода средств
   };
 
   return (
@@ -187,7 +192,7 @@ export const TraderStrategy = () => {
       <UserHeader>
         <UserInfo>
           <AvatarWithPlace place={1}/>
-          <Typography sx={{ color: 'white' }}>voxdecaelo</Typography>
+          <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
         </UserInfo>
         <Balance onClick={() => {
           if (isConnected) {
@@ -229,12 +234,12 @@ export const TraderStrategy = () => {
 
           {activeTab === 'info' ? (
             <InfoSection 
-              traderFunds={16288}
-              aum={15288}
-              totalWinRate={57.89}
-              tradingFrequency={70}
-              tradingDays={10}
-              strategyDescription="specify the recommended deposit for your strategy, maximum leverage used, maximum possible losses per day, minimum trade duration, maximum trade duration, etc."
+              traderFunds={strategyData?.trader_funds || 0}
+              aum={strategyData?.aum || 0}
+              totalWinRate={strategyData?.win_rate || 0}
+              tradingFrequency={strategyData?.trading_frequency || 0}
+              tradingDays={strategyData?.trading_days || 0}
+              strategyDescription={strategyData?.description || "No description available"}
               onWithdraw={handleWithdraw}
               strategyId={strategyId as string}
             />
@@ -253,7 +258,7 @@ export const TraderStrategy = () => {
         <AddLiquidityDrawer           
           isOpen={isAddLiquidityOpen} 
           onClose={() => setIsAddLiquidityOpen(false)}
-          collateral="TON"
+          collateral={strategyData?.collateral.toString().toUpperCase() || "TON"}
           isAddLiquidity={true}
         />
         <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
