@@ -26,6 +26,7 @@ import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, sw
 import { BigNumber } from 'bignumber.js';
 import { OpenPositionPayload, TRUST_API } from '@/api/trustApi';
 import { useTonAddress } from '@tonconnect/ui-react';
+import toast from 'react-hot-toast';
 
 const TON_COMMISSION = 0.1;
 
@@ -240,12 +241,15 @@ export const TradingForm: FC = () => {
                 stop_trigger_price: stop_trigger_price
             };
 
-            console.log('Sending payload:', payload); // Добавим лог для проверки
+            toast.success(`Отправка ордера ${payload.direction} ${payload.leverage}x`, { 
+                duration: 3000,
+                icon: '📊'
+            });
 
             await openPositionMutation.mutateAsync({ strategy_id, payload });
             
         } catch (error) {
-            console.error('Submit error:', error);
+            toast.error('Submit error');
         }
     };
 
