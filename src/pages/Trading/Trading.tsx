@@ -130,7 +130,7 @@ const validationSchema = Yup.object({
         }),
     leverage: Yup.number()
         .required('Leverage is required')
-        .min(2, 'Min leverage is 2')
+        .min(1, 'Min leverage is 1')
         .max(75, 'Max leverage is 75'),
     stopLoss: Yup.string()
         .test('valid-stop-loss', 'Invalid stop loss', value => !value || !isNaN(Number(value))),
@@ -688,8 +688,8 @@ export const TradingForm: FC = () => {
                                         }}
                                         onBlur={(e) => {
                                             handleBlur(e);
-                                            if (values.leverage < 2) {
-                                                setFieldValue('leverage', 2);
+                                            if (values.leverage < 1) {
+                                                setFieldValue('leverage', 1);
                                             }
                                         }}
                                         variant="standard"
@@ -721,7 +721,7 @@ export const TradingForm: FC = () => {
                                     <Slider
                                         value={values.leverage}
                                         onChange={(_, newValue) => setFieldValue('leverage', newValue)}
-                                        min={2}
+                                        min={1}
                                         max={75}
                                         marks={[
                                             { value: 15, label: '' },
