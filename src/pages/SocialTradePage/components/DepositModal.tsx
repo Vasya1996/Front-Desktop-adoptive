@@ -112,8 +112,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             
             // Сохраняем необходимые данные для использования после закрытия модального окна
             const address = addressData.wallet;
-            const amount = sendTokenAmount;
-            const amountNano = (BigInt(Math.round(Number(amount?.replace(/,/g, '.') ?? "0") * 1000000000))).toString();
+            const amountNano = (BigInt(Math.round(Number(sendTokenAmount?.replace(/,/g, '.') ?? "0") * 1000000000))).toString();
             
             // Формируем транзакцию заранее
             const transaction = {
@@ -134,29 +133,12 @@ export const DepositModal: FC<DepositModalProps> = ({
                 description: description,
                 investor_id: userId || -1,
                 protocol: protocol,
-                trader_funds: Number(amount) || 0,
+                trader_funds: Number(sendTokenAmount) || 0,
                 trader_name: username
             };
             
             // Сначала закрываем текущее модальное окно, чтобы избежать перекрытия
             onClose();
-            
-            // Задержка перед открытием окна кошелька
-            await new Promise(resolve => setTimeout(resolve, 300));
-            
-            console.log('Opening TonConnect wallet...');
-            // Если не подключен - открываем модальное окно подключения
-            if (!tonConnectUI.connected) {
-                await tonConnectUI.openModal();
-                // Даем время на подключение
-                await new Promise(resolve => setTimeout(resolve, 1000));
-                
-                // Проверяем, успешно ли подключились
-                if (!tonConnectUI.connected) {
-                    throw new Error('Wallet connection failed. Please try again.');
-                }
-            }
-            
             // Отправляем транзакцию
             console.log('Sending transaction to wallet...');
             const txResult = await tonConnectUI.sendTransaction(transaction);
