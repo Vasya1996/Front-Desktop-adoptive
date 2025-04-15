@@ -4,6 +4,7 @@ import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Market } from '../TraderStrategy';
+import type { Position } from '@/api/trustApi';
 import tonIcon from '@/assets/images/ton.png';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
@@ -116,6 +117,7 @@ interface TradeSectionProps {
   setIsClosePositionOpen: (isOpen: boolean) => void;
   setIsAddMarginOpen: (isOpen: boolean) => void;
   setIsRemoveMarginOpen: (isOpen: boolean) => void;
+  positions: Position[];
 }
 
 export const TradeSection: FC<TradeSectionProps> = ({
@@ -124,7 +126,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   setSelectedMarket,
   setIsClosePositionOpen,
   setIsAddMarginOpen,
-  setIsRemoveMarginOpen
+  setIsRemoveMarginOpen,
+  positions
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -223,7 +226,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
           <TradeTab active={activeTab === 'positions'} onClick={() => handleTabChange('positions')}>
             Positions
-            <CountIndicator count={1} />
+            <CountIndicator count={positions.length} />
           </TradeTab>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopRightRadius: '5px', borderBottomRightRadius: '5px'}}>
@@ -245,27 +248,41 @@ export const TradeSection: FC<TradeSectionProps> = ({
           date='12.03.2024, 12:45:11' 
         />
       ) : (
-        <PositionCard
-          type="Long"
-          profit={{ amount: -0.1, percentage: "-10.48%" }}
-          pair={{
-            name: "TON/USD",
-            icons: {
-              first: tonIcon,
-              second: usdtIcon
-            }
-          }}
-          amount="0.186305 TON"
-          entryPrice="5.36165"
-          estLiqPrice="0.026866"
-          unrealizedPnL={{ amount: -0.05, percentage: -4.89 }}
-          realizedPnL={{ amount: -0.06, percentage: -5.52 }}
-          margin="1.00 USDT"
-          leverage="x1"
-          onClosePosition={() => setIsClosePositionOpen(true)}
-          onAddMargin={() => setIsAddMarginOpen(true)}
-          onRemoveMargin={() => setIsRemoveMarginOpen(true)}
-        />
+        <Box>
+          {positions.length > 0 ? (
+            positions.map((position) => (
+              <PositionCard
+                key={position.id}
+                type={position.direction === 'long' ? "Long" : "Short"}
+                profit={{ 
+                  amount: position.profit_or_loss || 0, 
+                  percentage: "N/A"
+                }}
+                pair={{
+                  name: `${position.asset}/USD`,
+                  icons: {
+                    first: position.asset === 'TON' ? tonIcon : usdtIcon,
+                    second: usdtIcon
+                  }
+                }}
+                amount={`${position.amount} ${position.asset}`}
+                entryPrice={position.limit_price.toString()}
+                estLiqPrice="N/A"
+                unrealizedPnL={{ amount: 0, percentage: 0 }}
+                realizedPnL={{ amount: position.profit_or_loss || 0, percentage: 0 }}
+                margin="N/A"
+                leverage={`x${position.leverage}`}
+                onClosePosition={() => setIsClosePositionOpen(true)}
+                onAddMargin={() => setIsAddMarginOpen(true)}
+                onRemoveMargin={() => setIsRemoveMarginOpen(true)}
+              />
+            ))
+          ) : (
+            <Typography sx={{ textAlign: 'center', mt: 2, color: '#fff', opacity: 0.7 }}>
+              No open positions.
+            </Typography>
+          )}
+        </Box>
       )}
     </Box>
   );

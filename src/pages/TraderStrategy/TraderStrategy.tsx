@@ -16,6 +16,7 @@ import { ChartStrategy } from '@/components/ChartStrategy';
 import { useSearchParams } from 'react-router-dom';
 import { AmmSettings, AmmState } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
+import type { Position } from '@/api/trustApi';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -131,6 +132,15 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
+  const { data: positionsData } = useQuery<Position[]>({
+    queryKey: ['positions', strategyId],
+    queryFn: () => TRUST_API.getPositions(strategyId as string),
+    enabled: !!strategyId,
+    ...CACHE_OPTIONS_FAST,
+  });
+
+  console.log('positionsData', positionsData);
+
   // Эффект для отслеживания подключения кошелька
   useEffect(() => {
       if (isConnected) {
@@ -225,10 +235,10 @@ export const TraderStrategy = () => {
               Information
             </TabButton>
             <TabButton 
-              active={activeTab === 'trades'} 
-              onClick={() => setActiveTab('trades')}
+              active={activeTab === 'positions'} 
+              onClick={() => setActiveTab('positions')}
             >
-              My Trades
+              Positions
             </TabButton>
           </TabsContainer>
 
@@ -251,6 +261,7 @@ export const TraderStrategy = () => {
               setIsClosePositionOpen={setIsClosePositionOpen}
               setIsAddMarginOpen={setIsAddMarginOpen}
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
+              positions={positionsData || []}
             />
           )}
           </Box>

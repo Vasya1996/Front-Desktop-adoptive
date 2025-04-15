@@ -177,6 +177,7 @@ export const TradingForm: FC = () => {
     const userFriendlyAddress = useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
     const [warningMessage, setWarningMessage] = useState<string | null>(null);
+    const [isAnyInputFocused, setIsAnyInputFocused] = useState(false);
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -293,7 +294,14 @@ export const TradingForm: FC = () => {
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
             >
-                {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => {
+                {({ values, errors, touched, handleBlur, setFieldValue }) => {
+                    // Define shared focus/blur handlers
+                    const handleInputFocus = () => setIsAnyInputFocused(true);
+                    const handleInputBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                        handleBlur(e); // Call original Formik blur handler
+                        setIsAnyInputFocused(false);
+                    };
+
                     useEffect(() => {
                         if (ammState && ammSettings) {
                             const indexPrice = Number(ammState.indexPrice) / 1e9;
@@ -438,11 +446,12 @@ export const TradingForm: FC = () => {
                     return (
                         <Form>
                             <Box 
-                                sx={{ 
+                                sx={{
                                     bgcolor: '#1E1E1E', 
                                     p: 2, 
                                     color: '#fff',
-                                    paddingBottom: '30px'
+                                    paddingBottom: isAnyInputFocused ? '200px' : '30px',
+                                    transition: 'padding-bottom 0.3s ease'
                                 }}
                             >
                                 {/* Order Type Toggle */}
@@ -558,11 +567,21 @@ export const TradingForm: FC = () => {
                                                 fullWidth
                                                 name="stopPrice"
                                                 value={values.stopPrice}
-                                                onChange={handleChange}
-                                                onBlur={handleBlur}
+                                                onChange={(e) => {
+                                                    const value = e.target.value.replace(/,/g, '.');
+                                                    if (/^[0-9]*[.]?[0-9]*$/.test(value)) {
+                                                        setFieldValue('stopPrice', value);
+                                                    }
+                                                }}
+                                                onBlur={handleInputBlur}
+                                                onFocus={handleInputFocus}
                                                 error={touched.stopPrice && Boolean(errors.stopPrice)}
                                                 helperText={touched.stopPrice && errors.stopPrice}
                                                 variant="standard"
+                                                inputProps={{ 
+                                                    inputMode: 'decimal', 
+                                                    pattern: '[0-9]*[.,]?[0-9]*'
+                                                }}
                                                 InputProps={{
                                                     startAdornment: (
                                                         <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
@@ -577,11 +596,21 @@ export const TradingForm: FC = () => {
                                                 fullWidth
                                                 name="limitPrice"
                                                 value={values.limitPrice}
-                                                onChange={handleChange}
-                                                onBlur={handleBlur}
+                                                onChange={(e) => {
+                                                    const value = e.target.value.replace(/,/g, '.');
+                                                    if (/^[0-9]*[.]?[0-9]*$/.test(value)) {
+                                                        setFieldValue('limitPrice', value);
+                                                    }
+                                                }}
+                                                onBlur={handleInputBlur}
+                                                onFocus={handleInputFocus}
                                                 error={touched.limitPrice && Boolean(errors.limitPrice)}
                                                 helperText={touched.limitPrice && errors.limitPrice}
                                                 variant="standard"
+                                                inputProps={{ 
+                                                    inputMode: 'decimal', 
+                                                    pattern: '[0-9]*[.,]?[0-9]*'
+                                                }}
                                                 InputProps={{
                                                     startAdornment: (
                                                         <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
@@ -599,14 +628,27 @@ export const TradingForm: FC = () => {
                                             name={values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'}
                                             value={values.orderType === 'market' ? marketPrice : 
                                                    values.orderType === 'limit' ? values.limitPrice : values.stopPrice}
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
+                                            onChange={(e) => {
+                                                if (values.orderType !== 'market') {
+                                                    const fieldName = values.orderType === 'limit' ? 'limitPrice' : 'stopPrice';
+                                                    const value = e.target.value.replace(/,/g, '.');
+                                                    if (/^[0-9]*[.]?[0-9]*$/.test(value)) {
+                                                        setFieldValue(fieldName, value);
+                                                    }
+                                                }
+                                            }}
+                                            onBlur={handleInputBlur}
+                                            onFocus={handleInputFocus}
                                             disabled={values.orderType === 'market'}
                                             error={touched[values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'] && 
                                                    Boolean(errors[values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'])}
                                             helperText={touched[values.orderType === 'limit' ? 'limitPrice' : 'stopPrice'] && 
                                                       errors[values.orderType === 'limit' ? 'limitPrice' : 'stopPrice']}
                                             variant="standard"
+                                            inputProps={{ 
+                                                inputMode: 'decimal', 
+                                                pattern: '[0-9]*[.,]?[0-9]*'
+                                            }}
                                             InputProps={{
                                                 startAdornment: (
                                                     <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
@@ -628,7 +670,7 @@ export const TradingForm: FC = () => {
                                         flexDirection: 'row', 
                                         alignItems: 'center', 
                                         mb: 2, 
-                                        height: '35px', 
+                                        minHeight: '35px', 
                                         padding: '9px 16px', 
                                         fontSize: '14px', 
                                         border: "1px solid #FFD235", 
@@ -646,11 +688,21 @@ export const TradingForm: FC = () => {
                                         fullWidth
                                         name="amount"
                                         value={values.amount}
-                                        onChange={handleChange}
-                                        onBlur={handleBlur}
+                                        onChange={(e) => {
+                                            const value = e.target.value.replace(/,/g, '.');
+                                            if (/^[0-9]*[.]?[0-9]*$/.test(value) || value === '') {
+                                                setFieldValue('amount', value);
+                                            }
+                                        }}
+                                        onBlur={handleInputBlur}
+                                        onFocus={handleInputFocus}
                                         error={touched.amount && Boolean(errors.amount)}
                                         helperText={touched.amount && errors.amount}
                                         variant="standard"
+                                        inputProps={{ 
+                                            inputMode: 'decimal', 
+                                            pattern: '[0-9]*[.,]?[0-9]*'
+                                        }}
                                         InputProps={{
                                             startAdornment: (
                                                 <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
@@ -684,21 +736,30 @@ export const TradingForm: FC = () => {
                                         name="leverage"
                                         value={`x${values.leverage}`}
                                         onChange={(e) => {
-                                            const value = e.target.value.replace('x', '');
-                                            const numValue = Number(value);
-                                            if (!isNaN(numValue) && numValue <= 75) {
-                                                setFieldValue('leverage', numValue);
+                                            const rawValue = e.target.value.replace('x', '');
+                                            if (/^[0-9]*$/.test(rawValue)) {
+                                                const numValue = Number(rawValue);
+                                                if (numValue <= 75) {
+                                                  setFieldValue('leverage', numValue);
+                                                } else if (rawValue === '') {
+                                                  setFieldValue('leverage', 0);
+                                                }
                                             }
                                         }}
                                         onBlur={(e) => {
-                                            handleBlur(e);
+                                            handleInputBlur(e);
                                             if (values.leverage < 1) {
                                                 setFieldValue('leverage', 1);
                                             }
                                         }}
+                                        onFocus={handleInputFocus}
                                         variant="standard"
                                         error={touched.leverage && Boolean(errors.leverage)}
                                         helperText={touched.leverage && errors.leverage}
+                                        inputProps={{ 
+                                            inputMode: 'decimal', 
+                                            pattern: '[0-9]*'
+                                        }}
                                         InputProps={{
                                             startAdornment: (
                                                 <Typography sx={{ ml: '20px' }}>Leverage</Typography>
@@ -900,12 +961,17 @@ export const TradingForm: FC = () => {
                                             placeholder="Custom price"
                                             value={values.stopLoss}
                                             onChange={(e) => {
-                                                const value = e.target.value;
-                                                if (value === '' || /^[0-9]*[.,]?[0-9]*$/.test(value)) {
-                                                    handleChange(e);
+                                                const value = e.target.value.replace(/,/g, '.');
+                                                if (value === '' || /^[0-9]*[.]?[0-9]*$/.test(value)) {
+                                                    setFieldValue('stopLoss', value); 
                                                 }
                                             }}
-                                            onBlur={handleBlur}
+                                            onBlur={handleInputBlur}
+                                            onFocus={handleInputFocus}
+                                            inputProps={{ 
+                                                inputMode: 'decimal', 
+                                                pattern: '[0-9]*[.,]?[0-9]*'
+                                            }}
                                             sx={{
                                                 width: '95px',
                                                 '& .MuiInputBase-input': {
@@ -994,12 +1060,17 @@ export const TradingForm: FC = () => {
                                             placeholder="Custom price"
                                             value={values.takeProfit}
                                             onChange={(e) => {
-                                                const value = e.target.value;
-                                                if (value === '' || /^[0-9]*[.,]?[0-9]*$/.test(value)) {
-                                                    handleChange(e);
+                                                const value = e.target.value.replace(/,/g, '.');
+                                                if (value === '' || /^[0-9]*[.]?[0-9]*$/.test(value)) {
+                                                   setFieldValue('takeProfit', value);
                                                 }
                                             }}
-                                            onBlur={handleBlur}
+                                            onBlur={handleInputBlur}
+                                            onFocus={handleInputFocus}
+                                            inputProps={{ 
+                                                inputMode: 'decimal', 
+                                                pattern: '[0-9]*[.,]?[0-9]*'
+                                            }}
                                             sx={{
                                                 width: '95px',
                                                 '& .MuiInputBase-input': {

@@ -14,6 +14,8 @@ interface WithdrawContentProps {
     onWithdraw: () => void;
     withdrawalTokenAmount: string;
     setWithdrawalTokenAmount: (value: string) => void;
+    onInputFocus: () => void;
+    onInputBlur: () => void;
 }
 
 const TON_COMMISSION = 0.25;
@@ -23,6 +25,8 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     onWithdraw,
     withdrawalTokenAmount,
     setWithdrawalTokenAmount,
+    onInputFocus,
+    onInputBlur
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = useTonAddress();
@@ -174,6 +178,8 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                             
                             setWithdrawalTokenAmount(value);
                         }}
+                        onFocus={onInputFocus}
+                        onBlur={onInputBlur}
                         type="number"
                         variant="outlined"
                         size="small"
