@@ -27,7 +27,8 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
 
     const [withdrawalTokenAmount, setWithdrawalTokenAmount] = useState("xs");
     const [tonConnectUI] = useTonConnectUI();
-    const [keyboardHeight, setKeyboardHeight] = useState(0);
+    const [isInputFocused, setIsInputFocused] = useState(false);
+    const keyboardHeight = isInputFocused ? 280 : 0;
 
     const { 
         mutateAsync: createAddress, 
@@ -61,30 +62,13 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
         }
     }, [addressData, error]);
 
-    useEffect(() => {
-        const handleResize = () => {
-            const isKeyboardOpen = window.innerHeight < window.outerHeight;
-            if (isKeyboardOpen) {
-                setKeyboardHeight(window.outerHeight - window.innerHeight);
-            } else {
-                setKeyboardHeight(0);
-            }
-        };
-
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
-    // const createPaymentMutation = useMutation({
-    //     mutationFn: TRUST_API.createPayment,
-    //     onSuccess: (data) => {
-    //         setLocalStorageWithEvent('paymentCreated', data.id);
-    //         onClose();
-    //     },
-    //     onError: (error) => {
-    //         console.error('Failed to create payment:', error);
-    //     }
-    // });
+    const handleInputFocus = () => {
+        setIsInputFocused(true);
+    };
+    
+    const handleInputBlur = () => {
+        setIsInputFocused(false);
+    };
 
     const handleWithdraw = async () => {
         try {
@@ -179,6 +163,15 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
             open={isOpen}
             onClose={handleClose}
             disableScrollLock
+            BackdropProps={{
+                style: {
+                    overscrollBehavior: 'contain',
+                    touchAction: 'none'
+                },
+                onTouchMove: (event) => {
+                    event.preventDefault()
+                }
+            }}
             PaperProps={{
                 sx: {
                     backgroundColor: '#1C1C1E',
@@ -186,10 +179,12 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
                     borderTopRightRadius: '30px',
                     borderTop: '1px solid #FFD235',
                     WebkitTransform: 'translate3d(0,0,0)',
-                    maxHeight: `calc(100% - ${keyboardHeight}px)`,
+                    height: 'auto',
                     position: 'fixed',
                     bottom: keyboardHeight,
-                    transition: 'bottom 0.3s, max-height 0.3s'
+                    transition: 'bottom 0.3s ease, max-height 0.3s ease',
+                    overflow: 'hidden',
+                    overscrollBehavior: 'none'
                 }
             }}
         >
@@ -198,6 +193,8 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
                 onWithdraw={handleWithdraw}
                 withdrawalTokenAmount={withdrawalTokenAmount}
                 setWithdrawalTokenAmount={setWithdrawalTokenAmount}
+                onInputFocus={handleInputFocus}
+                onInputBlur={handleInputBlur}
             />
         </Drawer>
     );

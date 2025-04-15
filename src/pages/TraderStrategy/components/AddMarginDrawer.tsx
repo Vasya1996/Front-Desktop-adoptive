@@ -10,6 +10,8 @@ import { Form } from 'formik';
 import { Formik } from 'formik';
 import { formatNumber } from '@/utils/formatNumber';
 import { useTonAddress } from '@tonconnect/ui-react';
+import { useState } from 'react';
+
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
   padding: '20px',
@@ -81,6 +83,8 @@ const validationSchema = Yup.object({
 
 export const AddMarginDrawer: React.FC<AddMarginDrawerProps> = ({ open, onClose }) => {
     const userFriendlyAddress = useTonAddress();
+    const [isInputFocused, setIsInputFocused] = useState(false);
+    const keyboardHeight = isInputFocused ? 180 : 0;
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -98,12 +102,30 @@ export const AddMarginDrawer: React.FC<AddMarginDrawerProps> = ({ open, onClose 
       anchor="bottom"
       open={open}
       onClose={onClose}
+      disableScrollLock
+      BackdropProps={{
+        style: {
+          overscrollBehavior: 'contain',
+          touchAction: 'none'
+        },
+        onTouchMove: (event) => {
+          event.preventDefault()
+        }
+      }}
       PaperProps={{
         sx: {
           backgroundColor: '#1C1C1E',
           borderTopLeftRadius: '30px',
           borderTopRightRadius: '30px',
           borderTop: '1px solid #FFD700',
+          WebkitTransform: 'translate3d(0,0,0)',
+          height: 'auto',
+          position: 'fixed',
+          bottom: keyboardHeight,
+          transition: 'bottom 0.3s ease, max-height 0.3s ease',
+          overflow: 'hidden',
+          overscrollBehavior: 'none',
+          width: '100%'
         }
       }}
     >
@@ -130,10 +152,18 @@ export const AddMarginDrawer: React.FC<AddMarginDrawerProps> = ({ open, onClose 
                   name="amount"
                   value={values.amount}
                   onChange={handleChange}
-                  onBlur={handleBlur}
+                  onBlur={(e) => {
+                    handleBlur(e);
+                    setIsInputFocused(false);
+                  }}
+                  onFocus={() => setIsInputFocused(true)}
                   error={touched.amount && Boolean(errors.amount)}
                   helperText={touched.amount && errors.amount}
                   variant="standard"
+                  inputProps={{ 
+                      inputMode: 'decimal', 
+                      pattern: '[0-9]*[.,]?[0-9]*'
+                  }}
                   InputProps={{
                     startAdornment: (
                       <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>

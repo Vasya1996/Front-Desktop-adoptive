@@ -29,6 +29,22 @@ export interface OpenPositionPayload {
     stop_trigger_price: number;
 }
 
+export interface Position {
+    amount: string;
+    asset: string;
+    closed_at: string | null;
+    direction: 'long' | 'short';
+    id: number;
+    idx: number | null;
+    leverage: number;
+    limit_price: number;
+    opened_at: string;
+    participants: string;
+    profit_or_loss: number | null;
+    stop_trigger_price: number;
+    strategy_id: number;
+}
+
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
 		try {
@@ -74,6 +90,17 @@ export const TRUST_API = {
 			const response = await testTrustApiClient.post(
 				trustApiEndpoints.getStrategy,
 				{ id }
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting strategy:", error);
+			throw error;
+		}
+	},
+	getPositions: async (id: string): Promise<Position[]> => {
+		try {
+			const response = await testTrustApiClient.get(
+				trustApiEndpoints.getPositions(id)
 			);
 			return response.data;
 		} catch (error) {

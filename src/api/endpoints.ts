@@ -43,7 +43,8 @@ export const trustApiEndpoints = {
   getStrategyList: '/strategy/list',
   getUserStrategies: '/strategy/get/user',
   openPosition: (strategy_id: string) => `/strategy/${strategy_id}/deal/open`,
-  createAddress: '/strategy/address'
+  createAddress: '/strategy/address',
+  getPositions: (strategy_id: string) => `/strategy/${strategy_id}/deals`,
 };
 
 export const smartContractEndpoints = {
