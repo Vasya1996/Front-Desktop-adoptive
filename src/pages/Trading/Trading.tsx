@@ -443,8 +443,6 @@ export const TradingForm: FC = () => {
                         setWarningMessage // Include setter in dependency array
                     ]);
 
-                    console.log(values, '---errors', errors);
-
                     return (
                         <Form>
                             <Box 
