@@ -443,6 +443,8 @@ export const TradingForm: FC = () => {
                         setWarningMessage // Include setter in dependency array
                     ]);
 
+                    console.log(values, '---errors', errors);
+
                     return (
                         <Form>
                             <Box 
@@ -736,14 +738,17 @@ export const TradingForm: FC = () => {
                                         name="leverage"
                                         value={`x${values.leverage}`}
                                         onChange={(e) => {
-                                            const rawValue = e.target.value.replace('x', '');
-                                            if (/^[0-9]*$/.test(rawValue)) {
-                                                const numValue = Number(rawValue);
-                                                if (numValue <= 75) {
-                                                  setFieldValue('leverage', numValue);
-                                                } else if (rawValue === '') {
-                                                  setFieldValue('leverage', 0);
+                                            const rawValue = e.target.value;
+                                            if (rawValue.startsWith('x')) {
+                                                const numericPart = rawValue.substring(1);
+                                                if (/^[0-9]*$/.test(numericPart)) {
+                                                    const numValue = numericPart === '' ? 0 : Number(numericPart);
+                                                    if (numValue <= 75) {
+                                                        setFieldValue('leverage', numValue);
+                                                    }
                                                 }
+                                            } else if (rawValue === '') {
+                                                setFieldValue('leverage', 0);
                                             }
                                         }}
                                         onBlur={(e) => {
@@ -756,9 +761,9 @@ export const TradingForm: FC = () => {
                                         variant="standard"
                                         error={touched.leverage && Boolean(errors.leverage)}
                                         helperText={touched.leverage && errors.leverage}
-                                        inputProps={{ 
-                                            inputMode: 'decimal', 
-                                            pattern: '[0-9]*'
+                                        inputProps={{
+                                            inputMode: 'numeric', 
+                                            pattern: '^x[0-9]*$'
                                         }}
                                         InputProps={{
                                             startAdornment: (
