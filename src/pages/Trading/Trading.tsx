@@ -239,7 +239,10 @@ export const TradingForm: FC = () => {
                 leverage: Number(values.leverage),
                 limit_price: limit_price,
                 pair: selectedMarket.config.name,
-                stop_trigger_price: stop_trigger_price
+                stop_trigger_price: stop_trigger_price,
+                margin: Number(values.amount) * Number(values.leverage),
+                entry_price: Number(values.entryPrice),
+                el_price: Number(values.estLiqPrice),
             };
 
             toast.success(`Отправка ордера ${payload.direction} ${payload.leverage}x`, { 
@@ -295,7 +298,6 @@ export const TradingForm: FC = () => {
                 onSubmit={handleSubmit}
             >
                 {({ values, errors, touched, handleBlur, setFieldValue }) => {
-                    // Define shared focus/blur handlers
                     const handleInputFocus = () => setIsAnyInputFocused(true);
                     const handleInputBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                         handleBlur(e); // Call original Formik blur handler

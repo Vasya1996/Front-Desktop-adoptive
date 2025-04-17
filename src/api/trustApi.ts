@@ -27,6 +27,9 @@ export interface OpenPositionPayload {
     limit_price: number;
     pair: string;
     stop_trigger_price: number;
+	margin: number;
+	entry_price: number;
+	el_price: number;
 }
 
 export interface Position {
@@ -43,6 +46,28 @@ export interface Position {
     profit_or_loss: number | null;
     stop_trigger_price: number;
     strategy_id: number;
+	el_price: number;
+	entry_price: number;
+	margin: number;
+}
+
+// Define Strategy interface based on the provided image
+export interface Strategy {
+    address: string;
+    aum: number;
+    collateral: string;
+    creator_id: number | null;
+    description: string;
+    id: number;
+    protocol: string;
+    rating: number;
+    roi: string; // String representation of a number
+    roi_chart: string[]; // Array of string representations of numbers
+    roi_percentage: string; // String representation of a number
+    trader_funds: string; // String representation of a number
+    trader_name: string;
+    trading_frequency: number;
+    win_rate: number | null;
 }
 
 export const TRUST_API = {
@@ -85,7 +110,7 @@ export const TRUST_API = {
 		}
 	},
 
-	getStrategy: async (id: string) => {
+	getStrategy: async (id: string): Promise<Strategy> => {
 		try {
 			const response = await testTrustApiClient.post(
 				trustApiEndpoints.getStrategy,

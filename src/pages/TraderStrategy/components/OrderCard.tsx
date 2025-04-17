@@ -36,6 +36,7 @@ interface OrderCardProps {
   triggerPrice: string;
   marginIn: string;
   date: string;
+  isCreator: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -46,7 +47,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   amount,
   triggerPrice,
   marginIn,
-  date
+  date,
+  isCreator
 }) => {
   return (
     <Card>
@@ -91,7 +93,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{date}</Typography>
       </OrderRow>
 
-      <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
+      {isCreator && (
+        <>
+          <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
       
       <Button 
               fullWidth 
@@ -108,6 +112,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             >
               <CloseIcon withCircle={false} /> CANCEL
             </Button>
+          </>
+      )}
     </Card>
   );
 }; 
