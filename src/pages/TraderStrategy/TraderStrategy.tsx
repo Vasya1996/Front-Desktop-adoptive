@@ -18,6 +18,7 @@ import { AmmSettings, AmmState } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
 import type { Position, Strategy } from '@/api/trustApi';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import type { InvestorStrategyData } from '@/api/trustApi';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -136,6 +137,17 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
+  // Query for investor-specific strategy data
+  const { data: investorStrategyData } = useQuery<InvestorStrategyData>({
+    queryKey: ['investorStrategyData', userId, strategyId],
+    queryFn: () => TRUST_API.getInvestorStrategy({ 
+        investor_id: userId as number, 
+        strategy_id: strategyId as string 
+    }),
+    enabled: !!userId && !!strategyId, // Enable only if both IDs are available
+    ...CACHE_OPTIONS_FAST,
+  });
+
   const { data: positionsData } = useQuery<Position[]>({
     queryKey: ['positions', strategyId],
     queryFn: () => TRUST_API.getPositions(strategyId as string),
@@ -173,6 +185,8 @@ export const TraderStrategy = () => {
     },
     ...CACHE_OPTIONS_FAST
   });
+
+  console.log('--markets', markets);
 
   useEffect(() => {
     if (markets.length) {
@@ -221,7 +235,7 @@ export const TraderStrategy = () => {
         }}>
           <PlusWithBorder />
           <Typography sx={{ color: '#fff', fontSize: 15 }}>
-            Add liquidity
+            {investorStrategyData?.total_deposit === 0 ? "Join Strategy" : "Add Liquidity"}
           </Typography>
         </Balance>
       </UserHeader>
@@ -260,6 +274,9 @@ export const TraderStrategy = () => {
               strategyDescription={strategyData?.description || "No description available"}
               onWithdraw={handleWithdraw}
               strategyId={strategyId as string}
+              isCreator={isCurrentUserCreator}
+              investorDeposit={investorStrategyData?.total_deposit}
+              availableProfit={investorStrategyData?.available_profit}
             />
           ) : (
             <TradeSection

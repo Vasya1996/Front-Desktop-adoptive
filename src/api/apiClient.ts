@@ -129,5 +129,13 @@ testSmartApiClient.interceptors.request.use(
   }
 );
 
+// Add Oracle API client instance
+export const oracleApiClient = axios.create({
+  baseURL: 'https://oracle.stage.stormtrade.dev/',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+// Note: Oracle API might not need auth interceptors, skipping them for now.
 
 export default apiClient;

@@ -70,6 +70,12 @@ export interface Strategy {
     win_rate: number | null;
 }
 
+// Define InvestorStrategyData interface
+export interface InvestorStrategyData {
+    total_deposit: number;
+    available_profit: number;
+}
+
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
 		try {
@@ -122,6 +128,7 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
 	getPositions: async (id: string): Promise<Position[]> => {
 		try {
 			const response = await testTrustApiClient.get(
@@ -158,6 +165,7 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
 	getUserStrategies: async (userId: number) => {
 		try {
 			const response = await testTrustApiClient.post(
@@ -182,6 +190,7 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
 	openPosition: async ({strategy_id, payload}: {strategy_id: string, payload: OpenPositionPayload}) => {
 		try {
 			const response = await testTrustApiClient.post(
@@ -207,6 +216,23 @@ export const TRUST_API = {
 		} catch (error) {
 			console.error("Error creating address:", error);
 			throw error;
+		}
+	},
+
+	// Add getInvestorStrategy function
+	getInvestorStrategy: async ({ investor_id, strategy_id }: { investor_id: number; strategy_id: string }): Promise<InvestorStrategyData> => {
+		try {
+			const response = await testTrustApiClient.post(
+				`/investors/strategy/get`, // Assuming direct path usage based on others
+				{ investor_id, strategy_id }
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting investor strategy data:", error);
+			// Return default values or re-throw depending on desired error handling
+			// Returning default to avoid breaking the UI if the call fails for a non-investor
+			return { total_deposit: 0, available_profit: 0 }; 
+			// throw error; // Alternative: re-throw if the error should stop the flow
 		}
 	},
 };

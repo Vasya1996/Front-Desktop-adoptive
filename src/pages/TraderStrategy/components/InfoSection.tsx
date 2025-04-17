@@ -10,6 +10,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { UserResponse } from '@/types/user';
 import { UserServiceApi } from '@/api/userServiceApi';
+import { formatNumber } from '@/utils';
+import { ORACLE_API } from '@/api/oracleApi';
 
 const Card = styled(Box)({
     background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
@@ -101,6 +103,9 @@ interface InfoSectionProps {
     onWithdraw: () => void;
     strategyId: string;
     isLoading?: boolean;
+    isCreator: boolean;
+    investorDeposit?: number;
+    availableProfit?: number;
 }
 
 export const InfoSection: React.FC<InfoSectionProps> = ({
@@ -112,12 +117,27 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     strategyDescription,
     onWithdraw,
     strategyId,
-    isLoading = false
+    isLoading = false,
+    isCreator,
+    investorDeposit,
+    availableProfit
 }) => {
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
 
     const userFriendlyAddress = useTonAddress();
+
+    // Fetch TON price from Oracle API
+    const { data: tonPriceData } = useQuery<number>({
+        queryKey: ['oraclePrice', 'TON'],
+        queryFn: () => ORACLE_API.getAssetPrice('TON'),
+        staleTime: 3 * 60 * 1000, // 3 minutes cache
+        refetchInterval: 3 * 60 * 1000, // Optional: Refetch every 3 minutes
+        refetchOnWindowFocus: true, // Optional: Refetch on window focus
+    });
+
+    // You can now use tonPriceData where needed, e.g., for converting profit
+    // console.log("Current TON Price:", tonPriceData);
 
     const { data: userData } = useQuery<UserResponse>({
         queryKey: ["userData", userFriendlyAddress],
@@ -131,38 +151,51 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const languageCode = initData?.user?.languageCode || 'en';
     
     const progressData = useMemo(() => {
-        const traderPercentage = Math.round((traderFunds / (traderFunds + aum)) * 100) || 0;
-        const aumPercentage = 100 - traderPercentage;
+        const primaryFunds = isCreator ? traderFunds : (investorDeposit ?? 0);
+        const totalPool = primaryFunds + aum;
 
-        let displayTraderPercentage = traderPercentage;
+        const primaryPercentage = totalPool > 0 ? Math.round((primaryFunds / totalPool) * 100) : 0;
+        const aumPercentage = 100 - primaryPercentage;
+
+        let displayPrimaryPercentage = primaryPercentage;
         let displayAumPercentage = aumPercentage;
         
-        if (traderPercentage >= 0 && traderPercentage < 6) {
-            displayTraderPercentage = 6;
+        if (primaryPercentage >= 0 && primaryPercentage < 6 && aumPercentage > 6) {
+            displayPrimaryPercentage = 6;
             displayAumPercentage = 94;
-        } else if (aumPercentage >= 0 && aumPercentage < 6) {
+        } else if (aumPercentage >= 0 && aumPercentage < 6 && primaryPercentage > 6) {
             displayAumPercentage = 6;
-            displayTraderPercentage = 94;
+            displayPrimaryPercentage = 94;
+        } else if (primaryPercentage === 0 && aumPercentage === 0) {
+            displayPrimaryPercentage = 50;
+            displayAumPercentage = 50;
+        } else if (primaryPercentage < 6 && aumPercentage < 6) {
+            // Optional: handle case where both are small, maybe distribute proportionally to 12% total?
+            // Or just let them be small if that makes sense.
+            // Example: Keep original small values if both < 6
         }
 
-        const formattedTraderFunds = Number(traderFunds).toFixed(2);
-        const formattedAum = Number(aum).toFixed(2);
+        const formattedPrimaryFunds = formatNumber(primaryFunds);
+        const formattedAum = formatNumber(aum);
         const formattedWinRate = totalWinRate.toFixed(2);
-        const formattedTradingFrequency = tradingFrequency.toFixed(2);
+        const formattedTradingFrequency = tradingFrequency;
         const formattedTradingDays = tradingDays;
+        const formattedAvailableProfit = formatNumber(availableProfit ?? 0);
 
         return {
-            traderPercentage,
+            primaryPercentage,
             aumPercentage,
-            displayTraderPercentage,
+            displayPrimaryPercentage,
             displayAumPercentage,
-            formattedTraderFunds,
+            formattedPrimaryFunds,
             formattedAum,
             formattedWinRate,
             formattedTradingFrequency,
-            formattedTradingDays
+            formattedTradingDays,
+            formattedAvailableProfit,
+            primaryLabel: isCreator ? 'Trader funds' : 'Your deposit'
         };
-    }, [traderFunds, aum, totalWinRate, tradingFrequency, tradingDays]);
+    }, [isCreator, traderFunds, investorDeposit, aum, totalWinRate, tradingFrequency, tradingDays, availableProfit]);
 
     if (isLoading) {
         return <Box sx={{ p: 2, color: 'white' }}>Loading strategy data...</Box>;
@@ -193,12 +226,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 <ProgressSection
                     color="#53BC4C" 
                     sx={{ 
-                        width: `${progressData.displayTraderPercentage}%`, 
+                        width: `${progressData.displayPrimaryPercentage}%`, 
                         fontSize: 12,
                         background: 'linear-gradient(90deg, #53BC4C 0%, #265623 100%)'
                     }}
                 >
-                    {progressData.traderPercentage}%
+                    {progressData.primaryPercentage}%
                 </ProgressSection>
                 <ProgressSection 
                     color="#D4AF37" 
@@ -217,13 +250,13 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     <InfoLabel>
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #53BC4C 0%, #265623 100%)',  borderRadius: '2px' }} />
                         <Box sx={{ position: 'relative' }}>
-                            <Typography sx={{ color: 'white', fontSize: 12 }}>Trader funds</Typography>
+                            <Typography sx={{ color: 'white', fontSize: 12 }}>{progressData.primaryLabel}</Typography>
                             <Box sx={{ position: 'absolute', right: '-14px', bottom: '10px' }}>
                                 <InfoIcon withFill={false} />
                             </Box>
                         </Box>
                     </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedTraderFunds}</InfoValue>
+                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedPrimaryFunds}</InfoValue>
                 </InfoColumn>
 
                 <InfoColumn sx={{ marginLeft: '52px' }}>
@@ -334,12 +367,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         </Typography>
                     </Box>
                     <Typography sx={{ color: 'white', fontSize: 15 }}>
-                        15.00
+                        {availableProfit ? formatNumber(availableProfit) : 0} TON
                     </Typography>
                 </Box>
                 <Box sx={{ textAlign: 'right' }}>
                     <Typography sx={{ color: '#A6A9AE', fontSize: 10 }}>
-                        $15.00
+                        ${availableProfit ? formatNumber(availableProfit * (tonPriceData ?? 0)) : 0}
                     </Typography>
                 </Box>
             </Box>
