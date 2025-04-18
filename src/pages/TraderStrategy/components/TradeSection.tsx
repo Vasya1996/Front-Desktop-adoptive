@@ -151,7 +151,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
     setActiveTab(tab);
   };
 
-  console.log('selectedMarket', selectedMarket);
   const handlePositionOpen = (type: 'long' | 'short') => {
     navigate('/social-trade/open-position', {
       state: {

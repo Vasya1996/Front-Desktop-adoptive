@@ -2,14 +2,17 @@ import { testTrustApiClient } from "./apiClient";
 import { trustApiEndpoints } from "./endpoints";
 
 export enum PaymentKind {
-	INIT_STRATEGY = 'init_strategy'
+	INIT_STRATEGY = 'init_strategy',
+	INITIAL_STRATEGY_DEPOSIT = 'initial_strategy_deposit'
 }
 
-interface CreatePaymentPayload {
-	address: string;
+export interface CreatePaymentPayload {
+	address_from: string;
+	address_to: string;
 	amount: string;
+	data: Record<string, never>;
 	token: string;
-	kind: PaymentKind;
+	kind: PaymentKind.INITIAL_STRATEGY_DEPOSIT;
 }
 
 interface CreateStrategyPayload {
@@ -68,6 +71,7 @@ export interface Strategy {
     trader_name: string;
     trading_frequency: number;
     win_rate: number | null;
+	available_to_trade: string;
 }
 
 // Define InvestorStrategyData interface

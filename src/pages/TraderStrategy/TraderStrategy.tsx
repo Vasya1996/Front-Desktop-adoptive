@@ -148,6 +148,8 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
+  console.log('investorStrategyData', investorStrategyData?.total_deposit);
+
   const { data: positionsData } = useQuery<Position[]>({
     queryKey: ['positions', strategyId],
     queryFn: () => TRUST_API.getPositions(strategyId as string),
@@ -296,7 +298,7 @@ export const TraderStrategy = () => {
           isOpen={isAddLiquidityOpen} 
           onClose={() => setIsAddLiquidityOpen(false)}
           collateral={strategyData?.collateral?.toString()?.toUpperCase() || "TON"}
-          isAddLiquidity={isCurrentUserCreator}
+          strategyAddress={strategyData?.address}
         />
         <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
