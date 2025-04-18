@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { AvatarWithPlace } from '@/components/AvatarWithPlace';
 import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -16,7 +16,9 @@ import { ChartStrategy } from '@/components/ChartStrategy';
 import { useSearchParams } from 'react-router-dom';
 import { AmmSettings, AmmState } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
-import type { Position } from '@/api/trustApi';
+import type { Position, Strategy } from '@/api/trustApi';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import type { InvestorStrategyData } from '@/api/trustApi';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -124,13 +126,29 @@ export const TraderStrategy = () => {
   const [searchParams] = useSearchParams();
   const strategyId = searchParams.get('id');
 
+  const { initData } = retrieveLaunchParams();
+  const userId = initData?.user?.id;
+
   // Запрос данных стратегии через react-query
-  const { data: strategyData } = useQuery({
+  const { data: strategyData } = useQuery<Strategy>({
     queryKey: ['strategy', strategyId],
     queryFn: () => TRUST_API.getStrategy(strategyId as string),
     enabled: !!strategyId,
     ...CACHE_OPTIONS_FAST,
   });
+
+  // Query for investor-specific strategy data
+  const { data: investorStrategyData } = useQuery<InvestorStrategyData>({
+    queryKey: ['investorStrategyData', userId, strategyId],
+    queryFn: () => TRUST_API.getInvestorStrategy({ 
+        investor_id: userId as number, 
+        strategy_id: strategyId as string 
+    }),
+    enabled: !!userId && !!strategyId, // Enable only if both IDs are available
+    ...CACHE_OPTIONS_FAST,
+  });
+
+  console.log('investorStrategyData', investorStrategyData?.total_deposit);
 
   const { data: positionsData } = useQuery<Position[]>({
     queryKey: ['positions', strategyId],
@@ -138,8 +156,6 @@ export const TraderStrategy = () => {
     enabled: !!strategyId,
     ...CACHE_OPTIONS_FAST,
   });
-
-  console.log('positionsData', positionsData);
 
   // Эффект для отслеживания подключения кошелька
   useEffect(() => {
@@ -172,6 +188,8 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST
   });
 
+  console.log('--markets', markets);
+
   useEffect(() => {
     if (markets.length) {
       const filteredMarkets = markets.filter(m => m.config.settlementToken === 'USD');
@@ -190,6 +208,12 @@ export const TraderStrategy = () => {
   const handleWithdraw = () => {
     setIsWithdrawOpen(true);
   };
+
+  // Вычисляем, является ли текущий пользователь создателем стратегии
+  const isCurrentUserCreator = useMemo(() => {
+    // Проверяем, что оба ID существуют и являются числами перед сравнением
+    return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
+  }, [strategyData, userId]);
 
   return (
     <Box sx={{
@@ -213,7 +237,7 @@ export const TraderStrategy = () => {
         }}>
           <PlusWithBorder />
           <Typography sx={{ color: '#fff', fontSize: 15 }}>
-            Add liquidity
+            {investorStrategyData?.total_deposit === 0 ? "Join Strategy" : "Add Liquidity"}
           </Typography>
         </Balance>
       </UserHeader>
@@ -244,14 +268,17 @@ export const TraderStrategy = () => {
 
           {activeTab === 'info' ? (
             <InfoSection 
-              traderFunds={strategyData?.trader_funds || 0}
+              tradingDays={strategyData?.trading_frequency || 0}
+              traderFunds={Number(strategyData?.trader_funds) || 0}
               aum={strategyData?.aum || 0}
               totalWinRate={strategyData?.win_rate || 0}
               tradingFrequency={strategyData?.trading_frequency || 0}
-              tradingDays={strategyData?.trading_days || 0}
               strategyDescription={strategyData?.description || "No description available"}
               onWithdraw={handleWithdraw}
               strategyId={strategyId as string}
+              isCreator={isCurrentUserCreator}
+              investorDeposit={investorStrategyData?.total_deposit}
+              availableProfit={investorStrategyData?.available_profit}
             />
           ) : (
             <TradeSection
@@ -262,6 +289,7 @@ export const TraderStrategy = () => {
               setIsAddMarginOpen={setIsAddMarginOpen}
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
+              isCreator={isCurrentUserCreator}
             />
           )}
           </Box>
@@ -269,8 +297,8 @@ export const TraderStrategy = () => {
         <AddLiquidityDrawer           
           isOpen={isAddLiquidityOpen} 
           onClose={() => setIsAddLiquidityOpen(false)}
-          collateral={strategyData?.collateral.toString().toUpperCase() || "TON"}
-          isAddLiquidity={true}
+          collateral={strategyData?.collateral?.toString()?.toUpperCase() || "TON"}
+          strategyAddress={strategyData?.address}
         />
         <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />

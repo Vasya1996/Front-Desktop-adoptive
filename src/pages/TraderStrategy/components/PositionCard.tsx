@@ -49,6 +49,7 @@ interface PositionCardProps {
   onClosePosition: () => void;
   onAddMargin: () => void;
   onRemoveMargin: () => void;
+  isCreator: boolean;
 }
 
 export const PositionCard: React.FC<PositionCardProps> = ({
@@ -64,7 +65,8 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   leverage,
   onClosePosition,
   onAddMargin,
-  onRemoveMargin
+  onRemoveMargin,
+  isCreator
 }) => {
 
   return (
@@ -114,12 +116,13 @@ export const PositionCard: React.FC<PositionCardProps> = ({
         </Typography>
       </OrderRow>
 
-      <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '36px', marginBottom: '32px' }}>
-        <Button 
-          fullWidth 
-          variant="outlined"
-          onClick={onClosePosition}
-          sx={{ 
+      {isCreator && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '36px', marginBottom: '32px' }}>
+          <Button 
+            fullWidth 
+            variant="outlined"
+            onClick={onClosePosition}
+            sx={{ 
             mt: 2,
             color: '#AFAFAF',
             fontSize: '15px',
@@ -134,6 +137,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
           Close position
         </Button>
       </Box>
+      )}
 
       <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', margin: '10px 0px' }}>
@@ -145,50 +149,52 @@ export const PositionCard: React.FC<PositionCardProps> = ({
         <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>{leverage}</Typography>
       </Box>
       
-      <Box sx={{ display: 'flex', flex: 1, justifyContent: 'center', alignItems: 'center', margin: '20px 0px 10px', gap: '10px' }}>
-        <Button 
-              fullWidth 
-              variant="outlined"
-              sx={{ 
-                mt: 2,
-                color: '#1C8842',
-                borderColor: '#1C8842',
-                fontSize: '15px',
-                fontWeight: 700,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginTop: '0px',
-                width: 130,
-                height: 30,
-                textTransform: 'none'
-              }}
-              onClick={onAddMargin}
-            >
-              Add <PlusInSquare size={13} className='ml-[11px]' />
-        </Button>
-        <Button 
-              fullWidth 
-              variant="outlined"
-              sx={{ 
-                mt: 2,
-                borderColor: '#E01B3C',
-                color: '#E01B3C',
-                fontSize: '15px',
-                fontWeight: 700,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginTop: '0px',
-                width: 130,
-                height: 30,
-                textTransform: 'none'
-              }}
-              onClick={onRemoveMargin}
-            >
-              <LargeMinus size={13} className='mr-[11px]' />Remove
-        </Button>
-      </Box>
+     {isCreator && (
+        <Box sx={{ display: 'flex', flex: 1, justifyContent: 'center', alignItems: 'center', margin: '20px 0px 10px', gap: '10px' }}>
+          <Button 
+                fullWidth 
+                variant="outlined"
+                sx={{ 
+                  mt: 2,
+                  color: '#1C8842',
+                  borderColor: '#1C8842',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: '0px',
+                  width: 130,
+                  height: 30,
+                  textTransform: 'none'
+                }}
+                onClick={onAddMargin}
+              >
+                Add <PlusInSquare size={13} className='ml-[11px]' />
+          </Button>
+          <Button 
+                fullWidth 
+                variant="outlined"
+                sx={{ 
+                  mt: 2,
+                  borderColor: '#E01B3C',
+                  color: '#E01B3C',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: '0px',
+                  width: 130,
+                  height: 30,
+                  textTransform: 'none'
+                }}
+                onClick={onRemoveMargin}
+              >
+                <LargeMinus size={13} className='mr-[11px]' />Remove
+          </Button>
+        </Box>
+      )}
     </Card>
   );
 }; 

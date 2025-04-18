@@ -5,10 +5,7 @@ import { CloseIcon, LongArrow } from '@/components/icons';
 import { useState } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
-import { useQuery } from '@tanstack/react-query';
-import { API } from '@/api/api';
-import { CACHE_OPTIONS_FAST } from '@/constants/cache';
-import { useTonAddress } from '@tonconnect/ui-react';
+import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
@@ -69,21 +66,9 @@ const validationSchema = Yup.object({
 });
 
 export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, onClose }) => {
-  const userFriendlyAddress = useTonAddress();
   const [closePositionPercentage, setClosePositionPercentage] = useState<number>(100);
   const [isInputFocused, setIsInputFocused] = useState(false);
-  const keyboardHeight = isInputFocused ? 180 : 0;
-
-  const { data: assets } = useQuery({
-    queryKey: ["assets", userFriendlyAddress],
-    queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
-    enabled: !!userFriendlyAddress,
-    ...CACHE_OPTIONS_FAST
-  });
-
-  const nativeToken = assets?.assets?.find(token => token.address === 'native');
-  const tonDecimals = nativeToken?.decimals || 9;
-  const tonAmount = nativeToken ? nativeToken.amount / Math.pow(10, tonDecimals) : 0;
+  const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
 
   return (
     <Drawer
@@ -165,9 +150,6 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                     ),
                   }}
                 />
-                <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '10px', mt: '10px' }}>
-                  On balance {tonAmount} TON
-                </Typography>
               </Box>
 
               <ToggleButtonGroup 

@@ -19,14 +19,13 @@ import tonIcon from '@/assets/images/ton.png';
 import Slider from '@mui/material/Slider';
 // import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
-import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { formatNumber } from '@/utils';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState } from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
-import { OpenPositionPayload, TRUST_API } from '@/api/trustApi';
-import { useTonAddress } from '@tonconnect/ui-react';
+import { OpenPositionPayload, Strategy, TRUST_API } from '@/api/trustApi';
 import toast from 'react-hot-toast';
+import { ORACLE_API } from '@/api/oracleApi';
 
 const TON_COMMISSION = 0.1;
 
@@ -174,22 +173,28 @@ export const TradingForm: FC = () => {
     const selectedMarket = state.market;
     const type = state.type;
     const strategy_id = state.id;
-    const userFriendlyAddress = useTonAddress();
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
     const [warningMessage, setWarningMessage] = useState<string | null>(null);
     const [isAnyInputFocused, setIsAnyInputFocused] = useState(false);
 
-    const { data: assets } = useQuery({
-        queryKey: ["assets", userFriendlyAddress],
-        queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
-        enabled: !!userFriendlyAddress,
-        ...CACHE_OPTIONS_FAST
+      // Запрос данных стратегии через react-query
+    const { data: strategyData } = useQuery<Strategy>({
+        queryKey: ['strategy', strategy_id],
+        queryFn: () => TRUST_API.getStrategy(strategy_id as string),
+        enabled: !!strategy_id,
+        ...CACHE_OPTIONS_FAST,
     });
 
-    const nativeToken = assets?.assets?.find(token => token.address === 'native');
-    const tonPrice = formatNumber(nativeToken?.price_usd || 0);
-    const tonDecimals = nativeToken?.decimals || 9;
-    const tonAmount = nativeToken ? nativeToken.amount / Math.pow(10, tonDecimals) : 0;
+        // Fetch TON price from Oracle API
+    const { data: tonPriceData } = useQuery<number>({
+        queryKey: ['oraclePrice', 'TON'],
+        queryFn: () => ORACLE_API.getAssetPrice('TON'),
+        staleTime: 0.5 * 60 * 1000, // 3 minutes cache
+        refetchInterval: 0.5 * 60 * 1000, // Optional: Refetch every 3 minutes
+        refetchOnWindowFocus: true, // Optional: Refetch on window focus
+    });
+
+    const tonAmount = Number(strategyData?.available_to_trade) ?? 0;
 
     const openPositionMutation = useMutation({
         mutationFn: TRUST_API.openPosition,
@@ -239,7 +244,10 @@ export const TradingForm: FC = () => {
                 leverage: Number(values.leverage),
                 limit_price: limit_price,
                 pair: selectedMarket.config.name,
-                stop_trigger_price: stop_trigger_price
+                stop_trigger_price: stop_trigger_price,
+                margin: Number(values.amount) * Number(values.leverage),
+                entry_price: Number(values.entryPrice),
+                el_price: Number(values.estLiqPrice),
             };
 
             toast.success(`Отправка ордера ${payload.direction} ${payload.leverage}x`, { 
@@ -288,14 +296,13 @@ export const TradingForm: FC = () => {
                 initialValues={{
                     ...initialValues,
                     direction: type as 'long' | 'short',
-                    limitPrice: tonPrice.toString(),
+                    limitPrice: tonPriceData?.toString() ?? '0',
                     maxAmount: tonAmount
                 }}
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
             >
                 {({ values, errors, touched, handleBlur, setFieldValue }) => {
-                    // Define shared focus/blur handlers
                     const handleInputFocus = () => setIsAnyInputFocused(true);
                     const handleInputBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                         handleBlur(e); // Call original Formik blur handler
@@ -466,7 +473,7 @@ export const TradingForm: FC = () => {
                                             }
                                         }
                                         if(newValue === 'limit') {
-                                            setFieldValue('limitPrice', tonPrice.toString());
+                                            setFieldValue('limitPrice', tonPriceData?.toString() ?? '0');
                                         }
                                     }}
                                     sx={{ mb: 2 }}
@@ -904,7 +911,7 @@ export const TradingForm: FC = () => {
                                         <Typography color="error" sx={{ fontSize: '15px' }}>
                                             {values.stopLoss ? (
                                                 `-${formatNumber(Math.min(Number(values.amount), Math.abs((Number(values.stopLoss) - Number(values.limitPrice)) * Number(values.amount))))} TON (${
-                                                    formatNumber(Math.min(Number(values.amount), Math.abs((Number(values.stopLoss) - Number(values.limitPrice)) * Number(values.amount))) * Number(tonPrice), false)
+                                                    formatNumber(Math.min(Number(values.amount), Math.abs((Number(values.stopLoss) - Number(values.limitPrice)) * Number(values.amount))) * Number(tonPriceData), false)
                                                 }$)`
                                             ) : '-0.00 TON (0.00$)'}
                                         </Typography>
@@ -1010,7 +1017,7 @@ export const TradingForm: FC = () => {
                                         <Typography sx={{ fontSize: '15px', color: '#16A34A' }}>
                                             {values.takeProfit ? (
                                                 `+${formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage)} TON (${
-                                                    formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage * Number(tonPrice), false)}$)`                                            ) : '+0.00 TON (0.00$)'}
+                                                    formatNumber((Number(values.takeProfit) - Number(values.limitPrice)) * Number(values.amount) * values.leverage * Number(tonPriceData), false)}$)`                                            ) : '+0.00 TON (0.00$)'}
                                         </Typography>
                                     </Box>
                                     <Box sx={{ 

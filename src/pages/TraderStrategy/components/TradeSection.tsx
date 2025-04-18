@@ -118,6 +118,7 @@ interface TradeSectionProps {
   setIsAddMarginOpen: (isOpen: boolean) => void;
   setIsRemoveMarginOpen: (isOpen: boolean) => void;
   positions: Position[];
+  isCreator: boolean;
 }
 
 export const TradeSection: FC<TradeSectionProps> = ({
@@ -127,7 +128,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   setIsClosePositionOpen,
   setIsAddMarginOpen,
   setIsRemoveMarginOpen,
-  positions
+  positions,
+  isCreator
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -149,7 +151,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
     setActiveTab(tab);
   };
 
-  console.log('selectedMarket', selectedMarket);
   const handlePositionOpen = (type: 'long' | 'short') => {
     navigate('/social-trade/open-position', {
       state: {
@@ -217,10 +218,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
         ))}
       </PairSelector>
 
-      <ActionButtons>
-        <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
-        <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
-      </ActionButtons>
+      {isCreator && (
+        <ActionButtons>
+          <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
+          <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
+        </ActionButtons>
+      )}
 
       <TradeTabsWrapper>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
@@ -246,6 +249,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
           triggerPrice='2.45321'
           marginIn='TON'
           date='12.03.2024, 12:45:11' 
+          isCreator={isCreator}
         />
       ) : (
         <Box>
@@ -266,15 +270,16 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   }
                 }}
                 amount={`${position.amount} ${position.asset}`}
-                entryPrice={position.limit_price.toString()}
-                estLiqPrice="N/A"
+                entryPrice={position.entry_price?.toString() ?? '0'}
+                estLiqPrice={position.el_price?.toString() ?? '0'}
                 unrealizedPnL={{ amount: 0, percentage: 0 }}
                 realizedPnL={{ amount: position.profit_or_loss || 0, percentage: 0 }}
-                margin="N/A"
+                margin={position.margin?.toString() ?? '0'}
                 leverage={`x${position.leverage}`}
                 onClosePosition={() => setIsClosePositionOpen(true)}
                 onAddMargin={() => setIsAddMarginOpen(true)}
                 onRemoveMargin={() => setIsRemoveMarginOpen(true)}
+                isCreator={isCreator}
               />
             ))
           ) : (

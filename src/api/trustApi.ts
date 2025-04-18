@@ -2,14 +2,17 @@ import { testTrustApiClient } from "./apiClient";
 import { trustApiEndpoints } from "./endpoints";
 
 export enum PaymentKind {
-	INIT_STRATEGY = 'init_strategy'
+	INIT_STRATEGY = 'init_strategy',
+	INITIAL_STRATEGY_DEPOSIT = 'initial_strategy_deposit'
 }
 
-interface CreatePaymentPayload {
-	address: string;
+export interface CreatePaymentPayload {
+	address_from: string;
+	address_to: string;
 	amount: string;
+	data: Record<string, never>;
 	token: string;
-	kind: PaymentKind;
+	kind: PaymentKind.INITIAL_STRATEGY_DEPOSIT;
 }
 
 interface CreateStrategyPayload {
@@ -27,6 +30,9 @@ export interface OpenPositionPayload {
     limit_price: number;
     pair: string;
     stop_trigger_price: number;
+	margin: number;
+	entry_price: number;
+	el_price: number;
 }
 
 export interface Position {
@@ -43,6 +49,35 @@ export interface Position {
     profit_or_loss: number | null;
     stop_trigger_price: number;
     strategy_id: number;
+	el_price: number;
+	entry_price: number;
+	margin: number;
+}
+
+// Define Strategy interface based on the provided image
+export interface Strategy {
+    address: string;
+    aum: number;
+    collateral: string;
+    creator_id: number | null;
+    description: string;
+    id: number;
+    protocol: string;
+    rating: number;
+    roi: string; // String representation of a number
+    roi_chart: string[]; // Array of string representations of numbers
+    roi_percentage: string; // String representation of a number
+    trader_funds: string; // String representation of a number
+    trader_name: string;
+    trading_frequency: number;
+    win_rate: number | null;
+	available_to_trade: string;
+}
+
+// Define InvestorStrategyData interface
+export interface InvestorStrategyData {
+    total_deposit: number;
+    available_profit: number;
 }
 
 export const TRUST_API = {
@@ -85,7 +120,7 @@ export const TRUST_API = {
 		}
 	},
 
-	getStrategy: async (id: string) => {
+	getStrategy: async (id: string): Promise<Strategy> => {
 		try {
 			const response = await testTrustApiClient.post(
 				trustApiEndpoints.getStrategy,
@@ -97,6 +132,7 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
 	getPositions: async (id: string): Promise<Position[]> => {
 		try {
 			const response = await testTrustApiClient.get(
@@ -133,6 +169,7 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
 	getUserStrategies: async (userId: number) => {
 		try {
 			const response = await testTrustApiClient.post(
@@ -157,6 +194,7 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
 	openPosition: async ({strategy_id, payload}: {strategy_id: string, payload: OpenPositionPayload}) => {
 		try {
 			const response = await testTrustApiClient.post(
@@ -182,6 +220,23 @@ export const TRUST_API = {
 		} catch (error) {
 			console.error("Error creating address:", error);
 			throw error;
+		}
+	},
+
+	// Add getInvestorStrategy function
+	getInvestorStrategy: async ({ investor_id, strategy_id }: { investor_id: number; strategy_id: string }): Promise<InvestorStrategyData> => {
+		try {
+			const response = await testTrustApiClient.post(
+				`/investors/strategy/get`, // Assuming direct path usage based on others
+				{ investor_id, strategy_id }
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting investor strategy data:", error);
+			// Return default values or re-throw depending on desired error handling
+			// Returning default to avoid breaking the UI if the call fails for a non-investor
+			return { total_deposit: 0, available_profit: 0 }; 
+			// throw error; // Alternative: re-throw if the error should stop the flow
 		}
 	},
 };

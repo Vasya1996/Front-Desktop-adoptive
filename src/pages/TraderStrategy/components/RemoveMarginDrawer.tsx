@@ -10,6 +10,7 @@ import { Form } from 'formik';
 import { Formik } from 'formik';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { useState } from 'react';
+import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
@@ -70,7 +71,7 @@ const validationSchema = Yup.object({
 export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, onClose }) => {
     const userFriendlyAddress = useTonAddress();
     const [isInputFocused, setIsInputFocused] = useState(false);
-    const keyboardHeight = isInputFocused ? 180 : 0;
+    const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],

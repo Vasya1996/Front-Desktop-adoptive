@@ -12,6 +12,7 @@ import { SMART_API } from '@/api/smartApi';
 // import { LocalStorageKeys } from '@/constants/localStorage';
 import { Address } from 'ton';
 import { LocalStorageKeys } from '@/constants/localStorage';
+import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 interface WithdrawDrawerProps {
     isOpen: boolean;
@@ -28,7 +29,7 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
     const [withdrawalTokenAmount, setWithdrawalTokenAmount] = useState("xs");
     const [tonConnectUI] = useTonConnectUI();
     const [isInputFocused, setIsInputFocused] = useState(false);
-    const keyboardHeight = isInputFocused ? 280 : 0;
+    const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
 
     const { 
         mutateAsync: createAddress, 
