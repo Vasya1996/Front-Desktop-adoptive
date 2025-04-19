@@ -237,7 +237,7 @@ export const TraderStrategy = () => {
         }}>
           <PlusWithBorder />
           <Typography sx={{ color: '#fff', fontSize: 15 }}>
-            {investorStrategyData?.total_deposit === 0 ? "Join Strategy" : "Add Liquidity"}
+            {Number(investorStrategyData?.total_deposit) === 0 ? "Join Strategy" : "Add Liquidity"}
           </Typography>
         </Balance>
       </UserHeader>
