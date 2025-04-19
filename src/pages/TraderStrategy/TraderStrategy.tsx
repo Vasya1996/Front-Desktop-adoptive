@@ -188,8 +188,6 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST
   });
 
-  console.log('--markets', markets);
-
   useEffect(() => {
     if (markets.length) {
       const filteredMarkets = markets.filter(m => m.config.settlementToken === 'USD');
@@ -299,6 +297,7 @@ export const TraderStrategy = () => {
           onClose={() => setIsAddLiquidityOpen(false)}
           collateral={strategyData?.collateral?.toString()?.toUpperCase() || "TON"}
           strategyAddress={strategyData?.address}
+          strategyId={strategyId as string}
         />
         <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />

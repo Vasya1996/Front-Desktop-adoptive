@@ -10,7 +10,7 @@ export interface CreatePaymentPayload {
 	address_from: string;
 	address_to: string;
 	amount: string;
-	data: Record<string, never>;
+	data: Record<string, string>;
 	token: string;
 	kind: PaymentKind.INITIAL_STRATEGY_DEPOSIT;
 }
