@@ -16,6 +16,7 @@ interface AddLiquidityDrawerProps {
     onClose: () => void;
     collateral: string;
     strategyAddress: string | undefined;
+    strategyId: string | undefined;
 }
 
 const TOKEN_ADDRESSES = {
@@ -28,7 +29,8 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     isOpen, 
     onClose, 
     collateral,
-    strategyAddress
+    strategyAddress,
+    strategyId
 }: AddLiquidityDrawerProps): JSX.Element => {
 
     const [sendTokenAmount, setSendTokenAmount] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             toast.error("Wallet not connected.");
             return;
         }
-        if (!strategyAddress) {
+        if (!strategyAddress || !strategyId) {
             toast.error("Strategy address not found.");
             return;
         }
@@ -94,7 +96,9 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                 address_from: userFriendlyAddress,
                 address_to: strategyAddress, 
                 amount: sendTokenAmount, // API expects string
-                data: {}, 
+                data: {
+                    strategy_id: strategyId
+                }, 
                 token: "TON", // Assuming TON for now, adjust if needed based on collateral
                 kind: PaymentKind.INITIAL_STRATEGY_DEPOSIT
             };
