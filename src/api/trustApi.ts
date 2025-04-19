@@ -227,7 +227,7 @@ export const TRUST_API = {
 	getInvestorStrategy: async ({ investor_id, strategy_id }: { investor_id: number; strategy_id: string }): Promise<InvestorStrategyData> => {
 		try {
 			const response = await testTrustApiClient.post(
-				`/investors/strategy/get`, // Assuming direct path usage based on others
+				`/investor_strategy/get`, // Assuming direct path usage based on others
 				{ investor_id, strategy_id }
 			);
 			return response.data;
