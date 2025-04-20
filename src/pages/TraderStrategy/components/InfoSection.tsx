@@ -154,25 +154,58 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         // --- New Calculation Logic for 3 Segments --- 
         const currentInvestorDeposit = investorDeposit ?? 0;
         
-        // Calculate percentages directly without using totalPool
-        const traderFundsPerc = (traderFunds + aum + currentInvestorDeposit) > 0 
-            ? Math.round((traderFunds / (traderFunds + aum + currentInvestorDeposit)) * 100) 
+        // Calculate adjusted AUM (вычитаем инвесторский депозит, если он есть)
+        const adjustedAum = Math.max(0, aum - currentInvestorDeposit);
+        
+        // Calculate total sum - это 100%
+        const totalSum = traderFunds + aum;
+        
+        // Calculate percentages based on totalSum
+        const traderFundsPerc = totalSum > 0 
+            ? Math.round((traderFunds / totalSum) * 100) 
             : 0;
         // Calculate investor % only if they have a deposit and are not the creator
-        const investorDepositPerc = !isCreator && currentInvestorDeposit > 0 && (traderFunds + aum + currentInvestorDeposit) > 0 
-            ? Math.round((currentInvestorDeposit / (traderFunds + aum + currentInvestorDeposit)) * 100) 
+        const investorDepositPerc = !isCreator && currentInvestorDeposit > 0 && totalSum > 0 
+            ? Math.round((currentInvestorDeposit / totalSum) * 100) 
             : 0;
-        // Calculate AUM percentage (representing other investors)
-        const aumPerc = (traderFunds + aum + currentInvestorDeposit) > 0 
-            ? Math.round((aum / (traderFunds + aum + currentInvestorDeposit)) * 100) 
+        // Calculate adjusted AUM percentage (representing other investors, без текущего инвестора)
+        const aumPerc = totalSum > 0 
+            ? Math.round((adjustedAum / totalSum) * 100) 
             : 0;
         
-        console.log('Calculation:', { traderFundsPerc, investorDepositPerc, aumPerc, traderFunds, aum, currentInvestorDeposit });
+        // Ensure percentages sum to 100%
+        const sumPerc = traderFundsPerc + investorDepositPerc + aumPerc;
+        let finalTraderFundsPerc = traderFundsPerc;
+        let finalInvestorDepositPerc = investorDepositPerc;
+        let finalAumPerc = aumPerc;
+        
+        // Adjust if sum is not 100 due to rounding
+        if (sumPerc !== 100 && sumPerc !== 0) {
+            // Find largest percentage and adjust it
+            if (traderFundsPerc >= investorDepositPerc && traderFundsPerc >= aumPerc) {
+                finalTraderFundsPerc += (100 - sumPerc);
+            } else if (investorDepositPerc >= traderFundsPerc && investorDepositPerc >= aumPerc) {
+                finalInvestorDepositPerc += (100 - sumPerc);
+            } else {
+                finalAumPerc += (100 - sumPerc);
+            }
+        }
+        
+        console.log('Calculation:', { 
+            traderFundsPerc: finalTraderFundsPerc, 
+            investorDepositPerc: finalInvestorDepositPerc, 
+            aumPerc: finalAumPerc, 
+            sumPerc,
+            adjustedAum, 
+            traderFunds, 
+            aum, 
+            currentInvestorDeposit 
+        });
 
         // Format values
         const formattedTraderFunds = formatNumber(traderFunds, false); 
         const formattedInvestorDeposit = formatNumber(currentInvestorDeposit, false);
-        const formattedAum = formatNumber(aum, false);
+        const formattedAdjustedAum = formatNumber(adjustedAum, false);
         const formattedWinRate = totalWinRate.toFixed(2);
         const formattedTradingFrequency = tradingFrequency;
         const formattedTradingDays = tradingDays;
@@ -181,14 +214,14 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         return {
             formattedTraderFunds,
             formattedInvestorDeposit,
-            formattedAum,
+            formattedAum: formattedAdjustedAum, // Возвращаем adjusted AUM
             formattedWinRate,
             formattedTradingFrequency,
             formattedTradingDays,
             formattedAvailableProfit,
-            traderFundsPerc,
-            investorDepositPerc,
-            otherInvestorsPerc: aumPerc
+            traderFundsPerc: finalTraderFundsPerc,
+            investorDepositPerc: finalInvestorDepositPerc,
+            otherInvestorsPerc: finalAumPerc // Используем скорректированные проценты
         };
     }, [isCreator, traderFunds, investorDeposit, aum, totalWinRate, tradingFrequency, tradingDays, availableProfit]);
 
