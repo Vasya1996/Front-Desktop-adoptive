@@ -190,17 +190,6 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 finalAumPerc += (100 - sumPerc);
             }
         }
-        
-        console.log('Calculation:', { 
-            traderFundsPerc: finalTraderFundsPerc, 
-            investorDepositPerc: finalInvestorDepositPerc, 
-            aumPerc: finalAumPerc, 
-            sumPerc,
-            adjustedAum, 
-            traderFunds, 
-            aum, 
-            currentInvestorDeposit 
-        });
 
         // Format values
         const formattedTraderFunds = formatNumber(traderFunds, false); 
@@ -256,8 +245,6 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     // Sort sections by percentage (width) in decreasing order
     progressSections.sort((a, b) => b.percentage - a.percentage);
-
-    console.log('--investorDepositPerc',progressData.investorDepositPerc, '--otherInvestorsPerc', progressData.otherInvestorsPerc, '--traderFundsPerc',progressData.traderFundsPerc, traderFunds);
 
     if (isLoading) {
         return <Box sx={{ p: 2, color: 'white' }}>Loading strategy data...</Box>;
