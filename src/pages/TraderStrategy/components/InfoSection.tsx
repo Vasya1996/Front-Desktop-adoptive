@@ -329,7 +329,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoLabel>
                             <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FF5D00 0%, #993800 100%)', borderRadius: '2px' }} />
                             <Box sx={{ position: 'relative' }}>
-                                <Typography sx={{ color: 'white', fontSize: 12 }}>Your Deposit</Typography>
+                                <Typography sx={{ color: 'white', fontSize: 12 }}>My Funds</Typography>
                                 <Box sx={{ position: 'absolute', right: '-14px', bottom: '10px' }}>
                                     <InfoIcon withFill={false} />
                                 </Box>
