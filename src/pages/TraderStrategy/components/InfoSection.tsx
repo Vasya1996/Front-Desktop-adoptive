@@ -151,51 +151,80 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const languageCode = initData?.user?.languageCode || 'en';
     
     const progressData = useMemo(() => {
-        const primaryFunds = isCreator ? traderFunds : (investorDeposit ?? 0);
-        const totalPool = primaryFunds + aum;
-
-        const primaryPercentage = totalPool > 0 ? Math.round((primaryFunds / totalPool) * 100) : 0;
-        const aumPercentage = 100 - primaryPercentage;
-
-        let displayPrimaryPercentage = primaryPercentage;
-        let displayAumPercentage = aumPercentage;
+        // --- New Calculation Logic for 3 Segments --- 
+        const currentInvestorDeposit = investorDeposit ?? 0;
         
-        if (primaryPercentage >= 0 && primaryPercentage < 6 && aumPercentage > 6) {
-            displayPrimaryPercentage = 6;
-            displayAumPercentage = 94;
-        } else if (aumPercentage >= 0 && aumPercentage < 6 && primaryPercentage > 6) {
-            displayAumPercentage = 6;
-            displayPrimaryPercentage = 94;
-        } else if (primaryPercentage === 0 && aumPercentage === 0) {
-            displayPrimaryPercentage = 50;
-            displayAumPercentage = 50;
-        } else if (primaryPercentage < 6 && aumPercentage < 6) {
-            // Optional: handle case where both are small, maybe distribute proportionally to 12% total?
-            // Or just let them be small if that makes sense.
-            // Example: Keep original small values if both < 6
-        }
+        // Calculate percentages directly without using totalPool
+        const traderFundsPerc = (traderFunds + aum + currentInvestorDeposit) > 0 
+            ? Math.round((traderFunds / (traderFunds + aum + currentInvestorDeposit)) * 100) 
+            : 0;
+        // Calculate investor % only if they have a deposit and are not the creator
+        const investorDepositPerc = !isCreator && currentInvestorDeposit > 0 && (traderFunds + aum + currentInvestorDeposit) > 0 
+            ? Math.round((currentInvestorDeposit / (traderFunds + aum + currentInvestorDeposit)) * 100) 
+            : 0;
+        // Calculate AUM percentage (representing other investors)
+        const aumPerc = (traderFunds + aum + currentInvestorDeposit) > 0 
+            ? Math.round((aum / (traderFunds + aum + currentInvestorDeposit)) * 100) 
+            : 0;
+        
+        console.log('Calculation:', { traderFundsPerc, investorDepositPerc, aumPerc, traderFunds, aum, currentInvestorDeposit });
 
-        const formattedPrimaryFunds = formatNumber(primaryFunds);
-        const formattedAum = formatNumber(aum);
+        // Format values
+        const formattedTraderFunds = formatNumber(traderFunds, false); 
+        const formattedInvestorDeposit = formatNumber(currentInvestorDeposit, false);
+        const formattedAum = formatNumber(aum, false);
         const formattedWinRate = totalWinRate.toFixed(2);
         const formattedTradingFrequency = tradingFrequency;
         const formattedTradingDays = tradingDays;
-        const formattedAvailableProfit = formatNumber(availableProfit ?? 0);
+        const formattedAvailableProfit = formatNumber(availableProfit ?? 0, false);
 
         return {
-            primaryPercentage,
-            aumPercentage,
-            displayPrimaryPercentage,
-            displayAumPercentage,
-            formattedPrimaryFunds,
+            formattedTraderFunds,
+            formattedInvestorDeposit,
             formattedAum,
             formattedWinRate,
             formattedTradingFrequency,
             formattedTradingDays,
             formattedAvailableProfit,
-            primaryLabel: isCreator ? 'Trader funds' : 'Your deposit'
+            traderFundsPerc,
+            investorDepositPerc,
+            otherInvestorsPerc: aumPerc
         };
     }, [isCreator, traderFunds, investorDeposit, aum, totalWinRate, tradingFrequency, tradingDays, availableProfit]);
+
+    // Create array of sections to sort them by width (decreasing order)
+    const progressSections = [
+        {
+            id: 'trader',
+            percentage: progressData.traderFundsPerc,
+            color: "#53BC4C",
+            label: `${progressData.traderFundsPerc}%`,
+            gradient: 'linear-gradient(90deg, #53BC4C 0%, #265623 100%)'
+        },
+        {
+            id: 'aum',
+            percentage: progressData.otherInvestorsPerc,
+            color: "#D4AF37",
+            label: `${progressData.otherInvestorsPerc}%`,
+            gradient: 'linear-gradient(90deg, #FFD235 0%, #997E20 100%)'
+        }
+    ];
+
+    // Add investor section conditionally
+    if (progressData.investorDepositPerc > 0) {
+        progressSections.push({
+            id: 'investor',
+            percentage: progressData.investorDepositPerc,
+            color: "#4A90E2",
+            label: `${progressData.investorDepositPerc}%`,
+            gradient: 'linear-gradient(90deg, #FF5D00 0%, #993800 100%)'
+        });
+    }
+
+    // Sort sections by percentage (width) in decreasing order
+    progressSections.sort((a, b) => b.percentage - a.percentage);
+
+    console.log('--investorDepositPerc',progressData.investorDepositPerc, '--otherInvestorsPerc', progressData.otherInvestorsPerc, '--traderFundsPerc',progressData.traderFundsPerc, traderFunds);
 
     if (isLoading) {
         return <Box sx={{ p: 2, color: 'white' }}>Loading strategy data...</Box>;
@@ -223,43 +252,45 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 This pool will be unavailable to new users if your balance falls below 10% of the total assets under your management.
             </Box>
             <ProgressBar>
-                <ProgressSection
-                    color="#53BC4C" 
-                    sx={{ 
-                        width: `${progressData.displayPrimaryPercentage}%`, 
-                        fontSize: 12,
-                        background: 'linear-gradient(90deg, #53BC4C 0%, #265623 100%)'
-                    }}
-                >
-                    {progressData.primaryPercentage}%
-                </ProgressSection>
-                <ProgressSection 
-                    color="#D4AF37" 
-                    sx={{ 
-                        width: `${progressData.displayAumPercentage}%`, 
-                        fontSize: 12,
-                        background: 'linear-gradient(90deg, #FFD235 0%, #997E20 100%)'
-                    }}
-                >
-                    {progressData.aumPercentage}%
-                </ProgressSection>
+                 {/* Render sections in decreasing width order */}
+                 {progressSections.map(section => (
+                     <ProgressSection
+                         key={section.id}
+                         color={section.color}
+                         sx={{ width: `${section.percentage}%`, fontSize: 12, background: section.gradient }}
+                     >
+                          {section.label}
+                     </ProgressSection>
+                 ))}
+                 
+                 {/* Simplified fallback for 0 total */} 
+                 {(traderFunds + aum + (investorDeposit ?? 0)) === 0 && (
+                     <ProgressSection
+                         color="#888" // Placeholder color
+                         sx={{ width: `100%`, fontSize: 12 }}
+                     >
+                         0%
+                     </ProgressSection>
+                 )}
             </ProgressBar>
 
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                {/* Column 1: Trader Funds (Always visible) */}
                 <InfoColumn>
                     <InfoLabel>
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #53BC4C 0%, #265623 100%)',  borderRadius: '2px' }} />
                         <Box sx={{ position: 'relative' }}>
-                            <Typography sx={{ color: 'white', fontSize: 12 }}>{progressData.primaryLabel}</Typography>
+                            <Typography sx={{ color: 'white', fontSize: 12 }}>Trader Funds</Typography>
                             <Box sx={{ position: 'absolute', right: '-14px', bottom: '10px' }}>
                                 <InfoIcon withFill={false} />
                             </Box>
                         </Box>
                     </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedPrimaryFunds}</InfoValue>
+                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedTraderFunds}</InfoValue>
                 </InfoColumn>
 
-                <InfoColumn sx={{ marginLeft: '52px' }}>
+                 {/* Column 2: AUM (Other Investors) (Always visible) */} 
+                <InfoColumn sx={{ marginLeft: '52px' }}> 
                     <InfoLabel>
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FFD235 0%, #997E20 100%)', borderRadius: '2px' }} />
                         <Box sx={{ position: 'relative' }}>
@@ -271,6 +302,22 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     </InfoLabel>
                     <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedAum}</InfoValue>
                 </InfoColumn>
+
+                {/* Column 3: Your Deposit (conditional) */} 
+                {!isCreator && progressData.investorDepositPerc > 0 && ( 
+                    <InfoColumn sx={{ marginLeft: '52px' }}>
+                        <InfoLabel>
+                            <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FF5D00 0%, #993800 100%)', borderRadius: '2px' }} />
+                            <Box sx={{ position: 'relative' }}>
+                                <Typography sx={{ color: 'white', fontSize: 12 }}>Your Deposit</Typography>
+                                <Box sx={{ position: 'absolute', right: '-14px', bottom: '10px' }}>
+                                    <InfoIcon withFill={false} />
+                                </Box>
+                            </Box>
+                        </InfoLabel>
+                        <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedInvestorDeposit}</InfoValue>
+                    </InfoColumn>
+                )}
             </Box>
 
             <InfoRow>
