@@ -100,7 +100,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     strategy_id: Number(strategyId)
                 }, 
                 token: "TON", // Assuming TON for now, adjust if needed based on collateral
-                kind: PaymentKind.INITIAL_STRATEGY_DEPOSIT
+                kind: PaymentKind.STRATEGY_REFILL_DEPOSIT
             };
 
             // Construct transaction for TonConnect

@@ -3,7 +3,8 @@ import { trustApiEndpoints } from "./endpoints";
 
 export enum PaymentKind {
 	INIT_STRATEGY = 'init_strategy',
-	INITIAL_STRATEGY_DEPOSIT = 'initial_strategy_deposit'
+	INITIAL_STRATEGY_DEPOSIT = 'initial_strategy_deposit',
+	STRATEGY_REFILL_DEPOSIT = 'strategy_refill_deposit'
 }
 
 export interface CreatePaymentPayload {
@@ -12,7 +13,7 @@ export interface CreatePaymentPayload {
 	amount: string;
 	data: Record<string, string | number>;
 	token: string;
-	kind: PaymentKind.INITIAL_STRATEGY_DEPOSIT;
+	kind: PaymentKind;
 }
 
 interface CreateStrategyPayload {
