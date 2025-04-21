@@ -10,6 +10,7 @@ import { TRUST_API, PaymentKind, CreatePaymentPayload } from '@/api/trustApi';
 import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
+import { retrieveLaunchParams } from '@telegram-apps/sdk';
 
 interface AddLiquidityDrawerProps {
     isOpen: boolean;
@@ -32,6 +33,8 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     strategyAddress,
     strategyId
 }: AddLiquidityDrawerProps): JSX.Element => {
+    const { initData } = retrieveLaunchParams();
+    const userId = initData?.user?.id;
 
     const [sendTokenAmount, setSendTokenAmount] = useState<string | null>(null);
     const userFriendlyAddress = useTonAddress();
@@ -73,7 +76,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
 
     const handleInvest = async () => {
         // Validate inputs
-        if (!userFriendlyAddress) {
+        if (!userFriendlyAddress || !userId) {
             toast.error("Wallet not connected.");
             return;
         }
@@ -97,7 +100,8 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                 address_to: strategyAddress, 
                 amount: sendTokenAmount, // API expects string
                 data: {
-                    strategy_id: Number(strategyId)
+                    strategy_id: Number(strategyId),
+                    investor_id: userId as number
                 }, 
                 token: "TON", // Assuming TON for now, adjust if needed based on collateral
                 kind: PaymentKind.STRATEGY_REFILL_DEPOSIT
