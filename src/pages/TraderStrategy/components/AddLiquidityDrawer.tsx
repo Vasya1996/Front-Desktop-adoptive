@@ -97,7 +97,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                 address_to: strategyAddress, 
                 amount: sendTokenAmount, // API expects string
                 data: {
-                    strategy_id: strategyId
+                    strategy_id: Number(strategyId)
                 }, 
                 token: "TON", // Assuming TON for now, adjust if needed based on collateral
                 kind: PaymentKind.INITIAL_STRATEGY_DEPOSIT
