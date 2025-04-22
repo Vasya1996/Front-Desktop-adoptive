@@ -148,8 +148,6 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
-  console.log('investorStrategyData', investorStrategyData?.total_deposit);
-
   const { data: positionsData } = useQuery<Position[]>({
     queryKey: ['positions', strategyId],
     queryFn: () => TRUST_API.getPositions(strategyId as string),

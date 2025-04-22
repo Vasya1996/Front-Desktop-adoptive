@@ -36,7 +36,7 @@ const NFTList: FC<NFTListProps> = ({ friendWalletAddress }) => {
     }
 
     if (error) {
-        return <div>Error fetching NFTs</div>;
+        return <div className="text-white">Error fetching NFTs</div>;
     }
 
     return (
