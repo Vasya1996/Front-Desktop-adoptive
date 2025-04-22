@@ -63,7 +63,7 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 											<img src={pool.icon[0]} className="w-[30px] h-[30px]" />
 											<img src={pool.icon[1]} className="-ml-2 w-[30px] h-[30px]" />
 										</div>
-										<p className="ml-[5px] opacity-80 py-4">{pool.name}</p>
+										<p className="ml-[5px] opacity-80 py-4 text-white">{pool.name}</p>
 									</div>
 									<p
 										className={`${
@@ -90,7 +90,7 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 												<p className="text-xs text-white uppercase tracking-wider whitespace-nowrap">
 													{formatNumber(pool.total_balance_token, true)}
 												</p>
-												<p className="text-xs text-black/50 uppercase tracking-wider whitespace-nowrap">
+												<p className="text-xs text-white/50 uppercase tracking-wider whitespace-nowrap">
 													{pool.name.split("/")[0] || pool.name}
 												</p>
 											</div>

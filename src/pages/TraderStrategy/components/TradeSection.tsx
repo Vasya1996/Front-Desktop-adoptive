@@ -163,66 +163,68 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
-      <PairSelector 
-        value={selectedMarket?.name || ''}
-        onChange={handleChange}
-        displayEmpty
-        IconComponent={() => <IoIosArrowDown color='#fff' />}
-        MenuProps={{
-          PaperProps: {
-            sx: {
-              backgroundColor: '#282825',
-              maxHeight: 400,
-              '& .MuiMenuItem-root': {
-                padding: '12px 16px'
-              }
-            }
-          }
-        }}
-      >
-        {filteredMarkets.map((market) => (
-          <MenuItem key={market.config.address} value={market.config.ticker}>
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-              <img 
-                src={market.config.imageLink} 
-                width={29} 
-                height={29} 
-                alt={market.config.ticker} 
-                style={{ marginRight: 8 }} 
-              />
-              <Box>
-                <Typography 
-                  sx={{ 
-                    fontSize: '15px',
-                    fontWeight: 600,
-                    lineHeight: '18px',
-                    color: '#fff'
-                  }}
-                >
-                  {market.config.ticker}
-                </Typography>
-                <Typography 
-                  sx={{ 
-                    fontSize: '12px',
-                    fontWeight: 400,
-                    opacity: 0.7,
-                    lineHeight: '15px',
-                    color: '#fff'
-                  }}
-                >
-                  {market.config.description}
-                </Typography>
-              </Box>
-            </Box>
-          </MenuItem>
-        ))}
-      </PairSelector>
-
       {isCreator && (
-        <ActionButtons>
-          <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
-          <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
-        </ActionButtons>
+        <>
+          <PairSelector 
+            value={selectedMarket?.name || ''}
+            onChange={handleChange}
+            displayEmpty
+            IconComponent={() => <IoIosArrowDown color='#fff' />}
+            MenuProps={{
+              PaperProps: {
+                sx: {
+                  backgroundColor: '#282825',
+                  maxHeight: 400,
+                  '& .MuiMenuItem-root': {
+                    padding: '12px 16px'
+                  }
+                }
+              }
+            }}
+          >
+            {filteredMarkets.map((market) => (
+              <MenuItem key={market.config.address} value={market.config.ticker}>
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <img 
+                    src={market.config.imageLink} 
+                    width={29} 
+                    height={29} 
+                    alt={market.config.ticker} 
+                    style={{ marginRight: 8 }} 
+                  />
+                  <Box>
+                    <Typography 
+                      sx={{ 
+                        fontSize: '15px',
+                        fontWeight: 600,
+                        lineHeight: '18px',
+                        color: '#fff'
+                      }}
+                    >
+                      {market.config.ticker}
+                    </Typography>
+                    <Typography 
+                      sx={{ 
+                        fontSize: '12px',
+                        fontWeight: 400,
+                        opacity: 0.7,
+                        lineHeight: '15px',
+                        color: '#fff'
+                      }}
+                    >
+                      {market.config.description}
+                    </Typography>
+                  </Box>
+                </Box>
+              </MenuItem>
+            ))}
+          </PairSelector>
+
+          <ActionButtons>
+            <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
+            <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
+          </ActionButtons>
+        </>
       )}
 
       <TradeTabsWrapper>

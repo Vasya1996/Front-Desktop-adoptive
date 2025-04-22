@@ -67,30 +67,53 @@ export const App: FC = () => {
     const [location, reactNavigator] = useIntegration(navigator);
     const { setIsAuthenticated, isAuthenticated } = useAuthStore();
 
+    const [navigationPerformed, setNavigationPerformed] = useState(false);
+    const [navigationPath, setNavigationPath] = useState<string | null>(null);
+
+    // Единый метод для навигации, предотвращающий множественные вызовы
+    const navigateSafely = (path: string) => {
+        if (navigationPath !== path) {
+            setNavigationPath(path);
+            setNavigationPerformed(true);
+            navigator.push(path);
+        }
+    };
+
     useEffect(() => {
+        // Проверяем состояние авторизации
         if (userFriendlyAddress) {
             setIsAuthenticated(true);
-        } else if(initData?.startParam && initData?.startParam?.split("__strategyId=").length > 1) {
-            const refLink = initData?.startParam?.split("__wallet=")[0];
-			if (refLink) {
-				localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
-			}
-			navigator.push(`/social-trade/strategy?id=${initData?.startParam?.split("__strategyId=")[1]}`);
-        } else {
-            const walletAddress = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
-            if (!walletAddress) {
-                navigator.push("/social-trade");
+            // Сбрасываем флаг только если пользователь действительно изменился
+            if (navigationPath !== null) {
+                setNavigationPath(null);
+                setNavigationPerformed(false);
+            }
+        } 
+        // Если не авторизован и навигация еще не выполнена
+        else if (!navigationPerformed) {
+            // Проверяем параметры стартовой стратегии
+            if (initData?.startParam && initData?.startParam?.split("__strategyId=").length > 1) {
+                const strategyId = initData?.startParam?.split("__strategyId=")[1];
+                const refLink = initData?.startParam?.split("__wallet=")[0];
+                
+                if (refLink && userId) {
+                    localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
+                }
+                
+                navigateSafely(`/social-trade/strategy?id=${strategyId}`);
+            } 
+            // Если нет параметров и нет данных в localStorage, переходим на /social-trade
+            else {
+                const walletAddress = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
+                if (!walletAddress) {
+                    navigateSafely("/social-trade");
+                }
             }
         }
-    }, [userFriendlyAddress, initData, userId]);
+    }, [userFriendlyAddress, initData, userId, navigationPerformed]);
 
     useEffect(() => {
         switch (true) {
-            // case location.pathname === "/connect":
-            //     postEvent("web_app_setup_back_button", { is_visible: false });
-            //     miniApp.setHeaderColor("#000000");
-            //     miniApp.setBgColor("#000000");
-            //     break;
             case location.pathname === "/":
                 postEvent("web_app_setup_back_button", { is_visible: false });
                 miniApp.setHeaderColor("#1F2937");
