@@ -246,7 +246,7 @@ export const TraderStrategy = () => {
       </div>
 
       <StyledBox>
-        <Box sx={{ p: 2, overflowY: 'auto', marginBottom: '100px'}}>
+        <Box sx={{ p: 2, overflowY: 'auto', marginBottom: '100px', overflowX: 'hidden'}}>
           <TabsContainer>
             <TabButton 
               active={activeTab === 'info'} 
