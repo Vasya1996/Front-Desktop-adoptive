@@ -89,17 +89,17 @@ export const PositionCard: React.FC<PositionCardProps> = ({
           <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
         <Typography sx={{ color: '#fff', fontSize: '15px'}}>{pair.name}</Typography>
         </Box>
-        <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount} TON</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount}</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Entry price:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{entryPrice} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(entryPrice).toFixed(2)} USD</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Est.Liq. Price</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{estLiqPrice} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(estLiqPrice).toFixed(2)} USD</Typography>
       </OrderRow>
 
       <OrderRow>

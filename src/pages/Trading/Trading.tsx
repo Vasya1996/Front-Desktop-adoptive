@@ -1,4 +1,4 @@
-import { FC, useState, useEffect } from 'react';
+import { FC, useState, useEffect, useMemo } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import { 
@@ -125,7 +125,6 @@ const validationSchema = Yup.object({
         .test('valid-amount', 'Invalid amount', value => !isNaN(Number(value)))
         .test('max-amount', 'Exceeds balance', function(value) {
             const amount = Number(value);
-            console.log('=this.parent,this.parent',this.parent);
             return amount <= this.parent.maxAmount;
         }),
     leverage: Yup.number()
@@ -185,13 +184,13 @@ export const TradingForm: FC = () => {
         ...CACHE_OPTIONS_FAST,
     });
 
-        // Fetch TON price from Oracle API
-    const { data: tonPriceData } = useQuery<number>({
+    // Fetch TON price from Oracle API
+    const { data: tonPriceData, isLoading: isTonPriceLoading } = useQuery<number>({
         queryKey: ['oraclePrice', 'TON'],
         queryFn: () => ORACLE_API.getAssetPrice('TON'),
-        staleTime: 0.5 * 60 * 1000, // 3 minutes cache
-        refetchInterval: 0.5 * 60 * 1000, // Optional: Refetch every 3 minutes
-        refetchOnWindowFocus: true, // Optional: Refetch on window focus
+        staleTime: 5 * 60 * 1000, // Increased staleTime to 5 minutes
+        refetchInterval: 5 * 60 * 1000, // Increased refetchInterval to 5 minutes
+        refetchOnWindowFocus: false, // Disabled refetch on window focus to reduce resets
     });
 
     const tonAmount = Number(strategyData?.available_to_trade) ?? 0;
@@ -280,6 +279,15 @@ export const TradingForm: FC = () => {
         }
     }, [state?.market]);
 
+    // Memoize initial values to prevent unnecessary Formik resets if possible
+    const initialFormValues = useMemo(() => ({
+        ...initialValues, // Base initial values
+        direction: type as 'long' | 'short',
+        // Set initial limit price only once based on the first fetched price or default
+        limitPrice: !isTonPriceLoading && tonPriceData ? tonPriceData.toString() : '0',
+        maxAmount: tonAmount
+    }), [type, tonAmount, isTonPriceLoading]); // Only depend on type, tonAmount, and initial loading state
+
     return (
         <div 
             className="h-full overflow-y-auto"
@@ -292,13 +300,7 @@ export const TradingForm: FC = () => {
             }}
         >
             <Formik
-                enableReinitialize
-                initialValues={{
-                    ...initialValues,
-                    direction: type as 'long' | 'short',
-                    limitPrice: tonPriceData?.toString() ?? '0',
-                    maxAmount: tonAmount
-                }}
+                initialValues={initialFormValues}
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
             >
@@ -308,6 +310,36 @@ export const TradingForm: FC = () => {
                         handleBlur(e); // Call original Formik blur handler
                         setIsAnyInputFocused(false);
                     };
+
+                    // Effect to update limitPrice when tonPriceData changes,
+                    // UNLESS the order type is 'limit' or 'Stop Limit'.
+                    useEffect(() => {
+                        // Determine if limit price should be preserved based on order type
+                        const shouldPreserveLimitPrice = 
+                            values.orderType === 'limit' || 
+                            (values.orderType === 'stop' && values.selectedStopType === 'Stop Limit');
+
+                        if (tonPriceData !== undefined && !shouldPreserveLimitPrice) {
+                            // Only update if the price should NOT be preserved
+                            const currentLimitPrice = values.limitPrice;
+                            const newPriceString = tonPriceData.toFixed(4).toString();
+                            
+                            // Update only if the value actually changed and the field wasn't touched
+                            // (We might still want to update if it wasn't touched, e.g., for Market/Stop Market)
+                            if (currentLimitPrice !== newPriceString && !touched.limitPrice) {
+                                setFieldValue('limitPrice', newPriceString, false); 
+                            }
+                        }
+                    // Dependencies: run when price, order type, or selected stop type changes
+                    }, [tonPriceData, values.orderType, values.selectedStopType, touched.limitPrice, setFieldValue, values.limitPrice]);
+                    
+                    // Effect to update maxAmount for validation purposes
+                    useEffect(() => {
+                         // Check if maxAmount is different before setting to avoid unnecessary renders
+                         if (values.maxAmount !== tonAmount) {
+                            setFieldValue('maxAmount', tonAmount, false); // Update maxAmount silently
+                         }
+                    }, [tonAmount, setFieldValue, values.maxAmount]);
 
                     useEffect(() => {
                         if (ammState && ammSettings) {
@@ -375,11 +407,12 @@ export const TradingForm: FC = () => {
                                 { type: MarketType.base, isSettleBySpotPrice: false }
                             );
 
+                            console.log('liqPrice', liqPrice);
                             setFieldValue('estLiqPrice', liqPrice.div(bn(1e9)).toString());
                             setFieldValue('entryPrice', entryPrice.toString());
                             setFieldValue('priceImpact', priceImpact.div(1e9).toString());
                         }
-                    }, [values.amount, values.leverage, values.direction, values.limitPrice, ammState, ammSettings, marketPrice]);
+                    }, [values.amount, values.leverage, values.direction, values.limitPrice, ammState, ammSettings, marketPrice, setFieldValue]);
 
                     // Warning Logic
                     useEffect(() => {
@@ -473,7 +506,7 @@ export const TradingForm: FC = () => {
                                             }
                                         }
                                         if(newValue === 'limit') {
-                                            setFieldValue('limitPrice', tonPriceData?.toString() ?? '0');
+                                            setFieldValue('limitPrice', tonPriceData?.toFixed(4) ?? '0');
                                         }
                                     }}
                                     sx={{ mb: 2 }}
@@ -540,6 +573,9 @@ export const TradingForm: FC = () => {
                                         onClick={() => {
                                             setFieldValue('selectedStopType', 'Stop Market');
                                             setFieldValue('orderType', 'stop');
+                                            // Set default stopPrice based on marketPrice
+                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, false, 4) : ''; 
+                                            setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
                                             setStopAnchorEl(null);
                                         }}
                                         sx={{ 
@@ -554,6 +590,12 @@ export const TradingForm: FC = () => {
                                         onClick={() => {
                                             setFieldValue('selectedStopType', 'Stop Limit');
                                             setFieldValue('orderType', 'stop');
+                                            // Set default stopPrice based on marketPrice
+                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, false, 4) : ''; 
+                                            setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
+                                            // Optionally set default limit price as well, maybe based on stop or market?
+                                            // const defaultLimitPrice = marketPrice ? formatNumber(marketPrice, false, 4) : '';
+                                            // setFieldValue('limitPrice', defaultLimitPrice, false); 
                                             setStopAnchorEl(null);
                                         }}
                                         sx={{ 
