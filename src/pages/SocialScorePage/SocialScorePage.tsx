@@ -252,6 +252,8 @@ export const SocialScorePage: React.FC = () => {
                                 borderRadius: "16px",
                                 width: "100%",
                                 padding: "6px 16px 10px",
+                                // Force hardware acceleration to potentially fix backdropFilter flickering
+                                transform: 'translateZ(0)', 
                             }}
                         >
                             {/* {(!userData?.referrals || userData?.referrals?.length === 0) && (
