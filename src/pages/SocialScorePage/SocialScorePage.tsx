@@ -11,7 +11,6 @@ import { useQuery } from "@tanstack/react-query";
 import { UserServiceApi } from "@/api/userServiceApi";
 import { UserResponse } from "@/types";
 import { useTelegramShare } from "@/hooks";
-import { useTonAddress } from "@tonconnect/ui-react";
 import { GoogleAnalytics } from "@/services";
 import { styled } from '@mui/material/styles';
 import { AvatarWithPlace, PLACE_VARIANTS } from "@/components/AvatarWithPlace";
@@ -91,7 +90,6 @@ const UserHeader = styled(Box)({
 
 export const SocialScorePage: React.FC = () => {
     const { shareContent } = useTelegramShare();
-    const userFriendlyAddress = useTonAddress();
 
     const { data: userData } = useQuery<UserResponse>({
         queryKey: ["userData-referrals"],
@@ -219,7 +217,7 @@ export const SocialScorePage: React.FC = () => {
                         onClick={() => {
                             GoogleAnalytics.inviteFriend();
                             shareContent(
-                                `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}__wallet=${userFriendlyAddress}`,
+                                `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}`,
                                 "Check out my investment profile and join my network of contacts. Find out your social score 🏆",
                             );
                         }}
