@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { userServiceClient } from "./apiClient";
 import { userServiceEndpoints } from "./endpoints";
 
@@ -17,6 +18,7 @@ export const UserServiceApi = {
 	getUser: async () => {
 		try {
 			const response = await userServiceClient.get(userServiceEndpoints.getUser);
+			toast.success("User fetched successfully: " + response.data?.referrals_made.length);
 			return response.data;
 		} catch (error) {
 			console.error("Error logging", error);
