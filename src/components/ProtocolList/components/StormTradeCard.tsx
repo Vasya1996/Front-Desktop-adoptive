@@ -40,6 +40,8 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 						style={{
 							backdropFilter: 'blur(100px)',
 							backgroundColor: 'rgba(255, 255, 255, 0.15)',
+							// Force hardware acceleration to potentially fix backdropFilter flickering
+							transform: 'translateZ(0)', 
 						}}
 					>
 						<div className="mb-2">
