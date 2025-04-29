@@ -46,7 +46,6 @@ export const App: FC = () => {
         // Check if initDataRaw exists and if a token is NOT already stored
         const existingToken = localStorage.getItem(LocalStorageKeys.userServiceToken);
         if (initDataRaw && !existingToken) {
-            console.log("Attempting login..."); // Add log for debugging
             loginMutation.mutateAsync(initDataRaw)
                 .then(data => {
                     if (data?.token) {
