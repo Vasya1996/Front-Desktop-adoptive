@@ -141,7 +141,6 @@ export const App: FC = () => {
 
                 if (strategyMatch.length > 1) {
                     const strategyId = strategyMatch[1];
-                    console.log("Navigating to strategy:", strategyId);
                     navigateSafely(`/social-trade/strategy?id=${strategyId}`);
                 }
             } else {
