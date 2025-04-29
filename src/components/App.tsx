@@ -38,26 +38,44 @@ export const App: FC = () => {
     const { initDataRaw } = retrieveLaunchParams();
 
     const loginMutation = useMutation({
-		mutationKey: ["login"],
-		mutationFn: (initData: string) => UserServiceApi.login(initData),
-	});
+        mutationKey: ["login"],
+        mutationFn: (initData: string) => UserServiceApi.login(initData),
+        onError: (error) => {
+            console.error("Login mutation failed during initial call:", error);
+        }
+    });
+
+    const connectReferralMutation = useMutation({
+        mutationKey: ["connectReferral"],
+        mutationFn: (refLink: string) => UserServiceApi.connectReferral(refLink),
+        onSuccess: () => {
+            console.log("Referral connected successfully.");
+        },
+        onError: (error) => {
+            console.error("Connect referral mutation failed:", error);
+        }
+    });
 
     useEffect(() => {
-        // Check if initDataRaw exists and if a token is NOT already stored
         const existingToken = localStorage.getItem(LocalStorageKeys.userServiceToken);
         if (initDataRaw && !existingToken) {
             loginMutation.mutateAsync(initDataRaw)
                 .then(data => {
                     if (data?.token) {
-                         localStorage.setItem(LocalStorageKeys.userServiceToken, data.token);
-                         console.log("Login successful, token stored.");
+                        localStorage.setItem(LocalStorageKeys.userServiceToken, data.token);
+                        console.log("Login successful, token stored.");
+                        const refLink = initData?.startParam?.split("__wallet=")[0];
+                        if(refLink?.includes('ref_')) {
+                            console.log("Attempting to connect referral link after login:", refLink);
+                            connectReferralMutation.mutateAsync(refLink);
+                        }
                     }
                 })
                 .catch(error => {
                     console.error("Login mutation failed:", error);
                 });
         }
-    }, [initDataRaw]); // Remove loginMutation from dependencies
+    }, [initDataRaw, initData?.startParam, loginMutation, connectReferralMutation]);
 
     const userId = initData?.user?.id;
     const username = initData?.user?.username;
@@ -87,8 +105,6 @@ export const App: FC = () => {
     postEvent("web_app_expand");
     postEvent("web_app_setup_swipe_behavior", { allow_vertical_swipe: false });
 
-    // Create a new application navigator and attach it to the browser history, so it could modify
-    // it and listen to its changes.
     const navigator = useMemo(() => initNavigator("app-navigation-state"), []);
     const [location, reactNavigator] = useIntegration(navigator);
     const { setIsAuthenticated, isAuthenticated } = useAuthStore();
@@ -96,7 +112,6 @@ export const App: FC = () => {
     const [navigationPerformed, setNavigationPerformed] = useState(false);
     const [navigationPath, setNavigationPath] = useState<string | null>(null);
 
-    // Единый метод для навигации, предотвращающий множественные вызовы
     const navigateSafely = (path: string) => {
         if (navigationPath !== path) {
             setNavigationPath(path);
@@ -106,37 +121,38 @@ export const App: FC = () => {
     };
 
     useEffect(() => {
-        // Проверяем состояние авторизации
         if (userFriendlyAddress) {
             setIsAuthenticated(true);
-            // Сбрасываем флаг только если пользователь действительно изменился
             if (navigationPath !== null) {
                 setNavigationPath(null);
                 setNavigationPerformed(false);
             }
-        } 
-        // Если не авторизован и навигация еще не выполнена
-        else if (!navigationPerformed) {
-            // Проверяем параметры стартовой стратегии
-            if (initData?.startParam && initData?.startParam?.split("__strategyId=").length > 1) {
-                const strategyId = initData?.startParam?.split("__strategyId=")[1];
-                const refLink = initData?.startParam?.split("__wallet=")[0];
+        } else if (!navigationPerformed) {
+            const startParam = initData?.startParam;
+            if (startParam) {
+                const strategyMatch = startParam.split("__strategyId=");
+                const walletMatch = startParam.split("__wallet=");
+                const refLink = walletMatch.length > 1 ? walletMatch[0] : (strategyMatch.length > 1 ? strategyMatch[0] : null);
                 
-                if (refLink && userId) {
+                if (refLink?.includes('ref_') && userId) {
+                    console.log("Storing refLink from startParam:", refLink);
                     localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
                 }
-                
-                navigateSafely(`/social-trade/strategy?id=${strategyId}`);
-            } 
-            // Если нет параметров и нет данных в localStorage, переходим на /social-trade
-            else {
-                const walletAddress = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
-                if (!walletAddress) {
-                    navigateSafely("/social-trade");
+
+                if (strategyMatch.length > 1) {
+                    const strategyId = strategyMatch[1];
+                    console.log("Navigating to strategy:", strategyId);
+                    navigateSafely(`/social-trade/strategy?id=${strategyId}`);
+                }
+            } else {
+                const walletAddressLS = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
+                if (!walletAddressLS) {
+                    console.log("Navigating to default /social-trade");
+                    navigateSafely("/social-trade"); 
                 }
             }
         }
-    }, [userFriendlyAddress, initData, userId, navigationPerformed]);
+    }, [userFriendlyAddress, initData?.startParam, userId, navigationPerformed, setIsAuthenticated]);
 
     useEffect(() => {
         switch (true) {
@@ -199,17 +215,14 @@ export const App: FC = () => {
                 miniApp.setBgColor("#000000");
                 break;
         }
-    }, [location, miniApp]);
+    }, [location, miniApp, isAuthenticated]);
 
-    // Don't forget to attach the navigator to allow it to control the BackButton state as well
-    // as browser history.
     useEffect(() => {
         navigator.attach();
         return () => navigator.detach();
     }, [navigator]);
 
     const [value, setValue] = useState(0);
-    // Bottom Navigation Handlers
     const handleNavigationChange = (event: React.ChangeEvent<unknown>, newValue: number) => {
         event.preventDefault();
         setValue(newValue);
@@ -237,7 +250,7 @@ export const App: FC = () => {
         <div 
             className="fixed inset-0 overflow-hidden overscroll-none"
             style={{
-                height: '100dvh', // dynamic viewport height
+                height: '100dvh',
                 touchAction: 'none',
                 margin: 0,
                 padding: 0,
