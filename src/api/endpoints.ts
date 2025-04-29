@@ -18,7 +18,7 @@ const endpoints = {
 };
 
 export const userServiceEndpoints = {
-  connectReferral: '/connect-referral',
+  connectReferral: '/users/connect-referral',
   getUser: '/users/profile',
   auth: '/auth/login',
   createUser: '/users'
