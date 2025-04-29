@@ -266,7 +266,7 @@ export const App: FC = () => {
                             ))}
                             <Route path="*" element={<Navigate to="/" />} />
                         </Routes>
-                        {!location?.pathname.includes("/social-trade/open-position") && (
+                        {(!location?.pathname.includes("/social-trade/open-position") || !location?.pathname.includes("/friend")) && (
                             <>
                                 <img 
                                     src={bottomImage} 
@@ -280,7 +280,7 @@ export const App: FC = () => {
                                     showLabels
                                     className="fixed bottom-0 w-full z-50 pb-safe"
                                     sx={{
-                                        height: location?.pathname === "/friend" ? 0 : 90,
+                                        height: 90,
                                         background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
                                         padding: 0,
                                         margin: 0,
