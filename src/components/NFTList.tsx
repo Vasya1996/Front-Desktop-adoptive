@@ -49,6 +49,8 @@ const NFTList: FC<NFTListProps> = ({ friendWalletAddress }) => {
                 backdropFilter: 'blur(100px)',
                 backgroundColor: 'rgba(255, 255, 255, 0.15)',
                 borderRadius: '20px',
+                // Force hardware acceleration to potentially fix backdropFilter flickering
+                transform: 'translateZ(0)', 
             }}
         >
             <div className="shadow-sm h-36 rounded-lg p-[20px]">

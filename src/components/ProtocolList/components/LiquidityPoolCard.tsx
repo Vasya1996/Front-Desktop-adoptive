@@ -34,6 +34,8 @@ export const LiquidityPoolCard: FC<LiquidityPoolCardProps> = ({ poolName, poolDa
             <div className="p-4 rounded-2xl shadow-md" style={{
                 backdropFilter: 'blur(100px)',
                 backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                // Force hardware acceleration to potentially fix backdropFilter flickering
+                transform: 'translateZ(0)', 
             }}>
               <div className="mb-2">
                 <div className="flex justify-between items-center">
