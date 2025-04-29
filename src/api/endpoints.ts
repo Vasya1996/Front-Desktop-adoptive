@@ -18,11 +18,10 @@ const endpoints = {
 };
 
 export const userServiceEndpoints = {
-  connectReferral: '/connect',
-  getUser: '/user',
+  connectReferral: '/connect-referral',
+  getUser: '/users/profile',
   auth: '/auth/login',
-  addWallet: '/wallet/add',
-  removeWallet: '/wallet/remove'
+  createUser: '/users'
 }
 
 export const settleTonEndpoints = {

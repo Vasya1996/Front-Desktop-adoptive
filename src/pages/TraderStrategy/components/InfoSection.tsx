@@ -7,7 +7,6 @@ import { InfoIcon, ShareIcon, WarningIcon } from '@/components/icons';
 import { useTelegramShare } from '@/hooks';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { useQuery } from '@tanstack/react-query';
-import { useTonAddress } from '@tonconnect/ui-react';
 import { UserResponse } from '@/types/user';
 import { UserServiceApi } from '@/api/userServiceApi';
 import { formatNumber } from '@/utils';
@@ -125,8 +124,6 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
 
-    const userFriendlyAddress = useTonAddress();
-
     // Fetch TON price from Oracle API
     const { data: tonPriceData } = useQuery<number>({
         queryKey: ['oraclePrice', 'TON'],
@@ -140,12 +137,11 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     // console.log("Current TON Price:", tonPriceData);
 
     const { data: userData } = useQuery<UserResponse>({
-        queryKey: ["userData", userFriendlyAddress],
-        queryFn: () => UserServiceApi.getUser(userFriendlyAddress),
+        queryKey: ["userData-referrals"],
+        queryFn: () => UserServiceApi.getUser(),
         retry: false,
         refetchOnWindowFocus: false,
         staleTime: Infinity,
-        enabled: !!userFriendlyAddress,
     });
 
     const languageCode = initData?.user?.languageCode || 'en';

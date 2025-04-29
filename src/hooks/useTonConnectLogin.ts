@@ -47,15 +47,13 @@ export const useTonConnectLogin = (withRedirect = true) => {
         }
     });
 
-    const userServiceAddWalletMutation = useMutation({
-        mutationKey: ["user-service-add-wallet"],
+    const userServiceConnectReferralMutation = useMutation({
+        mutationKey: ["user-service-connect-referral"],
         mutationFn: ({
-            walletAddress,
             referrer_link,
         }: {
-            walletAddress: string;
             referrer_link?: string;
-        }) => UserServiceApi.addWallet(walletAddress, referrer_link),
+        }) => UserServiceApi.connectReferral(referrer_link ?? ""),
         onError: (error) => {
             toast.error('Failed to add wallet to user service. Please try again.');
             console.error('User service add wallet error:', error);
@@ -103,17 +101,17 @@ export const useTonConnectLogin = (withRedirect = true) => {
                                   initData?.startParam?.split("__wallet=")[0];
 
                     try {
+                        if(refCode) {
+                            userServiceConnectReferralMutation.mutateAsync({
+                                referrer_link: refCode,
+                            });
+                        }
+
                         if (targetAddress) {
-                            await Promise.all([
-                                userServiceAddWalletMutation.mutateAsync({
-                                    walletAddress: userFriendlyAddress,
-                                    referrer_link: refCode,
-                                }),
-                                addWalletMutation.mutateAsync({
-                                    telegram_id: userId || 0,
-                                    wallet_address: userFriendlyAddress ?? walletAddress,
-                                }),
-                            ]);
+                            await addWalletMutation.mutateAsync({
+                                telegram_id: userId || 0,
+                                wallet_address: userFriendlyAddress ?? walletAddress,
+                            });
                         }
 
                         setIsFirstLogin(true);
@@ -160,7 +158,7 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     return {
         connectWallet,
-        isLoading: loginMutation.isPending || userServiceAddWalletMutation.isPending || addWalletMutation.isPending,
+        isLoading: loginMutation.isPending || addWalletMutation.isPending,
         isConnected: !!userFriendlyAddress,
         walletAddress: userFriendlyAddress,
         targetAddress,
