@@ -63,7 +63,6 @@ export const App: FC = () => {
                 .then(data => {
                     if (data?.token) {
                         localStorage.setItem(LocalStorageKeys.userServiceToken, data.token);
-                        console.log("Login successful, token stored.");
                         const refLink = initData?.startParam?.split("__wallet=")[0];
                         if(refLink?.includes('ref_')) {
                             console.log("Attempting to connect referral link after login:", refLink);
