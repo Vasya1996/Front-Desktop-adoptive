@@ -9,11 +9,12 @@ import {
     useMiniApp,
     useThemeParams,
     useViewport,
+    retrieveLaunchParams
 } from "@telegram-apps/sdk-react";
 import React, { type FC, useEffect, useMemo, useState } from "react";
 import {  Navigate, Route, Router, Routes } from "react-router-dom";
 import { postEvent } from "@telegram-apps/sdk";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
 import { TonConnectUIProvider, useTonAddress } from "@tonconnect/ui-react";
 import { Toaster } from "react-hot-toast";
 import { routes } from "@/navigation/routes.tsx";
@@ -24,6 +25,8 @@ import bottomImage from '@/assets/images/bottom.png';
 import { DepositSuccessModal } from "@/pages/SocialTradePage/components/DepositSuccessModal";
 // import { WithdrawSuccessDrawer } from "@/pages/TraderStrategy/components/WithdrawSuccessDrawer";
 import { LocalStorageKeys } from "@/constants/localStorage";
+import { UserServiceApi } from "@/api/userServiceApi";
+
 const queryClient = new QueryClient();
 
 export const App: FC = () => {
@@ -32,6 +35,30 @@ export const App: FC = () => {
     const viewport = useViewport();
     const userFriendlyAddress = useTonAddress();
     const initData = useInitData();
+    const { initDataRaw } = retrieveLaunchParams();
+
+    const loginMutation = useMutation({
+		mutationKey: ["login"],
+		mutationFn: (initData: string) => UserServiceApi.login(initData),
+	});
+
+    useEffect(() => {
+        // Check if initDataRaw exists and if a token is NOT already stored
+        const existingToken = localStorage.getItem(LocalStorageKeys.userServiceToken);
+        if (initDataRaw && !existingToken) {
+            console.log("Attempting login..."); // Add log for debugging
+            loginMutation.mutateAsync(initDataRaw)
+                .then(data => {
+                    if (data?.token) {
+                         localStorage.setItem(LocalStorageKeys.userServiceToken, data.token);
+                         console.log("Login successful, token stored.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Login mutation failed:", error);
+                });
+        }
+    }, [initDataRaw]); // Remove loginMutation from dependencies
 
     const userId = initData?.user?.id;
     const username = initData?.user?.username;

@@ -64,12 +64,11 @@ export const IndexPage: FC = () => {
 	}, [walletAddress, userId]);
 
 	const { data: userData } = useQuery<UserResponse>({
-		queryKey: ["userData", walletAddress],
-		queryFn: () => UserServiceApi.getUser(walletAddress),
+		queryKey: ["userData-referrals"],
+		queryFn: () => UserServiceApi.getUser(),
 		retry: 2,
 		refetchOnWindowFocus: false,
 		staleTime: Infinity,
-		enabled: !!walletAddress,
 	});
 
 	const { data } = useQuery({

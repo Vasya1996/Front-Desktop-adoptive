@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react/no-unescaped-entities */
 import { Box, Button, List, ListItem, ListItemAvatar, Typography, Divider } from "@mui/material";
 // import { SocialScoreDrawer } from "./components";
@@ -8,7 +9,7 @@ import tonIcon from '@/assets/images/ton.png';
 import socialAvatarHeader from './socialAvatarHeader.png';
 import { useQuery } from "@tanstack/react-query";
 import { UserServiceApi } from "@/api/userServiceApi";
-import { ReferralResponse, UserResponse } from "@/types";
+import { UserResponse } from "@/types";
 import { useTelegramShare } from "@/hooks";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { GoogleAnalytics } from "@/services";
@@ -44,7 +45,7 @@ const UserHeader = styled(Box)({
     cursor: 'pointer'
   });
 
-  const referrals: ReferralResponse[] = [
+  const referrals: any[] = [
     {
       referral_id: "ref_123abc",
       net_worth: 1500.75,
@@ -93,12 +94,11 @@ export const SocialScorePage: React.FC = () => {
     const userFriendlyAddress = useTonAddress();
 
     const { data: userData } = useQuery<UserResponse>({
-        queryKey: ["userData", userFriendlyAddress],
-        queryFn: () => UserServiceApi.getUser(userFriendlyAddress),
+        queryKey: ["userData-referrals"],
+        queryFn: () => UserServiceApi.getUser(),
         retry: false,
         refetchOnWindowFocus: false,
         staleTime: Infinity,
-        enabled: !!userFriendlyAddress,
     });
 
     // const [isDrawerOpen, setIsDrawerOpen] = useState(false);

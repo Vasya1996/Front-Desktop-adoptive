@@ -70,15 +70,13 @@ export const ConnectPage = () => {
 	});
 
 
-	const userServiceAddWalletMutation = useMutation({
+	const userServiceConnectReferralMutation = useMutation({
 		mutationFn: ({
-			walletAddress,
 			referrer_link,
 		}: {
-			walletAddress: string;
 			referrer_link?: string;
-		}) => UserServiceApi.addWallet(walletAddress, referrer_link),
-		mutationKey: ["user-service-add-wallet"],
+		}) => UserServiceApi.connectReferral(referrer_link ?? ""),
+		mutationKey: ["user-service-connect-referral"],
 	});
 
 	const [tonConnectUI] = useTonConnectUI();
@@ -118,16 +116,15 @@ export const ConnectPage = () => {
 				}
 				localStorage.setItem(LocalStorageKeys.userServiceToken, token);
 				const refCode = localStorage.getItem(`${LocalStorageKeys.referral_user_Id}${userId}`) || initData?.startParam?.split("__wallet=")[0];
-				await Promise.all([
-					userServiceAddWalletMutation.mutateAsync({
-						walletAddress: userFriendlyAddress,
+				if(refCode) {
+					userServiceConnectReferralMutation.mutateAsync({
 						referrer_link: refCode,
-					}),
-					addWalletMutation.mutateAsync({
-						telegram_id: initData?.user?.id ? initData?.user?.id : 0,
-						wallet_address: userFriendlyAddress ?? walletAddress,
-					}),
-				]);
+					});
+				}
+				await addWalletMutation.mutateAsync({
+					telegram_id: initData?.user?.id ? initData?.user?.id : 0,
+					wallet_address: userFriendlyAddress ?? walletAddress,
+				});
 				setIsFirstLogin(true);
 				localStorage.setItem(
 					LocalStorageKeys.user_service_wallet_address,
