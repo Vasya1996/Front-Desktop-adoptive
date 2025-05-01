@@ -264,7 +264,7 @@ export const TraderStrategy = () => {
 
           {activeTab === 'info' ? (
             <InfoSection 
-              tradingDays={strategyData?.trading_frequency || 0}
+              tradingDays={strategyData?.trading_days || 0}
               traderFunds={Number(strategyData?.trader_funds) || 0}
               aum={strategyData?.aum || 0}
               totalWinRate={strategyData?.win_rate || 0}

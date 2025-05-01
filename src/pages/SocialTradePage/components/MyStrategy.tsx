@@ -12,6 +12,7 @@ import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { FixedSizeList, ListChildComponentProps, FixedSizeListProps } from "react-window";
+import { NewStrategyIcon } from '@/components/icons/NewStrategyIcon';
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
 export const MyStrategy: FC = () => {
@@ -101,29 +102,32 @@ export const MyStrategy: FC = () => {
 
     return (
         <Box
-        className="h-full w-full touch-none"
-        sx={{
-            overflow: "hidden",
-            WebkitOverflowScrolling: "touch",
-            touchAction: "pan-y pinch-zoom",
-            "&::-webkit-scrollbar-thumb": {
-                background: "#FFD235",
-                borderRadius: "4px",
-            },
-            "&::-webkit-scrollbar": {
-                width: "4px",
-            },
-        }}
-    >
-        <ListComponent width="100%" height={window.innerHeight - 280} itemCount={userStrategies?.length ?? 0} itemSize={120}>
-            {rowRenderer}
-        </ListComponent>
-        <button 
-            className="w-full bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px]"
-            onClick={handleCreateStrategy}
-        >
-            Create strategy
-        </button>
-    </Box>
+            className="relative h-full w-full touch-none"
+            sx={{
+                overflow: "hidden",
+                WebkitOverflowScrolling: "touch",
+                touchAction: "pan-y pinch-zoom",
+                "&::-webkit-scrollbar-thumb": {
+                    background: "#FFD235",
+                    borderRadius: "4px",
+                },
+                "&::-webkit-scrollbar": {
+                    width: "4px",
+                },
+            }}
+        >  
+            <Box className="h-[calc(100vh-148px)] w-full">
+                <ListComponent width="100%" height={window.innerHeight - 248} itemCount={userStrategies?.length ?? 0} itemSize={120}>
+                    {rowRenderer}
+                </ListComponent>
+            </Box>
+            <button 
+                className="absolute bottom-[40px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px] flex items-center justify-center gap-[10px]"
+                onClick={handleCreateStrategy}
+            >
+                <NewStrategyIcon />
+                Create new strategy
+            </button>
+        </Box>
     )
 }; 
