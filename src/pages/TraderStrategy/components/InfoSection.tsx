@@ -192,8 +192,6 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         const formattedInvestorDeposit = formatNumber(currentInvestorDeposit, false);
         const formattedAdjustedAum = formatNumber(adjustedAum, false);
         const formattedWinRate = totalWinRate.toFixed(2);
-        const formattedTradingFrequency = tradingFrequency;
-        const formattedTradingDays = tradingDays;
         const formattedAvailableProfit = formatNumber(availableProfit ?? 0, false);
 
         return {
@@ -201,8 +199,6 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             formattedInvestorDeposit,
             formattedAum: formattedAdjustedAum, // Возвращаем adjusted AUM
             formattedWinRate,
-            formattedTradingFrequency,
-            formattedTradingDays,
             formattedAvailableProfit,
             traderFundsPerc: finalTraderFundsPerc,
             investorDepositPerc: finalInvestorDepositPerc,
@@ -377,7 +373,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoIcon withFill={false} />
                     </Box>
                 </InfoLabel>
-                <InfoValue>{progressData.formattedTradingFrequency}</InfoValue>
+                <InfoValue>{tradingFrequency}</InfoValue>
             </InfoRow>
 
             <InfoRow>
@@ -387,7 +383,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoIcon withFill={false} />
                     </Box>
                 </InfoLabel>
-                <InfoValue>{progressData.formattedTradingDays}</InfoValue>
+                <InfoValue>{tradingDays}</InfoValue>
             </InfoRow>
 
             <Typography sx={{ color: 'white', fontSize: 15,  mb: 1 }}>

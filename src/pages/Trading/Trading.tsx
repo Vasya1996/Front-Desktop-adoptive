@@ -23,7 +23,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { formatNumber } from '@/utils';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState } from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
-import { OpenPositionPayload, Strategy, TRUST_API } from '@/api/trustApi';
+import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
 import toast from 'react-hot-toast';
 import { ORACLE_API } from '@/api/oracleApi';
 
@@ -236,19 +236,22 @@ export const TradingForm: FC = () => {
                 }
             }
 
+            // Construct the base payload
             const payload: OpenPositionPayload = {
                 amount: Number(values.amount),
                 deal_type: deal_type,
                 direction: type as 'long' | 'short' || 'long',
                 leverage: Number(values.leverage),
-                limit_price: limit_price,
+                limit_price: limit_price ?? 0,
                 pair: selectedMarket.config.name,
-                stop_trigger_price: stop_trigger_price,
+                stop_trigger_price: stop_trigger_price ?? 0,
                 margin: Number(values.amount) * Number(values.leverage),
                 entry_price: Number(values.entryPrice),
                 el_price: Number(values.estLiqPrice),
+                ...(values.stopLoss != null && values.stopLoss !== '' && Number(values.stopLoss) !== 0 && { stop_loss_price: Number(values.stopLoss) }),
+                ...(values.takeProfit != null && values.takeProfit !== '' && Number(values.takeProfit) !== 0 && { take_profit_price: Number(values.takeProfit) }),
             };
-
+            
             toast.success(`Отправка ордера ${payload.direction} ${payload.leverage}x`, { 
                 duration: 3000,
                 icon: '📊'

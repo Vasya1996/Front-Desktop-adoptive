@@ -34,6 +34,8 @@ export interface OpenPositionPayload {
 	margin: number;
 	entry_price: number;
 	el_price: number;
+	stop_loss_price?: number;
+	take_profit_price?: number;
 }
 
 export interface Position {
@@ -73,6 +75,7 @@ export interface Strategy {
     trading_frequency: number;
     win_rate: number | null;
 	available_to_trade: string;
+	trading_days: number;
 }
 
 // Define InvestorStrategyData interface

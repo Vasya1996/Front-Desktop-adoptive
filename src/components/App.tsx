@@ -156,31 +156,31 @@ export const App: FC = () => {
         switch (true) {
             case location.pathname === "/":
                 postEvent("web_app_setup_back_button", { is_visible: false });
-                miniApp.setHeaderColor("#1F2937");
-                miniApp.setBgColor("#f9fafb");
+                miniApp.setHeaderColor("#000000");
+                miniApp.setBgColor("#000000");
                 break;
             case location.pathname === "/friend":
                 if (isAuthenticated) {
                     postEvent("web_app_setup_back_button", { is_visible: true });
                 }
-                miniApp.setHeaderColor("#1F2937");
-                miniApp.setBgColor("#f9fafb");
+                miniApp.setHeaderColor("#000000");
+                miniApp.setBgColor("#000000");
                 break;
             case location.pathname === "/profiles":
                 postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#f9fafb");
-                miniApp.setBgColor("#f9fafb");
+                miniApp.setHeaderColor("#000000");
+                miniApp.setBgColor("#000000");
                 break;
             case location.pathname === "/nfts":
             case location.pathname.startsWith("/nft"):
                 postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#f9fafb");
-                miniApp.setBgColor("#f9fafb");
+                miniApp.setHeaderColor("#000000");
+                miniApp.setBgColor("#000000");
                 break;
             case location.pathname.startsWith("/asset"):
                 postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#1F2937");
-                miniApp.setBgColor("#f9fafb");
+                miniApp.setHeaderColor("#000000");
+                miniApp.setBgColor("#000000");
                 break;
             case location.pathname === "/premium":
                 postEvent("web_app_setup_back_button", { is_visible: true });
@@ -264,7 +264,7 @@ export const App: FC = () => {
                             ))}
                             <Route path="*" element={<Navigate to="/" />} />
                         </Routes>
-                        {(!location?.pathname.includes("/social-trade/open-position") || !location?.pathname.includes("/friend")) && (
+                        {(!location?.pathname.includes("/social-trade/open-position") && !location?.pathname.includes("/friend")) && (
                             <>
                                 <img 
                                     src={bottomImage} 
@@ -291,6 +291,7 @@ export const App: FC = () => {
                                 >
                                     <BottomNavigationAction icon={<AssetsOff isActive={value === 0} />} />
                                     <BottomNavigationAction 
+                                        disableRipple
                                         icon={<SocialTrade isActive={value === 1} />}
                                         onClick={() => {
                                             navigator.push("/social-trade");
@@ -298,6 +299,11 @@ export const App: FC = () => {
                                         sx={{
                                             position: 'relative',
                                             top: '-12px',
+                                            outline: 'none',
+                                            border: 'none',
+                                            '&:focus': {
+                                                outline: 'none',
+                                            },
                                             '& .MuiSvgIcon-root': {
                                                 fontSize: '2rem',
                                                 transform: 'scale(1.5)',
