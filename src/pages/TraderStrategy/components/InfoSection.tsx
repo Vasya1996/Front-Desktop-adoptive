@@ -188,10 +188,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         }
 
         // Format values
-        const formattedTraderFunds = formatNumber(traderFunds, false); 
+        const formattedTraderFunds = formatNumber(traderFunds, false);
         const formattedInvestorDeposit = formatNumber(currentInvestorDeposit, false);
         const formattedAdjustedAum = formatNumber(adjustedAum, false);
-        const formattedWinRate = totalWinRate.toFixed(2);
+        // Ensure totalWinRate is a number before calling toFixed
+        const numericWinRate = Number(totalWinRate);
+        const formattedWinRate = !isNaN(numericWinRate) ? numericWinRate.toFixed(2) : 0; // Provide a fallback like '0.00' or 'N/A'
         const formattedAvailableProfit = formatNumber(availableProfit ?? 0, false);
 
         return {
