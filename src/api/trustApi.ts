@@ -78,6 +78,21 @@ export interface Strategy {
 	trading_days: number;
 }
 
+// Define interface based on the screenshot data structure
+export interface UserStrategy {
+    collateral: string;
+    creator_id: number;
+    followers_amount: number;
+    id: number; 
+    protocol: string;
+    rating: number;
+    roi: string; 
+    roi_chart: { value: number }[]; 
+    roi_percentage: string; 
+    trader_name: string;
+    pnl_usd?: number; 
+}
+
 // Define InvestorStrategyData interface
 export interface InvestorStrategyData {
     total_deposit: number;

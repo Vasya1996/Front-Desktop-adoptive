@@ -275,6 +275,7 @@ export const TraderStrategy = () => {
               isCreator={isCurrentUserCreator}
               investorDeposit={investorStrategyData?.total_deposit}
               availableProfit={investorStrategyData?.available_profit}
+              strategyData={strategyData}
             />
           ) : (
             <TradeSection
