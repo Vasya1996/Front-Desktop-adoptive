@@ -137,8 +137,6 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
-  console.log('-strategyData',strategyData);
-
   // Query for investor-specific strategy data
   const { data: investorStrategyData } = useQuery<InvestorStrategyData>({
     queryKey: ['investorStrategyData', userId, strategyId],
