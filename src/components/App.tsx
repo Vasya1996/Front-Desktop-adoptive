@@ -129,18 +129,22 @@ export const App: FC = () => {
         } else if (!navigationPerformed) {
             const startParam = initData?.startParam;
             if (startParam) {
-                const strategyMatch = startParam.split("__strategyId=");
-                const walletMatch = startParam.split("__wallet=");
-                const refLink = walletMatch.length > 1 ? walletMatch[0] : (strategyMatch.length > 1 ? strategyMatch[0] : null);
-                
-                if (refLink?.includes('ref_') && userId) {
-                    console.log("Storing refLink from startParam:", refLink);
-                    localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
-                }
-
-                if (strategyMatch.length > 1) {
-                    const strategyId = strategyMatch[1];
-                    navigateSafely(`/social-trade/strategy?id=${strategyId}`);
+                if (startParam.includes("__leaderboard=true")) {
+                    navigateSafely("/social-trade");
+                } else {
+                    const strategyMatch = startParam.split("__strategyId=");
+                    const walletMatch = startParam.split("__wallet=");
+                    const refLink = walletMatch.length > 1 ? walletMatch[0] : (strategyMatch.length > 1 ? strategyMatch[0] : null);
+                    
+                    if (refLink?.includes('ref_') && userId) {
+                        console.log("Storing refLink from startParam:", refLink);
+                        localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
+                    }
+    
+                    if (strategyMatch.length > 1) {
+                        const strategyId = strategyMatch[1];
+                        navigateSafely(`/social-trade/strategy?id=${strategyId}`);
+                    }
                 }
             } else {
                 const walletAddressLS = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);

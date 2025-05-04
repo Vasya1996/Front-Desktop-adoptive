@@ -235,36 +235,49 @@ export const SocialScorePage: React.FC = () => {
                             const strategies = userStrategies ?? []; // Use the fetched data
                             const referralLink = userData?.referral_link || '';
         
-                            // Generate the list of pools text
-                            const poolListText = strategies.map((strategy: UserStrategy, index) => { // Add type here
-                                const poolName = `Pool №${index + 1} (7d)`; // Keep user's edit
-                                // Use placeholder for missing PnL
+                            let primaryShareUrl = '';
+                            let shareBodyText = ''; 
         
-                                const isPositive = parseFloat(strategy.roi) > 0;
-                                const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
-                                  style: 'currency',
-                                  currency: 'USD'
-                                }).format(Math.abs(1000));
-                                const roiNum = parseFloat(strategy.roi_percentage) / 100;
-                                const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
-                                const strategyUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${strategy.id}`;
-                                // Updated text format
-                                return `${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}\n${strategyUrl}`;
-                            }).join('\n\n'); 
-        
-                            // Construct the full share texts
+                            // Define intro texts
                             const ruIntro = "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷\n";
                             const enIntro = "Smart money here — join our pool and earn on alpha trader's edge effortlessly in just 3 clicks 🥷\n";
+                            const introText = languageCode === 'ru' ? ruIntro : enIntro;
         
-                            const ruText = `${ruIntro}\n${poolListText}`;
-                            const enText = `${enIntro}\n${poolListText}`;
+                            if (strategies.length === 0) {
+                                // Case: No strategies
+                                primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__leaderboard=true`;
+                                // shareBodyText remains empty
+                            } else {
+                                // Case: Has strategies
+                                primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}`;
         
-                            // Use the URL of the current strategy page as the primary share URL
-                            const primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}`;
+                                // Generate the list of pools text
+                                shareBodyText = strategies.map((strategy: UserStrategy, index) => { 
+                                    const poolName = `Pool №${index + 1} (7d)`; 
+                                    // Use placeholder for missing PnL
+            
+                                    const isPositive = parseFloat(strategy.roi) > 0;
+                                    const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
+                                      style: 'currency',
+                                      currency: 'USD'
+                                    }).format(Math.abs(1000)); // TODO: Replace 1000 with actual profit data if available
+                                    const roiNum = parseFloat(strategy.roi_percentage) / 100;
+                                    const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
+                                    // Strategy URL now only included within the list text, not as the primary share URL
+                                    const strategyUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${strategy.id}`; 
+                                    
+                                    return `${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}\n${strategyUrl}`;
+                                }).join('\n\n'); 
+                            }
         
+                            // Construct the full share text
+                            // Append body text only if it's not empty (i.e., if strategies exist)
+                            const fullShareText = shareBodyText ? `${introText}\n${shareBodyText}` : introText;
+        
+                            // Use the dynamically determined primaryShareUrl and fullShareText
                             shareContent(
-                                primaryShareUrl, // Primary URL to share
-                                languageCode === 'ru' ? ruText : enText // Full text including the list
+                                primaryShareUrl, 
+                                fullShareText 
                             );
                         }}
                         sx={{
