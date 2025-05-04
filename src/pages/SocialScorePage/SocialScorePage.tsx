@@ -243,7 +243,7 @@ export const SocialScorePage: React.FC = () => {
                             const enIntro = "Smart money here — join our pool and earn on alpha trader's edge effortlessly in just 3 clicks 🥷\n";
                             const introText = languageCode === 'ru' ? ruIntro : enIntro;
         
-                            if (strategies.length === 0) {
+                            if (strategies.length === 0 || !strategies) {
                                 // Case: No strategies
                                 primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__leaderboard=true`;
                                 // shareBodyText remains empty
