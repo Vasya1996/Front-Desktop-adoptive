@@ -14,6 +14,10 @@ import { useTelegramShare } from "@/hooks";
 import { GoogleAnalytics } from "@/services";
 import { styled } from '@mui/material/styles';
 import { AvatarWithPlace, PLACE_VARIANTS } from "@/components/AvatarWithPlace";
+import { formatNumber } from "@/utils/formatNumber";
+import { UserStrategy, TRUST_API } from "@/api/trustApi";
+import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
+import { CACHE_OPTIONS_FAST } from "@/constants";
 
 const UserHeader = styled(Box)({
     top: 0,
@@ -98,6 +102,18 @@ export const SocialScorePage: React.FC = () => {
         refetchOnWindowFocus: false,
         staleTime: Infinity,
     });
+
+    const { initData } = retrieveLaunchParams();
+    const userId = initData?.user?.id;
+    const languageCode = initData?.user?.languageCode || 'en';
+
+    const { data: userStrategies } = useQuery<UserStrategy[]>({
+        queryKey: ['userStrategies', userId],
+        queryFn: () => TRUST_API.getUserStrategies(userId ?? 0),
+        refetchOnWindowFocus: false,
+        ...CACHE_OPTIONS_FAST
+    });
+
 
     // const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -216,9 +232,39 @@ export const SocialScorePage: React.FC = () => {
                         disabled={!userData?.referral_link}
                         onClick={() => {
                             GoogleAnalytics.inviteFriend();
+                            const strategies = userStrategies ?? []; // Use the fetched data
+                            const referralLink = userData?.referral_link || '';
+        
+                            // Generate the list of pools text
+                            const poolListText = strategies.map((strategy: UserStrategy, index) => { // Add type here
+                                const poolName = `Pool №${index + 1} (7d)`; // Keep user's edit
+                                // Use placeholder for missing PnL
+        
+                                const isPositive = parseFloat(strategy.roi) > 0;
+                                const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
+                                  style: 'currency',
+                                  currency: 'USD'
+                                }).format(Math.abs(1000));
+                                const roiNum = parseFloat(strategy.roi_percentage) / 100;
+                                const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
+                                const strategyUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${strategy.id}`;
+                                // Updated text format
+                                return `${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}\n${strategyUrl}`;
+                            }).join('\n\n'); 
+        
+                            // Construct the full share texts
+                            const ruIntro = "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷\n";
+                            const enIntro = "Smart money here — join our pool and earn on alpha trader's edge effortlessly in just 3 clicks 🥷\n";
+        
+                            const ruText = `${ruIntro}\n${poolListText}`;
+                            const enText = `${enIntro}\n${poolListText}`;
+        
+                            // Use the URL of the current strategy page as the primary share URL
+                            const primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}`;
+        
                             shareContent(
-                                `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}`,
-                                "Check out my investment profile and join my network of contacts. Find out your social score 🏆",
+                                primaryShareUrl, // Primary URL to share
+                                languageCode === 'ru' ? ruText : enText // Full text including the list
                             );
                         }}
                         sx={{

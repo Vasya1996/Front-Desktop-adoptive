@@ -11,6 +11,7 @@ import { UserResponse } from '@/types/user';
 import { UserServiceApi } from '@/api/userServiceApi';
 import { formatNumber } from '@/utils';
 import { ORACLE_API } from '@/api/oracleApi';
+import { Strategy } from '@/api/trustApi';
 
 const Card = styled(Box)({
     background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
@@ -105,6 +106,7 @@ interface InfoSectionProps {
     isCreator: boolean;
     investorDeposit?: number;
     availableProfit?: number;
+    strategyData?: Strategy;
 }
 
 export const InfoSection: React.FC<InfoSectionProps> = ({
@@ -119,7 +121,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     isLoading = false,
     isCreator,
     investorDeposit,
-    availableProfit
+    availableProfit,
+    strategyData,
 }) => {
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
@@ -397,11 +400,43 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             </StrategyDescription>
 
             <Box className="flex gap-[10px]">
-                <ActionButton 	
-                    onClick={() => {
+                <ActionButton onClick={() => {
+                    if (!strategyData) {
+                        console.error("Strategy data is not available.");
+                        return;
+                    }
+
+                    const referralLink = userData?.referral_link || '';
+                    const currentStrategyId = strategyId; // ID of the page we are currently on
+
+                    // Generate the list of pools text
+                    const poolName = `Pool №1 (7d)`; // Keep user's edit
+                    // Use placeholder for missing PnL
+
+                    const isPositive = parseFloat(strategyData.roi) > 0;
+                    const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD'
+                    }).format(Math.abs(1000));
+                    const roiNum = parseFloat(strategyData.roi_percentage) / 100;
+                    const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
+                    // Updated text format
+                    const poolListText = `\n${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}`;
+
+                    // Construct the full share texts
+                    const ruIntro = "Умные деньги здесь — залетай в наши пулы и зарабатывай на трейдерской альфе в 3 клика 🥷\n";
+                    const enIntro = "Smart money here — join our pools and earn on alpha trader's edge effortlessly in just 3 clicks 🥷\n";
+
+                    const ruText = `${ruIntro}\n${poolListText}`;
+                    const enText = `${enIntro}\n${poolListText}`;
+
+                    console.log('referralLink', referralLink,'ruText',ruText);
+                    // Use the URL of the current strategy page as the primary share URL
+                    const primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${currentStrategyId}`;
+
                     shareContent(
-                        `https://t.me/TractionEyebot/app?startapp=${userData?.referral_link}__strategyId=${strategyId}`,
-                        languageCode === 'ru' ? "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷" : "Smart money here — join our pool and earn on alpha trader's edge effortlessly in just 3 clicks 🥷",
+                        primaryShareUrl, // Primary URL to share
+                        languageCode === 'ru' ? ruText : enText // Full text including the list
                     );
                 }}>
                     <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy
