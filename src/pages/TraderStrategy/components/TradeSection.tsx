@@ -267,7 +267,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 pair={{
                   name: `${position.asset}/USD`,
                   icons: {
-                    first: position.asset === 'TON' ? tonIcon : usdtIcon,
+                    first: `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
                     second: usdtIcon
                   }
                 }}
