@@ -103,6 +103,8 @@ export const SocialScorePage: React.FC = () => {
         staleTime: Infinity,
     });
 
+    console.log(userData);
+
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
     const languageCode = initData?.user?.languageCode || 'en';

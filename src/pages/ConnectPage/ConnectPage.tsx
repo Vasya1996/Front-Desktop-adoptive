@@ -60,7 +60,7 @@ export const ConnectPage = () => {
 
 	const loginMutation = useMutation({
 		mutationKey: ["login"],
-		mutationFn: (initData: string) => UserServiceApi.login(initData),
+		mutationFn: ({initData, username}: {initData: string, username: string}) => UserServiceApi.login({initData, username}),
 	});
 
 	const addWalletMutation = useMutation({
@@ -108,7 +108,7 @@ export const ConnectPage = () => {
 
 		(async () => {
 			try {
-				const { token } = await loginMutation.mutateAsync(initDataRaw);
+				const { token } = await loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username});
 				if (token && userFriendlyAddress === walletAddress && isFirstLogin) {
 					setIsAuthenticated(true)
 					navigate("/");
