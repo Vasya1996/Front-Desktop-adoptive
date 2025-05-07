@@ -155,8 +155,6 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
-  console.log('positionsData', positionsData);
-
   // Эффект для отслеживания подключения кошелька
   useEffect(() => {
       if (isConnected) {
