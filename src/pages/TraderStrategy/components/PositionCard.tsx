@@ -44,7 +44,7 @@ interface PositionCardProps {
     amount: number;
     percentage: number;
   };
-  margin: string;
+  margin: string | number;
   leverage: string;
   onClosePosition: () => void;
   onAddMargin: () => void;

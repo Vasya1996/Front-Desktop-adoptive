@@ -25,10 +25,11 @@ export const UserServiceApi = {
 			throw error;
 		}
 	},
-	login: async (initData: string) => {
+	login: async ({initData, username}: {initData: string, username: string}) => {
 		try {
 			const payload = {
 				init_data: initData,
+				username: username,
 				isDev: true,
 			};
 			const response = await userServiceClient.post(userServiceEndpoints.auth, payload);

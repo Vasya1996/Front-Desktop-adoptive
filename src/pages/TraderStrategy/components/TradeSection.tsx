@@ -8,6 +8,7 @@ import type { Position } from '@/api/trustApi';
 import tonIcon from '@/assets/images/ton.png';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
+import { formatNumber } from '@/utils';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -261,7 +262,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 key={position.id}
                 type={position.direction === 'long' ? "Long" : "Short"}
                 profit={{ 
-                  amount: position.profit_or_loss || 0, 
+                  amount: Number(position.sync_pnl) || 0, 
                   percentage: "N/A"
                 }}
                 pair={{
@@ -271,12 +272,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     second: usdtIcon
                   }
                 }}
-                amount={`${position.amount} ${position.asset}`}
+                amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
                 entryPrice={position.entry_price?.toString() ?? '0'}
                 estLiqPrice={position.el_price?.toString() ?? '0'}
                 unrealizedPnL={{ amount: 0, percentage: 0 }}
-                realizedPnL={{ amount: position.profit_or_loss || 0, percentage: 0 }}
-                margin={position.margin?.toString() ?? '0'}
+                realizedPnL={{ amount: Number(position.sync_pnl) || 0, percentage: 0 }}
+                margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
                 leverage={`x${position.leverage}`}
                 onClosePosition={() => setIsClosePositionOpen(true)}
                 onAddMargin={() => setIsAddMarginOpen(true)}

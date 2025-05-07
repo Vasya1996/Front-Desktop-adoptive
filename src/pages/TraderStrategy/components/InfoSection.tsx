@@ -303,7 +303,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                             </Box>
                         </Box>
                     </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedTraderFunds}</InfoValue>
+                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedTraderFunds} TON</InfoValue>
                 </InfoColumn>
 
                  {/* Column 2: AUM (Other Investors) (Always visible) */} 
@@ -317,7 +317,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                             </Box>
                         </Box>
                     </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedAum}</InfoValue>
+                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedAum} TON</InfoValue>
                 </InfoColumn>
 
                 {/* Column 3: Your Deposit (conditional) */} 
@@ -332,7 +332,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                                 </Box>
                             </Box>
                         </InfoLabel>
-                        <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>${progressData.formattedInvestorDeposit}</InfoValue>
+                        <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedInvestorDeposit} TON</InfoValue>
                     </InfoColumn>
                 )}
             </Box>

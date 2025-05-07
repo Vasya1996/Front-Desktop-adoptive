@@ -30,7 +30,7 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     const loginMutation = useMutation({
         mutationKey: ["login"],
-        mutationFn: (initData: string) => UserServiceApi.login(initData),
+        mutationFn: ({initData, username}: {initData: string, username: string}) => UserServiceApi.login({initData, username}),
         onError: (error) => {
             toast.error('Failed to login. Please try again.');
             console.error('Login error:', error);
@@ -87,7 +87,7 @@ export const useTonConnectLogin = (withRedirect = true) => {
         if (userFriendlyAddress && initDataRaw && isDisconnected) {
             (async () => {
                 try {
-                    const { token } = await loginMutation.mutateAsync(initDataRaw);
+                    const { token } = await loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username});
                     if (token && userFriendlyAddress === walletAddress && isFirstLogin) {
                         setIsAuthenticated(true);
                         if (withRedirect) {

@@ -55,6 +55,9 @@ export interface Position {
 	el_price: number;
 	entry_price: number;
 	margin: number;
+	sync_amount: string;
+	sync_pnl: string;
+	sync_margin: string;
 }
 
 // Define Strategy interface based on the provided image

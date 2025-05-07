@@ -39,7 +39,7 @@ export const App: FC = () => {
 
     const loginMutation = useMutation({
         mutationKey: ["login"],
-        mutationFn: (initData: string) => UserServiceApi.login(initData),
+        mutationFn: ({initData, username}: {initData: string, username: string}) => UserServiceApi.login({initData, username}),
         onError: (error) => {
             console.error("Login mutation failed during initial call:", error);
         }
@@ -59,7 +59,7 @@ export const App: FC = () => {
     useEffect(() => {
         const existingToken = localStorage.getItem(LocalStorageKeys.userServiceToken);
         if (initDataRaw && !existingToken) {
-            loginMutation.mutateAsync(initDataRaw)
+            loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username})
                 .then(data => {
                     if (data?.token) {
                         localStorage.setItem(LocalStorageKeys.userServiceToken, data.token);
@@ -139,6 +139,7 @@ export const App: FC = () => {
                     if (refLink?.includes('ref_') && userId) {
                         console.log("Storing refLink from startParam:", refLink);
                         localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
+                        connectReferralMutation.mutateAsync(refLink);
                     }
     
                     if (strategyMatch.length > 1) {
