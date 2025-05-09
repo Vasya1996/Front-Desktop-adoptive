@@ -122,16 +122,16 @@ export const PositionCard: React.FC<PositionCardProps> = ({
             fullWidth 
             variant="outlined"
             onClick={onClosePosition}
-            sx={{ 
-            mt: 2,
-            color: '#AFAFAF',
-            fontSize: '15px',
-            height: 30,
-            width: 130,
-            borderColor: '#AFAFAF',
-            borderRadius: '5px',
-            textTransform: 'none',
-            whiteSpace: 'nowrap',
+            sx={{
+              mt: 2,
+              color: '#AFAFAF',
+              fontSize: '15px',
+              height: 30,
+              width: 130,
+              borderColor: '#AFAFAF',
+              borderRadius: '5px',
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
           }}
         >
           Close position
