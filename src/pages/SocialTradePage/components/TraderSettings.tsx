@@ -139,7 +139,7 @@ export const TraderSettings: FC = () => {
                 <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-white text-[15px] whitespace-nowrap">
-                            Strategy description<span className="text-red-500">*</span>
+                            Strategy Description<span className="text-red-500">*</span>
                         </span>
                         <span className="text-[#AFAFAF] text-[10px] whitespace-nowrap">
                             (Boost follower trust)
@@ -190,7 +190,7 @@ export const TraderSettings: FC = () => {
 
                 <div className={`${isSmallScreen ? 'mb-[24px]' : 'mb-6'}`}>
                     <label className="text-white text-[15px] block mb-2">
-                        Select a trading protocol
+                        Select a Trading Protocol
                     </label>
                     <Select
                         value={protocol}
