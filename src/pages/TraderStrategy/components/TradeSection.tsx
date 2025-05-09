@@ -4,8 +4,7 @@ import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Market } from '../TraderStrategy';
-import type { Position } from '@/api/trustApi';
-import tonIcon from '@/assets/images/ton.png';
+import type { Order, Position } from '@/api/trustApi';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
 import { formatNumber } from '@/utils';
@@ -119,6 +118,7 @@ interface TradeSectionProps {
   setIsAddMarginOpen: (isOpen: boolean) => void;
   setIsRemoveMarginOpen: (isOpen: boolean) => void;
   positions: Position[];
+  orders: Order[];
   isCreator: boolean;
 }
 
@@ -130,6 +130,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   setIsAddMarginOpen,
   setIsRemoveMarginOpen,
   positions,
+  orders,
   isCreator
 }) => {
   const navigate = useNavigate();
@@ -244,16 +245,19 @@ export const TradeSection: FC<TradeSectionProps> = ({
       </TradeTabsWrapper>
 
       {activeTab === 'orders' ? (
-        <OrderCard
-          type='Long'
-          status='ACTIVE'
-          pair={{name: 'TON/USD', collateral: 'USDT', icons: {first: tonIcon, second: usdtIcon}}}
-          amount='1000'
-          triggerPrice='2.45321'
-          marginIn='TON'
-          date='12.03.2024, 12:45:11' 
-          isCreator={isCreator}
-        />
+        orders.map((order) => (
+          <OrderCard
+            key={`${order.trigger_price}-${order.created_at}`}
+            type='Long'
+            status='ACTIVE'
+            pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
+            amount={formatNumber(Number(order.size) / 1e9 || 0)}
+            triggerPrice={formatNumber(order.trigger_price / 1e9 || 0)}
+            marginIn={order.asset.toUpperCase()}
+            date={order.created_at} 
+            isCreator={isCreator}
+          />
+        ))
       ) : (
         <Box>
           {positions.length > 0 ? (

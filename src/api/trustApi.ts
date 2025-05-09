@@ -81,6 +81,19 @@ export interface Strategy {
 	trading_days: number;
 }
 
+// Define interface for an Order based on user description
+export interface Order {
+    id: string | number; // Assuming an ID for the order for list keys etc.
+    asset: string;      // The coin in the pair for which the order is open
+    created_at: string; // Creation date (likely an ISO string)
+    size: number;       // Position size
+    trigger_price: number; // Trigger price for the order to execute
+    status: string;      // e.g., 'active', 'pending', 'filled', 'cancelled'
+    direction: 'long' | 'short'; // Order direction
+    order_type: 'market' | 'limit' | 'stop' | 'stopLimit'; // Type of order
+    // Add other relevant fields as needed, e.g., pair, limit_price for limit orders
+}
+
 // Define interface based on the screenshot data structure
 export interface UserStrategy {
     collateral: string;
@@ -259,6 +272,19 @@ export const TRUST_API = {
 			// Returning default to avoid breaking the UI if the call fails for a non-investor
 			return { total_deposit: 0, available_profit: 0 }; 
 			// throw error; // Alternative: re-throw if the error should stop the flow
+		}
+	},
+
+	// Method to get all orders for a strategy
+	getOrders: async (strategy_id: string): Promise<Order[]> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getOrders(strategy_id), { limit: 100, offset: 0 } // Assuming endpoint will be added to trustApiEndpoints
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting orders for strategy:", error);
+			throw error;
 		}
 	},
 };

@@ -3,6 +3,7 @@ import { styled } from '@mui/material/styles';
 import { CloseIcon } from '@/components/icons';
 import { LongPositionArrow } from '@/components/icons';
 import { Divider } from '@mui/material';
+import { formatOrderDate } from '@/utils/formatDate';
 
 const Card = styled(Box)({
     background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
@@ -32,8 +33,8 @@ interface OrderCardProps {
       second: string;
     }
   };
-  amount: string;
-  triggerPrice: string;
+  amount: string | number;
+  triggerPrice: string | number;
   marginIn: string;
   date: string;
   isCreator: boolean;
@@ -50,6 +51,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   date,
   isCreator
 }) => {
+  const formattedDate = formatOrderDate(date);
+
   return (
     <Card>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '22px', marginTop: '10px' }}>
@@ -90,7 +93,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <OrderRow>
         <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Date:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{date}</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{formattedDate}</Typography>
       </OrderRow>
 
       {isCreator && (
