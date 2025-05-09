@@ -16,7 +16,7 @@ import { ChartStrategy } from '@/components/ChartStrategy';
 import { useSearchParams } from 'react-router-dom';
 import { AmmSettings, AmmState } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
-import type { Position, Strategy } from '@/api/trustApi';
+import type { Order, Position, Strategy } from '@/api/trustApi';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import type { InvestorStrategyData } from '@/api/trustApi';
 
@@ -155,6 +155,14 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
+  const { data: ordersData } = useQuery<Order[]>({ 
+    queryKey: ['orders', strategyId],
+    queryFn: () => TRUST_API.getOrders(strategyId as string),
+    enabled: !!strategyId,
+    ...CACHE_OPTIONS_FAST,
+  });
+
+
   // Эффект для отслеживания подключения кошелька
   useEffect(() => {
       if (isConnected) {
@@ -286,6 +294,7 @@ export const TraderStrategy = () => {
               setIsAddMarginOpen={setIsAddMarginOpen}
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
+              orders={ordersData || []}
               isCreator={isCurrentUserCreator}
             />
           )}
