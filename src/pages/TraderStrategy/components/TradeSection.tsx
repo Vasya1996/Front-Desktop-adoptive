@@ -239,7 +239,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopRightRadius: '5px', borderBottomRightRadius: '5px'}}>
           <TradeTab active={activeTab === 'orders'} onClick={() => handleTabChange('orders')}>
             Orders
-            <CountIndicator count={1} />
+            <CountIndicator count={orders.length} />
           </TradeTab>
         </Box>
       </TradeTabsWrapper>
