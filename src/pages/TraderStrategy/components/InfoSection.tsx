@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
@@ -153,6 +153,41 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const toggleTooltip = (key: string) => {
         setActiveTooltip(prev => (prev === key ? null : key));
     };
+
+    // Add useEffect to handle clicks outside the tooltip
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+            const target = event.target as HTMLElement;
+
+            // If no tooltip is active, do nothing.
+            if (!activeTooltip) {
+                return;
+            }
+
+            // Check if the click was on any element that triggers a tooltip
+            // or within the content of any tooltip.
+            const clickedOnTrigger = target.closest('[data-tooltip-trigger="true"]');
+            const clickedOnContent = target.closest('[data-tooltip-content="true"]');
+
+            if (clickedOnTrigger || clickedOnContent) {
+                // If the click is on a trigger, its own onClick handler (`toggleTooltip`) will manage the state.
+                // If the click is on the content of an active tooltip, it should remain open.
+                return;
+            }
+
+            // If the click is outside of any trigger and any tooltip content,
+            // and a tooltip is active, then close it.
+            setActiveTooltip(null);
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('touchstart', handleClickOutside); // Add touchstart listener
+        
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('touchstart', handleClickOutside); // Remove touchstart listener
+        };
+    }, [activeTooltip]); // Re-subscribe if activeTooltip changes to ensure the closure has the latest value for activeTooltip.
 
     const progressData = useMemo(() => {
         const tf = Number(traderFunds ?? 0);
@@ -326,10 +361,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #53BC4C 0%, #265623 100%)',  borderRadius: '2px' }} />
                         <Typography sx={{ color: 'white', fontSize: 12 }}>Trader Funds</Typography>
                         <Box sx={{ position: 'absolute', right: '-16px', bottom: '5px' }}>
-                            <Box onClick={() => toggleTooltip('traderFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                            <Box onClick={() => toggleTooltip('traderFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
                                 <InfoIcon withFill={false} size={14}/>
                                 {activeTooltip === 'traderFunds' && (
-                                    <Typography sx={tooltipStyles}>
+                                    <Typography sx={tooltipStyles} data-tooltip-content="true">
                                         {tooltipTexts.traderFunds}
                                     </Typography>
                                 )}
@@ -344,10 +379,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FFD235 0%, #997E20 100%)', borderRadius: '2px' }} />
                         <Typography sx={{ color: 'white', fontSize: 12 }}>AUM</Typography>
                         <Box sx={{ position: 'absolute', right: '6px', bottom: '5px' }}>
-                            <Box onClick={() => toggleTooltip('aum')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                            <Box onClick={() => toggleTooltip('aum')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
                                 <InfoIcon withFill={false} size={14} />
                                 {activeTooltip === 'aum' && (
-                                    <Typography sx={tooltipStyles}>
+                                    <Typography sx={tooltipStyles} data-tooltip-content="true">
                                         {tooltipTexts.aum}
                                     </Typography>
                                 )}
@@ -363,10 +398,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                             <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FF5D00 0%, #993800 100%)', borderRadius: '2px' }} />
                             <Typography sx={{ color: 'white', fontSize: 12 }}>My Funds</Typography>
                             <Box sx={{ position: 'absolute', right: '-14px', bottom: '5px' }}>
-                                <Box onClick={() => toggleTooltip('myFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                                <Box onClick={() => toggleTooltip('myFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
                                     <InfoIcon withFill={false} size={14}/>
                                     {activeTooltip === 'myFunds' && (
-                                        <Typography sx={tooltipStyles}>
+                                        <Typography sx={tooltipStyles} data-tooltip-content="true">
                                             {tooltipTexts.myFunds}
                                         </Typography>
                                     )}
@@ -406,10 +441,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoLabel>
                             <Typography sx={{ color: 'white', fontSize: 15 }}>{label}</Typography>
                             <Box sx={{ position: 'absolute', right: '-18px', bottom: '5px' }}>
-                                <Box onClick={() => toggleTooltip(key)} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                                <Box onClick={() => toggleTooltip(key)} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
                                     <InfoIcon withFill={false} size={16}/>
                                     {activeTooltip === key && (
-                                        <Typography sx={tooltipStyles}>
+                                        <Typography sx={tooltipStyles} data-tooltip-content="true">
                                             {tooltipTexts[key]}
                                         </Typography>
                                     )}
