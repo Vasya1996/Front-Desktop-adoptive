@@ -14,7 +14,7 @@ import {
 import React, { type FC, useEffect, useMemo, useState } from "react";
 import {  Navigate, Route, Router, Routes } from "react-router-dom";
 import { postEvent } from "@telegram-apps/sdk";
-import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import { TonConnectUIProvider, useTonAddress } from "@tonconnect/ui-react";
 import { Toaster } from "react-hot-toast";
 import { routes } from "@/navigation/routes.tsx";
@@ -26,6 +26,8 @@ import { DepositSuccessModal } from "@/pages/SocialTradePage/components/DepositS
 // import { WithdrawSuccessDrawer } from "@/pages/TraderStrategy/components/WithdrawSuccessDrawer";
 import { LocalStorageKeys } from "@/constants/localStorage";
 import { UserServiceApi } from "@/api/userServiceApi";
+import { CACHE_OPTIONS_FAST } from "@/constants/cache";
+import { API } from "@/api/api";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +38,12 @@ export const App: FC = () => {
     const userFriendlyAddress = useTonAddress();
     const initData = useInitData();
     const { initDataRaw } = retrieveLaunchParams();
+
+    useQuery({
+        queryKey: ["assets", userFriendlyAddress],
+        queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+        ...CACHE_OPTIONS_FAST
+    });
 
     const loginMutation = useMutation({
         mutationKey: ["login"],

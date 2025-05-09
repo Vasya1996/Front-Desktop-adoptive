@@ -248,8 +248,8 @@ export const TradingForm: FC = () => {
                 margin: Number(values.amount) * Number(values.leverage),
                 entry_price: Number(values.entryPrice),
                 el_price: Number(values.estLiqPrice),
-                ...(values.stopLoss != null && values.stopLoss !== '' && Number(values.stopLoss) !== 0 && { stop_loss_price: Number(values.stopLoss) }),
-                ...(values.takeProfit != null && values.takeProfit !== '' && Number(values.takeProfit) !== 0 && { take_profit_price: Number(values.takeProfit) }),
+                stop_loss_price: Number(values.stopLoss) || 0,
+                take_profit_price: Number(values.takeProfit) || 0
             };
             
             toast.success(`Отправка ордера ${payload.direction} ${payload.leverage}x`, { 

@@ -3,9 +3,21 @@ import { Tabs, Tab, Box } from '@mui/material';
 import { MyStrategy } from './components/MyStrategy';
 import { Leaderboard } from './components/Leaderboard/Leaderboard';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { CACHE_OPTIONS_FAST } from '@/constants/cache';
+import { useTonAddress } from '@tonconnect/ui-react';
+import { API } from '@/api/api';
 
 export const SocialTradePage: FC = () => {
     const navigate = useNavigate();
+
+    const userFriendlyAddress = useTonAddress();
+
+    useQuery({
+        queryKey: ["assets", userFriendlyAddress],
+        queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+        ...CACHE_OPTIONS_FAST
+    });
 
     const [tabValue, setTabValue] = useState(0);
     const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {

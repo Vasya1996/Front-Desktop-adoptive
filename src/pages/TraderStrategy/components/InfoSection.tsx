@@ -150,64 +150,76 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const languageCode = initData?.user?.languageCode || 'en';
     
     const progressData = useMemo(() => {
-        // --- New Calculation Logic for 3 Segments --- 
-        const currentInvestorDeposit = investorDeposit ?? 0;
-        
-        // Calculate adjusted AUM (вычитаем инвесторский депозит, если он есть)
-        const adjustedAum = Math.max(0, aum - currentInvestorDeposit);
-        
-        // Calculate total sum - это 100%
-        const totalSum = traderFunds + aum;
-        
-        // Calculate percentages based on totalSum
-        const traderFundsPerc = totalSum > 0 
-            ? Math.round((traderFunds / totalSum) * 100) 
-            : 0;
-        // Calculate investor % only if they have a deposit and are not the creator
-        const investorDepositPerc = !isCreator && currentInvestorDeposit > 0 && totalSum > 0 
-            ? Math.round((currentInvestorDeposit / totalSum) * 100) 
-            : 0;
-        // Calculate adjusted AUM percentage (representing other investors, без текущего инвестора)
-        const aumPerc = totalSum > 0 
-            ? Math.round((adjustedAum / totalSum) * 100) 
-            : 0;
-        
-        // Ensure percentages sum to 100%
-        const sumPerc = traderFundsPerc + investorDepositPerc + aumPerc;
-        let finalTraderFundsPerc = traderFundsPerc;
-        let finalInvestorDepositPerc = investorDepositPerc;
-        let finalAumPerc = aumPerc;
-        
-        // Adjust if sum is not 100 due to rounding
-        if (sumPerc !== 100 && sumPerc !== 0) {
-            // Find largest percentage and adjust it
-            if (traderFundsPerc >= investorDepositPerc && traderFundsPerc >= aumPerc) {
-                finalTraderFundsPerc += (100 - sumPerc);
-            } else if (investorDepositPerc >= traderFundsPerc && investorDepositPerc >= aumPerc) {
-                finalInvestorDepositPerc += (100 - sumPerc);
+        const tf = Number(traderFunds ?? 0);
+        const currentTotalAum = Number(aum ?? 0);
+        const myFunds = (!isCreator && investorDeposit) ? Number(investorDeposit ?? 0) : 0;
+
+        // AUM of other investors
+        const otherAum = Math.max(0, currentTotalAum - myFunds);
+
+        // Denominator for percentage calculation based on the formula:
+        // traderFunds + AUM (currentTotalAum from props).
+        const denominator = tf + currentTotalAum;
+
+        let tfPerc = 0;
+        let myFundsPerc = 0;
+        let otherAumPerc = 0;
+
+        if (denominator > 0) {
+            tfPerc = (tf / denominator) * 100;
+            myFundsPerc = (myFunds / denominator) * 100;
+            otherAumPerc = (otherAum / denominator) * 100;
+        }
+
+        // Round percentages
+        let rTfPerc = Math.round(tfPerc);
+        let rMyFundsPerc = Math.round(myFundsPerc);
+        let rOtherAumPerc = Math.round(otherAumPerc);
+
+        // Adjust for rounding errors to sum to 100%
+        const roundedSum = rTfPerc + rMyFundsPerc + rOtherAumPerc;
+        if (denominator > 0 && roundedSum !== 100) {
+            const diff = 100 - roundedSum;
+            // Add difference to the largest component (based on raw percentage)
+            if (tfPerc >= myFundsPerc && tfPerc >= otherAumPerc) {
+                rTfPerc += diff;
+            } else if (myFundsPerc >= tfPerc && myFundsPerc >= otherAumPerc) {
+                rMyFundsPerc += diff;
             } else {
-                finalAumPerc += (100 - sumPerc);
+                rOtherAumPerc += diff;
+            }
+        }
+        
+        // Ensure no percentage is negative after adjustment (e.g. if diff was large and negative)
+        rTfPerc = Math.max(0, rTfPerc);
+        rMyFundsPerc = Math.max(0, rMyFundsPerc);
+        rOtherAumPerc = Math.max(0, rOtherAumPerc);
+
+        // Final clamping to ensure individual percentages don't exceed 100 and sum is 100
+        // This step is crucial if one component is very dominant or due to prior adjustments.
+        if (denominator > 0) {
+            const finalSumCheck = rTfPerc + rMyFundsPerc + rOtherAumPerc;
+            if (finalSumCheck !== 100) {
+                // If sum is off, try to normalize. This simple re-distribution might be needed for edge cases.
+                if (rTfPerc + rMyFundsPerc + rOtherAumPerc > 100 ) { // if > 100, reduce largest
+                    if (rTfPerc >= rMyFundsPerc && rTfPerc >= rOtherAumPerc) rTfPerc = 100 - rMyFundsPerc - rOtherAumPerc;
+                    else if (rMyFundsPerc >= rTfPerc && rMyFundsPerc >= rOtherAumPerc) rMyFundsPerc = 100 - rTfPerc - rOtherAumPerc;
+                    else rOtherAumPerc = 100 - rTfPerc - rMyFundsPerc;
+                } // if < 100, was handled by adding diff to largest, but can re-check
             }
         }
 
-        // Format values
-        const formattedTraderFunds = formatNumber(traderFunds, false);
-        const formattedInvestorDeposit = formatNumber(currentInvestorDeposit, false);
-        const formattedAdjustedAum = formatNumber(adjustedAum, false);
-        // Ensure totalWinRate is a number before calling toFixed
         const numericWinRate = Number(totalWinRate);
-        const formattedWinRate = !isNaN(numericWinRate) ? numericWinRate.toFixed(2) : 0; // Provide a fallback like '0.00' or 'N/A'
-        const formattedAvailableProfit = formatNumber(availableProfit ?? 0, false);
 
         return {
-            formattedTraderFunds,
-            formattedInvestorDeposit,
-            formattedAum: formattedAdjustedAum, // Возвращаем adjusted AUM
-            formattedWinRate,
-            formattedAvailableProfit,
-            traderFundsPerc: finalTraderFundsPerc,
-            investorDepositPerc: finalInvestorDepositPerc,
-            otherInvestorsPerc: finalAumPerc // Используем скорректированные проценты
+            formattedTraderFunds: formatNumber(tf, false),
+            formattedInvestorDeposit: formatNumber(myFunds, false),
+            formattedAum: formatNumber(otherAum, false), // This is "Other Investors AUM" value
+            formattedWinRate: !isNaN(numericWinRate) ? numericWinRate.toFixed(2) : '0',
+            formattedAvailableProfit: formatNumber(availableProfit ?? 0, false),
+            traderFundsPerc: rTfPerc,
+            investorDepositPerc: rMyFundsPerc,
+            otherInvestorsPerc: rOtherAumPerc
         };
     }, [isCreator, traderFunds, investorDeposit, aum, totalWinRate, tradingFrequency, tradingDays, availableProfit]);
 
@@ -430,7 +442,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     const ruText = `${ruIntro}\n${poolListText}`;
                     const enText = `${enIntro}\n${poolListText}`;
 
-                    console.log('referralLink', referralLink,'ruText',ruText);
+                    // console.log('referralLink', referralLink,'ruText',ruText); // Kept for potential debugging
                     // Use the URL of the current strategy page as the primary share URL
                     const primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${currentStrategyId}`;
 
