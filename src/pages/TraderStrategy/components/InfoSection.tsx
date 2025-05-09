@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
@@ -126,6 +126,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 }) => {
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
+    const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
 
     // Fetch TON price from Oracle API
     const { data: tonPriceData } = useQuery<number>({
@@ -149,6 +150,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     const languageCode = initData?.user?.languageCode || 'en';
     
+    const toggleTooltip = (key: string) => {
+        setActiveTooltip(prev => (prev === key ? null : key));
+    };
+
     const progressData = useMemo(() => {
         const tf = Number(traderFunds ?? 0);
         const currentTotalAum = Number(aum ?? 0);
@@ -255,6 +260,18 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     // Sort sections by percentage (width) in decreasing order
     progressSections.sort((a, b) => b.percentage - a.percentage);
 
+    // Texts for tooltips - you can centralize or manage them as needed
+    const tooltipTexts: Record<string, string> = {
+        traderFunds: "Trader's total assets",
+        aum: "Assets Under Management",
+        myFunds: "Your total assets",
+        tradingProtocol: "Protocol through which trading is conducted",
+        collateral: "Deposit token",
+        totalWinRate: "The percentage of trades that were profitable.",
+        tradingFrequency: "How often trades are typically made by this strategy.",
+        tradingDays: "The number of days this strategy has been actively trading."
+    };
+
     if (isLoading) {
         return <Box sx={{ p: 2, color: 'white' }}>Loading strategy data...</Box>;
     }
@@ -304,43 +321,55 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             </ProgressBar>
 
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                {/* Column 1: Trader Funds (Always visible) */}
                 <InfoColumn>
                     <InfoLabel>
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #53BC4C 0%, #265623 100%)',  borderRadius: '2px' }} />
-                        <Box sx={{ position: 'relative' }}>
-                            <Typography sx={{ color: 'white', fontSize: 12 }}>Trader Funds</Typography>
-                            <Box sx={{ position: 'absolute', right: '-14px', bottom: '10px' }}>
-                                <InfoIcon withFill={false} />
+                        <Typography sx={{ color: 'white', fontSize: 12 }}>Trader Funds</Typography>
+                        <Box sx={{ position: 'absolute', right: '-16px', bottom: '5px' }}>
+                            <Box onClick={() => toggleTooltip('traderFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                                <InfoIcon withFill={false} size={14}/>
+                                {activeTooltip === 'traderFunds' && (
+                                    <Typography sx={tooltipStyles}>
+                                        {tooltipTexts.traderFunds}
+                                    </Typography>
+                                )}
                             </Box>
                         </Box>
                     </InfoLabel>
                     <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedTraderFunds} TON</InfoValue>
                 </InfoColumn>
 
-                 {/* Column 2: AUM (Other Investors) (Always visible) */} 
                 <InfoColumn sx={{ marginLeft: '52px' }}> 
                     <InfoLabel>
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FFD235 0%, #997E20 100%)', borderRadius: '2px' }} />
-                        <Box sx={{ position: 'relative' }}>
-                            <Typography sx={{ color: 'white', fontSize: 12 }}>AUM</Typography>
-                            <Box sx={{ position: 'absolute', right: '-14px', bottom: '10px' }}>
-                                <InfoIcon withFill={false} />
+                        <Typography sx={{ color: 'white', fontSize: 12 }}>AUM</Typography>
+                        <Box sx={{ position: 'absolute', right: '6px', bottom: '5px' }}>
+                            <Box onClick={() => toggleTooltip('aum')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                                <InfoIcon withFill={false} size={14} />
+                                {activeTooltip === 'aum' && (
+                                    <Typography sx={tooltipStyles}>
+                                        {tooltipTexts.aum}
+                                    </Typography>
+                                )}
                             </Box>
                         </Box>
                     </InfoLabel>
                     <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedAum} TON</InfoValue>
                 </InfoColumn>
 
-                {/* Column 3: Your Deposit (conditional) */} 
                 {!isCreator && progressData.investorDepositPerc > 0 && ( 
                     <InfoColumn sx={{ marginLeft: '52px' }}>
                         <InfoLabel>
                             <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FF5D00 0%, #993800 100%)', borderRadius: '2px' }} />
-                            <Box sx={{ position: 'relative' }}>
-                                <Typography sx={{ color: 'white', fontSize: 12 }}>My Funds</Typography>
-                                <Box sx={{ position: 'absolute', right: '-14px', bottom: '10px' }}>
-                                    <InfoIcon withFill={false} />
+                            <Typography sx={{ color: 'white', fontSize: 12 }}>My Funds</Typography>
+                            <Box sx={{ position: 'absolute', right: '-14px', bottom: '5px' }}>
+                                <Box onClick={() => toggleTooltip('myFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                                    <InfoIcon withFill={false} size={14}/>
+                                    {activeTooltip === 'myFunds' && (
+                                        <Typography sx={tooltipStyles}>
+                                            {tooltipTexts.myFunds}
+                                        </Typography>
+                                    )}
                                 </Box>
                             </Box>
                         </InfoLabel>
@@ -349,62 +378,51 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 )}
             </Box>
 
-            <InfoRow>
-                <InfoLabel>
-                    <Typography sx={{ color: 'white', fontSize: 15 }}>Trading protocol</Typography>
-                    <Box sx={{ position: 'absolute', right: '-15px', bottom: '10px' }}>
-                        <InfoIcon withFill={false} />
-                    </Box>
-                </InfoLabel>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <img className='rounded-[6px]' src={stormTradeLogo} alt="Protocol" width={24} height={24} />
-                </Box>
-            </InfoRow>
+            {(Object.keys(tooltipTexts) as Array<keyof typeof tooltipTexts>).slice(3).map((key) => {
+                const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                 let valueComponent;
+                 if (key === 'tradingProtocol') {
+                    valueComponent = (
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            <img className='rounded-[6px]' src={stormTradeLogo} alt="Protocol" width={24} height={24} />
+                        </Box>
+                    );
+                 } else if (key === 'collateral') {
+                    valueComponent = (
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            <img className='rounded-full' src={tonIcon} alt="TON" width={24} height={24} />
+                        </Box>
+                    );
+                 } else if (key === 'totalWinRate') {
+                    valueComponent = <InfoValue>{progressData.formattedWinRate}%</InfoValue>;
+                 } else if (key === 'tradingFrequency') {
+                    valueComponent = <InfoValue>{tradingFrequency}</InfoValue>;
+                 } else if (key === 'tradingDays') {
+                    valueComponent = <InfoValue>{tradingDays}</InfoValue>;
+                 }
 
-            <InfoRow>
-                <InfoLabel>
-                    <Typography sx={{ color: 'white', fontSize: 15 }}>Collateral</Typography>
-                    <Box sx={{ position: 'absolute', right: '-15px', bottom: '10px' }}>
-                        <InfoIcon withFill={false} />
-                    </Box>
-                </InfoLabel>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <img className='rounded-full' src={tonIcon} alt="TON" width={24} height={24} />
-                </Box>
-            </InfoRow>
-
-            <InfoRow>
-                <InfoLabel>
-                    <Typography sx={{ color: 'white', fontSize: 15 }}>Total Win Rate</Typography>
-                    <Box sx={{ position: 'absolute', right: '-15px', bottom: '10px' }}>
-                        <InfoIcon withFill={false} />
-                    </Box>
-                </InfoLabel>
-                <InfoValue>{progressData.formattedWinRate}%</InfoValue>
-            </InfoRow>
-
-            <InfoRow>
-                <InfoLabel>
-                    <Typography sx={{ color: 'white', fontSize: 15 }}>Trading Frequency</Typography>
-                    <Box sx={{ position: 'absolute', right: '-15px', bottom: '10px' }}>
-                        <InfoIcon withFill={false} />
-                    </Box>
-                </InfoLabel>
-                <InfoValue>{tradingFrequency}</InfoValue>
-            </InfoRow>
-
-            <InfoRow>
-                <InfoLabel>
-                    <Typography sx={{ color: 'white', fontSize: 15 }}>Trading Days</Typography>
-                    <Box sx={{ position: 'absolute', right: '-15px', bottom: '10px' }}>
-                        <InfoIcon withFill={false} />
-                    </Box>
-                </InfoLabel>
-                <InfoValue>{tradingDays}</InfoValue>
-            </InfoRow>
+                return (
+                    <InfoRow key={key}>
+                        <InfoLabel>
+                            <Typography sx={{ color: 'white', fontSize: 15 }}>{label}</Typography>
+                            <Box sx={{ position: 'absolute', right: '-18px', bottom: '5px' }}>
+                                <Box onClick={() => toggleTooltip(key)} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }}>
+                                    <InfoIcon withFill={false} size={16}/>
+                                    {activeTooltip === key && (
+                                        <Typography sx={tooltipStyles}>
+                                            {tooltipTexts[key]}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            </Box>
+                        </InfoLabel>
+                        {valueComponent}
+                    </InfoRow>
+                );
+            })}
 
             <Typography sx={{ color: 'white', fontSize: 15,  mb: 1 }}>
-                Strategy description
+                Strategy Description
             </Typography>
             
             <StrategyDescription>
@@ -506,4 +524,23 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         </Card>
         </>
     );
+};
+
+const tooltipStyles = {
+    position: 'absolute',
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backdropFilter: 'blur(5px)',
+    color: 'white',
+    padding: '8px 12px',
+    borderRadius: '8px',
+    fontSize: '14px',
+    fontWeight: 'normal',
+    zIndex: 10,
+    top: '-14px',
+    left: 'calc(100% + 2px)',
+    transform: 'translateY(-50%)',
+    width: '300px',
+    boxShadow: '0px 2px 10px rgba(0,0,0,0.3)',
+    textAlign: 'left',
+    whiteSpace: 'normal',
 };
