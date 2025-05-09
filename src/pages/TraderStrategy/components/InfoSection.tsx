@@ -267,9 +267,9 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         myFunds: "Your total assets",
         tradingProtocol: "Protocol through which trading is conducted",
         collateral: "Deposit token",
-        totalWinRate: "The percentage of trades that were profitable.",
-        tradingFrequency: "How often trades are typically made by this strategy.",
-        tradingDays: "The number of days this strategy has been actively trading."
+        totalWinRate: "The percentage of profitable trades over all time",
+        tradingFrequency: "Number of trades executed in 7 days",
+        tradingDays: "Number of days in the service since the first trade"
     };
 
     if (isLoading) {
