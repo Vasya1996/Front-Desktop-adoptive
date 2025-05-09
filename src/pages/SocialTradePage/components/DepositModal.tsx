@@ -137,20 +137,19 @@ export const DepositModal: FC<DepositModalProps> = ({
                 trader_funds: Number(sendTokenAmount) || 0,
                 trader_name: username
             };
+            const strategyResult = await createStrategy(strategyPayload);
             
+            if (strategyResult && strategyResult.payment_id) {
+                setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
+            }
             // Сначала закрываем текущее модальное окно, чтобы избежать перекрытия
             onClose();
             // Отправляем транзакцию
             console.log('Sending transaction to wallet...');
             const txResult = await tonConnectUI.sendTransaction(transaction);
             console.log('Transaction sent:', txResult);
-            
             // Создаем стратегию
-            const strategyResult = await createStrategy(strategyPayload);
             toast.success(`Deposit successful`, { duration: 5000 });
-            if (strategyResult && strategyResult.payment_id) {
-                setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
-            }
             
             // Переходим на страницу социальной торговли
             navigate("/social-trade");
