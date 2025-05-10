@@ -23,6 +23,7 @@ const OrderRow = styled(Box)({
 
 interface OrderCardProps {
   type: 'Long' | 'Short';
+  orderType: 'take' | 'stop' | 'limit' | 'market' | 'liquidation';
   status: 'ACTIVE' | 'PENDING';
   statusColor?: string;
   pair: {
@@ -40,8 +41,26 @@ interface OrderCardProps {
   isCreator: boolean;
 }
 
+const getOrderTypeLabel = (type: string): string => {
+  switch (type) {
+    case 'take':
+      return 'Take profit';
+    case 'stop':
+      return 'Stop loss';
+    case 'limit':
+      return 'Limit';
+    case 'market':
+      return 'Market';
+    case 'liquidation':
+      return 'Liquidation';
+    default:
+      return type;
+  }
+};
+
 export const OrderCard: React.FC<OrderCardProps> = ({
   type,
+  orderType,
   status,
   statusColor = '#16A34A',
   pair,
@@ -67,7 +86,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       
       <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
 
-      <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 700, margin: '10px 0px' }}>Stop loss</Typography>
+      <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 700, margin: '10px 0px' }}>
+        {getOrderTypeLabel(orderType)}
+      </Typography>
 
       <OrderRow>
           <Box sx={{ display: 'flex', alignItems: 'flex-start'}}>
