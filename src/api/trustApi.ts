@@ -90,7 +90,7 @@ export interface Order {
     trigger_price: number; // Trigger price for the order to execute
     status: string;      // e.g., 'active', 'pending', 'filled', 'cancelled'
     direction: 'long' | 'short'; // Order direction
-    order_type: 'market' | 'limit' | 'stop' | 'stopLimit'; // Type of order
+    order_type: 'take' | 'stop' | 'limit' | 'market' | 'liquidation'; // Type of order
     // Add other relevant fields as needed, e.g., pair, limit_price for limit orders
 }
 

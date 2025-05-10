@@ -5,7 +5,7 @@ interface TradersIconProps {
     color?: string;
 }
 
-export const TradersIcon: React.FC<TradersIconProps> = ({ size = 13, color = '#707579' }) => (
+export const TradersIcon: React.FC<TradersIconProps> = ({ size = 17, color = '#707579' }) => (
     <svg 
         width={size} 
         height={size} 

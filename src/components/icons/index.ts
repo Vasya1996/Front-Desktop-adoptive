@@ -47,5 +47,6 @@ export * from "./TractionCoin";
 export * from "./NFTIcon";
 export * from "./SocialTrade";
 export * from "./NewStrategyIcon";
+export * from "./ArrowIcon";
 // export * from "./SocialAvatar";
 // export * from "./InviteBonus";

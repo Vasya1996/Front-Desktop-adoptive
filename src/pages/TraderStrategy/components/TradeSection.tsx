@@ -249,6 +249,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
           <OrderCard
             key={`${order.trigger_price}-${order.created_at}`}
             type='Long'
+            orderType={order.order_type}
             status='ACTIVE'
             pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
             amount={formatNumber(Number(order.size) / 1e9 || 0)}

@@ -2,9 +2,9 @@ import { FC } from 'react';
 import { Card, Typography, Box, IconButton } from '@mui/material';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { TraderData } from './types';
-import { ThinArrowIcon, TradersIcon } from '@/components/icons';
+import { ArrowIcon, TradersIcon } from '@/components/icons';
 import StormTrade from "./icons/StormTrade.png"
-import { AvatarWithPlace } from '@/components/AvatarWithPlace';
+import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import tonIcon from '@/assets/images/ton.png';
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 
 export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, index }) => {
   const isPositive = trader.roi > 0;
-  const roiColor = isPositive ? 'text-[#35E731]' : 'text-[#E01B3CB2]';
+  const roiColor = isPositive ? 'text-[#16A34A]' : 'text-[#E01B3CB2]';
   const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD'
@@ -23,7 +23,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
 
   return (
       <Card 
-        className="w-full h-[100px] relative border border-[#FFD235]" 
+        className="w-full h-[116px] relative border-[1px] border-[#FFD235]" 
         sx={{ 
           background: 'transparent',
           borderRadius: '16px'
@@ -32,44 +32,50 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
           handleMyStrategyClick();
         }}
       >
-        <Box className="p-[12px_10px] h-[100px] flex items-center">
+        <Box className="p-[14px_10px] h-[116px] flex items-center">
           <Box className="flex w-[130px]">
-            <AvatarWithPlace place={index + 1} />
-            
             <Box className="ml-1 flex flex-col">
-              <Typography sx={{ fontSize: 14, whiteSpace: 'nowrap', marginBottom: '6px', color: "#fff" }}>
-                {trader.trader_name}
-              </Typography>
-              <Typography className="text-gray-500" sx={{ fontSize: 10, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', color: "#9CA3AF"}}>
-                ROI <span className="
-                  h-[13px]
-                  w-[26px]
-                  ml-[5px]
-                  rounded-[5px]
-                  text-[10px]
-                  border
-                  border-[#707579]
-                  color-[#9CA3AF]
-                  flex
-                  items-center
-                  justify-center
-                ">7d</span>
-              </Typography>
-              <Typography className={roiColor} sx={{ fontSize: 14, whiteSpace: 'nowrap' }}>
-                {isPositive ? '+' : ''}{Number(trader.roi_percentage).toFixed(2)}%
-              </Typography>
-              <Typography sx={{ fontSize: 10, whiteSpace: 'nowrap', color: "#fff" }}>
-                {profitFormatted}
-              </Typography>
-            </Box>
-            <Box className="flex h-[21px] items-center">
-              <TradersIcon/>
-              <Typography sx={{ fontSize: 10, whiteSpace: 'nowrap', marginLeft: '2px', color: '#9CA3AF' }}>{trader.followers_amount}</Typography>
+              <Box className="flex items-center mb-[12px]">
+                <Typography sx={{ fontSize: 15, whiteSpace: 'nowrap', color: "#fff", marginRight: '11px', marginLeft: '4px' }}>
+                  {trader.trader_name}
+                </Typography>
+                <Box className="flex h-[21px] items-center">
+                  <TradersIcon/>
+                  <Typography sx={{ fontSize: 12, whiteSpace: 'nowrap', marginLeft: '5px', color: '#9CA3AF' }}>{trader.followers_amount}</Typography>
+                </Box>
+              </Box>
+              <Box className="flex">
+                <AvatarWithPlace place={index} variant={PLACE_VARIANTS.LEADERBOARD} />
+                <Box>
+                  <Typography className="text-gray-500" sx={{ fontSize: 12, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', color: "#9CA3AF", lineHeight: '22px', marginBottom: '9px'}}>
+                    ROI <span className="
+                      h-[15px]
+                      w-[29px]
+                      ml-[5px]
+                      rounded-[5px]
+                      text-[12px]
+                      border
+                      border-[#707579]
+                      color-[#9CA3AF]
+                      flex
+                      items-center
+                      justify-center
+                      font-family-['Roboto', sans-serif]
+                    ">7d</span>
+                  </Typography>
+                  <Typography className={roiColor} sx={{ fontSize: 15, lineHeight: '15px', whiteSpace: 'nowrap' }}>
+                    {isPositive ? '+' : ''}{Number(trader.roi_percentage).toFixed(2)}%
+                  </Typography>
+                  <Typography sx={{ fontSize: 15, whiteSpace: 'nowrap', color: "#fff", lineHeight: '15px' }}>
+                    {profitFormatted}
+                  </Typography>
+                </Box>
+              </Box>
             </Box>
 
           </Box>
-          <Box className="ml-[38px] flex-1" style={{ maxWidth: '105px' }}>
-            <ResponsiveContainer width="100%" height={76}>
+          <Box className="ml-[28px] mb-[20px] flex-1" style={{ maxWidth: '105px' }}>
+            <ResponsiveContainer width="100%" height={60}>
               <LineChart data={trader.roi_chart}>
                 <Line
                   type="monotone"
@@ -109,7 +115,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
               handleMyStrategyClick();
             }}
           >
-            <ThinArrowIcon color="#FFD235"/>
+            <ArrowIcon height={13} color="#FFFFFF"/>
           </IconButton>
         </Box>
       </Card>
