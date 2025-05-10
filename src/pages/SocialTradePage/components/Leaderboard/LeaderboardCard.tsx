@@ -47,7 +47,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
               <Box className="flex">
                 <AvatarWithPlace place={index} variant={PLACE_VARIANTS.LEADERBOARD} />
                 <Box>
-                  <Typography className="text-gray-500" sx={{ fontSize: 12, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', color: "#9CA3AF", lineHeight: '22px', marginBottom: '9px'}}>
+                  <Typography className="text-gray-500" sx={{ fontSize: 12, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', color: "#9CA3AF", lineHeight: '22px', marginBottom: '5px'}}>
                     ROI <span className="
                       h-[15px]
                       w-[29px]
@@ -66,7 +66,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
                   <Typography className={roiColor} sx={{ fontSize: 15, lineHeight: '15px', whiteSpace: 'nowrap' }}>
                     {isPositive ? '+' : ''}{Number(trader.roi_percentage).toFixed(2)}%
                   </Typography>
-                  <Typography sx={{ fontSize: 15, whiteSpace: 'nowrap', color: "#fff", lineHeight: '15px' }}>
+                  <Typography sx={{ fontSize: 15, whiteSpace: 'nowrap', color: "#fff", lineHeight: '15px', marginTop: '4px' }}>
                     {profitFormatted}
                   </Typography>
                 </Box>
