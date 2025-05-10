@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useMemo } from 'react';
-import { AvatarWithPlace } from '@/components/AvatarWithPlace';
+import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { PlusWithBorder } from '@/components/icons';
@@ -229,7 +229,7 @@ export const TraderStrategy = () => {
     }}>
       <UserHeader>
         <UserInfo>
-          <AvatarWithPlace place={1}/>
+          <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
           <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
         </UserInfo>
         <Balance onClick={() => {
