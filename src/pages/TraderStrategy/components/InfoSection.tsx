@@ -127,6 +127,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
     const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
+    const [tooltipPosition, setTooltipPosition] = useState({ top: 0 });
 
     // Fetch TON price from Oracle API
     const { data: tonPriceData } = useQuery<number>({
@@ -150,8 +151,18 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     const languageCode = initData?.user?.languageCode || 'en';
     
-    const toggleTooltip = (key: string) => {
-        setActiveTooltip(prev => (prev === key ? null : key));
+    const toggleTooltip = (key: string, event: React.MouseEvent) => {
+        const target = event.currentTarget;
+        const rect = target.getBoundingClientRect();
+        setActiveTooltip(prev => {
+            if (prev === key) {
+                return null;
+            }
+            setTooltipPosition({
+                top: rect.top + rect.height / 2
+            });
+            return key;
+        });
     };
 
     // Add useEffect to handle clicks outside the tooltip
@@ -361,10 +372,23 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #53BC4C 0%, #265623 100%)',  borderRadius: '2px' }} />
                         <Typography sx={{ color: 'white', fontSize: 12 }}>Trader Funds</Typography>
                         <Box sx={{ position: 'absolute', right: '-16px', bottom: '5px' }}>
-                            <Box onClick={() => toggleTooltip('traderFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
+                            <Box 
+                                onClick={(e) => toggleTooltip('traderFunds', e)} 
+                                sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
+                                data-tooltip-trigger="true"
+                            >
                                 <InfoIcon withFill={false} size={14}/>
                                 {activeTooltip === 'traderFunds' && (
-                                    <Typography sx={tooltipStyles} data-tooltip-content="true">
+                                    <Typography 
+                                        sx={{
+                                            ...tooltipStyles,
+                                            position: 'fixed',
+                                            left: 30,
+                                            top: `${tooltipPosition.top}px`,
+                                            transform: 'translateY(-50%)',
+                                        }} 
+                                        data-tooltip-content="true"
+                                    >
                                         {tooltipTexts.traderFunds}
                                     </Typography>
                                 )}
@@ -379,10 +403,23 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FFD235 0%, #997E20 100%)', borderRadius: '2px' }} />
                         <Typography sx={{ color: 'white', fontSize: 12 }}>AUM</Typography>
                         <Box sx={{ position: 'absolute', right: '6px', bottom: '5px' }}>
-                            <Box onClick={() => toggleTooltip('aum')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
+                            <Box 
+                                onClick={(e) => toggleTooltip('aum', e)} 
+                                sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
+                                data-tooltip-trigger="true"
+                            >
                                 <InfoIcon withFill={false} size={14} />
                                 {activeTooltip === 'aum' && (
-                                    <Typography sx={tooltipStyles} data-tooltip-content="true">
+                                    <Typography 
+                                        sx={{
+                                            ...tooltipStyles,
+                                            position: 'fixed',
+                                            left: 30,
+                                            top: `${tooltipPosition.top}px`,
+                                            transform: 'translateY(-50%)',
+                                        }} 
+                                        data-tooltip-content="true"
+                                    >
                                         {tooltipTexts.aum}
                                     </Typography>
                                 )}
@@ -398,10 +435,23 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                             <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FF5D00 0%, #993800 100%)', borderRadius: '2px' }} />
                             <Typography sx={{ color: 'white', fontSize: 12 }}>My Funds</Typography>
                             <Box sx={{ position: 'absolute', right: '-14px', bottom: '5px' }}>
-                                <Box onClick={() => toggleTooltip('myFunds')} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
+                                <Box 
+                                    onClick={(e) => toggleTooltip('myFunds', e)} 
+                                    sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
+                                    data-tooltip-trigger="true"
+                                >
                                     <InfoIcon withFill={false} size={14}/>
                                     {activeTooltip === 'myFunds' && (
-                                        <Typography sx={tooltipStyles} data-tooltip-content="true">
+                                        <Typography 
+                                            sx={{
+                                                ...tooltipStyles,
+                                                position: 'fixed',
+                                                left: 30,
+                                                top: `${tooltipPosition.top}px`,
+                                                transform: 'translateY(-50%)',
+                                            }} 
+                                            data-tooltip-content="true"
+                                        >
                                             {tooltipTexts.myFunds}
                                         </Typography>
                                     )}
@@ -441,10 +491,23 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         <InfoLabel>
                             <Typography sx={{ color: 'white', fontSize: 15 }}>{label}</Typography>
                             <Box sx={{ position: 'absolute', right: '-18px', bottom: '5px' }}>
-                                <Box onClick={() => toggleTooltip(key)} sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} data-tooltip-trigger="true">
+                                <Box 
+                                    onClick={(e) => toggleTooltip(key, e)} 
+                                    sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
+                                    data-tooltip-trigger="true"
+                                >
                                     <InfoIcon withFill={false} size={16}/>
                                     {activeTooltip === key && (
-                                        <Typography sx={tooltipStyles} data-tooltip-content="true">
+                                        <Typography 
+                                            sx={{
+                                                ...tooltipStyles,
+                                                position: 'fixed',
+                                                left: 30,
+                                                top: `${tooltipPosition.top}px`,
+                                                transform: 'translateY(-50%)',
+                                            }} 
+                                            data-tooltip-content="true"
+                                        >
                                             {tooltipTexts[key]}
                                         </Typography>
                                     )}
@@ -562,7 +625,6 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 };
 
 const tooltipStyles = {
-    position: 'absolute',
     backgroundColor: 'rgba(0, 0, 0, 0.85)',
     backdropFilter: 'blur(5px)',
     color: 'white',
@@ -570,11 +632,8 @@ const tooltipStyles = {
     borderRadius: '8px',
     fontSize: '14px',
     fontWeight: 'normal',
-    zIndex: 10,
-    top: '-14px',
-    left: 'calc(100% + 2px)',
-    transform: 'translateY(-50%)',
-    width: '300px',
+    zIndex: 1000,
+    width: 'calc(100% - 60px)',
     boxShadow: '0px 2px 10px rgba(0,0,0,0.3)',
     textAlign: 'left',
     whiteSpace: 'normal',
