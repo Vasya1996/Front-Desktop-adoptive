@@ -716,7 +716,7 @@ export const TradingForm: FC = () => {
                                             }
                                         }
                                         if(newValue === 'limit') {
-                                            setFieldValue('limitPrice', marketPrice?.toFixed(4) ?? '0');
+                                            setFieldValue('limitPrice', marketPrice?.toFixed(6) ?? '0');
                                         }
                                     }}
                                     sx={{ mb: 2 }}
