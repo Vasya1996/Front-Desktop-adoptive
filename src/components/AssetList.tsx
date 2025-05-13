@@ -24,6 +24,7 @@ const AssetList: FC<AssetListProps>  = ({ friendWalletAddress }) => {
 		queryKey: ["assets", targetAddress],
 		queryFn: () => API.getAssetsByWallet(targetAddress),
 		enabled: !!targetAddress,
+		retry: 2,
 		...CACHE_OPTIONS_FAST
 	});
 

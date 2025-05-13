@@ -116,7 +116,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
         </Typography>
       </OrderRow>
 
-      {isCreator && (
+      {!isCreator && (
         <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '36px', marginBottom: '32px' }}>
           <Button 
             fullWidth 

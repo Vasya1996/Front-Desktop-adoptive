@@ -1,6 +1,7 @@
 enum DECIMALS {
     token = 4,
     usd = 2,
+    small = 6
 }
 
 export const formatNumber = (value?: number, isTokenNumber = true, numberOfDecimals?: number) => {
@@ -16,7 +17,11 @@ export const formatNumber = (value?: number, isTokenNumber = true, numberOfDecim
 
     let decimals = isTokenNumber ? DECIMALS.token : DECIMALS.usd;
 
-    if (numberOfDecimals) decimals = numberOfDecimals;
+    if (numberOfDecimals) {
+        decimals = numberOfDecimals;
+    } else if (Math.abs(value) < 1) {
+        decimals = DECIMALS.small;
+    }
 
     // Форматируем число с нужным количеством десятичных знаков
     const [integerPart, decimalPart] = Number(value).toFixed(decimals).split(".");
@@ -29,6 +34,35 @@ export const formatNumber = (value?: number, isTokenNumber = true, numberOfDecim
     const formattedDecimalPart = slicedDecimalPart ? "." + (slicedDecimalPart !== "0000" ? slicedDecimalPart : "00") : "";
 
     return formattedIntegerPart + formattedDecimalPart;
+}
+
+export const formatNumberWithoutCommas = (value?: number, isTokenNumber = true, numberOfDecimals?: number) => {
+    if(value === undefined) {
+        return "0.00"
+    }
+
+    if (isNaN(value)) return value;  // Проверка на валидность числа
+
+    if (Number(value) === 0) {
+        return "0.00";
+    }
+
+    let decimals = isTokenNumber ? DECIMALS.token : DECIMALS.usd;
+
+    if (numberOfDecimals) {
+        decimals = numberOfDecimals;
+    } else if (Math.abs(value) < 1) {
+        decimals = DECIMALS.small;
+    }
+
+    // Форматируем число с нужным количеством десятичных знаков
+    const [integerPart, decimalPart] = Number(value).toFixed(decimals).split(".");
+
+    const slicedDecimalPart = decimalPart ? decimalPart.slice(0, decimals) : "";
+    // Обрезаем десятичную часть до нужного количества знаков
+    const formattedDecimalPart = slicedDecimalPart ? "." + (slicedDecimalPart !== "0000" ? slicedDecimalPart : "00") : "";
+
+    return integerPart + formattedDecimalPart;
 }
 
 export const formatIntNumber = (value: number) => {
