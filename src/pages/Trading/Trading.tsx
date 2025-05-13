@@ -20,7 +20,7 @@ import Slider from '@mui/material/Slider';
 // import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { formatNumber } from '@/utils';
+import { formatNumber, formatNumberWithoutCommas } from '@/utils';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState, DECIMAL_UNIT, getPriceByProfitRate} from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
 import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
@@ -105,7 +105,7 @@ interface TradingFormValues {
     leverage: number;
     stopLoss: string;
     takeProfit: string;
-    limitPrice: string;
+    limitPrice: string | number;
     stopPrice: string;
     stopLimitPrice: string;
     orderType: 'market' | 'limit' | 'stop';
@@ -117,6 +117,7 @@ interface TradingFormValues {
     estLiqPrice: string;
     priceImpact: string;
     direction: 'long' | 'short';
+    maxAmount: number;
 }
 
 const validationSchema = Yup.object({
@@ -164,7 +165,8 @@ const initialValues: TradingFormValues = {
     entryPrice: '0',
     estLiqPrice: '0',
     priceImpact: '0.00%',
-    direction: 'long'
+    direction: 'long',
+    maxAmount: 1
 };
 
 export const TradingForm: FC = () => {
@@ -271,10 +273,11 @@ export const TradingForm: FC = () => {
     useEffect(() => {
         try {
             const market = state?.market;
+
             if (market) {
                 setAmmState(market.amm);
                 setAmmSettings(market.settings);
-                setMarketPrice(Number(formatNumber(Number(market.amm?.indexPrice ?? 1) / 1e9)));
+                setMarketPrice(Number(formatNumberWithoutCommas(Number(market.amm?.indexPrice ?? 1) / 1e9, true)));
 
             }
         } catch (error) {
@@ -287,9 +290,9 @@ export const TradingForm: FC = () => {
         ...initialValues, // Base initial values
         direction: type as 'long' | 'short',
         // Set initial limit price only once based on the first fetched price or default
-        limitPrice: !isTonPriceLoading && tonPriceData ? tonPriceData.toString() : '0',
+        limitPrice: marketPrice,
         maxAmount: tonAmount
-    }), [type, tonAmount, isTonPriceLoading]); // Only depend on type, tonAmount, and initial loading state
+    }), [type, tonAmount, isTonPriceLoading, marketPrice]); // Only depend on type, tonAmount, and initial loading state
 
      // Helper function to calculate potential loss with percentage
      const calculatePotentialLoss = (vals: TradingFormValues, currentTonPriceUSD: number | undefined): string => {
@@ -497,7 +500,7 @@ export const TradingForm: FC = () => {
                                     timestamp: Date.now(),
                                 };
 
-                                const exitPriceString = getPriceByProfitRate(profitRate, position, ammState, ammSettings, settlementOraclePrice).div(DECIMAL_UNIT).toFixed(4);
+                                const exitPriceString = getPriceByProfitRate(profitRate, position, ammState, ammSettings, settlementOraclePrice).div(DECIMAL_UNIT).toFixed(6);
 
                                 if (percent < 0) {
                                     setFieldValue('stopLoss', exitPriceString);
@@ -527,10 +530,10 @@ export const TradingForm: FC = () => {
                             values.orderType === 'limit' || 
                             (values.orderType === 'stop' && values.selectedStopType === 'Stop Limit');
 
-                        if (tonPriceData !== undefined && !shouldPreserveLimitPrice) {
+                        if (marketPrice !== undefined && !shouldPreserveLimitPrice) {
                             // Only update if the price should NOT be preserved
                             const currentLimitPrice = values.limitPrice;
-                            const newPriceString = tonPriceData.toFixed(4).toString();
+                            const newPriceString = formatNumberWithoutCommas(marketPrice);
                             
                             // Update only if the value actually changed and the field wasn't touched
                             // (We might still want to update if it wasn't touched, e.g., for Market/Stop Market)
@@ -539,7 +542,7 @@ export const TradingForm: FC = () => {
                             }
                         }
                     // Dependencies: run when price, order type, or selected stop type changes
-                    }, [tonPriceData, values.orderType, values.selectedStopType, touched.limitPrice, setFieldValue, values.limitPrice]);
+                    }, [marketPrice, values.orderType, values.selectedStopType, touched.limitPrice, setFieldValue, values.limitPrice]);
                     
                     // Effect to update maxAmount for validation purposes
                     useEffect(() => {
@@ -547,7 +550,7 @@ export const TradingForm: FC = () => {
                          if (values.maxAmount !== tonAmount) {
                             setFieldValue('maxAmount', tonAmount, false); // Update maxAmount silently
                          }
-                    }, [tonAmount, setFieldValue, values.maxAmount]);
+                    }, [tonAmount, setFieldValue, values]);
 
                     useEffect(() => {
                         if (ammState && ammSettings) {
@@ -638,24 +641,24 @@ export const TradingForm: FC = () => {
 
                             if (isLong) {
                                 if (limitPriceNum < minLimitLong) {
-                                    setWarningMessage(`The Limit price is too low. Min price ${formatNumber(minLimitLong)} USD.`);
+                                    setWarningMessage(`The Limit price is too low. Min price ${formatNumber(minLimitLong, true)} USD.`);
                                 } else if (limitPriceNum > maxLimitLong) {
-                                    setWarningMessage(`The Limit price is too high. Max price ${formatNumber(maxLimitLong)} USD (order might execute immediately).`);
+                                    setWarningMessage(`The Limit price is too high. Max price ${formatNumber(maxLimitLong, true)} USD (order might execute immediately).`);
                                 }
                             } else { // Short
                                 if (limitPriceNum > maxLimitShort) {
-                                    setWarningMessage(`The Limit price is too high. Max price ${formatNumber(maxLimitShort)} USD.`);
+                                    setWarningMessage(`The Limit price is too high. Max price ${formatNumber(maxLimitShort, true)} USD.`);
                                 } else if (limitPriceNum < minLimitShort) {
-                                    setWarningMessage(`The Limit price is too low. Min price ${formatNumber(minLimitShort)} USD (order might execute immediately).`);
+                                    setWarningMessage(`The Limit price is too low. Min price ${formatNumber(minLimitShort, true)} USD (order might execute immediately).`);
                                 }
                             }
                         }
                         // Scenario 2: Stop Market Orders
                         else if (values.orderType === 'stop' && values.selectedStopType === 'Stop Market') {
                             if (isLong && stopPriceNum <= marketPriceNum) {
-                                setWarningMessage(`The Stop price is too low. Min price should be above ${formatNumber(marketPriceNum)} USD.`);
+                                setWarningMessage(`The Stop price is too low. Min price should be above ${formatNumber(marketPriceNum, true)} USD.`);
                             } else if (!isLong && stopPriceNum >= marketPriceNum) {
-                                setWarningMessage(`The Stop price is too high. Max price should be below ${formatNumber(marketPriceNum)} USD.`);
+                                setWarningMessage(`The Stop price is too high. Max price should be below ${formatNumber(marketPriceNum, true)} USD.`);
                             }
                         }
                         // Scenario 3: Stop Limit Orders
@@ -666,17 +669,17 @@ export const TradingForm: FC = () => {
                                 if (limitPriceNum < stopPriceNum) {
                                     setWarningMessage('Limit price must be above Stop price.');
                                 } else if (stopPriceNum > maxStop) {
-                                    setWarningMessage(`The Stop price is too high. Max Stop price is ${formatNumber(maxStop)} USD.`);
+                                    setWarningMessage(`The Stop price is too high. Max Stop price is ${formatNumber(maxStop, true)} USD.`);
                                 } else if (stopPriceNum < minStop) {
-                                    setWarningMessage(`The Stop price is too low. Min Stop price is ${formatNumber(minStop)} USD.`);
+                                    setWarningMessage(`The Stop price is too low. Min Stop price is ${formatNumber(minStop, true)} USD.`);
                                 }
                             } else { // Short
                                 if (limitPriceNum > stopPriceNum) {
                                     setWarningMessage('Limit price must be below Stop price.');
                                 } else if (stopPriceNum > maxStop) {
-                                    setWarningMessage(`The Stop price is too high. Max Stop price is ${formatNumber(maxStop)} USD.`);
+                                    setWarningMessage(`The Stop price is too high. Max Stop price is ${formatNumber(maxStop, true)} USD.`);
                                 } else if (stopPriceNum < minStop) {
-                                    setWarningMessage(`The Stop price is too low. Min Stop price is ${formatNumber(minStop)} USD.`);
+                                    setWarningMessage(`The Stop price is too low. Min Stop price is ${formatNumber(minStop, true)} USD.`);
                                 }
                             }
                         }
@@ -713,7 +716,7 @@ export const TradingForm: FC = () => {
                                             }
                                         }
                                         if(newValue === 'limit') {
-                                            setFieldValue('limitPrice', tonPriceData?.toFixed(4) ?? '0');
+                                            setFieldValue('limitPrice', marketPrice?.toFixed(4) ?? '0');
                                         }
                                     }}
                                     sx={{ mb: 2 }}
@@ -781,7 +784,7 @@ export const TradingForm: FC = () => {
                                             setFieldValue('selectedStopType', 'Stop Market');
                                             setFieldValue('orderType', 'stop');
                                             // Set default stopPrice based on marketPrice
-                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, false, 4) : ''; 
+                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, true) : ''; 
                                             setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
                                             setStopAnchorEl(null);
                                         }}
@@ -798,7 +801,7 @@ export const TradingForm: FC = () => {
                                             setFieldValue('selectedStopType', 'Stop Limit');
                                             setFieldValue('orderType', 'stop');
                                             // Set default stopPrice based on marketPrice
-                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, false, 4) : ''; 
+                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, true) : ''; 
                                             setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
                                             // Optionally set default limit price as well, maybe based on stop or market?
                                             // const defaultLimitPrice = marketPrice ? formatNumber(marketPrice, false, 4) : '';
@@ -1108,7 +1111,7 @@ export const TradingForm: FC = () => {
                                         mb: '20px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px' }}>Entry price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.entryPrice))} USD</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.entryPrice), true)} USD</Typography>
                                     </Box>
 
                                     <Box sx={{ 
@@ -1118,7 +1121,7 @@ export const TradingForm: FC = () => {
                                         mb: '20px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px' }}>Est. Liq. Price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.estLiqPrice))} USD</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.estLiqPrice), true)} USD</Typography>
                                     </Box>
 
                                     <Box sx={{ 
@@ -1138,7 +1141,7 @@ export const TradingForm: FC = () => {
                                         mb: '20px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px' }}>Price impact</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.priceImpact.substring(0, values.priceImpact.length - 1)), false, 2)}%</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.priceImpact.substring(0, values.priceImpact.length - 1)), true)}%</Typography>
                                     </Box>
                                 </Box>
 

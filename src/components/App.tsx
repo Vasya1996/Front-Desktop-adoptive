@@ -42,7 +42,8 @@ export const App: FC = () => {
     useQuery({
         queryKey: ["assets", userFriendlyAddress],
         queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
-        ...CACHE_OPTIONS_FAST
+        retry: 2,
+        ...CACHE_OPTIONS_FAST,
     });
 
     const loginMutation = useMutation({
