@@ -246,7 +246,7 @@ export const TradingForm: FC = () => {
                 leverage: Number(values.leverage),
                 limit_price: limit_price ?? 0,
                 pair: selectedMarket.config.name,
-                stop_trigger_price: stop_trigger_price ?? 0,
+                stop_price: stop_trigger_price ?? 0,
                 margin: Number(values.amount) * Number(values.leverage),
                 entry_price: Number(values.entryPrice),
                 el_price: Number(values.estLiqPrice),
