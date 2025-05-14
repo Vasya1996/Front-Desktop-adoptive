@@ -250,7 +250,7 @@ export const TradingForm: FC = () => {
                 margin: Number(values.amount) * Number(values.leverage),
                 entry_price: Number(values.entryPrice),
                 el_price: Number(values.estLiqPrice),
-                stop_loss_price: Number(values.stopLoss) || 0,
+                stop_trigger_price: Number(values.stopLoss) || 0,
                 take_profit_price: Number(values.takeProfit) || 0
             };
             
