@@ -30,7 +30,7 @@ export interface OpenPositionPayload {
     leverage: number;
     limit_price: number;
     pair: string;
-    stop_trigger_price: number;
+    stop_price: number;
 	margin: number;
 	entry_price: number;
 	el_price: number;
