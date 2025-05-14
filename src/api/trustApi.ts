@@ -34,7 +34,7 @@ export interface OpenPositionPayload {
 	margin: number;
 	entry_price: number;
 	el_price: number;
-	stop_loss_price?: number;
+	stop_trigger_price?: number;
 	take_profit_price?: number;
 }
 
