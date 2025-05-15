@@ -255,7 +255,7 @@ export const TradingForm: FC = () => {
                 stop_loss_price: Number(values.stopLoss) || 0
             };
             
-            toast.success(`Отправка ордера ${payload.direction} ${payload.leverage}x`, { 
+            toast.success(`Order sent ${payload.direction} ${payload.leverage}x`, { 
                 duration: 3000,
                 icon: '📊'
             });

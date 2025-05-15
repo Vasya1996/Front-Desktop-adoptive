@@ -3,11 +3,16 @@ import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/mater
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Market } from '../TraderStrategy';
+import { ClosePositionData, Market } from '../TraderStrategy';
 import type { Order, Position } from '@/api/trustApi';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
 import { formatNumber } from '@/utils';
+import { getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
+import { AmmState } from '@storm-trade/dex-math';
+import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
+import { ORACLE_API } from '@/api/oracleApi';
+import { useQuery } from '@tanstack/react-query';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -114,7 +119,7 @@ interface TradeSectionProps {
   filteredMarkets: Market[];
   selectedMarket: Market | null;
   setSelectedMarket: (market: Market) => void;
-  setIsClosePositionOpen: (isOpen: boolean) => void;
+  setClosePositionData: (closePositionData: ClosePositionData) => void;
   setIsAddMarginOpen: (isOpen: boolean) => void;
   setIsRemoveMarginOpen: (isOpen: boolean) => void;
   positions: Position[];
@@ -126,7 +131,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   filteredMarkets,
   selectedMarket,
   setSelectedMarket,
-  setIsClosePositionOpen,
+  setClosePositionData,
   setIsAddMarginOpen,
   setIsRemoveMarginOpen,
   positions,
@@ -136,6 +141,15 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
+
+      // Fetch TON price from Oracle API
+  const { data: tonPriceData } = useQuery<number>({
+      queryKey: ['oraclePrice', 'TON'],
+      queryFn: () => ORACLE_API.getAssetPrice('TON'),
+      staleTime: 3 * 60 * 1000, // 3 minutes cache
+      refetchInterval: 3 * 60 * 1000, // Optional: Refetch every 3 minutes
+      refetchOnWindowFocus: true, // Optional: Refetch on window focus
+  });
 
   // Извлекаем id из URL search params
   const searchParams = new URLSearchParams(location.search);
@@ -228,7 +242,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
           </ActionButtons>
         </>
       )}
-
       <TradeTabsWrapper>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
           <TradeTab active={activeTab === 'positions'} onClick={() => handleTabChange('positions')}>
@@ -262,34 +275,57 @@ export const TradeSection: FC<TradeSectionProps> = ({
       ) : (
         <Box>
           {positions.length > 0 ? (
-            positions.map((position) => (
-              <PositionCard
-                key={position.id}
-                type={position.direction === 'long' ? "Long" : "Short"}
-                profit={{ 
-                  amount: Number(position.sync_pnl) || 0, 
-                  percentage: "N/A"
-                }}
-                pair={{
-                  name: `${position.asset}/USD`,
-                  icons: {
-                    first: `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
-                    second: usdtIcon
-                  }
-                }}
-                amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
-                entryPrice={position.entry_price?.toString() ?? '0'}
-                estLiqPrice={position.el_price?.toString() ?? '0'}
-                unrealizedPnL={{ amount: 0, percentage: 0 }}
-                realizedPnL={{ amount: Number(position.sync_pnl) || 0, percentage: 0 }}
-                margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
-                leverage={`x${position.leverage}`}
-                onClosePosition={() => setIsClosePositionOpen(true)}
-                onAddMargin={() => setIsAddMarginOpen(true)}
-                onRemoveMargin={() => setIsRemoveMarginOpen(true)}
-                isCreator={isCreator}
-              />
-            ))
+            positions.map((position) => {
+              const market = getMarketByBaseAsset(filteredMarkets, position.asset);
+
+              const { unrealizedPnl: pnl, position: dexPosition } = getUnrealizedPnL({
+                ammState: market?.amm as AmmState,
+                ammSettings: market?.settings as AmmSettings,
+                price: Number(position.entry_price),
+                direction: position.direction,
+                leverage: Number(position.leverage),
+                amount: Number(position.sync_amount) / 1e9
+              });
+
+              const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
+
+              return (
+                  <PositionCard
+                    key={position.id}
+                    type={position.direction === 'long' ? "Long" : "Short"}
+                    profit={{ 
+                    amount: Number(position.sync_pnl) || 0, 
+                    percentage: "N/A"
+                  }}
+                  pair={{
+                    name: `${position.asset}/USD`,
+                    icons: {
+                      first: `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
+                      second: usdtIcon
+                    }
+                  }}
+                  amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
+                  entryPrice={position.entry_price?.toString() ?? '0'}
+                  estLiqPrice={position.el_price?.toString() ?? '0'}
+                  unrealizedPnL={{ amount: unrealizedPnL || 0, percentage: 0 }}
+                  realizedPnL={{ amount: Number(position.sync_pnl) || 0, percentage: 0 }}
+                  margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
+                  leverage={`x${position.leverage}`}
+                  onClosePosition={() => setClosePositionData({
+                    isOpen: true,
+                    position,
+                    dexPosition: dexPosition as DexPosition,
+                    market: market as Market,
+                    unrealizedPnL: unrealizedPnL,
+                    amount: (Number(position.sync_margin) / Number(position.leverage)) / 1e9,
+                    id: position.id
+                  })}
+                  onAddMargin={() => setIsAddMarginOpen(true)}
+                  onRemoveMargin={() => setIsRemoveMarginOpen(true)}
+                  isCreator={isCreator}
+                />
+              )
+            })
           ) : (
             <Typography sx={{ textAlign: 'center', mt: 2, color: '#fff', opacity: 0.7 }}>
               No open positions.
