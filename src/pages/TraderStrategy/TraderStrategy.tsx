@@ -14,7 +14,7 @@ import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 import { TimelineToolbar } from '@/components/TImelineToolbar';
 import { ChartStrategy } from '@/components/ChartStrategy';
 import { useSearchParams } from 'react-router-dom';
-import { AmmSettings, AmmState } from '@storm-trade/dex-math';
+import { AmmSettings, AmmState, Position as DexPosition } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
 import type { Order, Position, Strategy } from '@/api/trustApi';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
@@ -112,12 +112,21 @@ export interface Market {
     amm?: AmmState;
     settings?: AmmSettings;
   }
-  
+
+export interface ClosePositionData {
+  position: Position;
+  dexPosition: DexPosition;
+  market: Market;
+  unrealizedPnL: number;
+  isOpen: boolean;
+  id: number;
+  amount: number;
+}
 
 export const TraderStrategy = () => {
   const walletAddress = useTonAddress();
   const { isConnected, connectWallet } = useTonConnectLogin(false);
-  const [isClosePositionOpen, setIsClosePositionOpen] = useState(false);
+  const [closePositionData, setClosePositionData] = useState<ClosePositionData | null>(null);
   const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
   const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
   const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false);
@@ -290,7 +299,7 @@ export const TraderStrategy = () => {
               filteredMarkets={filteredMarkets}
               selectedMarket={selectedMarket}
               setSelectedMarket={setSelectedMarket}
-              setIsClosePositionOpen={setIsClosePositionOpen}
+              setClosePositionData={setClosePositionData}
               setIsAddMarginOpen={setIsAddMarginOpen}
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
@@ -307,7 +316,7 @@ export const TraderStrategy = () => {
           strategyAddress={strategyData?.address}
           strategyId={strategyId as string}
         />
-        <ClosePositionDrawer open={isClosePositionOpen} onClose={() => setIsClosePositionOpen(false)} />
+        <ClosePositionDrawer open={closePositionData?.isOpen || false} strategyId={strategyId as string} data={closePositionData} onClose={() => setClosePositionData(null)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
         <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
         <WithdrawDrawer isOpen={isWithdrawOpen} onClose={() => setIsWithdrawOpen(false)} />

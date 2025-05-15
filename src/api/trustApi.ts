@@ -239,7 +239,23 @@ export const TRUST_API = {
 			);
 			return response.data;
 		} catch (error) {
-			console.error("Error getting strategy list:", error);
+			console.error("Error opening position:", error);
+			throw error;
+		}
+	},
+
+	closePosition: async ({positionId, amount, strategyId}: {positionId?: number, amount: number, strategyId: string}) => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.closePosition(strategyId),
+				{
+					id: positionId,
+					amount
+				}
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error closing position:", error);
 			throw error;
 		}
 	},
