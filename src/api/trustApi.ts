@@ -36,6 +36,7 @@ export interface OpenPositionPayload {
 	el_price: number;
 	stop_trigger_price?: number;
 	take_profit_price?: number;
+	stop_loss_price?: number;
 }
 
 export interface Position {
