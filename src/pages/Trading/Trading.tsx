@@ -251,7 +251,8 @@ export const TradingForm: FC = () => {
                 entry_price: Number(values.entryPrice),
                 el_price: Number(values.estLiqPrice),
                 stop_trigger_price: Number(values.stopLoss) || 0,
-                take_profit_price: Number(values.takeProfit) || 0
+                take_profit_price: Number(values.takeProfit) || 0,
+                stop_loss_price: Number(values.stopLoss) || 0
             };
             
             toast.success(`Отправка ордера ${payload.direction} ${payload.leverage}x`, { 
