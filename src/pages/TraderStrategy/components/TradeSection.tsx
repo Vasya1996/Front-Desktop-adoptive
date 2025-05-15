@@ -288,6 +288,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
               });
 
               const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
+              const unrealizedPnLPercent = Number(position.sync_margin) ? (Number(unrealizedPnL) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0;
+              const realizedPnLPercent = Number(position.sync_margin) ? (Number(position.sync_pnl) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0
 
               return (
                   <PositionCard
@@ -307,8 +309,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
                   entryPrice={position.entry_price?.toString() ?? '0'}
                   estLiqPrice={position.el_price?.toString() ?? '0'}
-                  unrealizedPnL={{ amount: unrealizedPnL || 0, percentage: 0 }}
-                  realizedPnL={{ amount: Number(position.sync_pnl) || 0, percentage: 0 }}
+                  unrealizedPnL={{ amount: unrealizedPnL || 0, percentage: unrealizedPnLPercent }}
+                  realizedPnL={{ amount: Number(position.sync_pnl) || 0, percentage: realizedPnLPercent }}
                   margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
                   leverage={`x${position.leverage}`}
                   onClosePosition={() => setClosePositionData({
