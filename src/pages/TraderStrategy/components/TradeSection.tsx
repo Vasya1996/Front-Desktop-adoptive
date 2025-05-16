@@ -146,7 +146,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const [activeTab, setActiveTab] = useState('positions');
   const { connectWallet, isConnected } = useTonConnectLogin(false);
   const walletAddress = useTonAddress();
-  const [clickedType, setClickedType] = useState<'long' | 'short'>('long');
+  const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const { initData } = retrieveLaunchParams();
 
     // Auth mutation
@@ -201,6 +201,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         const isAuth = await authCheckMutation.mutateAsync({ token: proof.token });
         console.log('isAuth', isAuth);
         if(isAuth) {
+          setClickedType(null);
           handlePositionOpen(clickedType);
           setCookie('trust_api_token', proof.token, 7);
         }
@@ -248,7 +249,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
-      {!isCreator && (
+      {/* {isCreator && ( */}
         <>
           <PairSelector 
             value={selectedMarket?.name || ''}
@@ -310,7 +311,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
             <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
           </ActionButtons>
         </>
-      )}
+      {/* )} */}
       <TradeTabsWrapper>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
           <TradeTab active={activeTab === 'positions'} onClick={() => handleTabChange('positions')}>
