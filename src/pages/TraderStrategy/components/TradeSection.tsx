@@ -14,8 +14,9 @@ import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
-import { useTonAddress } from '@tonconnect/ui-react';
+import { useTonAddress, useIsConnectionRestored, useTonConnectUI, useTonWallet} from '@tonconnect/ui-react';
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
+import { toast } from 'react-hot-toast';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -148,6 +149,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const walletAddress = useTonAddress();
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const { initData } = retrieveLaunchParams();
+  const isConnectionRestored = useIsConnectionRestored();
+  const wallet = useTonWallet();
+  const [tonConnectUI] = useTonConnectUI();
 
     // Auth mutation
     const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
@@ -198,18 +202,30 @@ export const TradeSection: FC<TradeSectionProps> = ({
     if (isConnected && clickedType) {
       (async () => {
         const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
-        const isAuth = await authCheckMutation.mutateAsync({ token: proof.token });
-        console.log('isAuth', isAuth);
-        if(isAuth) {
+        if (!proof.token) {
+          tonConnectUI.setConnectRequestParameters(null);
+      } else {
+          tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
+      }
+      })();
+    }
+
+    if (wallet && wallet.connectItems && wallet.connectItems.tonProof && !('error' in wallet.connectItems.tonProof) && clickedType && wallet.connectItems.tonProof.proof) {
+      const proofObject = wallet.connectItems.tonProof.proof;
+
+      (async () => {
+        const isAuth = await authCheckMutation.mutateAsync({ token: proofObject.payload as string });
+        if (isAuth) {
           setClickedType(null);
           handlePositionOpen(clickedType);
-          setCookie('trust_api_token', proof.token, 7);
+          setCookie('trust_api_token', proofObject.payload as string, 7);
+        } else {
+          toast.error('Please try another wallet');
+          tonConnectUI.disconnect();
         }
       })();
     }
-}, [isConnected]);
-
-  console.log('walletAddress',walletAddress);
+}, [isConnected, wallet, isConnectionRestored]);
 
       // Fetch TON price from Oracle API
   const { data: tonPriceData } = useQuery<number>({
