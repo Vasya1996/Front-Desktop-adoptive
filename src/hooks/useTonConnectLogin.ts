@@ -55,7 +55,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
             referrer_link?: string;
         }) => UserServiceApi.connectReferral(referrer_link ?? ""),
         onError: (error) => {
-            toast.error('Failed to add wallet to user service. Please try again.');
             console.error('User service add wallet error:', error);
         }
     });
@@ -100,8 +99,9 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     const refCode = localStorage.getItem(`${LocalStorageKeys.referral_user_Id}${userId}`) || 
                                   initData?.startParam?.split("__wallet=")[0];
 
+                    
                     try {
-                        if(refCode) {
+                        if(refCode && refCode.includes('ref_')) {
                             userServiceConnectReferralMutation.mutateAsync({
                                 referrer_link: refCode,
                             });
