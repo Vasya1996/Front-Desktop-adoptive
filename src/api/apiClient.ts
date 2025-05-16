@@ -1,4 +1,5 @@
 import { LocalStorageKeys } from '@/constants/localStorage';
+import { getCookie } from '@/utils';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 
@@ -95,7 +96,7 @@ export const testTrustApiClient = axios.create({
 
 testTrustApiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = getCookie('trust_api_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

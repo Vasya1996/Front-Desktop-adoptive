@@ -108,12 +108,32 @@ export interface UserStrategy {
     roi_percentage: string; 
     trader_name: string;
     pnl_usd?: number; 
+    available_profit: number;
 }
 
 // Define InvestorStrategyData interface
 export interface InvestorStrategyData {
     total_deposit: number;
     available_profit: number;
+}
+
+export interface AuthPayload {
+	strategy_id: number;
+	user_id: number;
+}
+
+export interface AuthResponse {
+	token: string;
+	error: string;
+	error_code: number;
+}
+
+export interface AuthCheckPayload {
+	token: string;
+}
+
+export interface AuthCheckResponse {
+	auth_token: string;
 }
 
 export const TRUST_API = {
@@ -301,6 +321,32 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error getting orders for strategy:", error);
+			throw error;
+		}
+	},
+
+	auth: async (payload: AuthPayload): Promise<AuthResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.auth, // Assuming this will be added to endpoints
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error in auth request:", error);
+			throw error;
+		}
+	},
+
+	authCheck: async (payload: AuthCheckPayload): Promise<AuthCheckResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.authCheck, // Assuming this will be added to endpoints
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error in authCheck request:", error);
 			throw error;
 		}
 	},

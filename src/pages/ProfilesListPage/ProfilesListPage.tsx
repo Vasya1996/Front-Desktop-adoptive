@@ -12,6 +12,7 @@ import { ChartData } from '@/types';
 import { PNL_API } from '@/api/pnl';
 import { CACHE_OPTIONS } from '@/constants';
 import { Box, Divider, Typography } from '@mui/material';
+import { removeCookie } from '@/utils/cookie';
 
 
 const profiles = [
@@ -58,6 +59,7 @@ const ProfilesListPage: FC = () => {
         if (tonConnectUI) {
           try {
             localStorage.removeItem(LocalStorageKeys.user_service_wallet_address);
+            removeCookie('trust_api_token');
             await tonConnectUI.disconnect();
             postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'success' });
             alert('Successfully removed!');
