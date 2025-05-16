@@ -43,8 +43,6 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
     //     mutationFn: (payload: CreateStrategyPayload) => SMART_API.createStrategy(payload)
     // });
 
-    console.log('addressData', addressData);
-
     useEffect(() => {
         if (isOpen && userId) {
             createAddress()

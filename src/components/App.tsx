@@ -133,7 +133,6 @@ export const App: FC = () => {
             setIsAuthenticated(true);
             if (navigationPath !== null) {
                 setNavigationPath(null);
-                setNavigationPerformed(false);
             }
         } else if (!navigationPerformed) {
             const startParam = initData?.startParam;
@@ -307,9 +306,6 @@ export const App: FC = () => {
                                     <BottomNavigationAction 
                                         disableRipple
                                         icon={<SocialTrade isActive={value === 1} />}
-                                        onClick={() => {
-                                            navigator.push("/social-trade");
-                                        }}
                                         sx={{
                                             position: 'relative',
                                             top: '-12px',

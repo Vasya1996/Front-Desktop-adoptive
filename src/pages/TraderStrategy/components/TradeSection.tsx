@@ -1,18 +1,21 @@
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ClosePositionData, Market } from '../TraderStrategy';
-import type { Order, Position } from '@/api/trustApi';
+import { TRUST_API, type Order, type Position, type AuthPayload, type AuthResponse, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
-import { formatNumber } from '@/utils';
+import { formatNumber, setCookie } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
 import { AmmState } from '@storm-trade/dex-math';
 import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
+import { useTonAddress } from '@tonconnect/ui-react';
+import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -141,6 +144,71 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
+  const { connectWallet, isConnected } = useTonConnectLogin(false);
+  const walletAddress = useTonAddress();
+  const [clickedType, setClickedType] = useState<'long' | 'short'>('long');
+  const { initData } = retrieveLaunchParams();
+
+    // Auth mutation
+    const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
+      mutationFn: (payload) => TRUST_API.auth(payload),
+      onSuccess: (data) => {
+        console.log('Auth success:', data);
+        // TODO: Handle successful auth, e.g., store token, trigger authCheck
+      },
+      onError: (error) => {
+        console.error('Auth error:', error);
+        // TODO: Handle auth error
+      },
+    });
+  
+    // AuthCheck mutation
+    const authCheckMutation = useMutation<AuthCheckResponse, Error, AuthCheckPayload>({
+      mutationFn: (payload) => TRUST_API.authCheck(payload),
+      onSuccess: (data) => {
+        console.log('AuthCheck success:', data);
+        // TODO: Handle successful auth check
+      },
+      onError: (error) => {
+        console.error('AuthCheck error:', error);
+        // TODO: Handle auth check error
+      },
+    });
+
+  // Извлекаем id из URL search params
+  const searchParams = new URLSearchParams(location.search);
+  const strategyId = searchParams.get('id');
+
+  const handlePositionOpen = async (type: 'long' | 'short') => {
+    if(walletAddress) {
+      navigate('/social-trade/open-position', {
+        state: {
+          type,
+          market: selectedMarket,
+          id: strategyId
+        }
+      });
+    } else {
+      setClickedType(type);
+      connectWallet();
+    }
+  };
+
+  useEffect(() => {
+    if (isConnected && clickedType) {
+      (async () => {
+        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
+        const isAuth = await authCheckMutation.mutateAsync({ token: proof.token });
+        console.log('isAuth', isAuth);
+        if(isAuth) {
+          handlePositionOpen(clickedType);
+          setCookie('trust_api_token', proof.token, 7);
+        }
+      })();
+    }
+}, [isConnected]);
+
+  console.log('walletAddress',walletAddress);
 
       // Fetch TON price from Oracle API
   const { data: tonPriceData } = useQuery<number>({
@@ -151,9 +219,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
       refetchOnWindowFocus: true, // Optional: Refetch on window focus
   });
 
-  // Извлекаем id из URL search params
-  const searchParams = new URLSearchParams(location.search);
-  const strategyId = searchParams.get('id');
 
   const handleChange = (event: SelectChangeEvent<unknown>) => {
     const marketName = event.target.value as string;
@@ -167,19 +232,23 @@ export const TradeSection: FC<TradeSectionProps> = ({
     setActiveTab(tab);
   };
 
-  const handlePositionOpen = (type: 'long' | 'short') => {
-    navigate('/social-trade/open-position', {
-      state: {
-        type,
-        market: selectedMarket,
-        id: strategyId
-      }
-    });
-  };
+
+  // Example usage (you'll need to call these, e.g., on a button click or an event)
+  // const handleAuth = () => {
+  //   if (strategyId && initData?.user?.id) {
+  //     authMutation.mutate({ strategy_id: Number(strategyId), user_id: initData.user.id });
+  //   } else {
+  //     console.error('Missing strategyId or userId for auth');
+  //   }
+  // };
+
+  // const handleAuthCheck = (token: string) => {
+  //   authCheckMutation.mutate({ token });
+  // };
 
   return (
     <Box>
-      {isCreator && (
+      {!isCreator && (
         <>
           <PairSelector 
             value={selectedMarket?.name || ''}

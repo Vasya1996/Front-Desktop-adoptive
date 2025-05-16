@@ -14,6 +14,7 @@ import { TraderSettings } from '../pages/SocialTradePage/components/TraderSettin
 import { TradingForm } from "@/pages/Trading/Trading";
 import { TraderStrategy } from "@/pages/TraderStrategy";
 import { TraderCode } from "@/pages/TraderCode";
+import { SecuredRoute } from "@/components/SecuredRoute";
 
 interface Route {
     path: string;
@@ -27,7 +28,7 @@ export const routes: Route[] = [
     { path: "/referral", Component: SocialScorePage },
     { path: "/swap", Component: SwapPage },
     { path: "/social-trade", Component: SocialTradePage },
-    { path: "/social-trade/open-position", Component: TradingForm },
+    { path: "/social-trade/open-position", Component: () => <SecuredRoute element={<TradingForm />} /> },
     { path: "/social-trade/strategy", Component: TraderStrategy },
     { path: "/profiles", Component: ProfilesListPage },
     { path: "/friend", Component: FriendPage },
