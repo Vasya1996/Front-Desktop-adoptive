@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
+import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
@@ -9,6 +9,7 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import { useAuthStore } from '@/store/store';
 import { GoogleAnalytics } from '@/services';
 import toast from 'react-hot-toast';
+import { TRUST_API } from '@/api/trustApi';
 
 export const useTonConnectLogin = (withRedirect = true) => {
     const [tonConnectUI] = useTonConnectUI();
@@ -17,6 +18,7 @@ export const useTonConnectLogin = (withRedirect = true) => {
     const { initDataRaw, initData } = retrieveLaunchParams();
     const { setIsAuthenticated } = useAuthStore();
     const [isDisconnected, setIsDisconnected] = useState(false);
+    const wallet = useTonWallet();
     const userId = initData?.user?.id;
     const targetAddress = initData?.startParam?.split("__wallet=")[1];
 
@@ -46,6 +48,27 @@ export const useTonConnectLogin = (withRedirect = true) => {
             console.error('Add wallet error:', error);
         }
     });
+
+    const createInvestorMutation = useMutation({
+        mutationKey: ["create-investor"],
+        mutationFn: (params: { address: string; id: number; is_trader: boolean; publickey: string }) =>
+            TRUST_API.createInvestor(params),
+        onError: (error) => {
+            toast.error('Failed to create investor. Please try again.');
+            console.error('Create investor error:', error);
+        }
+    });
+
+    useEffect(() => {
+        if (wallet?.account.address && wallet?.account.publicKey && userId) {
+            createInvestorMutation.mutate({
+                address: wallet.account?.address,
+                id: userId,
+                is_trader: false,
+                publickey: wallet.account?.publicKey,
+            });
+        }
+    }, [wallet, userId]);
 
     const userServiceConnectReferralMutation = useMutation({
         mutationKey: ["user-service-connect-referral"],

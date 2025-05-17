@@ -202,7 +202,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
     if (isConnected && clickedType) {
       (async () => {
         const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
-        if (!proof.token) {
+        if (!proof) {
           tonConnectUI.setConnectRequestParameters(null);
       } else {
           tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
