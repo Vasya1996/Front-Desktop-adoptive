@@ -228,6 +228,28 @@ export const TraderStrategy = () => {
     return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
   }, [strategyData, userId]);
 
+  // Calculate withdrawable amount
+  let withdrawableAmountForDrawer: number;
+  const traderFunds = Number(strategyData?.trader_funds);
+  const aum = Number(strategyData?.aum);
+  const investorDeposit = Number(investorStrategyData?.total_deposit);
+
+  if (isCurrentUserCreator) {
+    if (aum > 0) {
+      const tenPercentOfAum = 0.10 * aum;
+      if (traderFunds > tenPercentOfAum) {
+        withdrawableAmountForDrawer = traderFunds - tenPercentOfAum;
+      } else {
+        withdrawableAmountForDrawer = 0; // Cannot withdraw if funds are <= 10% of AUM
+      }
+    } else {
+      // If AUM is 0, trader can withdraw all their funds (or 0 if funds are 0)
+      withdrawableAmountForDrawer = traderFunds > 0 ? traderFunds : 0;
+    }
+  } else {
+    withdrawableAmountForDrawer = investorDeposit > 0 ? investorDeposit : 0;
+  }
+
   return (
     <Box sx={{
       height: '100vh', 
@@ -319,7 +341,13 @@ export const TraderStrategy = () => {
         <ClosePositionDrawer open={closePositionData?.isOpen || false} strategyId={strategyId as string} data={closePositionData} onClose={() => setClosePositionData(null)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
         <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
-        <WithdrawDrawer isOpen={isWithdrawOpen} onClose={() => setIsWithdrawOpen(false)} />
+        <WithdrawDrawer 
+          isOpen={isWithdrawOpen} 
+          amount={withdrawableAmountForDrawer} 
+          strategyId={strategyId as string} 
+          isCreator={isCurrentUserCreator} 
+          onClose={() => setIsWithdrawOpen(false)} 
+        />
     </Box>
   );
 };

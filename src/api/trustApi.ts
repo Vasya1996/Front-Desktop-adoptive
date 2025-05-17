@@ -136,6 +136,25 @@ export interface AuthCheckResponse {
 	auth_token: string;
 }
 
+export interface WithdrawFromStrategyPayload {
+	amount: number;
+	investor_id: number;
+}
+
+export interface WithdrawFromStrategyResponse {
+	// Define based on actual API response, assuming a generic success response for now
+	success: boolean;
+	message?: string;
+}
+
+// Interface for the /investor/create request body
+export interface CreateInvestorPayload {
+    address: string;
+    id: number;
+    is_trader: boolean;
+    publickey: string;
+}
+
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
 		try {
@@ -347,6 +366,32 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error in authCheck request:", error);
+			throw error;
+		}
+	},
+	withdrawFromStrategy: async ({ strategyId, payload }: { strategyId: string; payload: WithdrawFromStrategyPayload }): Promise<WithdrawFromStrategyResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.withdrawFromStrategy(strategyId), // This will be added to endpoints.ts
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error withdrawing from strategy:", error);
+			throw error;
+		}
+	},
+
+	// Method to create an investor
+	createInvestor: async (payload: CreateInvestorPayload) => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.createInvestor,
+				payload
+			);
+			return response.data; // Assuming the API returns some data upon success
+		} catch (error) {
+			console.error("Error creating investor:", error);
 			throw error;
 		}
 	},

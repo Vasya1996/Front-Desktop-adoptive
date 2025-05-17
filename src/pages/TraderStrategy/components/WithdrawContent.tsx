@@ -1,32 +1,36 @@
 import { FC, useMemo, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { Box, IconButton, Typography, Avatar, TextField, Divider, Button } from '@mui/material';
 import { WalletIcon, CloseIcon } from '@/components/icons';
 import { API } from '@/api/api';
+import { TRUST_API } from '@/api/trustApi';
 import { Colors } from '@/constants';
 import tonIcon from '@/assets/images/ton.png';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
+import toast from 'react-hot-toast';
 
 interface WithdrawContentProps {
     onClose: () => void;
-    onWithdraw: () => void;
     withdrawalTokenAmount: string;
     setWithdrawalTokenAmount: (value: string) => void;
     onInputFocus: () => void;
     onInputBlur: () => void;
+    amount: number;
+    strategyId: string;
+    userId: number;
 }
-
-const TON_COMMISSION = 0.25;
 
 export const WithdrawContent: FC<WithdrawContentProps> = ({
     onClose,
-    onWithdraw,
     withdrawalTokenAmount,
     setWithdrawalTokenAmount,
     onInputFocus,
-    onInputBlur
+    onInputBlur,
+    amount,
+    strategyId,
+    userId
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = useTonAddress();
@@ -38,19 +42,21 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     });
 
     const nativeToken = assets?.assets?.find(token => token.address === 'native');
-    const tonDecimals = nativeToken?.decimals || 9;
     
-    // Используем useMemo для расчета tonAmount
-    const tonAmount = useMemo(() => {
-        if (!nativeToken) return 0;
-        const rawAmount = nativeToken.amount / Math.pow(10, tonDecimals);
-        return formatNumber(rawAmount);
-    }, [nativeToken, tonDecimals]);
-
-    // Используем useMemo для расчета tonPrice
     const tonPrice = useMemo(() => {
         return nativeToken?.price_usd || 0;
     }, [nativeToken?.price_usd]);
+
+    const withdrawMutation = useMutation({
+        mutationFn: TRUST_API.withdrawFromStrategy,
+        onSuccess: () => {
+            toast.success('Withdrawal successful');
+            handleClose();
+        },
+        onError: () => {
+            toast.error('Withdrawal failed');
+        },
+    });
 
     const handleClose = () => {
         if (document.activeElement instanceof HTMLElement) {
@@ -58,14 +64,12 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
         }
         setWithdrawalTokenAmount("0");
 
-        // Проверяем, была ли открыта клавиатура
         const isKeyboardOpen = window.innerHeight < window.outerHeight;
         
         if (isKeyboardOpen) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             onClose();
         } else {
-            // Если клавиатура уже закрыта, добавляем задержку
             setTimeout(() => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 onClose();
@@ -76,7 +80,17 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     const usdAmount = useMemo(() => Number(withdrawalTokenAmount) * tonPrice || 0, [withdrawalTokenAmount, tonPrice]);
 
     const handleWithdraw = () => {
-       onWithdraw();
+       if (!withdrawalTokenAmount || Number(withdrawalTokenAmount) <= 0 || Number(withdrawalTokenAmount) > amount) {
+           toast.error("Withdrawal amount is invalid or exceeds available funds.");
+           return;
+       }
+       withdrawMutation.mutate({
+           strategyId,
+           payload: {
+               amount: Number(withdrawalTokenAmount),
+               investor_id: userId,
+           },
+       });
     };
 
     return (
@@ -121,7 +135,9 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                     <Box className="flex items-center">
                         <WalletIcon color={Colors.blue} size={9} />
                         <Typography 
-                            onClick={() => setWithdrawalTokenAmount(String(Number(tonAmount) - TON_COMMISSION) ?? "0")}
+                            onClick={() => {
+                                setWithdrawalTokenAmount(String(amount));
+                            }}
                             sx={{ 
                                 ml: "5.5px", 
                                 color: Colors.blue, 
@@ -129,7 +145,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                                 fontSize: '10px'
                             }}
                         >
-                            {tonAmount ?? 0}
+                            {formatNumber(amount) ?? 0}
                         </Typography>
                     </Box>
                 </Box>
@@ -162,18 +178,12 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                         inputRef={inputRef}
                         placeholder="0.00"
                         onChange={(e) => {
-                            const value = e.target.value.replace(/^0+(?=\d)/, ''); // удаляем ведущие нули
+                            let value = e.target.value.replace(/^0+(?=\d)/, '');
                             
-                            // Проверяем, чтобы введенное значение не превышало доступный баланс минус комиссия
-                            if (nativeToken) {
-                                const maxAmount = (nativeToken.amount / Math.pow(10, tonDecimals)) - TON_COMMISSION;
-                                const numValue = parseFloat(value);
-                                
-                                if (!isNaN(numValue) && numValue > maxAmount) {
-                                    // Если введенное значение больше доступного баланса с учетом комиссии, устанавливаем максимально доступное
-                                    setWithdrawalTokenAmount(String(Math.max(0, maxAmount)));
-                                    return;
-                                }
+                            const numValue = parseFloat(value);
+                            
+                            if (!isNaN(numValue) && numValue > amount) {
+                                value = String(amount);
                             }
                             
                             setWithdrawalTokenAmount(value);
@@ -187,11 +197,11 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                         sx={{
                             width: '160px',
                             '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
-                                '-webkit-appearance': 'none',
+                                WebkitAppearance: 'none',
                                 margin: 0,
                             },
                             '& input[type=number]': {
-                                '-moz-appearance': 'textfield',
+                                MozAppearance: 'textfield',
                             },
                             '& .MuiInputBase-input': {
                                 fontSize: '17px',
@@ -253,9 +263,9 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                     }
                 }}
                 onClick={handleWithdraw}
-                disabled={!withdrawalTokenAmount}
+                disabled={!withdrawalTokenAmount || Number(withdrawalTokenAmount) <= 0 || Number(withdrawalTokenAmount) > amount || withdrawMutation.isPending}
             >
-                Withdraw
+                {withdrawMutation.isPending ? "Withdrawing..." : "Withdraw"}
             </Button>
         </Box>
     );

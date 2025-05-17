@@ -70,7 +70,7 @@ const StyledTextField = styled(TextField)({
             color: '#fff',
             '& .MuiInputBase-input': {
                 color: '#fff',
-                '-webkit-text-fill-color': '#fff'
+                WebkitTextFillColor: '#fff'
             }
         },
         '&:before, &:after': {
