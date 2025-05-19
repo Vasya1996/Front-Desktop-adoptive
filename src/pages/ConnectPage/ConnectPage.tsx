@@ -60,23 +60,13 @@ export const ConnectPage = () => {
 
 	const loginMutation = useMutation({
 		mutationKey: ["login"],
-		mutationFn: ({initData, username}: {initData: string, username: string}) => UserServiceApi.login({initData, username}),
+		mutationFn: ({initData, username, ref_code}: {initData: string, username: string, ref_code?: string}) => UserServiceApi.login({initData, username, ref_code}),
 	});
 
 	const addWalletMutation = useMutation({
 		mutationFn: (params: { telegram_id: number; wallet_address: string }) =>
 			API.addWallet(params.telegram_id, params.wallet_address),
 		mutationKey: ["add-wallet"],
-	});
-
-
-	const userServiceConnectReferralMutation = useMutation({
-		mutationFn: ({
-			referrer_link,
-		}: {
-			referrer_link?: string;
-		}) => UserServiceApi.connectReferral(referrer_link ?? ""),
-		mutationKey: ["user-service-connect-referral"],
 	});
 
 	const [tonConnectUI] = useTonConnectUI();
@@ -108,19 +98,14 @@ export const ConnectPage = () => {
 
 		(async () => {
 			try {
-				const { token } = await loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username});
+				const refCode = localStorage.getItem(`${LocalStorageKeys.referral_user_Id}${userId}`) || (initData?.startParam?.includes('ref_') ? initData?.startParam?.split("__wallet=")[0] : undefined);
+				const { token } = await loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username, ref_code: refCode});
 				if (token && userFriendlyAddress === walletAddress && isFirstLogin) {
 					setIsAuthenticated(true)
 					navigate("/");
 					return;
 				}
 				localStorage.setItem(LocalStorageKeys.userServiceToken, token);
-				const refCode = localStorage.getItem(`${LocalStorageKeys.referral_user_Id}${userId}`) || initData?.startParam?.split("__wallet=")[0];
-				if(refCode) {
-					userServiceConnectReferralMutation.mutateAsync({
-						referrer_link: refCode,
-					});
-				}
 				await addWalletMutation.mutateAsync({
 					telegram_id: initData?.user?.id ? initData?.user?.id : 0,
 					wallet_address: userFriendlyAddress ?? walletAddress,

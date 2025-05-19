@@ -48,42 +48,27 @@ export const App: FC = () => {
 
     const loginMutation = useMutation({
         mutationKey: ["login"],
-        mutationFn: ({initData, username}: {initData: string, username: string}) => UserServiceApi.login({initData, username}),
+        mutationFn: ({initData, username, ref_code}: {initData: string, username: string, ref_code?: string}) => UserServiceApi.login({initData, username, ref_code}),
         onError: (error) => {
             console.error("Login mutation failed during initial call:", error);
-        }
-    });
-
-    const connectReferralMutation = useMutation({
-        mutationKey: ["connectReferral"],
-        mutationFn: (refLink: string) => UserServiceApi.connectReferral(refLink),
-        onSuccess: () => {
-            console.log("Referral connected successfully.");
-        },
-        onError: (error) => {
-            console.error("Connect referral mutation failed:", error);
         }
     });
 
     useEffect(() => {
         const existingToken = localStorage.getItem(LocalStorageKeys.userServiceToken);
         if (initDataRaw && !existingToken) {
-            loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username})
+            const refLink = initData?.startParam?.includes('ref_') ? initData?.startParam?.split("__wallet=")[0] : undefined;
+            loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username, ref_code: refLink})
                 .then(data => {
                     if (data?.token) {
                         localStorage.setItem(LocalStorageKeys.userServiceToken, data.token);
-                        const refLink = initData?.startParam?.split("__wallet=")[0];
-                        if(refLink?.includes('ref_')) {
-                            console.log("Attempting to connect referral link after login:", refLink);
-                            connectReferralMutation.mutateAsync(refLink);
-                        }
                     }
                 })
                 .catch(error => {
                     console.error("Login mutation failed:", error);
                 });
         }
-    }, [initDataRaw, initData?.startParam, loginMutation, connectReferralMutation]);
+    }, [initDataRaw, initData?.startParam, loginMutation]);
 
     const userId = initData?.user?.id;
     const username = initData?.user?.username;
@@ -147,7 +132,6 @@ export const App: FC = () => {
                     if (refLink?.includes('ref_') && userId) {
                         console.log("Storing refLink from startParam:", refLink);
                         localStorage.setItem(`${LocalStorageKeys.referral_user_Id}${userId}`, refLink);
-                        connectReferralMutation.mutateAsync(refLink);
                     }
     
                     if (strategyMatch.length > 1) {
