@@ -32,7 +32,7 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     const loginMutation = useMutation({
         mutationKey: ["login"],
-        mutationFn: ({initData, username}: {initData: string, username: string}) => UserServiceApi.login({initData, username}),
+        mutationFn: ({initData, username, ref_code}: {initData: string, username: string, ref_code?: string}) => UserServiceApi.login({initData, username, ref_code}),
         onError: (error) => {
             toast.error('Failed to login. Please try again.');
             console.error('Login error:', error);
@@ -70,18 +70,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
         }
     }, [wallet, userId]);
 
-    const userServiceConnectReferralMutation = useMutation({
-        mutationKey: ["user-service-connect-referral"],
-        mutationFn: ({
-            referrer_link,
-        }: {
-            referrer_link?: string;
-        }) => UserServiceApi.connectReferral(referrer_link ?? ""),
-        onError: (error) => {
-            console.error('User service add wallet error:', error);
-        }
-    });
-
     useEffect(() => {
         const walletAddress = localStorage.getItem(
             LocalStorageKeys.user_service_wallet_address
@@ -109,7 +97,9 @@ export const useTonConnectLogin = (withRedirect = true) => {
         if (userFriendlyAddress && initDataRaw && isDisconnected) {
             (async () => {
                 try {
-                    const { token } = await loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username});
+                    const refCode = localStorage.getItem(`${LocalStorageKeys.referral_user_Id}${userId}`) || (initData?.startParam?.includes('ref_') ? initData?.startParam?.split("__wallet=")[0] : undefined);
+
+                    const { token } = await loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username, ref_code: refCode});
                     if (token && userFriendlyAddress === walletAddress && isFirstLogin) {
                         setIsAuthenticated(true);
                         if (withRedirect) {
@@ -119,17 +109,8 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     }
 
                     localStorage.setItem(LocalStorageKeys.userServiceToken, token);
-                    const refCode = localStorage.getItem(`${LocalStorageKeys.referral_user_Id}${userId}`) || 
-                                  initData?.startParam?.split("__wallet=")[0];
-
                     
                     try {
-                        if(refCode && refCode.includes('ref_')) {
-                            userServiceConnectReferralMutation.mutateAsync({
-                                referrer_link: refCode,
-                            });
-                        }
-
                         if (targetAddress) {
                             await addWalletMutation.mutateAsync({
                                 telegram_id: userId || 0,
