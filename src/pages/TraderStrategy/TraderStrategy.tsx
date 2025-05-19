@@ -107,6 +107,7 @@ export interface Market {
       baseAsset: string;
       quoteAsset: string;
       settlementToken: string;
+      name: string;
     };
     market?: any;
     amm?: AmmState;
@@ -205,15 +206,16 @@ export const TraderStrategy = () => {
 
   useEffect(() => {
     if (markets.length) {
-      const filteredMarkets = markets.filter(m => m.config.settlementToken === 'USD');
+      const filteredMarkets = markets.filter(m => m.config.settlementToken === 'TON');
       const market = filteredMarkets.find(m => 
         m.config?.baseAsset === 'TON' && 
         m.config?.quoteAsset === 'USD'
       );
       setFilteredMarkets(filteredMarkets);
     
+      console.log('filteredMarkets', filteredMarkets);
       if(market) {
-        setSelectedMarket({name: market.config.ticker, config: market.config, label: market.config.ticker, market: market, amm: market.amm, settings: market.settings});
+        setSelectedMarket({name: market.config.name, config: market.config, label: market.config.name, market: market, amm: market.amm, settings: market.settings});
       }
     }
   }, [markets]);

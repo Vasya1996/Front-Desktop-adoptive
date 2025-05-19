@@ -214,11 +214,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
       const proofObject = wallet.connectItems.tonProof.proof;
 
       (async () => {
-        const isAuth = await authCheckMutation.mutateAsync({ token: proofObject.payload as string });
-        if (isAuth) {
+        const { auth_token } = await authCheckMutation.mutateAsync({ token: proofObject.payload as string });
+        console.log('auth_token', auth_token);
+        if (auth_token) {
           setClickedType(null);
           handlePositionOpen(clickedType);
-          setCookie('trust_api_token', proofObject.payload as string, 7);
+          setCookie('trust_api_token', auth_token, 7);
         } else {
           toast.error('Please try another wallet');
           tonConnectUI.disconnect();
@@ -239,9 +240,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   const handleChange = (event: SelectChangeEvent<unknown>) => {
     const marketName = event.target.value as string;
-    const selected = filteredMarkets.find(market => market.config.ticker === marketName);
+    const selected = filteredMarkets.find(market => market.config.name === marketName);
     if(selected) {
-      setSelectedMarket({name: selected.config.ticker, config: selected.config, label: selected.config.ticker, market: selected.market, amm: selected.amm, settings: selected.settings});
+      setSelectedMarket({name: selected.config.name, config: selected.config, label: selected.config.name, market: selected.market, amm: selected.amm, settings: selected.settings});
     }
   };
 
@@ -285,13 +286,13 @@ export const TradeSection: FC<TradeSectionProps> = ({
             }}
           >
             {filteredMarkets.map((market) => (
-              <MenuItem key={market.config.address} value={market.config.ticker}>
+              <MenuItem key={market.config.address} value={market.config.name}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                   <img 
                     src={market.config.imageLink} 
                     width={29} 
                     height={29} 
-                    alt={market.config.ticker} 
+                    alt={market.config.name} 
                     style={{ marginRight: 8 }} 
                   />
                   <Box>
@@ -303,7 +304,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                         color: '#fff'
                       }}
                     >
-                      {market.config.ticker}
+                      {market.config.name}
                     </Typography>
                     <Typography 
                       sx={{ 
