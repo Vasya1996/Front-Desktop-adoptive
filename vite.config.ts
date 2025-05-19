@@ -32,6 +32,7 @@ export default defineConfig({
         ],
 	},
 	optimizeDeps: {
+		// exclude: ['@telegram-apps/sdk-react'], // Reverted this line for now
 		esbuildOptions: {
 			define: {
 				global: "globalThis",
