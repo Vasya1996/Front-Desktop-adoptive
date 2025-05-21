@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FC, useEffect, useState } from 'react';
 import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -7,14 +8,14 @@ import { ClosePositionData, Market } from '../TraderStrategy';
 import { TRUST_API, type Order, type Position, type AuthPayload, type AuthResponse, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
-import { formatNumber, setCookie } from '@/utils';
+import { formatNumber, getCookie, setCookie } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
 import { AmmState } from '@storm-trade/dex-math';
 import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
-import { useTonAddress, useIsConnectionRestored, useTonConnectUI, useTonWallet} from '@tonconnect/ui-react';
+import { useTonAddress, useIsConnectionRestored, useTonConnectUI, useTonWallet, useTonConnectModal} from '@tonconnect/ui-react';
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { toast } from 'react-hot-toast';
 
@@ -146,6 +147,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
   const { connectWallet, isConnected } = useTonConnectLogin(false);
+  const { open: openTon } = useTonConnectModal(); 
   const walletAddress = useTonAddress();
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const { initData } = retrieveLaunchParams();
@@ -183,8 +185,11 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const searchParams = new URLSearchParams(location.search);
   const strategyId = searchParams.get('id');
 
+  console.log('--wallet', wallet?.connectItems );
   const handlePositionOpen = async (type: 'long' | 'short') => {
-    if(walletAddress) {
+    const token = getCookie('trust_api_token');
+    console.log('--walletAddress', !!walletAddress);
+    if(walletAddress && token) {
       navigate('/social-trade/open-position', {
         state: {
           type,
@@ -192,6 +197,18 @@ export const TradeSection: FC<TradeSectionProps> = ({
           id: strategyId
         }
       });
+    }  else if (walletAddress) {
+      setClickedType(type);
+      (async () => {
+        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
+        if (!proof) {
+          tonConnectUI.setConnectRequestParameters(null);
+      } else {
+        tonConnectUI.setConnectRequestParameters(null);
+        tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
+        openTon();
+      }
+      })();
     } else {
       setClickedType(type);
       connectWallet();
@@ -205,7 +222,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
         if (!proof) {
           tonConnectUI.setConnectRequestParameters(null);
       } else {
-          tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
+        tonConnectUI.setConnectRequestParameters(null);
+        tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
+        openTon();
       }
       })();
     }
@@ -214,7 +233,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
       const proofObject = wallet.connectItems.tonProof.proof;
 
       (async () => {
-        const { auth_token } = await authCheckMutation.mutateAsync({ token: proofObject.payload as string });
+        const { auth_token } = await authCheckMutation.mutateAsync({ token: proofObject as any });
         console.log('auth_token', auth_token);
         if (auth_token) {
           setClickedType(null);
@@ -226,7 +245,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         }
       })();
     }
-}, [isConnected, wallet, isConnectionRestored]);
+}, [isConnected, wallet, isConnectionRestored, clickedType]);
 
       // Fetch TON price from Oracle API
   const { data: tonPriceData } = useQuery<number>({
