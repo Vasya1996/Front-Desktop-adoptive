@@ -217,7 +217,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
       const proofObject = wallet.connectItems.tonProof.proof;
 
       (async () => {
-        const { auth_token } = await authCheckMutation.mutateAsync({ token: proofObject as any });
+        const { auth_token } = await authCheckMutation.mutateAsync(proofObject as any);
         console.log('auth_token', auth_token);
         if (auth_token) {
           setClickedType(null);
