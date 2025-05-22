@@ -197,6 +197,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
     }  else if (walletAddress) {
       setClickedType(type);
       (async () => {
+        tonConnectUI.setConnectRequestParameters({ state: 'loading' });
         const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
         if (!proof) {
           tonConnectUI.setConnectRequestParameters(null);
