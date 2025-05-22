@@ -5,18 +5,21 @@ import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ClosePositionData, Market } from '../TraderStrategy';
-import { TRUST_API, type Order, type Position, type AuthPayload, type AuthResponse, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
+import { TRUST_API, type Order, type Position, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
+// import { TRUST_API, type Order, type Position, type AuthPayload, type AuthResponse, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
-import { formatNumber, getCookie, setCookie } from '@/utils';
+import { formatNumber, setCookie } from '@/utils';
+// import { formatNumber, getCookie, setCookie } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
 import { AmmState } from '@storm-trade/dex-math';
 import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
-import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
-import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
+// import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
+import { useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
+// import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
+// import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { toast } from 'react-hot-toast';
 
 const PairSelector = styled(Select)({
@@ -146,25 +149,25 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
-  const { connectWallet } = useTonConnectLogin(false);
-  const walletAddress = useTonAddress();
+  // const { connectWallet } = useTonConnectLogin(false);
+  // const walletAddress = useTonAddress();
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
-  const { initData } = retrieveLaunchParams();
+  // const { initData } = retrieveLaunchParams();
   const wallet = useTonWallet();
   const [tonConnectUI] = useTonConnectUI();
 
     // Auth mutation
-    const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
-      mutationFn: (payload) => TRUST_API.auth(payload),
-      onSuccess: (data) => {
-        console.log('Auth success:', data);
-        // TODO: Handle successful auth, e.g., store token, trigger authCheck
-      },
-      onError: (error) => {
-        console.error('Auth error:', error);
-        // TODO: Handle auth error
-      },
-    });
+    // const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
+    //   mutationFn: (payload) => TRUST_API.auth(payload),
+    //   onSuccess: (data) => {
+    //     console.log('Auth success:', data);
+    //     // TODO: Handle successful auth, e.g., store token, trigger authCheck
+    //   },
+    //   onError: (error) => {
+    //     console.error('Auth error:', error);
+    //     // TODO: Handle auth error
+    //   },
+    // });
   
     // AuthCheck mutation
     const authCheckMutation = useMutation<AuthCheckResponse, Error, AuthCheckPayload>({
@@ -184,32 +187,39 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const strategyId = searchParams.get('id');
 
   const handlePositionOpen = async (type: 'long' | 'short') => {
-    const token = getCookie('trust_api_token');
-    console.log('--walletAddress', !!walletAddress);
-    if(walletAddress && token) {
-      navigate('/social-trade/open-position', {
-        state: {
-          type,
-          market: selectedMarket,
-          id: strategyId
-        }
-      });
-    }  else if (walletAddress) {
-      setClickedType(type);
-      (async () => {
-        tonConnectUI.setConnectRequestParameters({ state: 'loading' });
-        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
-        if (!proof) {
-          tonConnectUI.setConnectRequestParameters(null);
-      } else {
-        tonConnectUI.setConnectRequestParameters(null);
-        tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
+    navigate('/social-trade/open-position', {
+      state: {
+        type,
+        market: selectedMarket,
+        id: strategyId
       }
-      })();
-    } else {
-      setClickedType(type);
-      connectWallet();
-    }
+    });
+    // const token = getCookie('trust_api_token');
+    // console.log('--walletAddress', !!walletAddress);
+    // if(walletAddress && token) {
+    //   navigate('/social-trade/open-position', {
+    //     state: {
+    //       type,
+    //       market: selectedMarket,
+    //       id: strategyId
+    //     }
+    //   });
+    // }  else if (walletAddress) {
+    //   setClickedType(type);
+    //   (async () => {
+    //     tonConnectUI.setConnectRequestParameters({ state: 'loading' });
+    //     const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
+    //     if (!proof) {
+    //       tonConnectUI.setConnectRequestParameters(null);
+    //   } else {
+    //     tonConnectUI.setConnectRequestParameters(null);
+    //     tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
+    //   }
+    //   })();
+    // } else {
+    //   setClickedType(type);
+    //   connectWallet();
+    // }
   };
 
   useEffect(() => {
