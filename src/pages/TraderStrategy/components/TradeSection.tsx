@@ -15,7 +15,7 @@ import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
-import { useTonAddress, useIsConnectionRestored, useTonConnectUI, useTonWallet, useTonConnectModal} from '@tonconnect/ui-react';
+import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { toast } from 'react-hot-toast';
 
@@ -146,12 +146,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
-  const { connectWallet, isConnected } = useTonConnectLogin(false);
-  const { open: openTon } = useTonConnectModal(); 
+  const { connectWallet } = useTonConnectLogin(false);
   const walletAddress = useTonAddress();
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const { initData } = retrieveLaunchParams();
-  const isConnectionRestored = useIsConnectionRestored();
   const wallet = useTonWallet();
   const [tonConnectUI] = useTonConnectUI();
 
@@ -185,7 +183,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const searchParams = new URLSearchParams(location.search);
   const strategyId = searchParams.get('id');
 
-  console.log('--wallet', wallet?.connectItems );
   const handlePositionOpen = async (type: 'long' | 'short') => {
     const token = getCookie('trust_api_token');
     console.log('--walletAddress', !!walletAddress);
@@ -200,13 +197,13 @@ export const TradeSection: FC<TradeSectionProps> = ({
     }  else if (walletAddress) {
       setClickedType(type);
       (async () => {
+        tonConnectUI.setConnectRequestParameters({ state: 'loading' });
         const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
         if (!proof) {
           tonConnectUI.setConnectRequestParameters(null);
       } else {
         tonConnectUI.setConnectRequestParameters(null);
         tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
-        openTon();
       }
       })();
     } else {
@@ -216,19 +213,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   };
 
   useEffect(() => {
-    if (isConnected && clickedType) {
-      (async () => {
-        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
-        if (!proof) {
-          tonConnectUI.setConnectRequestParameters(null);
-      } else {
-        tonConnectUI.setConnectRequestParameters(null);
-        tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
-        openTon();
-      }
-      })();
-    }
-
     if (wallet && wallet.connectItems && wallet.connectItems.tonProof && !('error' in wallet.connectItems.tonProof) && clickedType && wallet.connectItems.tonProof.proof) {
       const proofObject = wallet.connectItems.tonProof.proof;
 
@@ -237,15 +221,15 @@ export const TradeSection: FC<TradeSectionProps> = ({
         console.log('auth_token', auth_token);
         if (auth_token) {
           setClickedType(null);
-          handlePositionOpen(clickedType);
           setCookie('trust_api_token', auth_token, 7);
+          handlePositionOpen(clickedType);
         } else {
           toast.error('Please try another wallet');
           tonConnectUI.disconnect();
         }
       })();
     }
-}, [isConnected, wallet, isConnectionRestored, clickedType]);
+}, [wallet, clickedType]);
 
       // Fetch TON price from Oracle API
   const { data: tonPriceData } = useQuery<number>({
