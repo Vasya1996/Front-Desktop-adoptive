@@ -14,7 +14,7 @@ import { AmmState } from '@storm-trade/dex-math';
 import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
+// import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
 import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { toast } from 'react-hot-toast';
@@ -146,7 +146,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
-  const { connectWallet } = useTonConnectLogin(false);
+  // const { connectWallet } = useTonConnectLogin(false);
   const walletAddress = useTonAddress();
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const { initData } = retrieveLaunchParams();
@@ -185,7 +185,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   const handlePositionOpen = async (type: 'long' | 'short') => {
     const token = getCookie('trust_api_token');
-    console.log('--walletAddress', !!walletAddress);
     if(walletAddress && token) {
       navigate('/social-trade/open-position', {
         state: {
@@ -194,21 +193,20 @@ export const TradeSection: FC<TradeSectionProps> = ({
           id: strategyId
         }
       });
-    }  else if (walletAddress) {
+    }  else {
       setClickedType(type);
       (async () => {
+ 
         tonConnectUI.setConnectRequestParameters({ state: 'loading' });
         const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
+        tonConnectUI.connector.disconnect();
         if (!proof) {
           tonConnectUI.setConnectRequestParameters(null);
       } else {
-        tonConnectUI.setConnectRequestParameters(null);
-        tonConnectUI.setConnectRequestParameters({state: 'ready', value: {tonProof: proof.token}});
+        tonConnectUI.setConnectRequestParameters({ state: 'ready', value: {tonProof: proof.token}});
+        tonConnectUI.openModal();
       }
       })();
-    } else {
-      setClickedType(type);
-      connectWallet();
     }
   };
 
@@ -327,8 +325,24 @@ export const TradeSection: FC<TradeSectionProps> = ({
           </PairSelector>
 
           <ActionButtons>
-            <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
-            <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
+            <LongButton onClick={() => navigate('/social-trade/open-position', {
+              state: {
+                type: 'long',
+                market: selectedMarket,
+                id: strategyId
+              }
+            })}>LONG</LongButton>
+            <ShortButton onClick={() => navigate('/social-trade/open-position', {
+              state: {
+                type: 'short',
+                market: selectedMarket,
+                id: strategyId
+              }
+            })}>SHORT</ShortButton>
+          </ActionButtons>
+          <ActionButtons>
+            <LongButton onClick={() => handlePositionOpen('long')}>LONG with auth</LongButton>
+            <ShortButton onClick={() => handlePositionOpen('short')}>SHORT with auth</ShortButton>
           </ActionButtons>
         </>
       {/* )} */}
