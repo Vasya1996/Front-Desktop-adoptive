@@ -323,26 +323,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
               </MenuItem>
             ))}
           </PairSelector>
-
           <ActionButtons>
-            <LongButton onClick={() => navigate('/social-trade/open-position', {
-              state: {
-                type: 'long',
-                market: selectedMarket,
-                id: strategyId
-              }
-            })}>LONG</LongButton>
-            <ShortButton onClick={() => navigate('/social-trade/open-position', {
-              state: {
-                type: 'short',
-                market: selectedMarket,
-                id: strategyId
-              }
-            })}>SHORT</ShortButton>
-          </ActionButtons>
-          <ActionButtons>
-            <LongButton onClick={() => handlePositionOpen('long')}>LONG with auth</LongButton>
-            <ShortButton onClick={() => handlePositionOpen('short')}>SHORT with auth</ShortButton>
+            <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
+            <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
           </ActionButtons>
         </>
       {/* )} */}
