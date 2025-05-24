@@ -47,49 +47,6 @@ const UserHeader = styled(Box)({
     color: '#FFD700',
     cursor: 'pointer'
   });
-
-  const referrals: any[] = [
-    {
-      referral_id: "ref_123abc",
-      net_worth: 1500.75,
-      wallet: "0x1234567890abcdef1234567890abcdef12345678"
-    },
-    {
-      referral_id: "ref_456def",
-      net_worth: 2750.50,
-      wallet: "0x9876543210fedcba9876543210fedcba98765432"
-    },
-    {
-      referral_id: "ref_456def",
-      net_worth: 2750.50,
-      wallet: "0x9876543210fedcba9876543210fedcba98765432"
-    },
-    {
-      referral_id: "ref_456def",
-      net_worth: 2750.50,
-      wallet: "0x9876543210fedcba9876543210fedcba98765432"
-    },
-    {
-      referral_id: "ref_456def",
-      net_worth: 2750.50,
-      wallet: "0x9876543210fedcba9876543210fedcba98765432"
-    },
-    {
-      referral_id: "ref_456def",
-      net_worth: 2750.50,
-      wallet: "0x9876543210fedcba9876543210fedcba98765432"
-    },
-    {
-      referral_id: "ref_456def",
-      net_worth: 2750.50,
-      wallet: "0x9876543210fedcba9876543210fedcba98765432"
-    },
-    {
-      referral_id: "ref_789ghi",
-      net_worth: 950.25,
-      wallet: "0xabcdef1234567890abcdef1234567890abcdef12"
-    }
-  ];
   
 
 export const SocialScorePage: React.FC = () => {
@@ -103,7 +60,6 @@ export const SocialScorePage: React.FC = () => {
         staleTime: Infinity,
     });
 
-    console.log('--userData', userData);
 
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
