@@ -56,7 +56,7 @@ export const App: FC = () => {
 
     useEffect(() => {
         const existingToken = localStorage.getItem(LocalStorageKeys.userServiceToken);
-        if (initDataRaw && !existingToken) {
+        if (initDataRaw && !existingToken && initData?.user?.username) {
             const refLink = initData?.startParam?.includes('ref_') ? initData?.startParam?.split("__wallet=")[0] : undefined;
             loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username, ref_code: refLink})
                 .then(data => {
