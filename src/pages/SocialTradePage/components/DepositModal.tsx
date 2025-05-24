@@ -15,7 +15,7 @@ import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
 import { TRUST_API } from '@/api/trustApi';
-import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
+// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -51,7 +51,8 @@ export const DepositModal: FC<DepositModalProps> = ({
     
     // Упрощенная логика клавиатуры - только фокус и fixed значение
     const [isInputFocused, setIsInputFocused] = useState(false);
-    const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
+    const keyboardHeight = 0;
+    // const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],

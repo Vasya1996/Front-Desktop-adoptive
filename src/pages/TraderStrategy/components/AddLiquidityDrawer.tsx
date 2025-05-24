@@ -7,7 +7,7 @@ import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from "@/constants";
 import { TRUST_API, PaymentKind, CreatePaymentPayload } from '@/api/trustApi';
-import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
+// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { retrieveLaunchParams } from '@telegram-apps/sdk';
@@ -41,8 +41,9 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     const [tonConnectUI] = useTonConnectUI();
     
     // Упрощенная логика клавиатуры - только фокус и fixed значение
-    const [isInputFocused, setIsInputFocused] = useState(false);
-    const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
+    // const [isInputFocused, setIsInputFocused] = useState(false);
+    // const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
+    const keyboardHeight = 0;
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -173,11 +174,11 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     };
 
     const handleInputFocus = () => {
-        setIsInputFocused(true);
+        // setIsInputFocused(true);
     };
     
     const handleInputBlur = () => {
-        setIsInputFocused(false);
+        // setIsInputFocused(false);
     };
 
     return (
