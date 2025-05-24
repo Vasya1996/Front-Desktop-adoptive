@@ -6,7 +6,7 @@ import ticket_left from "./ticket_left.png";
 import ticket_right from "./ticket_right.png";
 import token_social from './token_social.png';
 import tonIcon from '@/assets/images/ton.png';
-import socialAvatarHeader from './socialAvatarHeader.png';
+import socialAvatarHeader from '@/assets/images/socialAvatarV2.png';
 import { useQuery } from "@tanstack/react-query";
 import { UserServiceApi } from "@/api/userServiceApi";
 import { UserResponse } from "@/types";
@@ -107,7 +107,7 @@ export const SocialScorePage: React.FC = () => {
     const userId = initData?.user?.id;
     const languageCode = initData?.user?.languageCode || 'en';
 
-    const { data: userStrategies } = useQuery<UserStrategy[]>({
+    const { data: userStrategies, isLoading: isUserStrategiesLoading } = useQuery<UserStrategy[]>({
         queryKey: ['userStrategies', userId],
         queryFn: () => TRUST_API.getUserStrategies(userId ?? 0),
         refetchOnWindowFocus: false,
@@ -229,7 +229,7 @@ export const SocialScorePage: React.FC = () => {
                         variant="contained"
                         color="warning"
                         fullWidth
-                        disabled={!userData?.referral_link}
+                        disabled={!userData?.referral_link || isUserStrategiesLoading}
                         onClick={() => {
                             GoogleAnalytics.inviteFriend();
                             const strategies = userStrategies ?? []; // Use the fetched data

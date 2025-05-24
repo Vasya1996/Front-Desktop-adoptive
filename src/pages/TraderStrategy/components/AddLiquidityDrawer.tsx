@@ -31,7 +31,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     onClose, 
     collateral,
     strategyAddress,
-    strategyId
+    strategyId,
 }: AddLiquidityDrawerProps): JSX.Element => {
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
@@ -134,6 +134,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
 
             if (paymentResult && paymentResult.id) {
                 setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, paymentResult.id);
+                setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, strategyId);
             }
             // Success/error of createPayment is handled by its own callbacks
 

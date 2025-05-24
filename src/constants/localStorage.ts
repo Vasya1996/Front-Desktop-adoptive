@@ -6,5 +6,6 @@ export enum LocalStorageKeys {
     scroll = "scroll",
     firstLogin = "firstLogin",
     quoteId = "quoteId",
-    paymentCreated = "paymentCreated"
+    paymentCreated = "paymentCreated",
+    addLiquidity = "addLiquidity"
 }

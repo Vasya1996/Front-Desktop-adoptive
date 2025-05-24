@@ -1,15 +1,22 @@
 import { FC, useEffect, useState } from 'react';
 import { Box, Drawer, IconButton, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { useLocalStorageSubscription, setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import SuccessIcon from '@/assets/images/SuccessIcon.png';
 import { CloseIcon } from '@/components/icons';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 
 export const DepositSuccessModal: FC = () => {
     const [isOpen, setIsOpen] = useState(false);
     const paymentId = useLocalStorageSubscription(LocalStorageKeys.paymentCreated);
+    const { initData } = retrieveLaunchParams();
+    const userId = initData?.user?.id;
+
+    const queryClient = useQueryClient();
+
+    const addLiquidityStrategyId = useLocalStorageSubscription(LocalStorageKeys.addLiquidity);
 
     const { data: paymentStatus } = useQuery({
         queryKey: ['paymentStatus', paymentId],
@@ -28,12 +35,18 @@ export const DepositSuccessModal: FC = () => {
     useEffect(() => {
         if (isOpen) {
             setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
+            setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
+            setTimeout(() => {
+                queryClient.invalidateQueries({ queryKey: ['strategy', addLiquidityStrategyId] });
+                queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
+            }, 20000);
         }
-    }, [isOpen]);
+    }, [isOpen, addLiquidityStrategyId]);
 
     const handleClose = () => {
         setIsOpen(false);
         setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
+        setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
     };
 
     return (
