@@ -3,6 +3,7 @@ export interface ReferralMade {
     referral_id: string; // The unique ID of the referral record itself
     referred_user_id: string; // The ID of the user who was referred
     date_joined: string; // Date when the referred user joined (ISO 8601 string)
+    referred_username: string;
 }
 
 // Updated UserResponse interface

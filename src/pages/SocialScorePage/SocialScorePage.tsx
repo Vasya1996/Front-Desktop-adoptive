@@ -103,6 +103,8 @@ export const SocialScorePage: React.FC = () => {
         staleTime: Infinity,
     });
 
+    console.log('--userData', userData);
+
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
     const languageCode = initData?.user?.languageCode || 'en';
@@ -328,12 +330,12 @@ export const SocialScorePage: React.FC = () => {
                                 <Divider sx={{ backgroundColor: '#7075794F' }}/>
                             </Box>
                             {/* {(userData?.referrals ?? []).map(({ referral_id, wallet, net_worth }) => ( */}
-                            {(referrals ?? []).map(({ referral_id }, index) => (
+                            {(userData?.referrals_made ?? []).map(({ referral_id, referred_username }, index) => (
                                 <ListItem key={referral_id} sx={{ height: "40px", padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                     <ListItemAvatar sx={{ minWidth: "33px", marginBottom: '5px' }}>
                                         <AvatarWithPlace size={33} place={index} variant={PLACE_VARIANTS.SOCIAL_SCORE}/>
                                     </ListItemAvatar>
-                                    <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 400, lineHeight: '31px', marginLeft: '3px' }}>triyuI{index}</Typography>
+                                    <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 400, lineHeight: '31px', marginLeft: '3px' }}>{referred_username}</Typography>
                                     <Box
                                         sx={{
                                             display: "flex",
@@ -344,14 +346,14 @@ export const SocialScorePage: React.FC = () => {
                                     >
 
                                         {/* Score aligned to the right */}
-                                        <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 300, lineHeight: '31px' }}>+1874</Typography>
+                                        <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 300, lineHeight: '31px' }}>+0</Typography>
                                         <Box 
                                             component="img" 
                                             src={token_social} 
                                             sx={{ width: 31, height: 31, marginLeft: '-4px' }}
                                         />
                                         <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 300, lineHeight: '31px', marginRight: '3px'}}>
-                                            +19.3
+                                            +0
                                         </Typography>
                                         <Box 
                                             component="img" 
