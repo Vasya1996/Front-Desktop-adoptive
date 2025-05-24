@@ -2,7 +2,7 @@ import { FC, useState } from 'react';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { Drawer } from '@mui/material';
 import { WithdrawContent } from './WithdrawContent';
-import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
+// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 interface WithdrawDrawerProps {
     isOpen: boolean;
@@ -22,15 +22,16 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
     const userId = initData?.user?.id as number;
 
     const [withdrawalTokenAmount, setWithdrawalTokenAmount] = useState("xs");
-    const [isInputFocused, setIsInputFocused] = useState(false);
-    const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
+    // const [isInputFocused, setIsInputFocused] = useState(false);
+    // const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
+    const keyboardHeight = 0;
 
     const handleInputFocus = () => {
-        setIsInputFocused(true);
+        // setIsInputFocused(true);
     };
     
     const handleInputBlur = () => {
-        setIsInputFocused(false);
+        // setIsInputFocused(false);
     };
 
     const handleClose = () => {

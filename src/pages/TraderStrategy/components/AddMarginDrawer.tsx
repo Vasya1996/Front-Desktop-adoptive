@@ -10,8 +10,8 @@ import { Form } from 'formik';
 import { Formik } from 'formik';
 import { formatNumber } from '@/utils/formatNumber';
 import { useTonAddress } from '@tonconnect/ui-react';
-import { useState } from 'react';
-import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
+// import { useState } from 'react';
+// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
@@ -84,8 +84,8 @@ const validationSchema = Yup.object({
 
 export const AddMarginDrawer: React.FC<AddMarginDrawerProps> = ({ open, onClose }) => {
     const userFriendlyAddress = useTonAddress();
-    const [isInputFocused, setIsInputFocused] = useState(false);
-    const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
+    // const [isInputFocused, setIsInputFocused] = useState(false);
+    // const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -122,7 +122,7 @@ export const AddMarginDrawer: React.FC<AddMarginDrawerProps> = ({ open, onClose 
           WebkitTransform: 'translate3d(0,0,0)',
           height: 'auto',
           position: 'fixed',
-          bottom: keyboardHeight,
+          bottom: 0,
           transition: 'bottom 0.3s ease, max-height 0.3s ease',
           overflow: 'hidden',
           overscrollBehavior: 'none',
@@ -155,9 +155,9 @@ export const AddMarginDrawer: React.FC<AddMarginDrawerProps> = ({ open, onClose 
                   onChange={handleChange}
                   onBlur={(e) => {
                     handleBlur(e);
-                    setIsInputFocused(false);
+                    // setIsInputFocused(false);
                   }}
-                  onFocus={() => setIsInputFocused(true)}
+                  // onFocus={() => setIsInputFocused(true)}
                   error={touched.amount && Boolean(errors.amount)}
                   helperText={touched.amount && errors.amount}
                   variant="standard"

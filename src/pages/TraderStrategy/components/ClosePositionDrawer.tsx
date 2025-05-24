@@ -5,7 +5,7 @@ import { CloseIcon } from '@/components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
-import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
+// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 import { ClosePositionData } from '../TraderStrategy';
 import { getCloseFee, Numeric } from '@storm-trade/dex-math';
 import { BigNumber as BigNumberJS } from 'bignumber.js';
@@ -72,8 +72,9 @@ const validationSchema = Yup.object({
 
 export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, onClose, data, strategyId }) => {
   const [closePositionPercentage, setClosePositionPercentage] = useState<number>(100);
-  const [isInputFocused, setIsInputFocused] = useState(false);
-  const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
+  // const [isInputFocused, setIsInputFocused] = useState(false);
+  // const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
+  const keyboardHeight = 0;
 
   const { 
       mutateAsync: closePosition, 
@@ -86,7 +87,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
   useEffect(() => {
     if (!open) {
       setClosePositionPercentage(100);
-      setIsInputFocused(false);
+      // setIsInputFocused(false);
     }
   }, [open]);
 
@@ -178,9 +179,9 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                     onChange={handleChange}
                     onBlur={(e) => {
                       handleBlur(e);
-                      setIsInputFocused(false);
+                      // setIsInputFocused(false);
                     }}
-                    onFocus={() => setIsInputFocused(true)}
+                    // onFocus={() => setIsInputFocused(true)}
                     error={touched.amount && Boolean(errors.amount)}
                     helperText={touched.amount && errors.amount}
                     variant="standard"
