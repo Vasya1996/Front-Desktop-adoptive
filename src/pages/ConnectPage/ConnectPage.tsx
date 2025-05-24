@@ -86,7 +86,7 @@ export const ConnectPage = () => {
 	}, [isDisconnected]);
   
 	useEffect(() => {
-		if (!userFriendlyAddress || !initDataRaw || !isDisconnected) {
+		if (!userFriendlyAddress || !initDataRaw || !isDisconnected || !initData?.user?.username) {
 			const timeoutId = setTimeout(() => {
 				localStorage.removeItem(LocalStorageKeys.user_service_wallet_address);
 				setWalletAddress(null); // Update the state after removal
@@ -98,7 +98,7 @@ export const ConnectPage = () => {
 
 		(async () => {
 			try {
-				const refCode = localStorage.getItem(`${LocalStorageKeys.referral_user_Id}${userId}`) || (initData?.startParam?.includes('ref_') ? initData?.startParam?.split("__wallet=")[0] : undefined);
+				const refCode = initData?.startParam?.includes('ref_') ? initData?.startParam?.split("__wallet=")[0] : undefined;
 				const { token } = await loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username, ref_code: refCode});
 				if (token && userFriendlyAddress === walletAddress && isFirstLogin) {
 					setIsAuthenticated(true)
