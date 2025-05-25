@@ -6,7 +6,6 @@ import { styled } from '@mui/material/styles';
 import { PlusWithBorder } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
-import { useTonAddress } from '@tonconnect/ui-react';
 import { TradeSection } from './components/TradeSection';
 import { InfoSection } from './components/InfoSection';
 import { AddLiquidityDrawer, AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer, WithdrawDrawer } from './components';
@@ -125,7 +124,6 @@ export interface ClosePositionData {
 }
 
 export const TraderStrategy = () => {
-  const walletAddress = useTonAddress();
   const { isConnected, connectWallet } = useTonConnectLogin(false);
   const [closePositionData, setClosePositionData] = useState<ClosePositionData | null>(null);
   const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
