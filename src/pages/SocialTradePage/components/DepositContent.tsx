@@ -155,13 +155,10 @@ export const DepositContent: FC<DepositContentProps> = ({
             className="p-5" 
             sx={{ 
                 backgroundColor: '#1C1C1E',
-                borderTopLeftRadius: '30px',
-                borderTopRightRadius: '30px',
-                borderTop: '1px solid #FFD235',
                 pb: '20px',
-                overflowY: 'auto',
+                overflowY: 'hidden',
                 flexGrow: 1,
-                touchAction: 'none',
+                mt: "-20px"
             }}
         >
             <Box className="relative flex flex-col items-center mb-4">
@@ -252,6 +249,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                         variant="outlined"
                         size="small"
                         value={sendTokenAmount}
+
                         inputProps={{
                             inputMode: 'decimal',
                             pattern: '[0-9]*[.]?[0-9]*',
