@@ -267,7 +267,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
-      {/* {isCreator && ( */}
+      {isCreator && (
         <>
           <PairSelector 
             value={selectedMarket?.name || ''}
@@ -328,7 +328,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
             <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
           </ActionButtons>
         </>
-      {/* )} */}
+      )}
       <TradeTabsWrapper>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
           <TradeTab active={activeTab === 'positions'} onClick={() => handleTabChange('positions')}>

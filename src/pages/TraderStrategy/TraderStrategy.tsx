@@ -172,15 +172,6 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
-
-  // Эффект для отслеживания подключения кошелька
-  useEffect(() => {
-      if (isConnected) {
-          console.log('Wallet connected:', walletAddress);
-          // Здесь можно добавить дополнительную логику после подключения кошелька
-      }
-  }, [isConnected, walletAddress]);
-
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
   const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
   const [activeTab, setActiveTab] = useState('info');
@@ -269,6 +260,7 @@ export const TraderStrategy = () => {
           if (isConnected) {
             setIsAddLiquidityOpen(true);
           } else {
+            setIsAddLiquidityOpen(true);
             connectWallet();
           }
         }}>
@@ -334,7 +326,7 @@ export const TraderStrategy = () => {
           </Box>
         </StyledBox>
         <AddLiquidityDrawer           
-          isOpen={isAddLiquidityOpen} 
+          isOpen={isAddLiquidityOpen && isConnected} 
           onClose={() => setIsAddLiquidityOpen(false)}
           collateral={strategyData?.collateral?.toString()?.toUpperCase() || "TON"}
           strategyAddress={strategyData?.address}
