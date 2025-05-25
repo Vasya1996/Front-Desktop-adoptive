@@ -1,5 +1,6 @@
 import { FC, useEffect, useState } from 'react';
-import { Box, Drawer, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
+import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { useLocalStorageSubscription, setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
@@ -41,7 +42,7 @@ export const DepositSuccessModal: FC = () => {
                 queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
             }, 20000);
         }
-    }, [isOpen, addLiquidityStrategyId]);
+    }, [isOpen, addLiquidityStrategyId, queryClient, userId]);
 
     const handleClose = () => {
         setIsOpen(false);
@@ -50,20 +51,11 @@ export const DepositSuccessModal: FC = () => {
     };
 
     return (
-        <Drawer
-            anchor="bottom"
+        <StyledBottomSheet
             open={isOpen}
             onClose={handleClose}
-            PaperProps={{
-                sx: {
-                    backgroundColor: '#1C1C1E',
-                    borderTopLeftRadius: '30px',
-                    borderTopRightRadius: '30px',
-                    borderTop: '1px solid #FFD235',
-                }
-            }}
         >
-        <Box className="p-5">
+        <Box className="p-5" sx={{ maxHeight: '85vh', overflowY: 'auto'}}>
             <Box className="relative flex flex-col items-center mb-4">
                 <img 
                     src={SuccessIcon}
@@ -106,6 +98,6 @@ export const DepositSuccessModal: FC = () => {
                     Yeah!
                 </button>
             </Box>
-        </Drawer>
+        </StyledBottomSheet>
     );
 }; 

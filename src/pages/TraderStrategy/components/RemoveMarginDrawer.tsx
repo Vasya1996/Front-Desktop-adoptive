@@ -1,4 +1,4 @@
-import { Box, Button, Typography, Drawer, Divider, TextField } from '@mui/material';
+import { Box, Button, Typography, Divider, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
 import { CloseIcon } from '@/components/icons';
@@ -9,14 +9,16 @@ import { useQuery } from '@tanstack/react-query';
 import { Form } from 'formik';
 import { Formik } from 'formik';
 import { useTonAddress } from '@tonconnect/ui-react';
-// import { useState } from 'react';
-// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
+import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
   padding: '20px',
   height: 'auto',
-  minHeight: '400px'
+  minHeight: '400px',
+  maxHeight: '85vh',
+  overflowY: 'auto',
+  overscrollBehavior: 'none',
 });
 
 
@@ -70,10 +72,6 @@ const validationSchema = Yup.object({
 
 export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, onClose }) => {
     const userFriendlyAddress = useTonAddress();
-    // const [isInputFocused, setIsInputFocused] = useState(false);
-    // const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
-    const keyboardHeight = 0;
-    // const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
 
     const { data: assets } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -87,36 +85,9 @@ export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, on
     const tonAmount = nativeToken ? nativeToken.amount / Math.pow(10, tonDecimals) : 0;
 
   return (
-    <Drawer
-      anchor="bottom"
+    <StyledBottomSheet
       open={open}
       onClose={onClose}
-      disableScrollLock
-      BackdropProps={{
-        style: {
-          overscrollBehavior: 'contain',
-          touchAction: 'none'
-        },
-        onTouchMove: (event) => {
-          event.preventDefault()
-        }
-      }}
-      PaperProps={{
-        sx: {
-          backgroundColor: '#1C1C1E',
-          borderTopLeftRadius: '30px',
-          borderTopRightRadius: '30px',
-          borderTop: '1px solid #FFD700',
-          WebkitTransform: 'translate3d(0,0,0)',
-          height: 'auto',
-          position: 'fixed',
-          bottom: keyboardHeight,
-          transition: 'bottom 0.3s ease, max-height 0.3s ease',
-          overflow: 'hidden',
-          overscrollBehavior: 'none',
-          width: '100%'
-        }
-      }}
     >
       <StyledBox>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: '20px' }}>
@@ -143,9 +114,7 @@ export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, on
                   onChange={handleChange}
                   onBlur={(e) => {
                     handleBlur(e);
-                    // setIsInputFocused(false);
                   }}
-                  // onFocus={() => setIsInputFocused(true)}
                   error={touched.amount && Boolean(errors.amount)}
                   helperText={touched.amount && errors.amount}
                   variant="standard"
@@ -213,6 +182,6 @@ export const RemoveMarginDrawer: React.FC<RemoveMarginDrawerProps> = ({ open, on
           )}
         </Formik>
       </StyledBox>
-    </Drawer>
+    </StyledBottomSheet>
   );
 };

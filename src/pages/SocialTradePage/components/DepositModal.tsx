@@ -2,8 +2,7 @@ import { FC, useState, useMemo, useEffect } from 'react';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
-import { BottomSheet } from 'react-spring-bottom-sheet';
-import 'react-spring-bottom-sheet/dist/style.css';
+import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { DepositContent } from './DepositContent';
 import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -13,20 +12,6 @@ import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
 import { TRUST_API } from '@/api/trustApi';
-
-// Global styles for react-spring-bottom-sheet customization
-const bottomSheetStyles = `
-  :root {
-    --rsbs-bg: #1C1C1E; /* Your desired background color */
-    --rsbs-handle-bg: hsla(0, 0%, 0%, 0.14); /* Default or your preference */
-    --rsbs-overlay-rounded: 30px; /* Set desired border radius */
-  }
-  [data-rsbs-overlay] {
-    border-top: 1px solid #FFD235 !important; /* Apply top border */
-    /* Ensure background is applied if not already through --rsbs-bg on this element */
-    /* background-color: var(--rsbs-bg) !important; */ /* Usually not needed if --rsbs-bg is respected */
-  }
-`;
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -152,23 +137,20 @@ export const DepositModal: FC<DepositModalProps> = ({
     const handleInputBlur = () => setIsInputFocused(false);
 
     return (
-        <>
-            <style>{bottomSheetStyles}</style>
-            <BottomSheet
-                open={isOpen}
-                onDismiss={handleActualClose}
-            >
-                <DepositContent 
-                    onClose={handleActualClose}
-                    onInvest={handleInvest}
-                    sendTokenAmount={sendTokenAmount}
-                    setSendTokenAmount={setSendTokenAmount}
-                    canDoSwap={canDoSwap}
-                    collateral={collateral}
-                    onInputFocus={handleInputFocus}
-                    onInputBlur={handleInputBlur}
-                />
-            </BottomSheet>
-        </>
+        <StyledBottomSheet
+            open={isOpen}
+            onClose={handleActualClose}
+        >
+            <DepositContent 
+                onClose={handleActualClose}
+                onInvest={handleInvest}
+                sendTokenAmount={sendTokenAmount}
+                setSendTokenAmount={setSendTokenAmount}
+                canDoSwap={canDoSwap}
+                collateral={collateral}
+                onInputFocus={handleInputFocus}
+                onInputBlur={handleInputBlur}
+            />
+        </StyledBottomSheet>
     );
 }; 

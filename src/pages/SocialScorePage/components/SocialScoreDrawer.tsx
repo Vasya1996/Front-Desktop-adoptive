@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Box, Drawer, Typography, Button, IconButton, Tooltip } from "@mui/material";
+import { Box, Typography, Button, IconButton, Tooltip } from "@mui/material";
+import { StyledBottomSheet } from "@/components/ui/StyledBottomSheet";
 import { CloseIcon, InfoIcon, NetWorthBonus, BlockIcon } from "@/components/icons";
 import { useTelegramShare } from "@/hooks";
 import InviteBonus from "./InviteBonus.svg";
@@ -48,27 +49,21 @@ export const SocialScoreDrawer: React.FC<SocialScoreDrawerProps> = ({ open, onCl
     };
 
     return (
-        <Drawer
-            anchor="bottom"
+        <StyledBottomSheet
             open={open}
             onClose={onClose}
-            PaperProps={{
-                sx: {
-                    paddingTop: "40px",
-                    borderTopLeftRadius: 24,
-                    borderTopRightRadius: 24,
-                    overflow: "hidden", // Ensure content doesn't overflow the rounded corners
-                },
-            }}
         >
             <Box
                 sx={{
                     padding: 2,
+                    paddingTop: "40px",
                     textAlign: "center",
                     alignItems: "center",
                     display: "flex",
                     flexDirection: "column",
                     paddingBottom: 8,
+                    overflowY: "auto",
+                    maxHeight: "85vh",
                 }}
             >
                 <IconButton sx={{ position: "absolute", top: 8, right: 8 }} onClick={onClose}>
@@ -91,14 +86,14 @@ export const SocialScoreDrawer: React.FC<SocialScoreDrawerProps> = ({ open, onCl
                                 changes depending on the NetWorth of each contact
                             </span>
                         }
-                        open={openTooltip} // Control the open state manually
-                        onClose={handleTooltipClose} // Close when clicking outside
+                        open={openTooltip}
+                        onClose={handleTooltipClose}
                         componentsProps={{
                             tooltip: {
                                 sx: {
-                                    maxWidth: 260, // Keeps the text in two lines
-                                    mt: 20, // Move tooltip closer to the icon vertically
-                                    ml: -26, // Adjust this value to move tooltip horizontally to the left,
+                                    maxWidth: 260,
+                                    mt: 20,
+                                    ml: -26,
                                     borderRadius: "10px",
                                     padding: "4px 8px",
                                 },
@@ -108,15 +103,14 @@ export const SocialScoreDrawer: React.FC<SocialScoreDrawerProps> = ({ open, onCl
                                     {
                                         name: "offset",
                                         options: {
-                                            offset: [0, -24], // Fine-tune the tooltip position closer to the icon
+                                            offset: [0, -24],
                                         },
                                     },
                                 ],
                             },
                         }}
-                        placement="top" // This ensures the tooltip appears at the top
+                        placement="top"
                     >
-                        {/* <Tooltip title="Dynamic metric for the value of your contacts that changes depending on the NetWorth of each contact"> */}
                         <div
                             onClick={handleTooltipToggle}
                             style={{ width: "24px", height: "24px", position: "absolute", top: "-4px", right: -16 }}
@@ -129,7 +123,6 @@ export const SocialScoreDrawer: React.FC<SocialScoreDrawerProps> = ({ open, onCl
                     How to increase it:
                 </Typography>
 
-                {/* Invite friends */}
                 {SOCIAL_SCORE_INFO.map(({ icon, title, text, isDisabled }) => (
                     <Box key={title} sx={{ display: "flex", alignItems: "center", marginY: 2 }}>
                         <Box sx={{ minWidth: "67px" }}>{icon}</Box>
@@ -165,7 +158,6 @@ export const SocialScoreDrawer: React.FC<SocialScoreDrawerProps> = ({ open, onCl
                     </Box>
                 ))}
 
-                {/* Invite Button */}
                 <Button
                     variant="contained"
                     color="warning"
@@ -194,6 +186,6 @@ export const SocialScoreDrawer: React.FC<SocialScoreDrawerProps> = ({ open, onCl
                     Invite friend
                 </Button>
             </Box>
-        </Drawer>
+        </StyledBottomSheet>
     );
 };
