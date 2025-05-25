@@ -1,11 +1,12 @@
 import { FC, useEffect, useState } from 'react';
-import { Box, Button, Drawer, IconButton, Typography } from '@mui/material';
+import { Box, Button, IconButton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { useLocalStorageSubscription, setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import DollarWithWingsIcon from '@/assets/images/dollarWithWings.png';
 import { CloseIcon } from '@/components/icons';
+import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 
 export const WithdrawSuccessDrawer: FC = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -39,20 +40,11 @@ export const WithdrawSuccessDrawer: FC = () => {
     if (!paymentId) return null;
 
     return (
-        <Drawer
-            anchor="bottom"
+        <StyledBottomSheet
             open={isOpen}
             onClose={handleClose}
-            PaperProps={{
-                sx: {
-                    backgroundColor: '#1C1C1E',
-                    borderTopLeftRadius: '30px',
-                    borderTopRightRadius: '30px',
-                    borderTop: '1px solid #FFD235',
-                }
-            }}
         >
-        <Box className="p-5">
+        <Box sx={{ p: 5, maxHeight: '85vh', overflowY: 'auto', overscrollBehavior: 'none' }}>
             <Box className="relative flex flex-col items-center mb-4">
                 <img 
                     src={DollarWithWingsIcon}
@@ -105,6 +97,6 @@ export const WithdrawSuccessDrawer: FC = () => {
                     Okay
                 </Button>
             </Box>
-        </Drawer>
+        </StyledBottomSheet>
     );
 }; 

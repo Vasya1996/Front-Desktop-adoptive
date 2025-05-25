@@ -2,25 +2,20 @@ import { FC, useState, useMemo, useEffect } from 'react';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
-import { Drawer } from '@mui/material';
+import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { DepositContent } from './DepositContent';
 import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from "@/constants";
-// import { Address } from '@ton/core';
-// import { TRUST_API } from '@/api/trustApi';
-// import { PaymentKind } from '@/api/trustApi';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
 import { TRUST_API } from '@/api/trustApi';
-// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 interface DepositModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onOpen: () => void;
     description: string;
     collateral: string;
     protocol: string;
@@ -35,7 +30,6 @@ const TOKEN_ADDRESSES = {
 export const DepositModal: FC<DepositModalProps> = ({ 
     isOpen, 
     onClose,
-    onOpen,
     description,
     collateral,
     protocol 
@@ -49,10 +43,7 @@ export const DepositModal: FC<DepositModalProps> = ({
     const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
     
-    // Упрощенная логика клавиатуры - только фокус и fixed значение
     const [isInputFocused, setIsInputFocused] = useState(false);
-    const keyboardHeight = 0;
-    // const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -73,17 +64,12 @@ export const DepositModal: FC<DepositModalProps> = ({
         mutationFn: (payload: CreateStrategyPayload) => SMART_API.createStrategy(payload)
     });
 
-    // Создание адреса при открытии модального окна
     useEffect(() => {
         if (isOpen && userId) {
-            createAddress()
-                .catch(error => {
-                    console.error('Failed to create address:', error);
-                });
+            createAddress().catch(error => console.error('Failed to create address:', error));
         }
     }, [isOpen, userId]);
 
-    // Сохранение адреса в localStorage
     useEffect(() => {
         if (addressData) {
             setLocalStorageWithEvent('deposit_address', addressData.wallet);
@@ -93,125 +79,70 @@ export const DepositModal: FC<DepositModalProps> = ({
         }
     }, [addressData, error]);
 
-    // Для отладки
     useEffect(() => {
-        console.log('DepositModal isInputFocused:', isInputFocused, 'keyboardHeight:', keyboardHeight);
-    }, [isInputFocused, keyboardHeight]);
+        console.log('DepositModal isInputFocused:', isInputFocused);
+    }, [isInputFocused]);
 
     const { canDoSwap } = useMemo(() => {
         const sendToken = externalData?.assets?.find(asset => 
             asset.address === TOKEN_ADDRESSES[collateral as keyof typeof TOKEN_ADDRESSES]
         );
-        const canDoSwap = sendToken?.amount ? sendToken.amount >= Number(sendTokenAmount): false;
-        return { canDoSwap };
+        return { canDoSwap: sendToken?.amount ? sendToken.amount >= Number(sendTokenAmount): false };
     }, [externalData?.assets, sendTokenAmount, collateral]);
 
     const handleInvest = async () => {
         try {
-            if (!addressData || !addressData.wallet) {
-                throw new Error('No deposit address available');
-            }
-            
-            // Сохраняем необходимые данные для использования после закрытия модального окна
+            if (!addressData || !addressData.wallet) throw new Error('No deposit address available');
             const address = addressData.wallet;
-            const amountNano = (BigInt(Math.round(Number(sendTokenAmount?.replace(/,/g, '.') ?? "0") * 1000000000))).toString();
+            const amountNano = (BigInt(Math.round(Number(sendTokenAmount?.replace(/,/g, '.') ?? "0") * 1e9))).toString();
             
-            // Формируем транзакцию заранее
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
-                messages: [
-                    {
-                        address,
-                        amount: amountNano,
-                        bounce: false
-                    }
-                ]
+                messages: [{ address, amount: amountNano, bounce: false }]
             };
             
-            // Сохраняем данные для создания стратегии
             const strategyPayload: CreateStrategyPayload = {
-                address,
-                collateral: collateral,
-                description: description,
-                investor_id: userId || -1,
-                protocol: protocol,
-                trader_funds: Number(sendTokenAmount) || 0,
+                address, collateral, description, 
+                investor_id: userId || -1, protocol, 
+                trader_funds: Number(sendTokenAmount) || 0, 
                 trader_name: username
             };
             const strategyResult = await createStrategy(strategyPayload);
             
-            if (strategyResult && strategyResult.payment_id) {
+            if (strategyResult?.payment_id) {
                 setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
             }
-            // Сначала закрываем текущее модальное окно, чтобы избежать перекрытия
             onClose();
-            // Отправляем транзакцию
             console.log('Sending transaction to wallet...');
-            const txResult = await tonConnectUI.sendTransaction(transaction);
-            console.log('Transaction sent:', txResult);
-            // Создаем стратегию
+            await tonConnectUI.sendTransaction(transaction);
             toast.success(`Deposit successful`, { duration: 5000 });
-            
-            // Переходим на страницу социальной торговли
             navigate("/social-trade");
-        } catch (error) {
-            console.error("Investment failed:", error);
-            toast.error(`Failed to invest. Please try again ${JSON.stringify(error)}`, { duration: 5000 });
-            onOpen();
+        } catch (err) {
+            console.error("Investment failed:", err);
+            toast.error(`Failed to invest. Please try again ${JSON.stringify(err)}`, { duration: 5000 });
         }
     };
 
-    const handleClose = () => {
+    const handleActualClose = () => {
         if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
         }
         setSendTokenAmount(null);
-        setTimeout(() => {
-            onClose();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 30);
+        setIsInputFocused(false);
+        onClose();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const handleInputFocus = () => {
-        setIsInputFocused(true);
-    };
-    
-    const handleInputBlur = () => {
-        setIsInputFocused(false);
-    };
+    const handleInputFocus = () => setIsInputFocused(true);
+    const handleInputBlur = () => setIsInputFocused(false);
 
     return (
-        <Drawer
-            anchor="bottom"
+        <StyledBottomSheet
             open={isOpen}
-            onClose={handleClose}
-            BackdropProps={{
-                style: {
-                    overscrollBehavior: 'contain', // Запрещаем скролл на Backdrop
-                    touchAction: 'none'
-                },
-                onTouchMove: (event) => {
-                    event.preventDefault(); // Отменяем стандартное поведение скролла на Backdrop
-                }
-            }}
-            PaperProps={{
-                sx: {
-                    backgroundColor: '#1C1C1E',
-                    borderTopLeftRadius: '30px',
-                    borderTopRightRadius: '30px',
-                    borderTop: '1px solid #FFD235',
-                    WebkitTransform: 'translate3d(0,0,0)',
-                    height: 'auto',
-                    transition: 'bottom 0.3s ease, max-height 0.3s ease',
-                    overflow: 'hidden',
-                    overscrollBehavior: 'none',
-                    position: 'fixed',
-                    bottom: keyboardHeight,
-                }
-            }}
+            onClose={handleActualClose}
         >
             <DepositContent 
-                onClose={onClose}
+                onClose={handleActualClose}
                 onInvest={handleInvest}
                 sendTokenAmount={sendTokenAmount}
                 setSendTokenAmount={setSendTokenAmount}
@@ -220,6 +151,6 @@ export const DepositModal: FC<DepositModalProps> = ({
                 onInputFocus={handleInputFocus}
                 onInputBlur={handleInputBlur}
             />
-        </Drawer>
+        </StyledBottomSheet>
     );
 }; 

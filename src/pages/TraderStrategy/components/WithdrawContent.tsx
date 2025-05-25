@@ -15,8 +15,6 @@ interface WithdrawContentProps {
     onClose: () => void;
     withdrawalTokenAmount: string;
     setWithdrawalTokenAmount: (value: string) => void;
-    onInputFocus: () => void;
-    onInputBlur: () => void;
     amount: number;
     strategyId: string;
     userId: number;
@@ -26,8 +24,6 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     onClose,
     withdrawalTokenAmount,
     setWithdrawalTokenAmount,
-    onInputFocus,
-    onInputBlur,
     amount,
     strategyId,
     userId
@@ -188,8 +184,6 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                             
                             setWithdrawalTokenAmount(value);
                         }}
-                        onFocus={onInputFocus}
-                        onBlur={onInputBlur}
                         type="number"
                         variant="outlined"
                         size="small"

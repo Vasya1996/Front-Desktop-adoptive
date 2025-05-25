@@ -1,4 +1,4 @@
-import { Box, Button, Typography, Drawer, ToggleButtonGroup, ToggleButton, TextField } from '@mui/material';
+import { Box, Button, Typography, ToggleButtonGroup, ToggleButton, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
 import { CloseIcon } from '@/components/icons';
@@ -13,12 +13,16 @@ import { formatNumber } from '@/utils';
 import { useMutation } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { toast } from 'react-hot-toast';
+import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
   padding: '20px',
   height: 'auto',
-  minHeight: '400px'
+  minHeight: '400px',
+  maxHeight: '85vh',
+  overflowY: 'auto',
+  overscrollBehavior: 'none',
 });
 
 const StyledTextField = styled(TextField)({
@@ -72,9 +76,6 @@ const validationSchema = Yup.object({
 
 export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, onClose, data, strategyId }) => {
   const [closePositionPercentage, setClosePositionPercentage] = useState<number>(100);
-  // const [isInputFocused, setIsInputFocused] = useState(false);
-  // const keyboardHeight = isMobileDevice() && isInputFocused ? 180 : 0;
-  const keyboardHeight = 0;
 
   const { 
       mutateAsync: closePosition, 
@@ -82,12 +83,9 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
       mutationFn: (data: {positionId?: number, amount: number, strategyId: string}) => TRUST_API.closePosition(data)
   });
 
-
-
   useEffect(() => {
     if (!open) {
       setClosePositionPercentage(100);
-      // setIsInputFocused(false);
     }
   }, [open]);
 
@@ -102,36 +100,9 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
   }, [data?.market.amm?.indexPrice]);
 
   return (
-    <Drawer
-      anchor="bottom"
+    <StyledBottomSheet
       open={open}
       onClose={onClose}
-      disableScrollLock
-      BackdropProps={{
-        style: {
-          overscrollBehavior: 'contain',
-          touchAction: 'none'
-        },
-        onTouchMove: (event) => {
-          event.preventDefault()
-        }
-      }}
-      PaperProps={{
-        sx: {
-          backgroundColor: '#1C1C1E',
-          borderTopLeftRadius: '30px',
-          borderTopRightRadius: '30px',
-          borderTop: '1px solid #FFD700',
-          WebkitTransform: 'translate3d(0,0,0)',
-          height: 'auto',
-          position: 'fixed',
-          bottom: keyboardHeight,
-          transition: 'bottom 0.3s ease, max-height 0.3s ease',
-          overflow: 'hidden',
-          overscrollBehavior: 'none',
-          width: '100%'
-        }
-      }}
     >
       <StyledBox>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: '20px' }}>
@@ -179,9 +150,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                     onChange={handleChange}
                     onBlur={(e) => {
                       handleBlur(e);
-                      // setIsInputFocused(false);
                     }}
-                    // onFocus={() => setIsInputFocused(true)}
                     error={touched.amount && Boolean(errors.amount)}
                     helperText={touched.amount && errors.amount}
                     variant="standard"
@@ -286,6 +255,6 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
           }}
         </Formik>
       </StyledBox>
-    </Drawer>
+    </StyledBottomSheet>
   );
 };

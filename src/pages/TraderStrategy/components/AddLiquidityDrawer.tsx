@@ -1,7 +1,7 @@
 import { FC, useState, useMemo } from 'react';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
-import { Drawer } from '@mui/material';
+import { Box } from '@mui/material';
 import { DepositContent } from '@/pages/SocialTradePage/components/DepositContent';
 import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import { TRUST_API, PaymentKind, CreatePaymentPayload } from '@/api/trustApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { retrieveLaunchParams } from '@telegram-apps/sdk';
+import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 
 interface AddLiquidityDrawerProps {
     isOpen: boolean;
@@ -43,7 +44,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     // Упрощенная логика клавиатуры - только фокус и fixed значение
     // const [isInputFocused, setIsInputFocused] = useState(false);
     // const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
-    const keyboardHeight = 0;
+    // const keyboardHeight = 0;
 
     const { data: externalData } = useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -173,56 +174,22 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         }, 30);
     };
 
-    const handleInputFocus = () => {
-        // setIsInputFocused(true);
-    };
-    
-    const handleInputBlur = () => {
-        // setIsInputFocused(false);
-    };
-
     return (
-        <Drawer
-            anchor="bottom"
+        <StyledBottomSheet
             open={isOpen}
             onClose={handleClose}
-            disableScrollLock
-            BackdropProps={{
-                style: {
-                    overscrollBehavior: 'contain', // Запрещаем скролл на Backdrop
-                    touchAction: 'none'
-                },
-                onTouchMove: (event) => {
-                    event.preventDefault() // Отменяем стандартное поведение скролла на Backdrop
-                }
-            }}
-            PaperProps={{
-                sx: {
-                    backgroundColor: '#1C1C1E',
-                    borderTopLeftRadius: '30px',
-                    borderTopRightRadius: '30px',
-                    borderTop: '1px solid #FFD235',
-                    WebkitTransform: 'translate3d(0,0,0)',
-                    height: 'auto',
-                    position: 'fixed',
-                    bottom: keyboardHeight,
-                    transition: 'bottom 0.3s ease, max-height 0.3s ease',
-                    overflow: 'hidden',
-                    overscrollBehavior: 'none'
-                }
-            }}
         >
-            <DepositContent 
-                onClose={onClose}
-                onInvest={handleInvest}
-                sendTokenAmount={sendTokenAmount}
-                setSendTokenAmount={setSendTokenAmount}
-                canDoSwap={canDoSwap}
-                collateral={collateral}
-                isAddLiquidity={true}
-                onInputFocus={handleInputFocus}
-                onInputBlur={handleInputBlur}
-            />
-        </Drawer>
+            <Box sx={{ maxHeight: '85vh', overflowY: 'auto', overscrollBehavior: 'none' }}>
+                <DepositContent 
+                    onClose={handleClose}
+                    onInvest={handleInvest}
+                    sendTokenAmount={sendTokenAmount}
+                    setSendTokenAmount={setSendTokenAmount}
+                    canDoSwap={canDoSwap}
+                    collateral={collateral}
+                    isAddLiquidity={true}
+                />
+            </Box>
+        </StyledBottomSheet>
     );
 };

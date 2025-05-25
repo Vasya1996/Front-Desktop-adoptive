@@ -79,10 +79,6 @@ export const TraderSettings: FC = () => {
         setIsDepositModalOpen(false);
     };
 
-    const handleOpenModal = () => {
-        setIsDepositModalOpen(true);
-    };
-
     const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         setStrategyDescription(e.target.value);
         if (e.target.value.trim()) {
@@ -224,7 +220,6 @@ export const TraderSettings: FC = () => {
             <DepositModal 
                 isOpen={isDepositModalOpen} 
                 onClose={handleCloseDepositModal}
-                onOpen={handleOpenModal}
                 description={strategyDescription}
                 collateral={collateral}
                 protocol={protocol}
