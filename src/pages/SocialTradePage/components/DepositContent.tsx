@@ -2,7 +2,6 @@ import { FC, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Box, IconButton, Typography, Avatar, TextField, Divider } from '@mui/material';
 import { WalletIcon, CloseIcon, WarningIcon } from '@/components/icons';
-import { API } from '@/api/api';
 import { Colors } from '@/constants';
 import notcoinIcon from '@/assets/images/notcoin.png';
 import usdtIcon from '@/assets/images/usdt.png';
@@ -10,6 +9,7 @@ import tonIcon from '@/assets/images/ton.png';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 import { useTonAddress } from '@tonconnect/ui-react';
+import { TRUST_API } from '@/api/trustApi';
 
 interface DepositContentProps {
     onClose: () => void;
@@ -46,26 +46,25 @@ export const DepositContent: FC<DepositContentProps> = ({
 
     const userFriendlyAddress = useTonAddress();
 
-    const { data: assets } = useQuery({
-        queryKey: ["assets", userFriendlyAddress],
-        queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+    const { data: balanceData } = useQuery({
+        queryKey: ["balance", userFriendlyAddress],
+        queryFn: () => TRUST_API.getBalance(userFriendlyAddress),
+        enabled: !!userFriendlyAddress,
         ...CACHE_OPTIONS_FAST
     });
-
-    const nativeToken = assets?.assets?.find(token => token.address === 'native');
-    const tonDecimals = nativeToken?.decimals || 9;
     
     // Используем useMemo для расчета tonAmount
-    const tonAmount = useMemo(() => {
-        if (!nativeToken) return 0;
-        const rawAmount = nativeToken.amount / Math.pow(10, tonDecimals);
-        return formatNumber(rawAmount);
-    }, [nativeToken, tonDecimals]);
+    const {tonAmount, tonPrice} = useMemo(() => {
+        if (!balanceData?.balance) return {
+            tonAmount: 0,
+            tonPrice: 0
+        };
 
-    // Используем useMemo для расчета tonPrice
-    const tonPrice = useMemo(() => {
-        return nativeToken?.price_usd || 0;
-    }, [nativeToken?.price_usd]);
+        return {
+            tonAmount: formatNumber(Number(balanceData?.balance)),
+            tonPrice: balanceData?.ton_price,
+        };
+    }, [balanceData?.balance]);
 
     const minAmountOfDeposit = useMemo(() => {
         if(tonPrice) {

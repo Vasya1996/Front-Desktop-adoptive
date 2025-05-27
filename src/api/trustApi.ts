@@ -111,6 +111,17 @@ export interface UserStrategy {
     available_profit: number;
 }
 
+// Define interface for GetBalancePayload
+export interface GetBalancePayload {
+	address: string;
+}
+
+// Define interface for GetBalanceResponse (assuming a balance field)
+export interface GetBalanceResponse {
+	balance: string; // Or number, please clarify if different
+	ton_price: number;
+}
+
 // Define InvestorStrategyData interface
 export interface InvestorStrategyData {
     total_deposit: number;
@@ -153,6 +164,20 @@ export interface CreateInvestorPayload {
     id: number;
     is_trader: boolean;
     publickey: string;
+}
+
+// Interface for the /investor/get request payload
+export interface GetInvestorPayload {
+    id: number;
+}
+
+// Interface for the /investor/get response (assuming it returns investor details)
+export interface InvestorDetails {
+    address: string;
+    id: number;
+    is_trader: boolean;
+    publickey: string;
+    // Add other fields if the response is different
 }
 
 export const TRUST_API = {
@@ -392,6 +417,34 @@ export const TRUST_API = {
 			return response.data; // Assuming the API returns some data upon success
 		} catch (error) {
 			console.error("Error creating investor:", error);
+			throw error;
+		}
+	},
+
+	getInvestor: async (payload: GetInvestorPayload): Promise<InvestorDetails> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getInvestor, // This will be added to endpoints.ts
+				payload
+			);
+			return response.data.data;
+		} catch (error) {
+			console.error("Error getting investor details:", error);
+			throw error;
+		}
+	},
+
+	getBalance: async (address: string): Promise<GetBalanceResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getBalance, // Assuming getBalance will be added to trustApiEndpoints
+				{
+					address
+				}
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting balance:", error);
 			throw error;
 		}
 	},

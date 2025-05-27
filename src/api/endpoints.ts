@@ -50,6 +50,9 @@ export const trustApiEndpoints = {
   authCheck: '/auth/check',
   withdrawFromStrategy: (strategyId: string) => `/strategy/${strategyId}/withdraw`,
   createInvestor: '/investor/create',
+  getBalance: '/balance',
+  getInvestorStrategy: '/investor_strategy/get',
+  getInvestor: '/investor/get',
 };
 
 export const smartContractEndpoints = {

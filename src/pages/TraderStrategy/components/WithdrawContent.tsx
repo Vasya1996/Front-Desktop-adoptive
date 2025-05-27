@@ -1,15 +1,16 @@
 import { FC, useMemo, useRef } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+// import { useQuery, useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Box, IconButton, Typography, Avatar, TextField, Divider, Button } from '@mui/material';
 import { WalletIcon, CloseIcon } from '@/components/icons';
-import { API } from '@/api/api';
 import { TRUST_API } from '@/api/trustApi';
-import { Colors } from '@/constants';
+import { CACHE_OPTIONS_FAST, Colors } from '@/constants';
 import tonIcon from '@/assets/images/ton.png';
-import { useTonAddress } from '@tonconnect/ui-react';
-import { CACHE_OPTIONS_FAST } from '@/constants/cache';
+// import { useTonAddress } from '@tonconnect/ui-react';
+// import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 import toast from 'react-hot-toast';
+import { useTonAddress } from '@tonconnect/ui-react';
 
 interface WithdrawContentProps {
     onClose: () => void;
@@ -31,17 +32,14 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = useTonAddress();
 
-    const { data: assets } = useQuery({
-        queryKey: ["assets", userFriendlyAddress],
-        queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+    const { data: balanceData } = useQuery({
+        queryKey: ["balance", userFriendlyAddress],
+        queryFn: () => TRUST_API.getBalance(userFriendlyAddress),
+        enabled: !!userFriendlyAddress,
         ...CACHE_OPTIONS_FAST
     });
 
-    const nativeToken = assets?.assets?.find(token => token.address === 'native');
-    
-    const tonPrice = useMemo(() => {
-        return nativeToken?.price_usd || 0;
-    }, [nativeToken?.price_usd]);
+    const tonPrice = balanceData?.ton_price ?? 0;
 
     const withdrawMutation = useMutation({
         mutationFn: TRUST_API.withdrawFromStrategy,

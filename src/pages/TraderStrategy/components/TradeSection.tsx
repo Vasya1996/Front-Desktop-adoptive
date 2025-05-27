@@ -9,7 +9,7 @@ import { TRUST_API, type Order, type Position, type AuthPayload, type AuthRespon
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
 import { formatNumber, getCookie, setCookie } from '@/utils';
-import { getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
+import { getFundingRate, getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
 import { AmmState } from '@storm-trade/dex-math';
 import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
@@ -369,21 +369,30 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 ammState: market?.amm as AmmState,
                 ammSettings: market?.settings as AmmSettings,
                 price: Number(position.entry_price),
-                direction: position.direction,
+                direction: 'short',
+                // direction: position.direction,
                 leverage: Number(position.leverage),
-                amount: Number(position.sync_amount) / 1e9
+                amount: 100
               });
 
+              console.log('pnl', market?.amm, position.entry_price);
+
               const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
-              const unrealizedPnLPercent = Number(position.sync_margin) ? (Number(unrealizedPnL) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0;
+              const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(3) / Number(position.leverage) / 1e9) * 100;
+
+              console.log('unrealizedPnL', unrealizedPnL, unrealizedPnLPercent);
+              // const unrealizedPnLPercent = Number(position.sync_margin) ? (Number(unrealizedPnL) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0;
               const realizedPnLPercent = Number(position.sync_margin) ? (Number(position.sync_pnl) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0
+              const fundingRate = Number(getFundingRate(market?.settings as AmmSettings, market?.amm as AmmState)) ?? 0;
+              console.log('fundingRate', fundingRate);
 
               return (
                   <PositionCard
                     key={position.id}
                     type={position.direction === 'long' ? "Long" : "Short"}
                     profit={{ 
-                    amount: Number(position.sync_pnl) || 0, 
+                    amount: (Number(2.5) - fundingRate) || 0, 
+                    // amount: (Number(position.sync_pnl) - fundingRate) || 0, 
                     percentage: "N/A"
                   }}
                   pair={{

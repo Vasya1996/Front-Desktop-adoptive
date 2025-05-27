@@ -1,9 +1,8 @@
-import { FC, useState, useMemo } from 'react';
+import { FC, useState } from 'react';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
 import { Box } from '@mui/material';
 import { DepositContent } from '@/pages/SocialTradePage/components/DepositContent';
-import { API } from '@/api/api';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from "@/constants";
 import { TRUST_API, PaymentKind, CreatePaymentPayload } from '@/api/trustApi';
@@ -20,12 +19,6 @@ interface AddLiquidityDrawerProps {
     strategyAddress: string | undefined;
     strategyId: string | undefined;
 }
-
-const TOKEN_ADDRESSES = {
-    'USDT': '0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe',
-    'TON': 'native',
-    'NOT': '0:2f956143c461769579baef2e32cc2d7bc18283f40d20bb03e432cd603ac33ffc'
-} as const;
 
 export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({ 
     isOpen, 
@@ -46,20 +39,12 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     // const keyboardHeight = isMobileDevice() && isInputFocused ? 280 : 0;
     // const keyboardHeight = 0;
 
-    const { data: externalData } = useQuery({
-        queryKey: ["assets", userFriendlyAddress],
-        queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+    const { data: balanceData } = useQuery({
+        queryKey: ["balance", userFriendlyAddress],
+        queryFn: () => TRUST_API.getBalance(userFriendlyAddress),
         enabled: !!userFriendlyAddress,
         ...CACHE_OPTIONS_FAST
     });
-
-    const { canDoSwap } = useMemo(() => {
-        const sendToken = externalData?.assets?.find(asset => 
-            asset.address === TOKEN_ADDRESSES[collateral as keyof typeof TOKEN_ADDRESSES]
-        );
-        const canDoSwap = sendToken?.amount ? sendToken.amount >= Number(sendTokenAmount): false;
-        return { canDoSwap };
-    }, [externalData?.assets, sendTokenAmount, collateral]);
 
     // Setup mutation for createPayment
     const createPaymentMutation = useMutation({
@@ -90,7 +75,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             toast.error("Please enter a valid amount.");
             return;
         }
-        if (!canDoSwap) {
+        if (!balanceData?.balance) {
             toast.error("Insufficient balance.");
             return;
         }
@@ -185,7 +170,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     onInvest={handleInvest}
                     sendTokenAmount={sendTokenAmount}
                     setSendTokenAmount={setSendTokenAmount}
-                    canDoSwap={canDoSwap}
+                    canDoSwap
                     collateral={collateral}
                     isAddLiquidity={true}
                 />

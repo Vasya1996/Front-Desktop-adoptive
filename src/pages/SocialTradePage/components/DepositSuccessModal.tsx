@@ -28,7 +28,7 @@ export const DepositSuccessModal: FC = () => {
     });
 
     useEffect(() => {
-        if (paymentStatus?.status === 'ok' || paymentStatus?.status === 'created' || paymentStatus?.status === 'confirmed') {
+        if (paymentStatus?.status === 'confirmed') {
             setIsOpen(true);
         }
     }, [paymentStatus]);
