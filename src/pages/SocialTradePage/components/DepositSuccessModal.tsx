@@ -8,6 +8,7 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import SuccessIcon from '@/assets/images/SuccessIcon.png';
 import { CloseIcon } from '@/components/icons';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { useTonConnectModal } from '@tonconnect/ui-react';
 
 export const DepositSuccessModal: FC = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -26,15 +27,16 @@ export const DepositSuccessModal: FC = () => {
         refetchInterval: 10000,
         staleTime: 0,
     });
+    const { state } = useTonConnectModal();
 
     useEffect(() => {
-        if (paymentStatus?.status === 'confirmed') {
+        if (paymentStatus?.status === 'confirmed' && state.status === 'closed') {
             setIsOpen(true);
         }
-    }, [paymentStatus]);
+    }, [paymentStatus, state.status]);
 
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && state.status === 'closed') {
             setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
             setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
             setTimeout(() => {
@@ -42,7 +44,7 @@ export const DepositSuccessModal: FC = () => {
                 queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
             }, 20000);
         }
-    }, [isOpen, addLiquidityStrategyId, queryClient, userId]);
+    }, [isOpen, addLiquidityStrategyId, queryClient, userId, state.status]);
 
     const handleClose = () => {
         setIsOpen(false);

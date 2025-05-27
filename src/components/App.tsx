@@ -1,5 +1,5 @@
 import { useIntegration } from "@telegram-apps/react-router-integration";
-import { BottomNavigation, BottomNavigationAction } from "@mui/material";
+import { BottomNavigation, BottomNavigationAction, Box } from "@mui/material";
 import {
     bindMiniAppCSSVars,
     bindThemeParamsCSSVars,
@@ -15,7 +15,7 @@ import React, { type FC, useEffect, useMemo, useState } from "react";
 import {  Navigate, Route, Router, Routes } from "react-router-dom";
 import { postEvent } from "@telegram-apps/sdk";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
-import { TonConnectUIProvider, useTonAddress } from "@tonconnect/ui-react";
+import { TonConnectUIProvider, useTonAddress, useTonConnectModal } from "@tonconnect/ui-react";
 import { Toaster } from "react-hot-toast";
 import { routes } from "@/navigation/routes.tsx";
 import { SocialCap, AssetsOff, SocialTrade } from "./icons";
@@ -32,13 +32,14 @@ import { TRUST_API } from "@/api/trustApi";
 
 const queryClient = new QueryClient();
 
-export const App: FC = () => {
+const AppContent: FC = () => {
     const miniApp = useMiniApp();
     const themeParams = useThemeParams();
     const viewport = useViewport();
     const userFriendlyAddress = useTonAddress();
     const initData = useInitData();
     const { initDataRaw } = retrieveLaunchParams();
+    const { state: tonConnectModalState } = useTonConnectModal(); // Получаем состояние модального окна
 
     useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -69,7 +70,7 @@ export const App: FC = () => {
                     console.error("Login mutation failed:", error);
                 });
         }
-    }, [initDataRaw, initData?.startParam, loginMutation]);
+    }, [initDataRaw, initData?.startParam, loginMutation, initData?.user]);
 
     const userId = initData?.user?.id;
     const username = initData?.user?.username;
@@ -156,7 +157,7 @@ export const App: FC = () => {
                 }
             }
         }
-    }, [userFriendlyAddress, initData?.startParam, userId, navigationPerformed, setIsAuthenticated]);
+    }, [userFriendlyAddress, initData?.startParam, userId, navigationPerformed, setIsAuthenticated, navigator, navigationPath]);
 
     useEffect(() => {
         switch (true) {
@@ -250,79 +251,104 @@ export const App: FC = () => {
         }
     }, [location?.pathname]);
 
+    const isTonConnectModalOpen = tonConnectModalState.status === 'opened';
+
     return (
-        <div 
+        <Box
             className="fixed inset-0 overflow-hidden overscroll-none"
-            style={{
+            sx={{
                 height: '100dvh',
                 touchAction: 'none',
                 margin: 0,
                 padding: 0,
             }}
         >
-            <TonConnectUIProvider>
-                <QueryClientProvider client={queryClient}>
-                    <Toaster position="top-right" reverseOrder={false} />
-                    <Router location={location} navigator={reactNavigator}>
-                        <Routes>
-                            {routes.map((route) => (
-                                <Route key={route.path} {...route} />
-                            ))}
-                            <Route path="*" element={<Navigate to="/" />} />
-                        </Routes>
-                        {(!location?.pathname.includes("/social-trade/open-position") && !location?.pathname.includes("/friend")) && (
-                            <>
-                                <img 
-                                    src={bottomImage} 
-                                    alt="bottom" 
-                                    className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-40 touch-none"
-                                    style={{ aspectRatio: 'auto' }}
-                                />
-                                <BottomNavigation
-                                    value={value}
-                                    onChange={handleNavigationChange}
-                                    showLabels
-                                    className="fixed bottom-0 w-full z-50 pb-safe"
-                                    sx={{
-                                        height: 90,
-                                        background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
-                                        padding: 0,
-                                        margin: 0,
-                                        border: "none",
-                                        '& .MuiBottomNavigationAction-root': {
-                                            padding: 0,
-                                            minWidth: 'auto'
-                                        }
-                                    }}
-                                >
-                                    <BottomNavigationAction icon={<AssetsOff isActive={value === 0} />} />
-                                    <BottomNavigationAction 
-                                        disableRipple
-                                        icon={<SocialTrade isActive={value === 1} />}
-                                        sx={{
-                                            position: 'relative',
-                                            top: '-12px',
-                                            outline: 'none',
-                                            border: 'none',
-                                            '&:focus': {
-                                                outline: 'none',
-                                            },
-                                            '& .MuiSvgIcon-root': {
-                                                fontSize: '2rem',
-                                                transform: 'scale(1.5)',
-                                                marginBottom: '1rem'
-                                            }
-                                        }}
-                                    />
-                                    <BottomNavigationAction icon={<SocialCap isActive={value === 2} />} />
-                                </BottomNavigation>
-                            </>
-                        )}
-                        <DepositSuccessModal />
-                        {/* <WithdrawSuccessDrawer /> */}
-                    </Router>
-                </QueryClientProvider>
-            </TonConnectUIProvider>
-        </div>
+            {isTonConnectModalOpen && (
+                <Box
+                    sx={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        backgroundColor: 'rgba(0, 0, 0, 0.1)', 
+                        zIndex: 9998, 
+                    }}
+                />
+            )}
+            <Toaster position="top-right" reverseOrder={false} />
+            <Router location={location} navigator={reactNavigator}>
+                <Routes>
+                    {routes.map((route) => (
+                        <Route key={route.path} {...route} />
+                    ))}
+                    <Route path="*" element={<Navigate to="/" />} />
+                </Routes>
+                {(!location?.pathname.includes("/social-trade/open-position") && !location?.pathname.includes("/friend")) && (
+                    <>
+                        <img 
+                            src={bottomImage} 
+                            alt="bottom" 
+                            className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-40 touch-none"
+                            style={{ aspectRatio: 'auto' }}
+                        />
+                        <BottomNavigation
+                            value={value}
+                            onChange={handleNavigationChange}
+                            showLabels
+                            className="fixed bottom-0 w-full z-50 pb-safe"
+                            sx={{
+                                height: 90,
+                                background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
+                                padding: 0,
+                                margin: 0,
+                                border: "none",
+                                '& .MuiBottomNavigationAction-root': {
+                                    padding: 0,
+                                    minWidth: 'auto'
+                                }
+                            }}
+                        >
+                            <BottomNavigationAction icon={<AssetsOff isActive={value === 0} />} />
+                            <BottomNavigationAction 
+                                disableRipple
+                                icon={<SocialTrade isActive={value === 1} />}
+                                sx={{
+                                    position: 'relative',
+                                    top: '-12px',
+                                    outline: 'none',
+                                    border: 'none',
+                                    '&:focus': {
+                                        outline: 'none',
+                                    },
+                                    '& .MuiSvgIcon-root': {
+                                        fontSize: '2rem',
+                                        transform: 'scale(1.5)',
+                                        marginBottom: '1rem'
+                                    }
+                                }}
+                            />
+                            <BottomNavigationAction icon={<SocialCap isActive={value === 2} />} />
+                        </BottomNavigation>
+                    </>
+                )}
+                <DepositSuccessModal />
+                {/* <WithdrawSuccessDrawer /> */}
+            </Router>
+        </Box>
+    );
+};
+
+
+export const App: FC = () => {
+    // Make sure to replace 'https://app.joinr.io/tonconnect-manifest.json' with your actual manifest URL
+    const manifestUrl = "https://app.joinr.io/tonconnect-manifest.json"; 
+
+    return (
+        <TonConnectUIProvider manifestUrl={manifestUrl}>
+            <QueryClientProvider client={queryClient}>
+                <AppContent />
+            </QueryClientProvider>
+        </TonConnectUIProvider>
     );
 };

@@ -21,7 +21,7 @@ export const WithdrawSuccessDrawer: FC = () => {
     });
 
     useEffect(() => {
-        if (paymentStatus?.status === 'ok') {
+        if (paymentStatus?.status === 'confirmed') {
             setIsOpen(true);
         }
     }, [paymentStatus]);
