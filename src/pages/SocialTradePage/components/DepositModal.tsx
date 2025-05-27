@@ -1,12 +1,10 @@
-import { FC, useState, useMemo, useEffect } from 'react';
+import { FC, useState, useEffect } from 'react';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
-import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
+import { useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { DepositContent } from './DepositContent';
-import { API } from '@/api/api';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { CACHE_OPTIONS_FAST } from "@/constants";
+import { useMutation } from '@tanstack/react-query';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
@@ -21,12 +19,6 @@ interface DepositModalProps {
     protocol: string;
 }
 
-const TOKEN_ADDRESSES = {
-    'USDT': '0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe',
-    'TON': 'native',
-    'NOT': '0:2f956143c461769579baef2e32cc2d7bc18283f40d20bb03e432cd603ac33ffc'
-} as const;
-
 export const DepositModal: FC<DepositModalProps> = ({ 
     isOpen, 
     onClose,
@@ -40,17 +32,9 @@ export const DepositModal: FC<DepositModalProps> = ({
     const username = initData?.user?.username as string;
 
     const [sendTokenAmount, setSendTokenAmount] = useState<string | null>(null);
-    const userFriendlyAddress = useTonAddress();
     const [tonConnectUI] = useTonConnectUI();
     
     const [isInputFocused, setIsInputFocused] = useState(false);
-
-    const { data: externalData } = useQuery({
-        queryKey: ["assets", userFriendlyAddress],
-        queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
-        enabled: !!userFriendlyAddress,
-        ...CACHE_OPTIONS_FAST
-    });
 
     const { 
         mutateAsync: createAddress, 
@@ -83,13 +67,6 @@ export const DepositModal: FC<DepositModalProps> = ({
         console.log('DepositModal isInputFocused:', isInputFocused);
     }, [isInputFocused]);
 
-    const { canDoSwap } = useMemo(() => {
-        const sendToken = externalData?.assets?.find(asset => 
-            asset.address === TOKEN_ADDRESSES[collateral as keyof typeof TOKEN_ADDRESSES]
-        );
-        return { canDoSwap: sendToken?.amount ? sendToken.amount >= Number(sendTokenAmount): false };
-    }, [externalData?.assets, sendTokenAmount, collateral]);
-
     const handleInvest = async () => {
         try {
             if (!addressData || !addressData.wallet) throw new Error('No deposit address available');
@@ -114,6 +91,10 @@ export const DepositModal: FC<DepositModalProps> = ({
             }
             onClose();
             console.log('Sending transaction to wallet...');
+            
+            // Add a 2-second delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
             await tonConnectUI.sendTransaction(transaction);
             toast.success(`Deposit successful`, { duration: 5000 });
             navigate("/social-trade");
@@ -146,7 +127,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 onInvest={handleInvest}
                 sendTokenAmount={sendTokenAmount}
                 setSendTokenAmount={setSendTokenAmount}
-                canDoSwap={canDoSwap}
+                canDoSwap
                 collateral={collateral}
                 onInputFocus={handleInputFocus}
                 onInputBlur={handleInputBlur}

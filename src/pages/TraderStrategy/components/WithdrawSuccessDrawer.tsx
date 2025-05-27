@@ -9,7 +9,7 @@ import { CloseIcon } from '@/components/icons';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 
 export const WithdrawSuccessDrawer: FC = () => {
-    const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(true);
     const paymentId = useLocalStorageSubscription(LocalStorageKeys.paymentCreated);
 
     const { data: paymentStatus } = useQuery({

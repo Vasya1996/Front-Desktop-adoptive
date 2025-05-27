@@ -28,6 +28,7 @@ import { LocalStorageKeys } from "@/constants/localStorage";
 import { UserServiceApi } from "@/api/userServiceApi";
 import { CACHE_OPTIONS_FAST } from "@/constants/cache";
 import { API } from "@/api/api";
+import { TRUST_API } from "@/api/trustApi";
 
 const queryClient = new QueryClient();
 
@@ -72,6 +73,14 @@ export const App: FC = () => {
 
     const userId = initData?.user?.id;
     const username = initData?.user?.username;
+
+    useQuery({
+        queryKey: ['investorData'],
+        queryFn: () => TRUST_API.getInvestor({ id: userId as number }),
+        refetchOnWindowFocus: false,
+        enabled: !!userId,
+        ...CACHE_OPTIONS_FAST
+    });
 
     useEffect(() => {
         if (userId && username) {

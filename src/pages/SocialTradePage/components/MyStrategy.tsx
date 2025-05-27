@@ -21,6 +21,15 @@ export const MyStrategy: FC = () => {
     const isSmallScreen = useSmallScreen();
     const [hasClickedCreate, setHasClickedCreate] = useState(false);
 
+    const { data: investorData } = useQuery({
+        queryKey: ['investorData'],
+        queryFn: () => TRUST_API.getInvestor({ id: userId }),
+        refetchOnWindowFocus: false,
+        ...CACHE_OPTIONS_FAST
+    });
+
+    console.log('investorData,', investorData);
+
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
 
@@ -99,7 +108,6 @@ export const MyStrategy: FC = () => {
         );
     }
 
-
     return (
         <Box
             className="relative h-full w-full touch-none"
@@ -117,17 +125,22 @@ export const MyStrategy: FC = () => {
             }}
         >  
             <Box className="h-[calc(100vh-148px)] w-full">
-                <ListComponent width="100%" height={window.innerHeight - 248} itemCount={userStrategies?.length ?? 0} itemSize={120}>
+                <ListComponent 
+                    width="100%" 
+                    height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150} 
+                    itemCount={userStrategies?.length ?? 0} 
+                    itemSize={120}
+                >
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            <button 
-                className="absolute bottom-[40px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px] flex items-center justify-center gap-[10px]"
+            {investorData?.is_trader && (<button 
+                className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px] flex items-center justify-center gap-[10px]"
                 onClick={handleCreateStrategy}
             >
                 <NewStrategyIcon />
                 Create new strategy
-            </button>
+            </button>)}
         </Box>
     )
 }; 

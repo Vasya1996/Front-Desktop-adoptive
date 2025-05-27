@@ -8,6 +8,7 @@ import {
     getAdjustedAmmState,
     getRemainMarginWithFundingPayment,
     Position,
+    calculateFundingRate,
 } from '@storm-trade/dex-math';
 import { Market } from '../pages/TraderStrategy/TraderStrategy';
 
@@ -137,3 +138,9 @@ export const getUnrealizedPnL = ({
 
     return { unrealizedPnl: remainMargin.unrealizedPnl, position };
 }; 
+
+export const getFundingRate = (ammSettings: AmmSettings, ammState: AmmState) => {
+    const fundingRate = calculateFundingRate(ammSettings, ammState, null);
+
+    return fundingRate;
+};
