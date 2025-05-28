@@ -164,7 +164,11 @@ const AppContent: FC = () => {
     useEffect(() => {
         if (isTonConnectModalOpen) {
             postEvent("web_app_setup_back_button", { is_visible: false });
-        } else {
+        }
+    }, [isTonConnectModalOpen, miniApp]);
+
+    useEffect(() => {
+        if (!isTonConnectModalOpen) {
             switch (true) {
                 case location.pathname === "/":
                     postEvent("web_app_setup_back_button", { is_visible: false });
