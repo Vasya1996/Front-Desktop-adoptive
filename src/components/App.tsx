@@ -341,8 +341,7 @@ const AppContent: FC = () => {
 
 
 export const App: FC = () => {
-    // Make sure to replace 'https://app.joinr.io/tonconnect-manifest.json' with your actual manifest URL
-    const manifestUrl = "https://app.joinr.io/tonconnect-manifest.json"; 
+    const manifestUrl = "https://tractioneye.ru/tonconnect-manifest.json"; 
 
     return (
         <TonConnectUIProvider manifestUrl={manifestUrl}>
