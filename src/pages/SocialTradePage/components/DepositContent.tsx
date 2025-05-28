@@ -10,7 +10,6 @@ import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
-import { toast } from 'react-hot-toast';
 
 interface DepositContentProps {
     onClose: () => void;
@@ -344,7 +343,6 @@ export const DepositContent: FC<DepositContentProps> = ({
                 onTouchEnd={(e) => {
                     e.preventDefault();
                     handleInvest();
-                    toast.success('TouchEnd: Invest action initiated');
                 }}
             >
                 Invest
