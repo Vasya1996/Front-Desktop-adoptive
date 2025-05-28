@@ -40,6 +40,8 @@ export const DepositSuccessModal: FC = () => {
             setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
             setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
             setTimeout(() => {
+                queryClient.invalidateQueries({ queryKey: ['investorData'] });
+                queryClient.invalidateQueries({ queryKey: ['strategyList'] });
                 queryClient.invalidateQueries({ queryKey: ['strategy', addLiquidityStrategyId] });
                 queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
             }, 20000);

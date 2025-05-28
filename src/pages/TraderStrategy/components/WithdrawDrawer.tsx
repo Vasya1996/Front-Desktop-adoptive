@@ -22,7 +22,7 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
 
-    const [withdrawalTokenAmount, setWithdrawalTokenAmount] = useState("xs");
+    const [withdrawalTokenAmount, setWithdrawalTokenAmount] = useState("0");
 
     const handleClose = () => {
         if (document.activeElement instanceof HTMLElement) {

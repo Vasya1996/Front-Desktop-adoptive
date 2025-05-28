@@ -569,9 +569,11 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 }}>
                     <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy
                 </ActionButton>
-                <ActionButton onClick={onWithdraw}>
-                    Withdraw
-                </ActionButton>
+                {isCreator && (
+                    <ActionButton onClick={onWithdraw}>
+                        Withdraw
+                    </ActionButton>
+                )}
             </Box>
         </Card>
         <Typography sx={{ color: 'white', fontSize: 15, mt: "20px", marginBottom: '10px' }}>
