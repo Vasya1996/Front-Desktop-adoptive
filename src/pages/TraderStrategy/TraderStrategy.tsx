@@ -145,6 +145,15 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
+  const { data: investorData } = useQuery({
+    queryKey: ['investorData'],
+    queryFn: () => TRUST_API.getInvestor({ id: userId as number }),
+    refetchOnWindowFocus: true,
+    enabled: !!userId,
+    ...CACHE_OPTIONS_FAST
+});
+
+
   // Query for investor-specific strategy data
   const { data: investorStrategyData } = useQuery<InvestorStrategyData>({
     queryKey: ['investorStrategyData', userId, strategyId],
@@ -254,7 +263,7 @@ export const TraderStrategy = () => {
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
           <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
         </UserInfo>
-        <Balance onClick={() => {
+        {(!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && <Balance onClick={() => {
           if (isConnected) {
             setIsAddLiquidityOpen(true);
           } else {
@@ -266,7 +275,7 @@ export const TraderStrategy = () => {
           <Typography sx={{ color: '#fff', fontSize: 15 }}>
             {Number(investorStrategyData?.total_deposit) === 0 ? "Join Strategy" : "Add Liquidity"}
           </Typography>
-        </Balance>
+        </Balance>}
       </UserHeader>
 
       <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative">

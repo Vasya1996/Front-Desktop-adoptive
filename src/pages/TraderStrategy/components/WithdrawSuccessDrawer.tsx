@@ -7,10 +7,12 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import DollarWithWingsIcon from '@/assets/images/dollarWithWings.png';
 import { CloseIcon } from '@/components/icons';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
+import { useTonConnectModal } from '@tonconnect/ui-react'; // Предполагая, что вы используете эту библиотеку
 
 export const WithdrawSuccessDrawer: FC = () => {
     const [isOpen, setIsOpen] = useState(true);
     const paymentId = useLocalStorageSubscription(LocalStorageKeys.paymentCreated);
+    const { state } = useTonConnectModal();
 
     const { data: paymentStatus } = useQuery({
         queryKey: ['paymentStatus', paymentId],
@@ -21,10 +23,10 @@ export const WithdrawSuccessDrawer: FC = () => {
     });
 
     useEffect(() => {
-        if (paymentStatus?.status === 'confirmed') {
+        if (paymentStatus?.status === 'confirmed' && state.status === 'closed') {
             setIsOpen(true);
         }
-    }, [paymentStatus]);
+    }, [paymentStatus, state.status]);
 
     useEffect(() => {
         if (isOpen) {
