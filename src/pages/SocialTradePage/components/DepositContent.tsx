@@ -10,6 +10,7 @@ import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
+import { toast } from 'react-hot-toast';
 
 interface DepositContentProps {
     onClose: () => void;
@@ -98,12 +99,20 @@ export const DepositContent: FC<DepositContentProps> = ({
     const usdAmount = useMemo(() => Number(sendTokenAmount) * tonPrice || 0, [sendTokenAmount, tonPrice]);
 
     const handleInvest = () => {
-        // if (usdAmount >= 100) {
+        //  if (usdAmount >= 100) {
+        const activeEl = document.activeElement;
+        if (activeEl instanceof HTMLElement && typeof activeEl.blur === 'function') {
+            activeEl.blur();
+        }
+
+        //     } else {
+        //         // Фокус на поле ввода, если сумма меньше минимальной
+        //         inputRef.current?.focus();
+        //     }
+        // Даем браузеру время обработать blur и скрыть клавиатуру перед вызовом onInvest
+        setTimeout(() => {
             onInvest();
-    //     } else {
-    //         // Фокус на поле ввода, если сумма меньше минимальной
-    //         inputRef.current?.focus();
-    //     }
+        }, 100); // Задержку можно настроить (например, 50-150ms)
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -122,7 +131,7 @@ export const DepositContent: FC<DepositContentProps> = ({
 
     // Обработчики для фокуса и блюра
     const handleFocus = () => {
-        if (onInputFocus) {
+        if (onInputFocus) { 
             onInputFocus();
         }
     };
@@ -154,7 +163,7 @@ export const DepositContent: FC<DepositContentProps> = ({
             className="p-5" 
             sx={{ 
                 backgroundColor: '#1C1C1E',
-                pb: '20px',
+                pb: "110px",
                 overflowY: 'hidden',
                 flexGrow: 1,
                 mt: "-20px"
@@ -328,9 +337,15 @@ export const DepositContent: FC<DepositContentProps> = ({
             </Box>
             <button 
                 className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"
+                style={{ position: 'relative', zIndex: 2 }}
                 onClick={handleInvest}
                 // disabled={!canDoSwap || !sendTokenAmount || usdAmount < 100 || issLoadingAddress}
                 disabled={Number(sendTokenAmount) <= 0 || Number.isNaN(Number(sendTokenAmount))}
+                onTouchEnd={(e) => {
+                    e.preventDefault();
+                    handleInvest();
+                    toast.success('TouchEnd: Invest action initiated');
+                }}
             >
                 Invest
             </button>
