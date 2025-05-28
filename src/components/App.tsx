@@ -39,7 +39,7 @@ const AppContent: FC = () => {
     const userFriendlyAddress = useTonAddress();
     const initData = useInitData();
     const { initDataRaw } = retrieveLaunchParams();
-    const { state: tonConnectModalState } = useTonConnectModal(); // Получаем состояние модального окна
+    const { state: tonConnectModalState } = useTonConnectModal();
 
     useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -159,68 +159,81 @@ const AppContent: FC = () => {
         }
     }, [userFriendlyAddress, initData?.startParam, userId, navigationPerformed, setIsAuthenticated, navigator, navigationPath]);
 
+    const isTonConnectModalOpen = tonConnectModalState.status === 'opened';
+
     useEffect(() => {
-        switch (true) {
-            case location.pathname === "/":
-                postEvent("web_app_setup_back_button", { is_visible: false });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/friend":
-                if (isAuthenticated) {
+        if (isTonConnectModalOpen) {
+            postEvent("web_app_setup_back_button", { is_visible: false });
+        } else {
+            switch (true) {
+                case location.pathname === "/":
+                    postEvent("web_app_setup_back_button", { is_visible: false });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/friend":
+                    if (isAuthenticated) {
+                        postEvent("web_app_setup_back_button", { is_visible: true });
+                    } else {
+                        postEvent("web_app_setup_back_button", { is_visible: false });
+                    }
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/profiles":
                     postEvent("web_app_setup_back_button", { is_visible: true });
-                }
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/profiles":
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/nfts":
-            case location.pathname.startsWith("/nft"):
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname.startsWith("/asset"):
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/premium":
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/social-trade/create-strategy":
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/social-trade":
-                postEvent("web_app_setup_back_button", { is_visible: false });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/trader-code":
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/social-trade/open-position":
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
-            case location.pathname === "/social-trade/strategy":
-                postEvent("web_app_setup_back_button", { is_visible: true });
-                miniApp.setHeaderColor("#000000");
-                miniApp.setBgColor("#000000");
-                break;
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/nfts":
+                case location.pathname.startsWith("/nft"):
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname.startsWith("/asset"):
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/premium":
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/social-trade/create-strategy":
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/social-trade":
+                    postEvent("web_app_setup_back_button", { is_visible: false });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/trader-code":
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/social-trade/open-position":
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                case location.pathname === "/social-trade/strategy":
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+                default:
+                    postEvent("web_app_setup_back_button", { is_visible: true });
+                    miniApp.setHeaderColor("#000000");
+                    miniApp.setBgColor("#000000");
+                    break;
+            }
         }
-    }, [location, miniApp, isAuthenticated]);
+    }, [location, miniApp, isAuthenticated, isTonConnectModalOpen]);
 
     useEffect(() => {
         navigator.attach();
@@ -250,8 +263,6 @@ const AppContent: FC = () => {
             setValue(0);
         }
     }, [location?.pathname]);
-
-    const isTonConnectModalOpen = tonConnectModalState.status === 'opened';
 
     return (
         <Box
