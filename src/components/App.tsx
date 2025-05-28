@@ -159,11 +159,13 @@ const AppContent: FC = () => {
         }
     }, [userFriendlyAddress, initData?.startParam, userId, navigationPerformed, setIsAuthenticated, navigator, navigationPath]);
 
-    const isTonConnectModalOpen = tonConnectModalState.status === 'opened';
+    const isTonConnectModalOpen = tonConnectModalState.status === "opened";
 
     useEffect(() => {
         if (isTonConnectModalOpen) {
             postEvent("web_app_setup_back_button", { is_visible: false });
+            miniApp.setHeaderColor("#000000");
+            miniApp.setBgColor("#000000");
         }
     }, [isTonConnectModalOpen, miniApp]);
 
