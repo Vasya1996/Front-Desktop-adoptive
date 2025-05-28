@@ -84,10 +84,11 @@ export const DepositModal: FC<DepositModalProps> = ({
                 trader_funds: Number(sendTokenAmount) || 0, 
                 trader_name: username
             };
-            toast.success(`Deposit successful : ${JSON.stringify(strategyPayload)}`, { duration: 5000 });
+            toast.success(`Deposit successful : ${JSON.stringify(strategyPayload)}`, { duration: 10000 });
             const strategyResult = await createStrategy(strategyPayload);
             
-            toast.success(`Deposit successful-- : ${JSON.stringify(strategyResult)}`, { duration: 5000 });
+            toast.success(`Deposit-- : ${JSON.stringify(strategyResult)}`, { duration: 10000 });
+            toast.success(`address-- : ${JSON.stringify(address)}`, { duration: 10000 });
             if (strategyResult?.payment_id) {
                 setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
             }
