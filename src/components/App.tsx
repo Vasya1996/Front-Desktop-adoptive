@@ -73,7 +73,7 @@ const AppContent: FC = () => {
                             setIsKeyboardVisible(false);
                         });
                     }
-                }, 300); // Further reduced delay for faster response
+                }, 300); // More comfortable delay for showing BottomNavigation
             }
         }
     };
