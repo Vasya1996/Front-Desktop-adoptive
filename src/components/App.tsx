@@ -45,6 +45,11 @@ const AppContent: FC = () => {
     const debounceTimeoutRef = useRef<NodeJS.Timeout>();
     const showDelayTimeoutRef = useRef<NodeJS.Timeout>();
 
+    const isInputElement = (element: HTMLElement | null): boolean => {
+        if (!element) return false;
+        return element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.contentEditable === 'true';
+    };
+
     const smoothSetKeyboardVisible = (visible: boolean) => {
         if (visible !== isKeyboardVisible) {
             // Clear any pending show/hide operations
@@ -57,12 +62,18 @@ const AppContent: FC = () => {
                     setIsKeyboardVisible(true);
                 });
             } else {
-                // Show with delay when keyboard closes (to handle rapid input switching)
+                // Show with delay when keyboard closes, but check if focus moved to another input
                 showDelayTimeoutRef.current = setTimeout(() => {
-                    requestAnimationFrame(() => {
-                        setIsKeyboardVisible(false);
-                    });
-                }, 500); // 500ms delay before showing BottomNavigation
+                    // Check if any input is currently focused
+                    const activeElement = document.activeElement as HTMLElement;
+                    const isStillOnInput = isInputElement(activeElement);
+                    
+                    if (!isStillOnInput) {
+                        requestAnimationFrame(() => {
+                            setIsKeyboardVisible(false);
+                        });
+                    }
+                }, 300); // More comfortable delay for showing BottomNavigation
             }
         }
     };
@@ -137,15 +148,21 @@ const AppContent: FC = () => {
         // Primary method: Focus/Blur events (most reliable)
         const handleFocusIn = (e: FocusEvent) => {
             const target = e.target as HTMLElement;
-            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.contentEditable === 'true')) {
+            if (isInputElement(target)) {
                 smoothSetKeyboardVisible(true);
             }
         };
         
         const handleFocusOut = (e: FocusEvent) => {
             const target = e.target as HTMLElement;
-            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.contentEditable === 'true')) {
-                smoothSetKeyboardVisible(false);
+            if (isInputElement(target)) {
+                // Check if focus is moving to another input immediately
+                setTimeout(() => {
+                    const newActiveElement = document.activeElement as HTMLElement;
+                    if (!isInputElement(newActiveElement)) {
+                        smoothSetKeyboardVisible(false);
+                    }
+                }, 10); // Very short delay to let focus events complete
             }
         };
         
