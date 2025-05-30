@@ -43,16 +43,27 @@ const AppContent: FC = () => {
 
     const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
     const debounceTimeoutRef = useRef<NodeJS.Timeout>();
+    const showDelayTimeoutRef = useRef<NodeJS.Timeout>();
 
     const smoothSetKeyboardVisible = (visible: boolean) => {
         if (visible !== isKeyboardVisible) {
-            // Add debouncing to prevent rapid changes
+            // Clear any pending show/hide operations
             clearTimeout(debounceTimeoutRef.current);
-            debounceTimeoutRef.current = setTimeout(() => {
+            clearTimeout(showDelayTimeoutRef.current);
+            
+            if (visible) {
+                // Hide immediately when keyboard opens
                 requestAnimationFrame(() => {
-                    setIsKeyboardVisible(visible);
+                    setIsKeyboardVisible(true);
                 });
-            }, 50);
+            } else {
+                // Show with delay when keyboard closes (to handle rapid input switching)
+                showDelayTimeoutRef.current = setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        setIsKeyboardVisible(false);
+                    });
+                }, 300); // 300ms delay before showing BottomNavigation
+            }
         }
     };
 
@@ -165,6 +176,7 @@ const AppContent: FC = () => {
             document.removeEventListener('focusout', handleFocusOut);
             viewportCleanup?.();
             clearTimeout(debounceTimeoutRef.current);
+            clearTimeout(showDelayTimeoutRef.current);
         };
     }, [isKeyboardVisible]);
 
@@ -431,7 +443,7 @@ const AppContent: FC = () => {
 
 
 export const App: FC = () => {
-    const manifestUrl = "https://tractioneye.ru/tonconnect-manifest.json"; 
+    const manifestUrl = "https://test.tractioneye.ru/tonconnect-manifest.json"; 
 
     return (
         <TonConnectUIProvider manifestUrl={manifestUrl}>

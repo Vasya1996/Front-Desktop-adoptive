@@ -95,8 +95,8 @@ export const DepositModal: FC<DepositModalProps> = ({
             onClose();
             console.log('Sending transaction to wallet...');
             
-            // Add a 2-second delay
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            // Add a 3-second delay
+            await new Promise(resolve => setTimeout(resolve, 3000));
 
             await tonConnectUI.sendTransaction(transaction);
             toast.success(`Deposit successful`, { duration: 5000 });
