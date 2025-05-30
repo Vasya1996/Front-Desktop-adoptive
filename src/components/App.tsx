@@ -9,9 +9,9 @@ import {
     useMiniApp,
     useThemeParams,
     useViewport,
-    retrieveLaunchParams
+    retrieveLaunchParams,
 } from "@telegram-apps/sdk-react";
-import React, { type FC, useEffect, useMemo, useState } from "react";
+import React, { type FC, useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 import {  Navigate, Route, Router, Routes } from "react-router-dom";
 import { postEvent } from "@telegram-apps/sdk";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
@@ -40,6 +40,21 @@ const AppContent: FC = () => {
     const initData = useInitData();
     const { initDataRaw } = retrieveLaunchParams();
     const { state: tonConnectModalState } = useTonConnectModal();
+
+    const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+    const debounceTimeoutRef = useRef<NodeJS.Timeout>();
+
+    const smoothSetKeyboardVisible = (visible: boolean) => {
+        if (visible !== isKeyboardVisible) {
+            // Add debouncing to prevent rapid changes
+            clearTimeout(debounceTimeoutRef.current);
+            debounceTimeoutRef.current = setTimeout(() => {
+                requestAnimationFrame(() => {
+                    setIsKeyboardVisible(visible);
+                });
+            }, 50);
+        }
+    };
 
     useQuery({
         queryKey: ["assets", userFriendlyAddress],
@@ -105,6 +120,54 @@ const AppContent: FC = () => {
         return viewport && bindViewportCSSVars(viewport);
     }, [viewport]);
 
+    useEffect(() => {
+        let isInitialized = false;
+        
+        // Primary method: Focus/Blur events (most reliable)
+        const handleFocusIn = (e: FocusEvent) => {
+            const target = e.target as HTMLElement;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.contentEditable === 'true')) {
+                smoothSetKeyboardVisible(true);
+            }
+        };
+        
+        const handleFocusOut = (e: FocusEvent) => {
+            const target = e.target as HTMLElement;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.contentEditable === 'true')) {
+                smoothSetKeyboardVisible(false);
+            }
+        };
+        
+        // Fallback: Visual Viewport API (only if focus events don't work)
+        let viewportCleanup: (() => void) | undefined;
+        if (window.visualViewport) {
+            const handleViewportChange = () => {
+                if (isInitialized) {
+                    const isKeyboardOpen = window.visualViewport!.height < window.innerHeight - 100;
+                    smoothSetKeyboardVisible(isKeyboardOpen);
+                }
+            };
+            
+            window.visualViewport.addEventListener('resize', handleViewportChange);
+            viewportCleanup = () => window.visualViewport?.removeEventListener('resize', handleViewportChange);
+        }
+        
+        document.addEventListener('focusin', handleFocusIn);
+        document.addEventListener('focusout', handleFocusOut);
+        
+        // Mark as initialized after a short delay
+        setTimeout(() => {
+            isInitialized = true;
+        }, 1000);
+        
+        return () => {
+            document.removeEventListener('focusin', handleFocusIn);
+            document.removeEventListener('focusout', handleFocusOut);
+            viewportCleanup?.();
+            clearTimeout(debounceTimeoutRef.current);
+        };
+    }, [isKeyboardVisible]);
+
     postEvent("web_app_expand");
     postEvent("web_app_setup_swipe_behavior", { allow_vertical_swipe: false });
 
@@ -169,7 +232,7 @@ const AppContent: FC = () => {
         }
     }, [isTonConnectModalOpen, miniApp]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!isTonConnectModalOpen) {
             switch (true) {
                 case location.pathname === "/":
@@ -301,54 +364,64 @@ const AppContent: FC = () => {
                     ))}
                     <Route path="*" element={<Navigate to="/" />} />
                 </Routes>
-                {(!location?.pathname.includes("/social-trade/open-position") && !location?.pathname.includes("/friend")) && (
-                    <>
-                        <img 
-                            src={bottomImage} 
-                            alt="bottom" 
-                            className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-40 touch-none"
-                            style={{ aspectRatio: 'auto' }}
-                        />
-                        <BottomNavigation
-                            value={value}
-                            onChange={handleNavigationChange}
-                            showLabels
-                            className="fixed bottom-0 w-full z-50 pb-safe"
-                            sx={{
-                                height: 90,
-                                background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
+                <>
+                    <img 
+                        src={bottomImage} 
+                        alt="bottom" 
+                        className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-40 touch-none"
+                        style={{ 
+                            aspectRatio: 'auto',
+                            transition: 'opacity 0.3s ease-in-out, transform 0.3s ease-in-out',
+                            opacity: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 0 : 1,
+                            transform: `translateX(-50%) ${(isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'translateY(20px)' : 'translateY(0)'}`,
+                            visibility: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'hidden' : 'visible',
+                            pointerEvents: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'none' : 'auto'
+                        }}
+                    />
+                    <BottomNavigation
+                        value={value}
+                        onChange={handleNavigationChange}
+                        showLabels
+                        className="fixed bottom-0 w-full z-50 pb-safe"
+                        sx={{
+                            height: 90,
+                            background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
+                            padding: 0,
+                            margin: 0,
+                            border: "none",
+                            transition: 'opacity 0.3s ease-in-out, transform 0.3s ease-in-out',
+                            opacity: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 0 : 1,
+                            transform: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'translateY(100%)' : 'translateY(0)',
+                            visibility: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'hidden' : 'visible',
+                            pointerEvents: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'none' : 'auto',
+                            '& .MuiBottomNavigationAction-root': {
                                 padding: 0,
-                                margin: 0,
-                                border: "none",
-                                '& .MuiBottomNavigationAction-root': {
-                                    padding: 0,
-                                    minWidth: 'auto'
+                                minWidth: 'auto'
+                            }
+                        }}
+                    >
+                        <BottomNavigationAction icon={<AssetsOff isActive={value === 0} />} />
+                        <BottomNavigationAction 
+                            disableRipple
+                            icon={<SocialTrade isActive={value === 1} />}
+                            sx={{
+                                position: 'relative',
+                                top: '-12px',
+                                outline: 'none',
+                                border: 'none',
+                                '&:focus': {
+                                    outline: 'none',
+                                },
+                                '& .MuiSvgIcon-root': {
+                                    fontSize: '2rem',
+                                    transform: 'scale(1.5)',
+                                    marginBottom: '1rem'
                                 }
                             }}
-                        >
-                            <BottomNavigationAction icon={<AssetsOff isActive={value === 0} />} />
-                            <BottomNavigationAction 
-                                disableRipple
-                                icon={<SocialTrade isActive={value === 1} />}
-                                sx={{
-                                    position: 'relative',
-                                    top: '-12px',
-                                    outline: 'none',
-                                    border: 'none',
-                                    '&:focus': {
-                                        outline: 'none',
-                                    },
-                                    '& .MuiSvgIcon-root': {
-                                        fontSize: '2rem',
-                                        transform: 'scale(1.5)',
-                                        marginBottom: '1rem'
-                                    }
-                                }}
-                            />
-                            <BottomNavigationAction icon={<SocialCap isActive={value === 2} />} />
-                        </BottomNavigation>
-                    </>
-                )}
+                        />
+                        <BottomNavigationAction icon={<SocialCap isActive={value === 2} />} />
+                    </BottomNavigation>
+                </>
                 <DepositSuccessModal />
                 {/* <WithdrawSuccessDrawer /> */}
             </Router>
