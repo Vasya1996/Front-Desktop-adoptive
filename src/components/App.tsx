@@ -62,7 +62,7 @@ const AppContent: FC = () => {
                     requestAnimationFrame(() => {
                         setIsKeyboardVisible(false);
                     });
-                }, 300); // 300ms delay before showing BottomNavigation
+                }, 500); // 500ms delay before showing BottomNavigation
             }
         }
     };
