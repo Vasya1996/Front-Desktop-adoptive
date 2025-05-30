@@ -54,7 +54,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
         mutationFn: (params: { address: string; id: number; is_trader: boolean; publickey: string }) =>
             TRUST_API.createInvestor(params),
         onError: (error) => {
-            toast.error('Failed to create investor. Please try again.');
             console.error('Create investor error:', error);
         }
     });
