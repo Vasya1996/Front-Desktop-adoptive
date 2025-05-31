@@ -75,6 +75,8 @@ export const useTonConnectLogin = (withRedirect = true) => {
         );
         if (!walletAddress && !isDisconnected && !isFirstLogin) {
             tonConnectUI?.disconnect();
+            localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+            localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
             setIsDisconnected(true);
         } else {
             setIsDisconnected(true);
@@ -89,6 +91,8 @@ export const useTonConnectLogin = (withRedirect = true) => {
                 localStorage.removeItem(LocalStorageKeys.user_service_wallet_address);
                 setWalletAddress(null);
                 tonConnectUI?.disconnect();
+                localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+                localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
                 toast.error('Connection timeout. Please try again.');
             }, 30000);
         }
@@ -136,6 +140,8 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     }
                 } catch (err) {
                     tonConnectUI?.disconnect();
+                    localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+                    localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
                     console.error('Login error:', err);
                     toast.error('Authentication failed. Please try again.');
                 }

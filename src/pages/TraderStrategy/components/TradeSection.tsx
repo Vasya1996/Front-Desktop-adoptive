@@ -18,6 +18,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { toast } from 'react-hot-toast';
+import { LocalStorageKeys } from '@/constants/localStorage';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -200,6 +201,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
         tonConnectUI.setConnectRequestParameters({ state: 'loading' });
         const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
         tonConnectUI.connector.disconnect();
+        localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+        localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
         if (!proof) {
           tonConnectUI.setConnectRequestParameters(null);
       } else {
@@ -224,6 +227,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
         } else {
           toast.error('Please try another wallet');
           tonConnectUI.disconnect();
+          localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+          localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
         }
       })();
     }
