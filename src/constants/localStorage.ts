@@ -7,5 +7,7 @@ export enum LocalStorageKeys {
     firstLogin = "firstLogin",
     quoteId = "quoteId",
     paymentCreated = "paymentCreated",
-    addLiquidity = "addLiquidity"
+    addLiquidity = "addLiquidity",
+    tonConnectStorageBridgeConnection = "ton-connect-storage_bridge-connection",
+    tonConnectUIPreferredWallet = "ton-connect-ui_preferred-wallet"
 }

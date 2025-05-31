@@ -61,6 +61,8 @@ const ProfilesListPage: FC = () => {
             localStorage.removeItem(LocalStorageKeys.user_service_wallet_address);
             removeCookie('trust_api_token');
             await tonConnectUI.disconnect();
+            localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+            localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
             postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'success' });
             alert('Successfully removed!');
           } catch (error) {
