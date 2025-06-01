@@ -228,7 +228,7 @@ export const TradingForm: FC = () => {
                 stop_trigger_price = 0;
             } else if (values.orderType === 'stop') {
                 if (values.selectedStopType === 'Stop Market') {
-                    deal_type = 'market';
+                    deal_type = 'stopLimit';
                     limit_price = 0;
                     stop_trigger_price = Number(values.stopPrice);
                 } else if (values.selectedStopType === 'Stop Limit') {
