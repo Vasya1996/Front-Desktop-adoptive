@@ -77,7 +77,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
           <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type}</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', padding: '0px 5px', height: 17}}>
-          <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontWeight: 700, fontSize: '15px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({profit.percentage ? Number(profit.percentage).toFixed(2) : '0'})</Typography>
+          <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontWeight: 700, fontSize: '15px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'})</Typography>
         </Box>
       </Box>
       

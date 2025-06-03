@@ -395,9 +395,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   <PositionCard
                     key={position.id}
                     type={position.direction === 'long' ? "Long" : "Short"}
-                    profit={{ 
-                    amount: (Number(2.5) - fundingRate) || 0, 
-                    // amount: (Number(position.sync_pnl) - fundingRate) || 0, 
+                    profit={{
+                    amount: (Number(position.sync_pnl) - fundingRate) || 0, 
                     percentage: "N/A"
                   }}
                   pair={{
