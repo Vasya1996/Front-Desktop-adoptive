@@ -29,6 +29,7 @@ interface OrderCardProps {
   pair: {
     name: string;
     collateral: string;
+    baseAsset: string;
     icons: {
       first: string;
       second: string;
@@ -76,7 +77,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     <Card>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '22px', marginTop: '10px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <LongPositionArrow size={14} />
+          {type === 'Long' ? (
+            <LongPositionArrow size={14} />
+          ) : (
+            <LongPositionArrow 
+              size={14} 
+              fill="#EF4444" 
+              style={{ transform: 'rotate(90deg)' }} 
+            />
+          )}
           <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type}</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', border: `1px solid ${statusColor}`, borderRadius: '2px', padding: '0px 5px', height: 17}}>
@@ -99,7 +108,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.3, lineHeight: '14px'}}>{pair.collateral}</Typography>
           </Box>
         </Box>
-        <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount} TON</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount} {pair.baseAsset}</Typography>
       </OrderRow>
 
       <OrderRow>

@@ -270,6 +270,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   //   authCheckMutation.mutate({ token });
   // };
 
+  console.log('positions', positions);
+
   return (
     <Box>
       {isCreator && (
@@ -291,7 +293,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
               }
             }}
           >
-            {filteredMarkets.map((market) => (
+            {(filteredMarkets ?? []).map((market) => (
               <MenuItem key={market.config.address} value={market.config.name}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                   <img 
@@ -338,7 +340,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
           <TradeTab active={activeTab === 'positions'} onClick={() => handleTabChange('positions')}>
             Positions
-            <CountIndicator count={positions.length} />
+            <CountIndicator count={positions.filter(position => Number(position.entry_price) > 0).length} />
           </TradeTab>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopRightRadius: '5px', borderBottomRightRadius: '5px'}}>
@@ -350,13 +352,13 @@ export const TradeSection: FC<TradeSectionProps> = ({
       </TradeTabsWrapper>
 
       {activeTab === 'orders' ? (
-        orders.map((order) => (
+        (orders ?? []).map((order) => (
           <OrderCard
             key={`${order.trigger_price}-${order.created_at}`}
             type='Long'
             orderType={order.order_type}
             status='ACTIVE'
-            pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
+            pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
             amount={formatNumber(Number(order.size) / 1e9 || 0)}
             triggerPrice={formatNumber(order.trigger_price / 1e9 || 0)}
             marginIn="TON"
@@ -366,70 +368,69 @@ export const TradeSection: FC<TradeSectionProps> = ({
         ))
       ) : (
         <Box>
-          {positions.length > 0 ? (
-            positions.map((position) => {
-              const market = getMarketByBaseAsset(filteredMarkets, position.asset);
+          {positions.filter(position => Number(position.entry_price) > 0).length > 0 ? (
+            (positions ?? [])
+              .filter((position) => Number(position.entry_price) > 0)
+              .map((position) => {
+                const market = getMarketByBaseAsset(filteredMarkets, position.asset);
 
-              console.log('--market',market, position)
-              const { unrealizedPnl: pnl, position: dexPosition } = getUnrealizedPnL({
-                ammState: market?.amm as AmmState,
-                ammSettings: market?.settings as AmmSettings,
-                price: Number(position.entry_price),
-                direction: 'short',
-                // direction: position.direction,
-                leverage: Number(position.leverage),
-                amount: 100
-              });
+                const { unrealizedPnl: pnl, position: dexPosition } = getUnrealizedPnL({
+                  ammState: market?.amm as AmmState,
+                  ammSettings: market?.settings as AmmSettings,
+                  price: Number(position.entry_price),
+                  direction: position.direction,
+                  leverage: Number(position.leverage),
+                  amount: Number(position.sync_amount) / 1e9
+                });
 
-              console.log('pnl', market?.amm, position.entry_price);
+                // console.log('pnl', market?.amm, position.entry_price);
 
-              console.log('--tonPriceData',tonPriceData, pnl)
-              const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
-              const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(3) / Number(position.leverage) / 1e9) * 100;
+                console.log('--tonPriceData',tonPriceData, pnl)
+                const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
+                const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(3) / Number(position.leverage) / 1e9) * 100;
 
-              console.log('unrealizedPnL', unrealizedPnL, unrealizedPnLPercent);
-              // const unrealizedPnLPercent = Number(position.sync_margin) ? (Number(unrealizedPnL) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0;
-              const realizedPnLPercent = Number(position.sync_margin) ? (Number(position.sync_pnl) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0
-              const fundingRate = Number(getFundingRate(market?.settings as AmmSettings, market?.amm as AmmState)) ?? 0;
-              console.log('position.direction', position.direction);
+                console.log('--pnl',pnl);
+                console.log('unrealizedPnL', unrealizedPnL, unrealizedPnLPercent, position.asset);
+                const realizedPnLPercent = Number(position.sync_margin) ? (Number(position.sync_pnl) / 1e9 / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0
+                const fundingRate = Number(getFundingRate(market?.settings as AmmSettings, market?.amm as AmmState)) ?? 0;
 
-              return (
-                  <PositionCard
-                    key={position.id}
-                    type={position.direction === 'long' ? "Long" : "Short"}
-                    profit={{
-                    amount: (Number(position.sync_pnl) - fundingRate) || 0, 
-                    percentage: "N/A"
-                  }}
-                  pair={{
-                    name: `${position.asset}/USD`,
-                    icons: {
-                      first: `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
-                      second: usdtIcon
-                    }
-                  }}
-                  amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
-                  entryPrice={position.entry_price?.toString() ?? '0'}
-                  estLiqPrice={position.el_price?.toString() ?? '0'}
-                  unrealizedPnL={{ amount: unrealizedPnL || 0, percentage: unrealizedPnLPercent }}
-                  realizedPnL={{ amount: Number(position.sync_pnl) || 0, percentage: realizedPnLPercent }}
-                  margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
-                  leverage={`x${position.leverage}`}
-                  onClosePosition={() => setClosePositionData({
-                    isOpen: true,
-                    position,
-                    dexPosition: dexPosition as DexPosition,
-                    market: market as Market,
-                    unrealizedPnL: unrealizedPnL,
-                    amount: Number(position.sync_amount) / 1e9,
-                    id: position.id,
-                  })}
-                  onAddMargin={() => setIsAddMarginOpen(true)}
-                  onRemoveMargin={() => setIsRemoveMarginOpen(true)}
-                  isCreator={isCreator}
-                />
-              )
-            })
+                return (
+                    <PositionCard
+                      key={position.id}
+                      type={position.direction === 'long' ? "Long" : "Short"}
+                      profit={{
+                      amount: (Number(position.sync_pnl) / 1e9 - fundingRate) || 0, 
+                      percentage: "N/A"
+                    }}
+                    pair={{
+                      name: `${position.asset}/USD`,
+                      icons: {
+                        first: `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
+                        second: usdtIcon
+                      }
+                    }}
+                    amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
+                    entryPrice={position.entry_price?.toString() ?? '0'}
+                    estLiqPrice={position.el_price?.toString() ?? '0'}
+                    unrealizedPnL={{ amount: unrealizedPnL || 0, percentage: unrealizedPnLPercent }}
+                    realizedPnL={{ amount: Number(position.sync_pnl) / 1e9 || 0, percentage: realizedPnLPercent }}
+                    margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
+                    leverage={`x${position.leverage}`}
+                    onClosePosition={() => setClosePositionData({
+                      isOpen: true,
+                      position,
+                      dexPosition: dexPosition as DexPosition,
+                      market: market as Market,
+                      unrealizedPnL: unrealizedPnL,
+                      amount: Number(position.sync_amount) / 1e9,
+                      id: position.id,
+                    })}
+                    onAddMargin={() => setIsAddMarginOpen(true)}
+                    onRemoveMargin={() => setIsRemoveMarginOpen(true)}
+                    isCreator={isCreator}
+                  />
+                )
+              })
           ) : (
             <Typography sx={{ textAlign: 'center', mt: 2, color: '#fff', opacity: 0.7 }}>
               No open positions.
