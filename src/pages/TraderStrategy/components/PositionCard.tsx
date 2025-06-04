@@ -73,11 +73,19 @@ export const PositionCard: React.FC<PositionCardProps> = ({
     <Card>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '22px', marginTop: '10px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <LongPositionArrow size={14} />
+          {type === 'Long' ? (
+            <LongPositionArrow size={14} />
+          ) : (
+            <LongPositionArrow 
+              size={14} 
+              fill="#EF4444" 
+              style={{ transform: 'rotate(90deg)' }} 
+            />
+          )}
           <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type}</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', padding: '0px 5px', height: 17}}>
-          <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontWeight: 700, fontSize: '15px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({profit.percentage ? Number(profit.percentage).toFixed(2) : '0'})</Typography>
+          <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontWeight: 700, fontSize: '15px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'})</Typography>
         </Box>
       </Box>
       
@@ -94,12 +102,12 @@ export const PositionCard: React.FC<PositionCardProps> = ({
 
       <OrderRow>
         <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Entry price:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(entryPrice).toFixed(2)} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(entryPrice).toFixed(6)} USD</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Est.Liq. Price</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(estLiqPrice).toFixed(2)} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(estLiqPrice).toFixed(6)} USD</Typography>
       </OrderRow>
 
       <OrderRow>

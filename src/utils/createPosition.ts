@@ -92,6 +92,8 @@ export const createPosition = ({
         
     const openNotional = amountIn.multipliedBy(settlementOraclePrice).abs();
 
+    console.log('--openNotional', openNotional);
+
     return {
         size: baseAssetOutput.negated().decimalPlaces(0, BigNumberJS.ROUND_DOWN),
         notional: openNotional.decimalPlaces(0, BigNumberJS.ROUND_DOWN),
@@ -130,10 +132,10 @@ export const getUnrealizedPnL = ({
     });
 
     const remainMargin = getRemainMarginWithFundingPayment(
-        position as Position,
+        position,
         ammState,
         ammSettings,
-        bn(settlementOraclePrice),
+        bn(settlementOraclePrice)
     );
 
     return { unrealizedPnl: remainMargin.unrealizedPnl, position };

@@ -1,6 +1,5 @@
 import { Box, Button, Typography, ToggleButtonGroup, ToggleButton, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import tonIcon from '@/assets/images/ton.png';
 import { CloseIcon } from '@/components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { Formik, Form } from 'formik';
@@ -163,7 +162,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                         <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
                           <Box 
                             component="img" 
-                            src={tonIcon} 
+                            src={`https://app.storm.tg/markets/${data?.position?.asset?.toLowerCase()}.png`}
                             sx={{ width: 29, height: 29, borderRadius: '50%', mr: "20px" }}
                           />
                           <Typography sx={{ color: '#FFFFFF', opacity: 0.3 }}>Amount</Typography>
@@ -216,7 +215,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                 <Box sx={{ mb: '20px' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Your profit</Typography>
-                    <Typography sx={{ color: isPositive ? '#16A34A' : '#E01B3C' }}>{data?.unrealizedPnL ?? 0} TON</Typography>
+                    <Typography sx={{ color: isPositive ? '#16A34A' : '#E01B3C' }}>{data?.unrealizedPnL ?? 0} {data?.position?.asset?.toUpperCase()}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Fee</Typography>
@@ -226,7 +225,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Total</Typography>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>{total} TON</Typography>
+                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>{total} {data?.position?.asset?.toUpperCase()}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Expected Close Price</Typography>
