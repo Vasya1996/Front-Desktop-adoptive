@@ -359,7 +359,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
             pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
             amount={formatNumber(Number(order.size) / 1e9 || 0)}
             triggerPrice={formatNumber(order.trigger_price / 1e9 || 0)}
-            marginIn={order.asset.toUpperCase()}
+            marginIn="TON"
             date={order.created_at} 
             isCreator={isCreator}
           />
@@ -370,6 +370,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
             positions.map((position) => {
               const market = getMarketByBaseAsset(filteredMarkets, position.asset);
 
+              console.log('--market',market, position)
               const { unrealizedPnl: pnl, position: dexPosition } = getUnrealizedPnL({
                 ammState: market?.amm as AmmState,
                 ammSettings: market?.settings as AmmSettings,
@@ -382,6 +383,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
               console.log('pnl', market?.amm, position.entry_price);
 
+              console.log('--tonPriceData',tonPriceData, pnl)
               const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
               const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(3) / Number(position.leverage) / 1e9) * 100;
 
@@ -389,7 +391,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
               // const unrealizedPnLPercent = Number(position.sync_margin) ? (Number(unrealizedPnL) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0;
               const realizedPnLPercent = Number(position.sync_margin) ? (Number(position.sync_pnl) / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0
               const fundingRate = Number(getFundingRate(market?.settings as AmmSettings, market?.amm as AmmState)) ?? 0;
-              console.log('fundingRate', fundingRate);
+              console.log('position.direction', position.direction);
 
               return (
                   <PositionCard
@@ -419,8 +421,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     dexPosition: dexPosition as DexPosition,
                     market: market as Market,
                     unrealizedPnL: unrealizedPnL,
-                    amount: (Number(position.sync_margin) / Number(position.leverage)) / 1e9,
-                    id: position.id
+                    amount: Number(position.sync_amount) / 1e9,
+                    id: position.id,
                   })}
                   onAddMargin={() => setIsAddMarginOpen(true)}
                   onRemoveMargin={() => setIsRemoveMarginOpen(true)}

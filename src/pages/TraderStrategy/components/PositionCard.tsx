@@ -73,7 +73,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
     <Card>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '22px', marginTop: '10px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <LongPositionArrow size={14} />
+          {type === 'Long' ? <LongPositionArrow size={14} /> : <LongPositionArrow size={14} />}
           <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type}</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', padding: '0px 5px', height: 17}}>
