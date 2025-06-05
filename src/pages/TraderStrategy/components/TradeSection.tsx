@@ -383,14 +383,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   amount: Number(position.sync_amount) / 1e9
                 });
 
-                // console.log('pnl', market?.amm, position.entry_price);
-
-                console.log('--tonPriceData',tonPriceData, pnl)
                 const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
-                const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(3) / Number(position.leverage) / 1e9) * 100;
+                const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(position.leverage) / 1e9) * 100;
 
-                console.log('--pnl',pnl);
-                console.log('unrealizedPnL', unrealizedPnL, unrealizedPnLPercent, position.asset);
                 const realizedPnLPercent = Number(position.sync_margin) ? (Number(position.sync_pnl) / 1e9 / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0
                 const fundingRate = Number(getFundingRate(market?.settings as AmmSettings, market?.amm as AmmState)) ?? 0;
 
