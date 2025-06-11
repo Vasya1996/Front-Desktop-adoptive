@@ -1,4 +1,4 @@
-import { BigNumber as BigNumberJS } from 'bignumber.js';
+import { BigNumber } from 'bignumber.js';
 import { 
     AmmState, 
     AmmSettings, 
@@ -66,39 +66,37 @@ export const createPosition = ({
     const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
 
     const leverageBN = order.leverage ? order.leverage.div(1e9) : bn(0);
-    const settlementOraclePrice = (order.settlementOraclePrice ?? bn(0)).div(1e9);
+    const settlementOraclePrice = (order.settlementOraclePrice ?? bn(0));
     const feeRate = bn(ammSettings.fee);
 
     const fee = getFee({ 
         amount: order.amount, 
         leverage: leverageBN, 
-        feeRate: feeRate.plus(bn(ammSettings.fee || 0)) 
+        feeRate: feeRate.plus(bn(ammSettings!.fee || 0)) 
     });
 
     const amountWithFee = order.amount.abs().minus(fee);
     let amountIn = amountWithFee.times(leverageBN);
     const isShort = order.direction === 'short';
-    
+
     if (isShort) {
         amountIn = amountIn.negated();
     }
 
     let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
-    baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumberJS.ROUND_DOWN);
+    baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);   
     
     const fraction = order.direction === 'long' ? 
         adjAmmState.latestLongPremiumFraction : 
         adjAmmState.latestShortPremiumFraction;
         
-    const openNotional = amountIn.multipliedBy(settlementOraclePrice).abs();
-
-    console.log('--openNotional', openNotional);
+    const openNotional = amountIn.multipliedBy(settlementOraclePrice).div(1e9).abs();
 
     return {
-        size: baseAssetOutput.negated().decimalPlaces(0, BigNumberJS.ROUND_DOWN),
-        notional: openNotional.decimalPlaces(0, BigNumberJS.ROUND_DOWN),
+        size: baseAssetOutput.negated().decimalPlaces(0, BigNumber.ROUND_DOWN),
+        notional: openNotional.decimalPlaces(0, BigNumber.ROUND_DOWN),
         fraction: bn(fraction),
-        margin: amountWithFee.decimalPlaces(0, BigNumberJS.ROUND_DOWN),
+        margin: amountWithFee.decimalPlaces(0, BigNumber.ROUND_DOWN),
         feeRate: feeRate,
         timestamp: Date.now(),
     };

@@ -567,7 +567,9 @@ export const TradingForm: FC = () => {
                                 direction: values.direction,
                             };
 
+                            
                             const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
+                           
 
                             const leverage = order.leverage ? order.leverage.div(1e9) : bn(0);
                             const settlementOraclePrice = (order.settlementOraclePrice ?? bn(0)).div(1e9);
@@ -586,6 +588,8 @@ export const TradingForm: FC = () => {
                             if (isShort) {
                                 amountIn = amountIn.negated();
                             }
+
+                            console.log('--order', order, 'adjAmmState', adjAmmState, 'amountIn', amountIn, 'settlementOraclePrice', settlementOraclePrice, 'isShort', isShort);
 
                             let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
                             baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);
