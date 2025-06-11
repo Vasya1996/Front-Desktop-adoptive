@@ -274,7 +274,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
-      {isCreator && (
+      {!isCreator && (
         <>
           <PairSelector 
             value={selectedMarket?.name || ''}
@@ -370,7 +370,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <Box>
           {positions.filter(position => Number(position.entry_price) > 0).length > 0 ? (
             (positions ?? [])
-              .filter((position) => Number(position.entry_price) > 0)
+              .filter((position) => Number(position.entry_price) > 0 && position.asset === "TON")
               .map((position) => {
                 const market = getMarketByBaseAsset(filteredMarkets, position.asset);
 
@@ -383,10 +383,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   amount: Number(position.sync_amount) / 1e9
                 });
 
-                const unrealizedPnL = Number((pnl * (tonPriceData ?? 0)).toFixed(4));
+                const tonPrice = tonPriceData ?? 0;
+                const unrealizedPnL = Number((pnl / 1e9 * tonPrice).toFixed(6));
                 const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(position.leverage) / 1e9) * 100;
 
-                const realizedPnLPercent = Number(position.sync_margin) ? (Number(position.sync_pnl) / 1e9 / Number(position.sync_margin) / Number(position.leverage) / 1e9) * 100 : 0
+                const realizedPnLPercent = Number(position.sync_amount_ton) && tonPriceData ? 
+                  ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton))) * 100  : 0;
                 const fundingRate = Number(getFundingRate(market?.settings as AmmSettings, market?.amm as AmmState)) ?? 0;
 
                 return (
@@ -394,8 +396,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
                       key={position.id}
                       type={position.direction === 'long' ? "Long" : "Short"}
                       profit={{
-                      amount: (Number(position.sync_pnl) / 1e9 - fundingRate) || 0, 
-                      percentage: "N/A"
+                      amount: Number(((Number(position.sync_pnl) / 1e9) * tonPrice - fundingRate || 0).toFixed(6)), 
+                      percentage: realizedPnLPercent
                     }}
                     pair={{
                       name: `${position.asset}/USD`,
@@ -408,7 +410,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     entryPrice={position.entry_price?.toString() ?? '0'}
                     estLiqPrice={position.el_price?.toString() ?? '0'}
                     unrealizedPnL={{ amount: unrealizedPnL || 0, percentage: unrealizedPnLPercent }}
-                    realizedPnL={{ amount: Number(position.sync_pnl) / 1e9 || 0, percentage: realizedPnLPercent }}
+                    realizedPnL={{ amount: Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(6)), percentage: realizedPnLPercent }}
                     margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
                     leverage={`x${position.leverage}`}
                     onClosePosition={() => setClosePositionData({

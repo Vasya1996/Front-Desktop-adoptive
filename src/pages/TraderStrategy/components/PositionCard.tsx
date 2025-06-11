@@ -24,7 +24,7 @@ interface PositionCardProps {
   type: 'Long' | 'Short';
   profit: {
     amount: number;
-    percentage: string;
+    percentage: string | number;
   };
   pair: {
     name: string;
