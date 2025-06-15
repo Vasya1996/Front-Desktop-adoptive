@@ -82,8 +82,8 @@ export const TraderSettings: FC = () => {
             return true; // Поле не обязательное
         }
         
-        // Правильные форматы: @username, https://t.me/username, t.me/username
-        const telegramRegex = /^(@[a-zA-Z0-9_]+|https:\/\/t\.me\/[a-zA-Z0-9_]+|t\.me\/[a-zA-Z0-9_]+)$/;
+        // Правильный формат: https://t.me/username
+        const telegramRegex = /^https:\/\/t\.me\/[a-zA-Z0-9_]+$/;
         return telegramRegex.test(channel.trim());
     };
 
@@ -200,7 +200,7 @@ export const TraderSettings: FC = () => {
                     <TextField
                         value={telegramChannel}
                         onChange={handleTelegramChannelChange}
-                        placeholder="Add link to your channel"
+                        placeholder="https://t.me/your_channel"
                         error={telegramChannelError}
                         variant="outlined"
                         fullWidth
@@ -248,7 +248,7 @@ export const TraderSettings: FC = () => {
                     />
                     {telegramChannelError && (
                         <div className="text-red-500 text-[13px] mt-1">
-                            Invalid format. Use: @username, t.me/username, or https://t.me/username
+                            Invalid format. Use: https://t.me/username
                         </div>
                     )}
                 </div>

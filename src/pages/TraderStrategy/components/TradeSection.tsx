@@ -422,7 +422,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     })}
                     onAddMargin={() => setIsAddMarginOpen(true)}
                     onRemoveMargin={() => setIsRemoveMarginOpen(true)}
-                    isCreator={!isCreator}
+                    isCreator={isCreator}
                   />
                 )
               })
