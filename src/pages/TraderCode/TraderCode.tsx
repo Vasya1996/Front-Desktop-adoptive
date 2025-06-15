@@ -135,13 +135,13 @@ const TraderCode: React.FC = () => {
   };
   
   const handleMessageClick = () => {
-    utils.openLink('https://t.me/TractionEye');
+    utils.openLink('https://airtable.com/appAxnA7uU0n73J80/pagUoOCii6OPMWPZd/form');
   };
   
   return (
     <Container 
       maxWidth={false} 
-      sx={{ 
+      sx={{
         height: '100vh', 
         display: 'flex', 
         flexDirection: 'column',
@@ -295,7 +295,7 @@ const TraderCode: React.FC = () => {
                 onClick={handleMessageClick} 
                 sx={{ color: '#1C66E0', textDecoration: 'none', fontSize: '15px', lineHeight: '22px' }}
               >
-                Message us
+                Join Early Access Waitlist
               </Link>
             </Box>
           </Box>

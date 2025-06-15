@@ -79,8 +79,9 @@ export interface Strategy {
     trader_name: string;
     trading_frequency: number;
     win_rate: number | null;
-	available_to_trade: string;
-	trading_days: number;
+		available_to_trade: string;
+		trading_days: number;
+		telegram_channel: string;
 }
 
 // Define interface for an Order based on user description

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useMemo } from 'react';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
-import { Box, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { PlusWithBorder } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -16,8 +16,9 @@ import { useSearchParams } from 'react-router-dom';
 import { AmmSettings, AmmState, Position as DexPosition } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
 import type { Order, Position, Strategy } from '@/api/trustApi';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { retrieveLaunchParams, useUtils } from '@telegram-apps/sdk-react';
 import type { InvestorStrategyData } from '@/api/trustApi';
+import telegramPng from './telegram.png';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -125,6 +126,8 @@ export interface ClosePositionData {
 
 export const TraderStrategy = () => {
   const { isConnected, connectWallet } = useTonConnectLogin(false);
+  const utils = useUtils(); // Initialize utilities
+
   const [closePositionData, setClosePositionData] = useState<ClosePositionData | null>(null);
   const [isAddMarginOpen, setIsAddMarginOpen] = useState(false);
   const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
@@ -250,6 +253,10 @@ export const TraderStrategy = () => {
     withdrawableAmountForDrawer = investorDeposit > 0 ? investorDeposit : 0;
   }
 
+  const handleTelegramClick = () => {
+    utils.openLink(strategyData?.telegram_channel || '');
+  };
+
   return (
     <Box sx={{
       height: '100vh', 
@@ -261,7 +268,21 @@ export const TraderStrategy = () => {
       <UserHeader>
         <UserInfo>
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
-          <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
+          <Box>
+            <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
+            {!strategyData?.telegram_channel && 
+            <Link 
+                component="button" 
+                onClick={handleTelegramClick} 
+                sx={{ color: '#0097EA', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: '15px', lineHeight: '22px', borderBottom: '1px solid #0097EA' }}
+              >
+                channel
+                <Box component="span" sx={{ ml: '5px', display: 'flex', alignItems: 'center' }}>
+                  <img src={telegramPng} alt="Telegram" style={{ width: '14px', height: '14px'}} />
+                </Box>
+              </Link>
+          }
+          </Box>
         </UserInfo>
         {(!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && <Balance onClick={() => {
           if (isConnected) {
