@@ -9,8 +9,8 @@ import { TRUST_API, type Order, type Position, type AuthPayload, type AuthRespon
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
 import { formatNumber, getCookie, setCookie } from '@/utils';
-import { getFundingRate, getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
-import { AmmState } from '@storm-trade/dex-math';
+import { getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
+import { AmmState, getFundingPremium } from '@storm-trade/dex-math';
 import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -270,8 +270,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   //   authCheckMutation.mutate({ token });
   // };
 
-  console.log('positions', positions);
-
   return (
     <Box>
       {isCreator && (
@@ -355,7 +353,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         (orders ?? []).map((order) => (
           <OrderCard
             key={`${order.trigger_price}-${order.created_at}`}
-            type='Long'
+            type={order.direction === 'long' ? 'Long' : 'Short'}
             orderType={order.order_type}
             status='ACTIVE'
             pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
@@ -380,16 +378,16 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   price: Number(position.entry_price),
                   direction: position.direction,
                   leverage: Number(position.leverage),
-                  amount: Number(position.sync_amount) / Number(position.leverage) / 1e9
+                  amount: Number(position.sync_amount) / Number(position.leverage) / 1e9,
                 });
 
                 const tonPrice = tonPriceData ?? 0;
                 const unrealizedPnL = Number((pnl / 1e9 * tonPrice).toFixed(6));
-                const unrealizedPnLPercent = (Number(unrealizedPnL * 1e9) / Number(position.leverage) / 1e9) * 100;
+                const unrealizedPnLPercent = (Number(pnl) / Number(position.sync_margin)) * 100;
 
                 const realizedPnLPercent = Number(position.sync_amount_ton) && tonPriceData ? 
                   ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton))) * 100  : 0;
-                const fundingRate = Number(getFundingRate(market?.settings as AmmSettings, market?.amm as AmmState)) ?? 0;
+                const fundingRate = Number(getFundingPremium(dexPosition, market?.amm as AmmState)) ?? 0;
 
                 return (
                     <PositionCard
@@ -403,13 +401,13 @@ export const TradeSection: FC<TradeSectionProps> = ({
                       name: `${position.asset}/USD`,
                       icons: {
                         first: `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
-                        second: usdtIcon
+                        second: `https://app.storm.tg/markets/usdt.png`,
                       }
                     }}
                     amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
                     entryPrice={position.entry_price?.toString() ?? '0'}
                     estLiqPrice={position.el_price?.toString() ?? '0'}
-                    unrealizedPnL={{ amount: unrealizedPnL || 0, percentage: unrealizedPnLPercent }}
+                    unrealizedPnL={{ amount: Number.isFinite(unrealizedPnL) ? unrealizedPnL : 0, percentage: Number.isFinite(unrealizedPnLPercent) ? unrealizedPnLPercent : 0 }}
                     realizedPnL={{ amount: Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(6)), percentage: realizedPnLPercent }}
                     margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
                     leverage={`x${position.leverage}`}
@@ -424,7 +422,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     })}
                     onAddMargin={() => setIsAddMarginOpen(true)}
                     onRemoveMargin={() => setIsRemoveMarginOpen(true)}
-                    isCreator={isCreator}
+                    isCreator={!isCreator}
                   />
                 )
               })

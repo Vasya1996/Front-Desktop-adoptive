@@ -1,7 +1,7 @@
 import { FC, useState } from 'react';
 import { DepositModal } from './DepositModal';
-import { Select, MenuItem } from '@mui/material';
-import { IoIosArrowDown } from '@/components/icons';
+import { Select, MenuItem, TextField, Box } from '@mui/material';
+import { IoIosArrowDown, LinkIcon } from '@/components/icons';
 import { useSmallScreen } from '@/hooks';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
@@ -66,12 +66,44 @@ export const TraderSettings: FC = () => {
     const [protocol, setProtocol] = useState('STORM');
     const [strategyDescription, setStrategyDescription] = useState('');
     const [descriptionError, setDescriptionError] = useState(false);
+    const [telegramChannel, setTelegramChannel] = useState('');
+    const [telegramChannelError, setTelegramChannelError] = useState(false);
+
+    const handleTelegramChannelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setTelegramChannel(e.target.value);
+        // Убираем валидацию при вводе - только очищаем ошибку
+        if (telegramChannelError) {
+            setTelegramChannelError(false);
+        }
+    };
+
+    const validateTelegramChannel = (channel: string): boolean => {
+        if (!channel.trim()) {
+            return true; // Поле не обязательное
+        }
+        
+        // Правильные форматы: @username, https://t.me/username, t.me/username
+        const telegramRegex = /^(@[a-zA-Z0-9_]+|https:\/\/t\.me\/[a-zA-Z0-9_]+|t\.me\/[a-zA-Z0-9_]+)$/;
+        return telegramRegex.test(channel.trim());
+    };
 
     const handleOpenDepositModal = () => {
+        let hasErrors = false;
+
         if (!strategyDescription.trim()) {
             setDescriptionError(true);
+            hasErrors = true;
+        }
+
+        if (telegramChannel.trim() && !validateTelegramChannel(telegramChannel)) {
+            setTelegramChannelError(true);
+            hasErrors = true;
+        }
+
+        if (hasErrors) {
             return;
         }
+
         setIsDepositModalOpen(true);
     };
 
@@ -124,14 +156,14 @@ export const TraderSettings: FC = () => {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-[#1C1C1E]">
+        <div className="flex flex-col min-h-screen bg-[#1C1C1E] overflow-y-auto">
             <div className="h-[60px] flex items-center justify-center border-b border-gray-800">
                 <h1 className="text-white text-[17px] font-normal">
                     Trader settings
                 </h1>
             </div>
 
-            <div className="flex flex-col flex-1 px-5 pt-[10px]">
+            <div className="flex flex-col flex-1 px-5 pt-[10px] overflow-y-auto">
                 <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-white text-[15px] whitespace-nowrap">
@@ -158,6 +190,67 @@ export const TraderSettings: FC = () => {
                             {strategyDescription.length}/300
                         </div>
                     </div>
+                </div>
+                <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-white text-[15px] whitespace-nowrap">
+                            Telegram channel
+                        </span>
+                    </div>
+                    <TextField
+                        value={telegramChannel}
+                        onChange={handleTelegramChannelChange}
+                        placeholder="Add link to your channel"
+                        error={telegramChannelError}
+                        variant="outlined"
+                        fullWidth
+                        InputProps={{
+                            startAdornment: (
+                                <Box sx={{ display: 'flex', alignItems: 'center', mr: '10px', ml: '0px' }}>
+                                    <LinkIcon size={15} color="#AFAFAF" />
+                                </Box>
+                            ),
+                        }}
+                        sx={{
+                            mt: '8px',
+                            '& .MuiOutlinedInput-root': {
+                                height: '40px',
+                                backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                                border: telegramChannelError ? '1px solid #ef4444' : '1px solid rgba(255, 215, 53, 0.3)',
+                                borderRadius: '16px',
+                                color: 'white',
+                                fontSize: '12px',
+                                lineHeight: '22px',
+                                '&:hover': {
+                                    '& .MuiOutlinedInput-notchedOutline': {
+                                        border: 'none'
+                                    }
+                                },
+                                '&.Mui-focused': {
+                                    '& .MuiOutlinedInput-notchedOutline': {
+                                        border: 'none'
+                                    }
+                                },
+                                '& .MuiInputBase-input': {
+                                    padding: '12px 12px 12px 0',
+                                    color: 'white',
+                                    fontSize: '11px',
+                                    '&::placeholder': {
+                                        color: '#AFAFAF',
+                                        opacity: 1
+                                    }
+                                }
+                            },
+                            '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                            }
+                        }}
+                    />
+                    {telegramChannelError && (
+                        <div className="text-red-500 text-[13px] mt-1">
+                            Invalid format. Use: @username, t.me/username, or https://t.me/username
+                        </div>
+                    )}
                 </div>
 
                 <div className="mb-5">
@@ -223,6 +316,7 @@ export const TraderSettings: FC = () => {
                 description={strategyDescription}
                 collateral={collateral}
                 protocol={protocol}
+                telegramChannel={telegramChannel}
             />
         </div>
     );

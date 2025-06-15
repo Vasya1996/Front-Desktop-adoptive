@@ -362,14 +362,23 @@ const AppContent: FC = () => {
         }
     }, [location?.pathname]);
 
+    // Pages that need scrolling
+    const scrollablePages = [
+        '/social-trade/create-strategy',
+        '/trading',
+    ];
+    
+    const needsScrolling = scrollablePages.some(path => location.pathname.includes(path));
+
     return (
         <Box
-            className="fixed inset-0 overflow-hidden overscroll-none"
+            className={`fixed inset-0 ${needsScrolling ? 'overflow-y-auto' : 'overflow-hidden'} overscroll-none`}
             sx={{
                 height: '100dvh',
-                touchAction: 'none',
+                touchAction: needsScrolling ? 'pan-y pinch-zoom' : 'none',
                 margin: 0,
                 padding: 0,
+                WebkitOverflowScrolling: needsScrolling ? 'touch' : 'auto',
             }}
         >
             {isTonConnectModalOpen && (

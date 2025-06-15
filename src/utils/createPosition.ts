@@ -4,11 +4,11 @@ import {
     AmmSettings, 
     bn, 
     getFee, 
-    swapInput, 
+    swapOutput, 
     getAdjustedAmmState,
     getRemainMarginWithFundingPayment,
     Position,
-    calculateFundingRate,
+    getFundingPremium,
 } from '@storm-trade/dex-math';
 import { Market } from '../pages/TraderStrategy/TraderStrategy';
 
@@ -70,7 +70,7 @@ export const createPosition = ({
     const feeRate = bn(ammSettings.fee);
 
     const fee = getFee({ 
-        amount: order.amount, 
+        amount: order.amount.abs(), 
         leverage: leverageBN, 
         feeRate: feeRate.plus(bn(ammSettings!.fee || 0)) 
     });
@@ -83,8 +83,8 @@ export const createPosition = ({
         amountIn = amountIn.negated();
     }
 
-    let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
-    baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);   
+    const { baseAssetAfter } = swapOutput(ammState, amountIn.multipliedBy(settlementOraclePrice));
+    const baseAssetOutput = baseAssetAfter.decimalPlaces(0, BigNumber.ROUND_DOWN);   
     
     const fraction = order.direction === 'long' ? 
         adjAmmState.latestLongPremiumFraction : 
@@ -139,8 +139,8 @@ export const getUnrealizedPnL = ({
     return { unrealizedPnl: remainMargin.unrealizedPnl, position };
 }; 
 
-export const getFundingRate = (ammSettings: AmmSettings, ammState: AmmState) => {
-    const fundingRate = calculateFundingRate(ammSettings, ammState, null);
+export const getFundingRate = (position: Position, ammState: AmmState) => {
+    const fundingRate = getFundingPremium(position, ammState);
 
     return fundingRate;
 };

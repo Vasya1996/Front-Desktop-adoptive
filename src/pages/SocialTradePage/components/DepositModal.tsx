@@ -17,6 +17,7 @@ interface DepositModalProps {
     description: string;
     collateral: string;
     protocol: string;
+    telegramChannel: string;
 }
 
 export const DepositModal: FC<DepositModalProps> = ({ 
@@ -24,7 +25,8 @@ export const DepositModal: FC<DepositModalProps> = ({
     onClose,
     description,
     collateral,
-    protocol 
+    protocol,
+    telegramChannel
 }) => {
     const navigate = useNavigate();
     const { initData } = retrieveLaunchParams();
@@ -82,7 +84,8 @@ export const DepositModal: FC<DepositModalProps> = ({
                 address, collateral, description, 
                 investor_id: userId || -1, protocol, 
                 trader_funds: Number(sendTokenAmount) || 0, 
-                trader_name: username
+                trader_name: username,
+                telegram_channel: telegramChannel
             };
             toast.success(`Deposit successful : ${JSON.stringify(strategyPayload)}`, { duration: 10000 });
             const strategyResult = await createStrategy(strategyPayload);
