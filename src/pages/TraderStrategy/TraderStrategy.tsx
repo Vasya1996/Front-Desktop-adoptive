@@ -270,7 +270,7 @@ export const TraderStrategy = () => {
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
           <Box>
             <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
-            {!strategyData?.telegram_channel && 
+            {strategyData?.telegram_channel && 
             <Link 
                 component="button" 
                 onClick={handleTelegramClick} 
