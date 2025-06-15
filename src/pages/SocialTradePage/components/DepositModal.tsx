@@ -85,7 +85,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 investor_id: userId || -1, protocol, 
                 trader_funds: Number(sendTokenAmount) || 0, 
                 trader_name: username,
-                telegram_channel: telegramChannel
+                tg_channel: telegramChannel
             };
             toast.success(`Deposit successful : ${JSON.stringify(strategyPayload)}`, { duration: 10000 });
             const strategyResult = await createStrategy(strategyPayload);
