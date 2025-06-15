@@ -355,7 +355,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         (orders ?? []).map((order) => (
           <OrderCard
             key={`${order.trigger_price}-${order.created_at}`}
-            type='Long'
+            type={order.direction === 'long' ? 'Long' : 'Short'}
             orderType={order.order_type}
             status='ACTIVE'
             pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
@@ -424,7 +424,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     })}
                     onAddMargin={() => setIsAddMarginOpen(true)}
                     onRemoveMargin={() => setIsRemoveMarginOpen(true)}
-                    isCreator={isCreator}
+                    isCreator={!isCreator}
                   />
                 )
               })

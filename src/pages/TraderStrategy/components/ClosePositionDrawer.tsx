@@ -13,6 +13,7 @@ import { useMutation } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { toast } from 'react-hot-toast';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
+import { Spinner } from '@/components/ui/spinner';
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
@@ -52,7 +53,9 @@ const StyledTextField = styled(TextField)({
   '& .MuiInputBase-input': {
       padding: '10px 20px',
       textAlign: 'right',
-      flex: 1
+      flex: 1,
+      // Allow text selection but remove tap highlight on mobile
+      WebkitTapHighlightColor: 'transparent'
   }
 });
 
@@ -75,6 +78,7 @@ const validationSchema = Yup.object({
 
 export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, onClose, data, strategyId }) => {
   const [closePositionPercentage, setClosePositionPercentage] = useState<number>(100);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const { 
       mutateAsync: closePosition, 
@@ -112,15 +116,18 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
         <Formik
           initialValues={{ amount, maxAmount: amount }}
           validationSchema={validationSchema}
-          onSubmit={async (values) => {
-            try {
-              await closePosition({positionId: data?.position.id, amount: Number(values.amount), strategyId})
-              toast.success('Position close request sent');
-              onClose();
-            } catch (error) {
-              toast.error('Error closing position');
-            }
-          }}
+                      onSubmit={async (values) => {
+              try {
+                setIsLoading(true);
+                await closePosition({positionId: data?.position.id, amount: Number(values.amount), strategyId})
+                toast.success('Position close request sent');
+                onClose();
+              } catch (error) {
+                toast.error('Error closing position');
+              } finally {
+                setIsLoading(false);
+              }
+            }}
         >
           {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => {
             const closeFee = useMemo(() => {
@@ -149,6 +156,13 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                     onChange={handleChange}
                     onBlur={(e) => {
                       handleBlur(e);
+                    }}
+                    onFocus={(e) => {
+                      // Prevent automatic text selection on focus - move cursor to end
+                      setTimeout(() => {
+                        const target = e.target as HTMLInputElement;
+                        target.setSelectionRange(target.value.length, target.value.length);
+                      }, 0);
                     }}
                     error={touched.amount && Boolean(errors.amount)}
                     helperText={touched.amount && errors.amount}
@@ -212,7 +226,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                   ))}
                 </ToggleButtonGroup>
 
-                <Box sx={{ mb: '20px' }}>
+                <Box sx={{ mb: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Your profit</Typography>
                     <Typography sx={{ color: isPositive ? '#16A34A' : '#E01B3C' }}>{data?.unrealizedPnL ?? 0} {data?.position?.asset?.toUpperCase()}</Typography>
@@ -231,24 +245,31 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Expected Close Price</Typography>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>{closePrice} USD</Typography>
                   </Box>
+                                  <Button 
+                    fullWidth 
+                    variant="contained" 
+                    type="submit"
+                    disabled={isLoading}
+                    sx={{ 
+                      height: 40,
+                      maxWidth: 350,
+                      width: '100%',  
+                      borderRadius: '10px',
+                      textTransform: 'uppercase',
+                      fontSize: '15px',
+                      backgroundColor: '#E01B3C',
+                      alignSelf: 'center',
+                      '&.Mui-disabled': {
+                        backgroundColor: '#E01B3C',
+                        color: '#fff',
+                        opacity: 0.8
+                      }
+                    }}
+                    >
+                     CLOSE POSITION {isLoading && <Box sx={{ ml: '10px' }}><Spinner size="6" /></Box>}
+                  </Button>
                 </Box>
 
-                <Button 
-                  fullWidth 
-                  variant="contained" 
-                  type="submit"
-                  sx={{ 
-                    height: 40,
-                    maxWidth: 350,
-                    width: '100%',  
-                    borderRadius: '10px',
-                    textTransform: 'uppercase',
-                    fontSize: '15px',
-                    backgroundColor: '#E01B3C'
-                  }}
-                >
-                  CLOSE POSITION
-                </Button>
               </Form>
             );
           }}

@@ -1,8 +1,9 @@
 import { Box, Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { LongPositionArrow, PlusInSquare } from '@/components/icons';
+import { LongPositionArrow } from '@/components/icons';
+// import { LongPositionArrow, PlusInSquare } from '@/components/icons';
 import { Divider } from '@mui/material';
-import { LargeMinus } from '@/components/icons/LargeMinus';
+// import { LargeMinus } from '@/components/icons/LargeMinus';
 
 const Card = styled(Box)({
     background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
@@ -64,8 +65,8 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   margin,
   leverage,
   onClosePosition,
-  onAddMargin,
-  onRemoveMargin,
+  // onAddMargin,
+  // onRemoveMargin,
   isCreator
 }) => {
 
@@ -157,7 +158,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
         <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>{leverage}</Typography>
       </Box>
       
-     {isCreator && (
+     {/* {isCreator && (
         <Box sx={{ display: 'flex', flex: 1, justifyContent: 'center', alignItems: 'center', margin: '20px 0px 10px', gap: '10px' }}>
           <Button 
                 fullWidth 
@@ -202,7 +203,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
                 <LargeMinus size={13} className='mr-[11px]' />Remove
           </Button>
         </Box>
-      )}
+      )} */}
     </Card>
   );
 }; 

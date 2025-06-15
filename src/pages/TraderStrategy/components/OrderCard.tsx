@@ -1,6 +1,7 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
+// import { Box, Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { CloseIcon } from '@/components/icons';
+// import { CloseIcon } from '@/components/icons';
 import { LongPositionArrow } from '@/components/icons';
 import { Divider } from '@mui/material';
 import { formatOrderDate } from '@/utils/formatDate';
@@ -69,7 +70,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   triggerPrice,
   marginIn,
   date,
-  isCreator
+  // isCreator
 }) => {
   const formattedDate = formatOrderDate(date);
 
@@ -126,7 +127,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{formattedDate}</Typography>
       </OrderRow>
 
-      {isCreator && (
+      {/* {isCreator && (
         <>
           <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
       
@@ -146,7 +147,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               <CloseIcon withCircle={false} /> CANCEL
             </Button>
           </>
-      )}
+      )} */}
     </Card>
   );
 }; 
