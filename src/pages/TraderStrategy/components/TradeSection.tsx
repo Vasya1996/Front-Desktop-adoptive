@@ -370,7 +370,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <Box>
           {positions.filter(position => Number(position.entry_price) > 0).length > 0 ? (
             (positions ?? [])
-              .filter((position) => Number(position.entry_price) >= 0)
+              .filter((position) => Number(position.entry_price) > 0)
               .map((position) => {
                 const market = getMarketByBaseAsset(filteredMarkets, position.asset);
 

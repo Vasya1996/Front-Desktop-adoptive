@@ -8,7 +8,6 @@ import {
     getAdjustedAmmState,
     getRemainMarginWithFundingPayment,
     Position,
-    calculateFundingRate,
     getFundingPremium,
 } from '@storm-trade/dex-math';
 import { Market } from '../pages/TraderStrategy/TraderStrategy';
@@ -64,7 +63,6 @@ export const createPosition = ({
         direction,
     };
 
-    console.log('--ammState', ammState, price, indexPrice, order.settlementOraclePrice);
     const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
 
     const leverageBN = order.leverage ? order.leverage.div(1e9) : bn(0);
