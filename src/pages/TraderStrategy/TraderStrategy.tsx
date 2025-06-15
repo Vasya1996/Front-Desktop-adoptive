@@ -254,7 +254,7 @@ export const TraderStrategy = () => {
   }
 
   const handleTelegramClick = () => {
-    utils.openTelegramLink(strategyData?.telegram_channel || '');
+    utils.openTelegramLink(strategyData?.tg_channel || '');
   };
 
   return (
@@ -270,7 +270,7 @@ export const TraderStrategy = () => {
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
           <Box>
             <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
-            {strategyData?.telegram_channel && 
+            {strategyData?.tg_channel && 
             <Link 
                 component="button" 
                 onClick={handleTelegramClick} 
