@@ -254,7 +254,7 @@ export const TraderStrategy = () => {
   }
 
   const handleTelegramClick = () => {
-    utils.openLink(strategyData?.telegram_channel || '');
+    utils.openTelegramLink(strategyData?.telegram_channel || '');
   };
 
   return (
