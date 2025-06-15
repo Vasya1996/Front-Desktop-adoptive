@@ -136,8 +136,6 @@ export const getUnrealizedPnL = ({
         bn(settlementOraclePrice)
     );
 
-    console.log('--remainMargin', remainMargin);
-
     return { unrealizedPnl: remainMargin.unrealizedPnl, position };
 }; 
 

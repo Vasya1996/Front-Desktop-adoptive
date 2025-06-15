@@ -270,8 +270,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   //   authCheckMutation.mutate({ token });
   // };
 
-  console.log('positions', positions, filteredMarkets.filter(market => market.config.name === 'ADA'));
-
   return (
     <Box>
       {isCreator && (
