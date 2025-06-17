@@ -300,7 +300,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
-      {!isCreator && (
+      {isCreator && (
         <>
           <PairSelector 
             value={selectedMarket?.name || ''}
