@@ -4,11 +4,11 @@ import {
     AmmSettings, 
     bn, 
     getFee, 
-    swapOutput, 
     getAdjustedAmmState,
     getRemainMarginWithFundingPayment,
     Position,
     getFundingPremium,
+    swapInput,
 } from '@storm-trade/dex-math';
 import { Market } from '../pages/TraderStrategy/TraderStrategy';
 
@@ -58,11 +58,12 @@ export const createPosition = ({
 
     const order = {
         leverage: bn(leverage).times(1e9),
-        settlementOraclePrice: bn(price / indexPrice * 1e9),
+        settlementOraclePrice: bn(indexPrice / price  * 1e9),
         amount: bn(Number(amount)).times(1e9),
         direction,
     };
 
+    console.log('--price', order.settlementOraclePrice, '--settlementOraclePrice', indexPrice / price );
     const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
 
     const leverageBN = order.leverage ? order.leverage.div(1e9) : bn(0);
@@ -83,8 +84,9 @@ export const createPosition = ({
         amountIn = amountIn.negated();
     }
 
-    const { baseAssetAfter } = swapOutput(ammState, amountIn.multipliedBy(settlementOraclePrice));
-    const baseAssetOutput = baseAssetAfter.decimalPlaces(0, BigNumber.ROUND_DOWN);   
+    console.log('--amountIn', amountIn, '--settlementOraclePrice', settlementOraclePrice, '--isShort', isShort);
+    let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
+    baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);   
     
     const fraction = order.direction === 'long' ? 
         adjAmmState.latestLongPremiumFraction : 
@@ -93,7 +95,7 @@ export const createPosition = ({
     const openNotional = amountIn.multipliedBy(settlementOraclePrice).div(1e9).abs();
 
     return {
-        size: baseAssetOutput.negated().decimalPlaces(0, BigNumber.ROUND_DOWN),
+        size: baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN),
         notional: openNotional.decimalPlaces(0, BigNumber.ROUND_DOWN),
         fraction: bn(fraction),
         margin: amountWithFee.decimalPlaces(0, BigNumber.ROUND_DOWN),
@@ -143,4 +145,37 @@ export const getFundingRate = (position: Position, ammState: AmmState) => {
     const fundingRate = getFundingPremium(position, ammState);
 
     return fundingRate;
+};
+
+export const getUnrealizedPnlWithFunding = async (idx: string, price?: number): Promise<{ unrealizedPnl: number; remainMargin: number; fundingPayment: number }> => {
+    try {
+        const positionResponse = await fetch(`https://api5.storm.tg/api/positions/${idx}`);
+        const positionResult = await positionResponse.json();
+        const ammResponse = await fetch(`https://api5.storm.tg/api/markets/${positionResult.market}`);
+        const ammResult = await ammResponse.json();
+        
+        const { unrealizedPnl, remainMargin, fundingPayment } = getRemainMarginWithFundingPayment(
+            positionResult, 
+            ammResult.amm, 
+            ammResult.settings, 
+            bn(ammResult.amm.indexPrice / Number(price) / 1e9),
+            // bn(price ? ammResult.amm.indexPrice / price : 1e9), 
+            {
+                blockTimestamp: ammResult.amm.blockTimestamp,
+            }
+        );
+        
+        return {
+            unrealizedPnl: unrealizedPnl / 1e9, 
+            remainMargin: remainMargin / 1e9,
+            fundingPayment: fundingPayment / 1e9
+        };
+    } catch (error) {
+        console.error('Error calculating unrealized PnL with funding:', error);
+        return {
+            unrealizedPnl: 0,
+            remainMargin: 0,
+            fundingPayment: 0
+        };
+    }
 };

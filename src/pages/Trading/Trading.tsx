@@ -13,7 +13,7 @@ import {
     MenuItem
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { IoIosArrowDown, WarningIcon, CheckMarkIcon } from '@/components/icons';
 import tonIcon from '@/assets/images/ton.png';
 import Slider from '@mui/material/Slider';
@@ -171,6 +171,7 @@ const initialValues: TradingFormValues = {
 
 export const TradingForm: FC = () => {
     const { state } = useLocation();
+    const navigate = useNavigate();
     const selectedMarket = state.market;
     const type = state.type;
     const strategy_id = state.id;
@@ -261,6 +262,7 @@ export const TradingForm: FC = () => {
             });
 
             await openPositionMutation.mutateAsync({ strategy_id, payload });
+            navigate(`/social-trade/strategy?id=${strategy_id}`);
             
         } catch (error) {
             toast.error('Submit error');
