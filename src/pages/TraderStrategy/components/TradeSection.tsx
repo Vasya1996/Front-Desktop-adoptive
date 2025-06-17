@@ -9,12 +9,10 @@ import { TRUST_API, type Order, type Position, type AuthPayload, type AuthRespon
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
 import { formatNumber, getCookie, setCookie } from '@/utils';
-import { getMarketByBaseAsset, getUnrealizedPnL } from '@/utils/createPosition';
-import { AmmState, getFundingPremium } from '@storm-trade/dex-math';
-import { AmmSettings, Position as DexPosition } from '@storm-trade/dex-math';
+import { getMarketByBaseAsset, getUnrealizedPnlWithFunding } from '@/utils/createPosition';
+import { Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
-// import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
 import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { toast } from 'react-hot-toast';
@@ -147,42 +145,95 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
-  // const { connectWallet } = useTonConnectLogin(false);
   const walletAddress = useTonAddress();
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const { initData } = retrieveLaunchParams();
   const wallet = useTonWallet();
   const [tonConnectUI] = useTonConnectUI();
+  const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number }>>({});
 
-    // Auth mutation
-    const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
-      mutationFn: (payload) => TRUST_API.auth(payload),
-      onSuccess: (data) => {
-        console.log('Auth success:', data);
-        // TODO: Handle successful auth, e.g., store token, trigger authCheck
-      },
-      onError: (error) => {
-        console.error('Auth error:', error);
-        // TODO: Handle auth error
-      },
-    });
-  
-    // AuthCheck mutation
-    const authCheckMutation = useMutation<AuthCheckResponse, Error, AuthCheckPayload>({
-      mutationFn: (payload) => TRUST_API.authCheck(payload),
-      onSuccess: (data) => {
-        console.log('AuthCheck success:', data);
-        // TODO: Handle successful auth check
-      },
-      onError: (error) => {
-        console.error('AuthCheck error:', error);
-        // TODO: Handle auth check error
-      },
-    });
+  // Auth mutation
+  const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
+    mutationFn: (payload) => TRUST_API.auth(payload),
+    onSuccess: (data) => {
+      console.log('Auth success:', data);
+    },
+    onError: (error) => {
+      console.error('Auth error:', error);
+    },
+  });
+
+  // AuthCheck mutation
+  const authCheckMutation = useMutation<AuthCheckResponse, Error, AuthCheckPayload>({
+    mutationFn: (payload) => TRUST_API.authCheck(payload),
+    onSuccess: (data) => {
+      console.log('AuthCheck success:', data);
+    },
+    onError: (error) => {
+      console.error('AuthCheck error:', error);
+    },
+  });
 
   // Извлекаем id из URL search params
   const searchParams = new URLSearchParams(location.search);
   const strategyId = searchParams.get('id');
+
+  // Fetch TON price from Oracle API
+  const { data: tonPriceData } = useQuery<number>({
+    queryKey: ['oraclePrice', 'TON'],
+    queryFn: () => ORACLE_API.getAssetPrice('TON'),
+    staleTime: 3 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+    refetchOnWindowFocus: true,
+  });
+
+  // Загружаем PnL данные для всех позиций
+  useEffect(() => {
+    console.log('--useEffect triggered, positions:', positions.length);
+    
+    const loadPositionPnlData = async () => {
+      const validPositions = positions.filter(p => Number(p.entry_price) > 0 && !!p.idx);
+      
+      if (validPositions.length === 0) {
+        setPositionPnlData({});
+        return;
+      }
+
+      try {
+        const pnlPromises = validPositions.map(async (position) => {
+          if (!position.idx) return null;
+          
+          try {
+            const result = await getUnrealizedPnlWithFunding(String(position.idx), position.entry_price);
+            return { positionId: position.id, data: result };
+          } catch (error) {
+            return { positionId: position.id, data: { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0 } };
+          }
+        });
+
+        const results = await Promise.all(pnlPromises);
+        
+        const pnlData: Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number }> = {};
+        results.forEach(result => {
+          if (result) {
+            pnlData[result.positionId] = result.data;
+          }
+        });
+        
+        setPositionPnlData(pnlData);
+      } catch (error) {
+        console.error('Error loading position PnL data:', error);
+        setPositionPnlData({});
+      }
+    };
+
+    if (positions.length > 0) {
+      console.log('--positions length > 0, calling loadPositionPnlData');
+      loadPositionPnlData();
+    } else {
+      console.log('--no positions, skipping loadPositionPnlData');
+    }
+  }, [positions]);
 
   const handlePositionOpen = async (type: 'long' | 'short') => {
     const token = getCookie('trust_api_token');
@@ -194,21 +245,20 @@ export const TradeSection: FC<TradeSectionProps> = ({
           id: strategyId
         }
       });
-    }  else {
+    } else {
       setClickedType(type);
       (async () => {
- 
         tonConnectUI.setConnectRequestParameters({ state: 'loading' });
-        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id)});
+        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id || 0)});
         tonConnectUI.connector.disconnect();
         localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
         localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
         if (!proof) {
           tonConnectUI.setConnectRequestParameters(null);
-      } else {
-        tonConnectUI.setConnectRequestParameters({ state: 'ready', value: {tonProof: proof.token}});
-        tonConnectUI.openModal();
-      }
+        } else {
+          tonConnectUI.setConnectRequestParameters({ state: 'ready', value: {tonProof: proof.token}});
+          tonConnectUI.openModal();
+        }
       })();
     }
   };
@@ -232,17 +282,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         }
       })();
     }
-}, [wallet, clickedType]);
-
-      // Fetch TON price from Oracle API
-  const { data: tonPriceData } = useQuery<number>({
-      queryKey: ['oraclePrice', 'TON'],
-      queryFn: () => ORACLE_API.getAssetPrice('TON'),
-      staleTime: 3 * 60 * 1000, // 3 minutes cache
-      refetchInterval: 3 * 60 * 1000, // Optional: Refetch every 3 minutes
-      refetchOnWindowFocus: true, // Optional: Refetch on window focus
-  });
-
+  }, [wallet, clickedType]);
 
   const handleChange = (event: SelectChangeEvent<unknown>) => {
     const marketName = event.target.value as string;
@@ -256,23 +296,11 @@ export const TradeSection: FC<TradeSectionProps> = ({
     setActiveTab(tab);
   };
 
-
-  // Example usage (you'll need to call these, e.g., on a button click or an event)
-  // const handleAuth = () => {
-  //   if (strategyId && initData?.user?.id) {
-  //     authMutation.mutate({ strategy_id: Number(strategyId), user_id: initData.user.id });
-  //   } else {
-  //     console.error('Missing strategyId or userId for auth');
-  //   }
-  // };
-
-  // const handleAuthCheck = (token: string) => {
-  //   authCheckMutation.mutate({ token });
-  // };
+  console.log('--positions', positions);
 
   return (
     <Box>
-      {isCreator && (
+      {!isCreator && (
         <>
           <PairSelector 
             value={selectedMarket?.name || ''}
@@ -368,34 +396,39 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <Box>
           {positions.filter(position => Number(position.entry_price) > 0).length > 0 ? (
             (positions ?? [])
-              .filter((position) => Number(position.entry_price) > 0)
+              .filter((position) => Number(position.entry_price) > 0 && !!position.idx)
               .map((position) => {
                 const market = getMarketByBaseAsset(filteredMarkets, position.asset);
 
-                const { unrealizedPnl: pnl, position: dexPosition } = getUnrealizedPnL({
-                  ammState: market?.amm as AmmState,
-                  ammSettings: market?.settings as AmmSettings,
-                  price: Number(position.entry_price),
-                  direction: position.direction,
-                  leverage: Number(position.leverage),
-                  amount: Number(position.sync_amount) / Number(position.leverage) / 1e9,
-                });
+                if (!market) {
+                  return null;
+                }
+
+                // Используем данные из асинхронного запроса
+                const pnlData = positionPnlData[position.id] || { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0 };
+                const { unrealizedPnl, fundingPayment } = pnlData;
 
                 const tonPrice = tonPriceData ?? 0;
-                const unrealizedPnL = Number((pnl / 1e9 * tonPrice).toFixed(6));
-                const unrealizedPnLPercent = (Number(pnl) / Number(position.sync_margin)) * 100;
+                const unrealizedPnLUSD = Number((unrealizedPnl).toFixed(6));
+                const fundingPaymentUSD = Number((fundingPayment * tonPrice).toFixed(6));
+                const unrealizedPnLPercent = Number(position.sync_margin) ? 
+                  (unrealizedPnLUSD / (Number(position.sync_margin) / 1e9)) * 100 : 0;
 
                 const realizedPnLPercent = Number(position.sync_amount_ton) && tonPriceData ? 
                   ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton))) * 100  : 0;
-                const fundingRate = Number(getFundingPremium(dexPosition, market?.amm as AmmState)) ?? 0;
+
+                // Расчет процента профита от изначальной маржи
+                const totalProfitUSD = Number(((Number(position.sync_pnl) / 1e9) * tonPrice - fundingPaymentUSD || 0).toFixed(6));
+                const initialMarginUSD = (Number(position.sync_margin) / 1e9) * tonPrice;
+                const profitPercentage = initialMarginUSD > 0 ? (totalProfitUSD / initialMarginUSD) * 100 : 0;
 
                 return (
-                    <PositionCard
-                      key={position.id}
-                      type={position.direction === 'long' ? "Long" : "Short"}
-                      profit={{
-                      amount: Number(((Number(position.sync_pnl) / 1e9) * tonPrice - fundingRate || 0).toFixed(6)), 
-                      percentage: realizedPnLPercent
+                  <PositionCard
+                    key={position.id}
+                    type={position.direction === 'long' ? "Long" : "Short"}
+                    profit={{
+                      amount: totalProfitUSD, 
+                      percentage: profitPercentage
                     }}
                     pair={{
                       name: `${position.asset}/USD`,
@@ -407,16 +440,16 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
                     entryPrice={position.entry_price?.toString() ?? '0'}
                     estLiqPrice={position.el_price?.toString() ?? '0'}
-                    unrealizedPnL={{ amount: Number.isFinite(unrealizedPnL) ? unrealizedPnL : 0, percentage: Number.isFinite(unrealizedPnLPercent) ? unrealizedPnLPercent : 0 }}
+                    unrealizedPnL={{ amount: Number.isFinite(unrealizedPnLUSD) ? unrealizedPnLUSD : 0, percentage: Number.isFinite(unrealizedPnLPercent) ? unrealizedPnLPercent : 0 }}
                     realizedPnL={{ amount: Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(6)), percentage: realizedPnLPercent }}
                     margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
                     leverage={`x${position.leverage}`}
                     onClosePosition={() => setClosePositionData({
                       isOpen: true,
                       position,
-                      dexPosition: dexPosition as DexPosition,
+                      dexPosition: {} as DexPosition, // Не используем старые данные
                       market: market as Market,
-                      unrealizedPnL: unrealizedPnL,
+                      unrealizedPnL: unrealizedPnLUSD,
                       amount: Number(position.sync_amount) / 1e9,
                       id: position.id,
                     })}
