@@ -262,7 +262,7 @@ const TraderCode: React.FC = () => {
             Want a Key?
           </Typography>
           
-          <Box sx={{ display: 'flex', justifyContent: 'center'}}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
               <Typography variant="body1" sx={{ color: 'white', mr: '5px', fontSize: '12px', lineHeight: '22px' }}>
                 1. 
