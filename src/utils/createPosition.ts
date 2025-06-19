@@ -147,7 +147,7 @@ export const getFundingRate = (position: Position, ammState: AmmState) => {
     return fundingRate;
 };
 
-export const getUnrealizedPnlWithFunding = async (idx: string, price?: number): Promise<{ unrealizedPnl: number; remainMargin: number; fundingPayment: number }> => {
+export const getUnrealizedPnlWithFunding = async (idx: string, price?: number): Promise<{ unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: Position }> => {
     try {
         const positionResponse = await fetch(`https://api5.storm.tg/api/positions/${idx}`);
         const positionResult = await positionResponse.json();
@@ -168,14 +168,16 @@ export const getUnrealizedPnlWithFunding = async (idx: string, price?: number): 
         return {
             unrealizedPnl: unrealizedPnl / 1e9, 
             remainMargin: remainMargin / 1e9,
-            fundingPayment: fundingPayment / 1e9
+            fundingPayment: fundingPayment / 1e9,
+            position: positionResult
         };
     } catch (error) {
         console.error('Error calculating unrealized PnL with funding:', error);
         return {
             unrealizedPnl: 0,
             remainMargin: 0,
-            fundingPayment: 0
+            fundingPayment: 0,
+            position: {} as Position
         };
     }
 };

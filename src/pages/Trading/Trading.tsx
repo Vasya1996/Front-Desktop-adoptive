@@ -791,7 +791,7 @@ export const TradingForm: FC = () => {
                                             setFieldValue('selectedStopType', 'Stop Market');
                                             setFieldValue('orderType', 'stop');
                                             // Set default stopPrice based on marketPrice
-                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, true) : ''; 
+                                            const defaultStopPrice = marketPrice ? marketPrice : ''; 
                                             setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
                                             setStopAnchorEl(null);
                                         }}
@@ -808,7 +808,7 @@ export const TradingForm: FC = () => {
                                             setFieldValue('selectedStopType', 'Stop Limit');
                                             setFieldValue('orderType', 'stop');
                                             // Set default stopPrice based on marketPrice
-                                            const defaultStopPrice = marketPrice ? formatNumber(marketPrice, true) : ''; 
+                                            const defaultStopPrice = marketPrice ? marketPrice : ''; 
                                             setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
                                             // Optionally set default limit price as well, maybe based on stop or market?
                                             // const defaultLimitPrice = marketPrice ? formatNumber(marketPrice, false, 4) : '';
