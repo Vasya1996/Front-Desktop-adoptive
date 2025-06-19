@@ -150,7 +150,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const { initData } = retrieveLaunchParams();
   const wallet = useTonWallet();
   const [tonConnectUI] = useTonConnectUI();
-  const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number }>>({});
+  const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
 
   // Auth mutation
   const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
@@ -207,13 +207,13 @@ export const TradeSection: FC<TradeSectionProps> = ({
             const result = await getUnrealizedPnlWithFunding(String(position.idx), position.entry_price);
             return { positionId: position.id, data: result };
           } catch (error) {
-            return { positionId: position.id, data: { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0 } };
+            return { positionId: position.id, data: { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0, position: {} as DexPosition } };
           }
         });
 
         const results = await Promise.all(pnlPromises);
         
-        const pnlData: Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number }> = {};
+        const pnlData: Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }> = {};
         results.forEach(result => {
           if (result) {
             pnlData[result.positionId] = result.data;
@@ -296,7 +296,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
     setActiveTab(tab);
   };
 
-  console.log('--positions', positions);
 
   return (
     <Box>
@@ -406,13 +405,13 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
                 // Используем данные из асинхронного запроса
                 const pnlData = positionPnlData[position.id] || { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0 };
-                const { unrealizedPnl, fundingPayment } = pnlData;
+                const { unrealizedPnl, fundingPayment, position: positionData } = pnlData;
 
                 const tonPrice = tonPriceData ?? 0;
-                const unrealizedPnLUSD = Number((unrealizedPnl).toFixed(6));
+                const unrealizedPnLUSD = Number((unrealizedPnl * tonPrice).toFixed(6));
                 const fundingPaymentUSD = Number((fundingPayment * tonPrice).toFixed(6));
                 const unrealizedPnLPercent = Number(position.sync_margin) ? 
-                  (unrealizedPnLUSD / (Number(position.sync_margin) / 1e9)) * 100 : 0;
+                  (unrealizedPnLUSD / (Number(position.sync_margin) * tonPrice / 1e9)) * 100 : 0;
 
                 const realizedPnLPercent = Number(position.sync_amount_ton) && tonPriceData ? 
                   ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton))) * 100  : 0;
@@ -447,9 +446,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     onClosePosition={() => setClosePositionData({
                       isOpen: true,
                       position,
-                      dexPosition: {} as DexPosition, // Не используем старые данные
+                      dexPosition: positionData as DexPosition, // Не используем старые данные
                       market: market as Market,
-                      unrealizedPnL: unrealizedPnLUSD,
+                      unrealizedPnL: unrealizedPnLUSD / tonPrice,
                       amount: Number(position.sync_amount) / 1e9,
                       id: position.id,
                     })}

@@ -229,7 +229,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                 <Box sx={{ mb: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Your profit</Typography>
-                    <Typography sx={{ color: isPositive ? '#16A34A' : '#E01B3C' }}>{data?.unrealizedPnL ?? 0} {data?.position?.asset?.toUpperCase()}</Typography>
+                    <Typography sx={{ color: isPositive ? '#16A34A' : '#E01B3C' }}>{((Number(data?.unrealizedPnL) * closePositionPercentage / 100) || 0).toFixed(6)} TON</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Fee</Typography>
@@ -239,7 +239,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Total</Typography>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>{total} {data?.position?.asset?.toUpperCase()}</Typography>
+                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>{total} TON</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
                     <Typography sx={{ color: '#fff', fontSize: '15px' }}>Expected Close Price</Typography>
