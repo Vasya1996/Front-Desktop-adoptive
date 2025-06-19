@@ -142,7 +142,6 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
                 .toString();
             }, [data?.dexPosition?.notional, data?.dexPosition?.feeRate, amount, values.amount]);
 
-            console.log('--data', data);
             const total = useMemo(() => {
               return formatNumber(Number(data?.unrealizedPnL) - Number(closeFee), true, 4);
             }, [closeFee, data?.unrealizedPnL]);
