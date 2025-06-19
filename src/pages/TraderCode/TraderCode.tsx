@@ -159,11 +159,8 @@ const TraderCode: React.FC = () => {
             borderRadius: '20px',
             padding: '16px',
             marginBottom: '40px',
-            backdropFilter: 'blur(100px)', // Эффект размытия фона
-            backgroundColor: 'rgba(255, 255, 255, 0.1)', // 10% белый для прозрачности
+            backgroundColor: 'rgba(255, 255, 255, 0.10)', 
             boxShadow: 'none',
-            // Force hardware acceleration to potentially fix backdropFilter flickering
-            transform: 'translateZ(0)', 
           }}
         >
           <Typography component="h1" align="center" sx={{ color: 'white', fontWeight: 'bold', mb: '30px', fontSize: '26px' }}>
@@ -257,12 +254,8 @@ const TraderCode: React.FC = () => {
             width: '100%', 
             borderRadius: '20px',
             padding: '30px 16px',
-            backdropFilter: 'blur(100px)', // Эффект размытия фона
-            backgroundColor: 'rgba(255, 255, 255, 0.1)', // 10% белый для прозрачности
+            backgroundColor: 'rgba(255, 255, 255, 0.10)', 
             boxShadow: 'none',
-            // Force hardware acceleration to potentially fix backdropFilter flickering
-            transform: 'translateZ(0)', 
-            
           }}
         >
           <Typography component="h2" align="center" sx={{ color: 'white', fontWeight: 700, mb: '20px', fontSize: '26px' }}>

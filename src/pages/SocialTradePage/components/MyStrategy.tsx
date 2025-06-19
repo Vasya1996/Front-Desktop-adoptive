@@ -29,7 +29,7 @@ export const MyStrategy: FC = () => {
     const { data: investorData } = useQuery({
         queryKey: ['investorData'],
         queryFn: () => TRUST_API.getInvestor({ id: userId }),
-        refetchOnWindowFocus: false,
+        refetchOnWindowFocus: true,
         ...CACHE_OPTIONS_FAST
     });
 
@@ -41,7 +41,8 @@ export const MyStrategy: FC = () => {
     const { data: userStrategies } = useQuery({
         queryKey: ['userStrategies', userId],
         queryFn: () => TRUST_API.getUserStrategies(userId),
-        refetchOnWindowFocus: false,
+        refetchOnWindowFocus: true,
+        refetchInterval: 10000,
         ...CACHE_OPTIONS_FAST
     });
 

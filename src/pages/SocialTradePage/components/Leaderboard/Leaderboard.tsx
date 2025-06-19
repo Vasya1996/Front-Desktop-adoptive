@@ -13,7 +13,8 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
     const { data: strategiesData } = useQuery({
         queryKey: ['strategyList'],
         queryFn: TRUST_API.getStrategyList,
-        refetchOnWindowFocus: false,
+        refetchOnWindowFocus: true,
+        refetchInterval: 10000,
         ...CACHE_OPTIONS_FAST
     });
     
