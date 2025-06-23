@@ -26,6 +26,7 @@ import { BigNumber } from 'bignumber.js';
 import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
 import toast from 'react-hot-toast';
 import { ORACLE_API } from '@/api/oracleApi';
+import { Market } from '../TraderStrategy/TraderStrategy';
 
 const TON_COMMISSION = 0.1;
 
@@ -196,6 +197,17 @@ export const TradingForm: FC = () => {
         refetchOnWindowFocus: false, // Disabled refetch on window focus to reduce resets
     });
 
+    const { data: markets = [] } = useQuery<Market[]>({
+        queryKey: ['markets'],
+        queryFn: async () => {
+          const response = await fetch('https://api5.storm.tg/api/markets');
+          return response.json();
+        },
+        refetchInterval: 8000, // Обновление каждые 5 секунд
+        refetchOnWindowFocus: true,
+        ...CACHE_OPTIONS_FAST
+      });
+
     const tonAmount = Number(strategyData?.available_to_trade) ?? 0;
 
     const openPositionMutation = useMutation({
@@ -287,6 +299,23 @@ export const TradingForm: FC = () => {
             console.error('Ошибка при получении данных рынка:', error);
         }
     }, [state?.market]);
+
+    // Update ammState and ammSettings from markets data
+    useEffect(() => {
+        try {
+            if (markets.length && selectedMarket) {
+                const marketName = selectedMarket.config.name;
+                const selected = markets.find(market => market.config.name === marketName);
+                if (selected && selected.amm && selected.settings) {
+                    setAmmState(selected.amm);
+                    setAmmSettings(selected.settings);
+                    setMarketPrice(Number(formatNumberWithoutCommas(Number(selected.amm?.indexPrice ?? 1) / 1e9, true)));
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка при обновлении данных рынка:', error);
+        }
+    }, [markets, selectedMarket]);
 
     // Memoize initial values to prevent unnecessary Formik resets if possible
     const initialFormValues = useMemo(() => ({

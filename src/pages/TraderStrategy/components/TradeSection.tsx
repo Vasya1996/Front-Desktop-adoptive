@@ -269,7 +269,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
       (async () => {
         const { auth_token } = await authCheckMutation.mutateAsync(proofObject as any);
-        console.log('auth_token', auth_token);
         if (auth_token) {
           setClickedType(null);
           setCookie('trust_api_token', auth_token, 7);
@@ -407,6 +406,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 const pnlData = positionPnlData[position.id] || { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0 };
                 const { unrealizedPnl, fundingPayment, position: positionData } = pnlData;
 
+                const entryPrice = Number((positionPnlData[position.id]?.position as unknown as { order: { indexPrice: string } })?.order?.indexPrice) / 1e9;
+
                 const tonPrice = tonPriceData ?? 0;
                 const unrealizedPnLUSD = Number((unrealizedPnl * tonPrice).toFixed(6));
                 const fundingPaymentUSD = Number((fundingPayment * tonPrice).toFixed(6));
@@ -437,7 +438,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                       }
                     }}
                     amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
-                    entryPrice={position.entry_price?.toString() ?? '0'}
+                    entryPrice={(entryPrice || position.entry_price).toString() ?? '0'}
                     estLiqPrice={position.el_price?.toString() ?? '0'}
                     unrealizedPnL={{ amount: Number.isFinite(unrealizedPnLUSD) ? unrealizedPnLUSD : 0, percentage: Number.isFinite(unrealizedPnLPercent) ? unrealizedPnLPercent : 0 }}
                     realizedPnL={{ amount: Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(6)), percentage: realizedPnLPercent }}
