@@ -214,7 +214,6 @@ export const TraderStrategy = () => {
       );
       setFilteredMarkets(filteredMarkets);
     
-      console.log('filteredMarkets', filteredMarkets);
       if(market) {
         setSelectedMarket({name: market.config.name, config: market.config, label: market.config.name, market: market, amm: market.amm, settings: market.settings});
       }

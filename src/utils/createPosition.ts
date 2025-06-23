@@ -153,12 +153,13 @@ export const getUnrealizedPnlWithFunding = async (idx: string, price?: number): 
         const positionResult = await positionResponse.json();
         const ammResponse = await fetch(`https://api5.storm.tg/api/markets/${positionResult.market}`);
         const ammResult = await ammResponse.json();
-        
+
+        const entryPrice = Number(positionResult?.order?.indexPrice) / 1e9;
         const { unrealizedPnl, remainMargin, fundingPayment } = getRemainMarginWithFundingPayment(
-            positionResult, 
+            positionResult,
             ammResult.amm, 
             ammResult.settings, 
-            bn(ammResult.amm.indexPrice / Number(price) / 1e9),
+            bn(ammResult.amm.indexPrice / Number(entryPrice || price) / 1e9),
             // bn(price ? ammResult.amm.indexPrice / price : 1e9), 
             {
                 blockTimestamp: ammResult.amm.blockTimestamp,
