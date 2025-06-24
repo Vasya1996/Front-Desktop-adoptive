@@ -293,7 +293,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
+    console.log('isCreator', isCreator);
   };
+
 
 
   return (
