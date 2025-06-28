@@ -202,7 +202,8 @@ export const TraderStrategy = () => {
       const response = await fetch('https://api5.storm.tg/api/markets');
       return response.json();
     },
-    ...CACHE_OPTIONS_FAST
+    refetchInterval: 15000,
+    refetchOnMount: true,
   });
 
   useEffect(() => {

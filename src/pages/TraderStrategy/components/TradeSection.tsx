@@ -228,12 +228,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
     };
 
     if (positions.length > 0) {
-      console.log('--positions length > 0, calling loadPositionPnlData');
       loadPositionPnlData();
-    } else {
-      console.log('--no positions, skipping loadPositionPnlData');
     }
-  }, [positions]);
+  }, [positions, filteredMarkets]);
 
   const handlePositionOpen = async (type: 'long' | 'short') => {
     const token = getCookie('trust_api_token');

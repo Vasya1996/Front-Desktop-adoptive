@@ -11,6 +11,7 @@ import { setLocalStorageWithEvent, SwapAsset, useLocalStorageSubscription, useQu
 import { formatNumber } from "@/utils";
 import { Spinner } from "@/components/ui/spinner";
 import toast from "react-hot-toast";
+import { ToastNotification, getToastStyle } from "@/components/ui/ToastNotification";
 import { LocalStorageKeys } from "@/constants/localStorage";
 import { useAuthStore } from "@/store/store";
 
@@ -83,7 +84,10 @@ export const SwapPage = () => {
     } else if (result === TRADE_RESULT_ABORTED) {
       refetchBalances();
       SetIsLoadingTransaction(false);
-      toast.error('Something went wrong!');
+      toast.error(
+        <ToastNotification title="Something went wrong!" />,
+        { style: getToastStyle() }
+      );
       setLocalStorageWithEvent(LocalStorageKeys.quoteId, "");
     }
     
@@ -190,7 +194,10 @@ export const SwapPage = () => {
         })),
       });
     } catch (err) {
-      toast.error('Something went wrong!');
+      toast.error(
+        <ToastNotification title="Something went wrong!" />,
+        { style: getToastStyle()}
+      );
       SetIsLoadingTransaction(false);
       setLocalStorageWithEvent(LocalStorageKeys.quoteId, "");
     }

@@ -3,6 +3,7 @@ import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
 import { Box } from '@mui/material';
 import { DepositContent } from '@/pages/SocialTradePage/components/DepositContent';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from "@/constants";
 import { TRUST_API, PaymentKind, CreatePaymentPayload } from '@/api/trustApi';
@@ -51,32 +52,54 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         mutationFn: (payload: CreatePaymentPayload) => TRUST_API.createPayment(payload),
         onSuccess: (data) => {
             console.log("Payment created successfully:", data);
-            toast.success("Payment request created!", { duration: 5000 });
+            toast.success(
+                <ToastNotification title="Payment request created!" />,
+                { style: getToastStyle() }
+            );
             // Optionally store payment ID or handle next steps
             // onClose(); // Close drawer on success - Now handled after transaction
         },
         onError: (error) => {
             console.error("Payment creation failed:", error);
-            toast.error(`Failed to create payment request. ${error}`, { duration: 5000 });
+            toast.error(
+                <ToastNotification title="Failed to create payment request" description="Please try again" />,
+                { style: getToastStyle() }
+            );
         }
     });
 
     const handleInvest = async () => {
         // Validate inputs
         if (!userFriendlyAddress || !userId) {
-            toast.error("Wallet not connected.");
+            toast.error(
+                <ToastNotification title="Wallet not connected" />,
+                { style: getToastStyle() }
+            );
             return;
         }
         if (!strategyAddress || !strategyId) {
-            toast.error("Strategy address not found.");
+            toast.error(
+                <ToastNotification title="Strategy address not found" />,
+                { style: getToastStyle() }
+            );
             return;
         }
-        if (!sendTokenAmount || Number(sendTokenAmount) <= 0) {
-            toast.error("Please enter a valid amount.");
+        // Защита от NaN
+        const cleanAmount = sendTokenAmount?.replace(/,/g, '.') ?? "0";
+        const numericAmount = Number(cleanAmount);
+        
+        if (!sendTokenAmount || isNaN(numericAmount) || numericAmount <= 0) {
+            toast.error(
+                <ToastNotification title="Please enter a valid amount" />,
+                { style: getToastStyle() }
+            );
             return;
         }
         if (!balanceData?.balance) {
-            toast.error("Insufficient balance.");
+            toast.error(
+                <ToastNotification title="Insufficient balance" />,
+                { style: getToastStyle() }
+            );
             return;
         }
 
@@ -85,7 +108,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             const paymentPayload: CreatePaymentPayload = {
                 address_from: userFriendlyAddress,
                 address_to: strategyAddress, 
-                amount: sendTokenAmount, // API expects string
+                amount: numericAmount.toString(), // API expects string
                 data: {
                     strategy_id: Number(strategyId),
                     investor_id: userId as number
@@ -95,7 +118,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             };
 
             // Construct transaction for TonConnect
-            const amountNano = (BigInt(Math.round(Number(sendTokenAmount.replace(/,/g, '.')) * 1e9))).toString();
+            const amountNano = (BigInt(Math.round(numericAmount * 1e9))).toString();
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600, // 10 minutes
                 messages: [
@@ -114,7 +137,10 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             console.log('Sending transaction to wallet...', transaction);
             const txResult = await tonConnectUI.sendTransaction(transaction);
             console.log('Transaction sent:', txResult);
-            toast.success("Transaction sent successfully! Processing deposit...", { duration: 4000 });
+            toast.success(
+                <ToastNotification title="Transaction sent successfully!" description="Processing deposit..." />,
+                { style: getToastStyle(), icon: <></> }
+            );
 
             // If transaction is successful, call createPayment mutation
             const paymentResult = await createPaymentMutation.mutateAsync(paymentPayload);
@@ -142,7 +168,10 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                    errorMessage = `Error: ${error.message}`; 
                 }
             }
-            toast.error(`${errorMessage} Please try again.`, { duration: 5000 });
+            toast.error(
+                <ToastNotification title={errorMessage} description="Please try again" />,
+                { style: getToastStyle(), icon: <></> }
+            );
             // Consider reopening the drawer if the transaction fails? 
             // Reopening is not done in DepositModal example, so skipping here too.
         }
