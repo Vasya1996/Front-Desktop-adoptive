@@ -38,6 +38,7 @@ export * from "./UsdtIcon";
 export * from "./TradersIcon";
 export * from "./WarningIcon";
 export * from "./CheckmarkIcon";
+export * from "./ClockIcon";
 export * from "./PlusWithBorder";
 export * from "./LongPositionArrow";
 export * from "./PlusInSquare";

@@ -14,7 +14,7 @@ interface Props {
 }
 
 export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, index }) => {
-  const isPositive = trader.roi > 0;
+  const isPositive = trader.roi >= 0;
   const roiColor = isPositive ? 'text-[#16A34A]' : 'text-[#E01B3CB2]';
   const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
     style: 'currency',

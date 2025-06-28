@@ -3,6 +3,8 @@ import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { ClockIcon } from '@/components/icons';
 import { DepositContent } from './DepositContent';
 import { useMutation } from '@tanstack/react-query';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
@@ -72,8 +74,21 @@ export const DepositModal: FC<DepositModalProps> = ({
     const handleInvest = async () => {
         try {
             if (!addressData || !addressData.wallet) throw new Error('No deposit address available');
+            
+            // Защита от NaN
+            const cleanAmount = sendTokenAmount?.replace(/,/g, '.') ?? "0";
+            const numericAmount = Number(cleanAmount);
+            
+            if (isNaN(numericAmount) || numericAmount <= 0) {
+                toast.error(
+                    <ToastNotification title="Please enter a valid amount" />,
+                    { style: getToastStyle() }
+                );
+                return;
+            }
+            
             const address = addressData.wallet;
-            const amountNano = (BigInt(Math.round(Number(sendTokenAmount?.replace(/,/g, '.') ?? "0") * 1e9))).toString();
+            const amountNano = (BigInt(Math.round(numericAmount * 1e9))).toString();
             
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
@@ -83,7 +98,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             const strategyPayload: CreateStrategyPayload = {
                 address, collateral, description, 
                 investor_id: userId || -1, protocol, 
-                trader_funds: Number(sendTokenAmount) || 0, 
+                trader_funds: numericAmount, 
                 trader_name: username,
                 tg_channel: telegramChannel
             };
@@ -101,33 +116,24 @@ export const DepositModal: FC<DepositModalProps> = ({
             
             // Show strategy creation notification before navigating
             toast.success(
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 0' }}>
-                    <div>
-                        <div style={{ color: 'white', fontSize: '14px', fontWeight: '600', marginBottom: '2px' }}>
-                            The strategy is being created.
-                        </div>
-                        <div style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '12px' }}>
-                            It will appear on the leaderboard<br/>and in your strategies within 1 minute.
-                        </div>
-                    </div>
-                </div>,
+                <ToastNotification 
+                    title="The strategy is being created."
+                    description="It will appear on the leaderboard and in your strategies within 1 minute."
+                    icon={<ClockIcon size={20} color="#FFD235" />}
+                />,
                 { 
                     duration: 8000,
-                    style: {
-                        background: 'rgba(0, 0, 0, 0.9)',
-                        // border: '1px solid rgba(255, 210, 53, 0.3)',
-                        borderRadius: '12px',
-                        color: 'white',
-                        padding: '16px',
-                        maxWidth: '320px'
-                    },
+                    style: getToastStyle(),
                     icon: <></>
                 }
             );
             navigate("/social-trade");
         } catch (err) {
             console.error("Investment failed:", err);
-            toast.error(`Failed to invest. Please try again ${JSON.stringify(err)}`, { duration: 5000 });
+            toast.error(
+                <ToastNotification title="Failed to invest. Please try again" />,
+                { style: getToastStyle() }
+            );
         }
     };
 

@@ -45,7 +45,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
                 },
             }}
         >
-            <ListComponent width="100%" height={window.innerHeight - 150} itemCount={strategiesData?.length ?? 0} itemSize={120}>
+            <ListComponent width="100%" height={window.innerHeight - 150} itemCount={strategiesData?.length ?? 0} itemSize={136}>
                 {rowRenderer}
             </ListComponent>
         </Box>

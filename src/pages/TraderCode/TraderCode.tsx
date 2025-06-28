@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { postEvent } from '@telegram-apps/sdk';
 import { TwitterIcon } from '@/components/icons';
 import { toast } from 'react-hot-toast';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { useUtils } from '@telegram-apps/sdk-react';
 
 const TraderCode: React.FC = () => {
@@ -122,7 +123,10 @@ const TraderCode: React.FC = () => {
     } else {
       // Если код неправильный, можно добавить обработку ошибки
       postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'error' });
-      toast.error('Invalid code');
+      toast.error(
+        <ToastNotification title="Invalid code" />,
+        { style: getToastStyle(), icon: <></> }
+      );
       // Например, очистить поля или показать сообщение об ошибке
       setCode(['', '', '', '']);
       // Фокус на первое поле
