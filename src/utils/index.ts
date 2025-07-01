@@ -8,6 +8,7 @@ export * from "./apy";
 export * from "./calculatePoolSum";
 export * from "./validateImageUrl";
 export * from "./cookie";
+export * from "./tonConnect";
 
 export const getDateAndTime = (timestamp: number): string => {
   const date = new Date(timestamp);

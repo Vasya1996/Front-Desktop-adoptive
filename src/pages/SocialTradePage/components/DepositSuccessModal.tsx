@@ -44,7 +44,7 @@ export const DepositSuccessModal: FC = () => {
                 queryClient.invalidateQueries({ queryKey: ['strategyList'] });
                 queryClient.invalidateQueries({ queryKey: ['strategy', addLiquidityStrategyId] });
                 queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
-            }, 20000);
+            }, 10000);
         }
     }, [isOpen, addLiquidityStrategyId, queryClient, userId, state.status]);
 

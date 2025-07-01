@@ -14,6 +14,7 @@ import { TRUST_API } from '@/api/trustApi';
 import { toast } from 'react-hot-toast';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { Spinner } from '@/components/ui/spinner';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const StyledBox = styled(Box)({
   backgroundColor: '#1C1C1E',
@@ -120,10 +121,16 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
               try {
                 setIsLoading(true);
                 await closePosition({positionId: data?.position.id, amount: Number(values.amount), strategyId})
-                toast.success('Position close request sent');
+                toast.success(
+                    <ToastNotification title="Position close request sent" />,
+                    { style: getToastStyle(), icon: <></> }
+                );
                 onClose();
               } catch (error) {
-                toast.error('Error closing position');
+                toast.error(
+                    <ToastNotification title="Error closing position" />,
+                    { style: getToastStyle(), icon: <></> }
+                );
               } finally {
                 setIsLoading(false);
               }

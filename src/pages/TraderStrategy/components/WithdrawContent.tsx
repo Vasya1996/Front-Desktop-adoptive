@@ -11,6 +11,7 @@ import tonIcon from '@/assets/images/ton.png';
 import { formatNumber } from '@/utils/formatNumber';
 import toast from 'react-hot-toast';
 import { useTonAddress } from '@tonconnect/ui-react';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 interface WithdrawContentProps {
     onClose: () => void;
@@ -44,11 +45,17 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     const withdrawMutation = useMutation({
         mutationFn: TRUST_API.withdrawFromStrategy,
         onSuccess: () => {
-            toast.success('Withdrawal successful');
+            toast.success(
+                <ToastNotification title="Withdrawal successful" />,
+                { style: getToastStyle(), icon: <></> }
+            );
             handleClose();
         },
         onError: () => {
-            toast.error('Withdrawal failed');
+            toast.error(
+                <ToastNotification title="Withdrawal failed" />,
+                { style: getToastStyle(), icon: <></> }
+            );
         },
     });
 
@@ -75,7 +82,10 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
 
     const handleWithdraw = () => {
        if (!withdrawalTokenAmount || Number(withdrawalTokenAmount) <= 0 || Number(withdrawalTokenAmount) > amount) {
-           toast.error("Withdrawal amount is invalid or exceeds available funds.");
+           toast.error(
+               <ToastNotification title="Withdrawal amount is invalid or exceeds available funds." />,
+               { style: getToastStyle(), icon: <></> }
+           );
            return;
        }
        withdrawMutation.mutate({

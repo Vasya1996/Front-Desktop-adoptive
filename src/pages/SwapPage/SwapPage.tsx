@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 import { ToastNotification, getToastStyle } from "@/components/ui/ToastNotification";
 import { LocalStorageKeys } from "@/constants/localStorage";
 import { useAuthStore } from "@/store/store";
+import { sendTransactionWithTimeout } from "@/utils";
 
 const INIT_SWAP = {
   settlementMethods: [SettlementMethod.SETTLEMENT_METHOD_SWAP],
@@ -86,7 +87,7 @@ export const SwapPage = () => {
       SetIsLoadingTransaction(false);
       toast.error(
         <ToastNotification title="Something went wrong!" />,
-        { style: getToastStyle() }
+        { style: getToastStyle(), icon: <></> }
       );
       setLocalStorageWithEvent(LocalStorageKeys.quoteId, "");
     }
@@ -185,18 +186,24 @@ export const SwapPage = () => {
             theme: THEME.LIGHT
         }
       };
-      await tonConnect.sendTransaction({
-        validUntil: Date.now() + 1000000,
-        messages: messages.map((message: any) => ({
-          address: message.targetAddress,
-          amount: message.sendAmount,
-          payload: message.payload,
-        })),
-      });
+      
+      try {
+        await sendTransactionWithTimeout(tonConnect, {
+          validUntil: Date.now() + 1000000,
+          messages: messages.map((message: any) => ({
+            address: message.targetAddress,
+            amount: message.sendAmount,
+            payload: message.payload,
+          })),
+        });
+      } catch (timeoutError) {
+        // If timeout occurs, assume transaction was sent (common Telegram wallet issue)
+        console.log('Transaction timeout, but likely sent');
+      }
     } catch (err) {
       toast.error(
-        <ToastNotification title="Something went wrong!" />,
-        { style: getToastStyle()}
+        <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+        { style: getToastStyle(), icon: <></> }
       );
       SetIsLoadingTransaction(false);
       setLocalStorageWithEvent(LocalStorageKeys.quoteId, "");

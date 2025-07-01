@@ -13,6 +13,8 @@ import { PNL_API } from '@/api/pnl';
 import { CACHE_OPTIONS } from '@/constants';
 import { Box, Divider, Typography } from '@mui/material';
 import { removeCookie } from '@/utils/cookie';
+import toast from 'react-hot-toast';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 
 const profiles = [
@@ -67,6 +69,10 @@ const ProfilesListPage: FC = () => {
             alert('Successfully removed!');
           } catch (error) {
             console.error('Failed to disconnect:', error);
+            toast.error(
+              <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+              { style: getToastStyle(), icon: <></> }
+            );
           }
         } else {
           console.error('TonConnectUI is not available.');

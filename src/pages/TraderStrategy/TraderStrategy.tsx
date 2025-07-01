@@ -145,7 +145,7 @@ export const TraderStrategy = () => {
     queryKey: ['strategy', strategyId],
     queryFn: () => TRUST_API.getStrategy(strategyId as string),
     enabled: !!strategyId,
-    ...CACHE_OPTIONS_FAST,
+    refetchInterval: 300000
   });
 
   const { data: investorData } = useQuery({

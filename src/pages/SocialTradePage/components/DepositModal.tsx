@@ -12,6 +12,7 @@ import { SMART_API, CreateStrategyPayload } from '@/api/smartApi';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
 import { TRUST_API } from '@/api/trustApi';
+import { sendTransactionWithTimeout } from '@/utils';
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -82,7 +83,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             if (isNaN(numericAmount) || numericAmount <= 0) {
                 toast.error(
                     <ToastNotification title="Please enter a valid amount" />,
-                    { style: getToastStyle() }
+                    { style: getToastStyle(), icon: <></> }
                 );
                 return;
             }
@@ -111,8 +112,13 @@ export const DepositModal: FC<DepositModalProps> = ({
             
             // Add a 3-second delay
             await new Promise(resolve => setTimeout(resolve, 3000));
-
-            await tonConnectUI.sendTransaction(transaction);
+            
+            try {
+                await sendTransactionWithTimeout(tonConnectUI, transaction);
+            } catch (timeoutError) {
+                // If timeout occurs, assume transaction was sent (common Telegram wallet issue)
+                console.log('Transaction timeout, but likely sent');
+            }
             
             // Show strategy creation notification before navigating
             toast.success(
@@ -131,8 +137,8 @@ export const DepositModal: FC<DepositModalProps> = ({
         } catch (err) {
             console.error("Investment failed:", err);
             toast.error(
-                <ToastNotification title="Failed to invest. Please try again" />,
-                { style: getToastStyle() }
+                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                { style: getToastStyle(), icon: <></> }
             );
         }
     };

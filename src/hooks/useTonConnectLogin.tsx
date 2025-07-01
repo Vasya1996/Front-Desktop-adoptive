@@ -9,6 +9,7 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import { useAuthStore } from '@/store/store';
 import { GoogleAnalytics } from '@/services';
 import toast from 'react-hot-toast';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { TRUST_API } from '@/api/trustApi';
 
 export const useTonConnectLogin = (withRedirect = true) => {
@@ -34,7 +35,10 @@ export const useTonConnectLogin = (withRedirect = true) => {
         mutationKey: ["login"],
         mutationFn: ({initData, username, ref_code}: {initData: string, username: string, ref_code?: string}) => UserServiceApi.login({initData, username, ref_code}),
         onError: (error) => {
-            toast.error('Failed to login. Please try again.');
+            toast.error(
+                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                { style: getToastStyle(), icon: <></> }
+            );
             console.error('Login error:', error);
         }
     });
@@ -44,7 +48,10 @@ export const useTonConnectLogin = (withRedirect = true) => {
         mutationFn: (params: { telegram_id: number; wallet_address: string }) =>
             API.addWallet(params.telegram_id, params.wallet_address),
         onError: (error) => {
-            toast.error('Failed to add wallet. Please try again.');
+            toast.error(
+                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                { style: getToastStyle(), icon: <></> }
+            );
             console.error('Add wallet error:', error);
         }
     });
@@ -93,7 +100,10 @@ export const useTonConnectLogin = (withRedirect = true) => {
                 tonConnectUI?.disconnect();
                 localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
                 localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
-                toast.error('Connection timeout. Please try again.');
+                toast.error(
+                    <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                    { style: getToastStyle(), icon: <></> }
+                );
             }, 30000);
         }
 
@@ -128,13 +138,19 @@ export const useTonConnectLogin = (withRedirect = true) => {
                         );
                         localStorage.setItem(LocalStorageKeys.firstLogin, "true");
                         setIsAuthenticated(true);
-                        toast.success('Wallet connected successfully!');
+                        toast.success(
+                            <ToastNotification title="Wallet connected successfully!" />,
+                            { style: getToastStyle(), icon: <></> }
+                        );
 
                         if (withRedirect) {
                             navigate("/");
                         }
                     } catch (error) {
-                        toast.error('Failed to setup wallet. Please try again.');
+                        toast.error(
+                            <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                            { style: getToastStyle(), icon: <></> }
+                        );
                         console.error('Wallet setup error:', error);
                         throw error;
                     }
@@ -143,7 +159,10 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
                     localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
                     console.error('Login error:', err);
-                    toast.error('Authentication failed. Please try again.');
+                    toast.error(
+                        <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                        { style: getToastStyle(), icon: <></> }
+                    );
                 }
             })();
         }
@@ -161,7 +180,10 @@ export const useTonConnectLogin = (withRedirect = true) => {
             tonConnectUI.openModal();
         } catch (error) {
             console.error('Connect wallet error:', error);
-            toast.error('Failed to open wallet connection. Please try again.');
+            toast.error(
+                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                { style: getToastStyle(), icon: <></> }
+            );
         }
     };
 

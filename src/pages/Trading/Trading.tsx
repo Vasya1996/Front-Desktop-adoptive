@@ -27,6 +27,7 @@ import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
 import toast from 'react-hot-toast';
 import { ORACLE_API } from '@/api/oracleApi';
 import { Market } from '../TraderStrategy/TraderStrategy';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const TON_COMMISSION = 0.1;
 
@@ -268,16 +269,19 @@ export const TradingForm: FC = () => {
                 stop_loss_price: Number(values.stopLoss) || 0
             };
             
-            toast.success(`Order sent ${payload.direction} ${payload.leverage}x`, { 
-                duration: 3000,
-                icon: '📊'
-            });
+            toast.success(
+                <ToastNotification title={`Order sent ${payload.direction} ${payload.leverage}x`} />,
+                { style: getToastStyle(), duration: 3000, icon: <></> }
+            );
 
             await openPositionMutation.mutateAsync({ strategy_id, payload });
             navigate(`/social-trade/strategy?id=${strategy_id}`);
             
         } catch (error) {
-            toast.error('Submit error');
+            toast.error(
+                <ToastNotification title="Submit error" />,
+                { style: getToastStyle(), icon: <></> }
+            );
         }
     };
 
@@ -546,10 +550,16 @@ export const TradingForm: FC = () => {
                                     setFieldValue('stopLossPercent', null);
                                 }
                             } catch (error) {
-                                 toast.error("Could not calculate price for selected percentage.");
+                                 toast.error(
+                                     <ToastNotification title="Could not calculate price for selected percentage." />,
+                                     { style: getToastStyle(), icon: <></> }
+                                 );
                             }   
                         } else {
-                             toast.error("Calculation error: Missing required data.");
+                             toast.error(
+                                 <ToastNotification title="Calculation error: Missing required data." />,
+                                 { style: getToastStyle(), icon: <></> }
+                             );
                         }
                     };
                 
