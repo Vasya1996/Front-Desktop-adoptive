@@ -12,6 +12,7 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { retrieveLaunchParams } from '@telegram-apps/sdk';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
+import { sendTransactionWithTimeout } from '@/utils';
 
 interface AddLiquidityDrawerProps {
     isOpen: boolean;
@@ -54,7 +55,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             console.log("Payment created successfully:", data);
             toast.success(
                 <ToastNotification title="Payment request created!" />,
-                { style: getToastStyle() }
+                { style: getToastStyle(), icon: <></> }
             );
             // Optionally store payment ID or handle next steps
             // onClose(); // Close drawer on success - Now handled after transaction
@@ -63,7 +64,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             console.error("Payment creation failed:", error);
             toast.error(
                 <ToastNotification title="Failed to create payment request" description="Please try again" />,
-                { style: getToastStyle() }
+                { style: getToastStyle(), icon: <></> }
             );
         }
     });
@@ -73,14 +74,14 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         if (!userFriendlyAddress || !userId) {
             toast.error(
                 <ToastNotification title="Wallet not connected" />,
-                { style: getToastStyle() }
+                { style: getToastStyle(), icon: <></> }
             );
             return;
         }
         if (!strategyAddress || !strategyId) {
             toast.error(
                 <ToastNotification title="Strategy address not found" />,
-                { style: getToastStyle() }
+                { style: getToastStyle(), icon: <></> }
             );
             return;
         }
@@ -91,14 +92,14 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         if (!sendTokenAmount || isNaN(numericAmount) || numericAmount <= 0) {
             toast.error(
                 <ToastNotification title="Please enter a valid amount" />,
-                { style: getToastStyle() }
+                { style: getToastStyle(), icon: <></> }
             );
             return;
         }
         if (!balanceData?.balance) {
             toast.error(
                 <ToastNotification title="Insufficient balance" />,
-                { style: getToastStyle() }
+                { style: getToastStyle(), icon: <></> }
             );
             return;
         }
@@ -133,14 +134,22 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             // Close the drawer first (like in DepositModal)
             onClose();
 
-            // Send the transaction via TonConnect
-            console.log('Sending transaction to wallet...', transaction);
-            const txResult = await tonConnectUI.sendTransaction(transaction);
-            console.log('Transaction sent:', txResult);
-            toast.success(
-                <ToastNotification title="Transaction sent successfully!" description="Processing deposit..." />,
-                { style: getToastStyle(), icon: <></> }
-            );
+            // Send the transaction via TonConnect with timeout
+            try {
+                const txResult = await sendTransactionWithTimeout(tonConnectUI, transaction);
+                console.log('Transaction sent:', txResult);
+                toast.success(
+                    <ToastNotification title="Transaction sent successfully!" description="Processing deposit..." />,
+                    { style: getToastStyle(), icon: <></> }
+                );
+            } catch (timeoutError) {
+                // If timeout occurs, assume transaction was sent (common Telegram wallet issue)
+                console.log('Transaction timeout, but likely sent');
+                toast.success(
+                    <ToastNotification title="Transaction sent!" description="Processing deposit..." />,
+                    { style: getToastStyle(), icon: <></> }
+                );
+            }
 
             // If transaction is successful, call createPayment mutation
             const paymentResult = await createPaymentMutation.mutateAsync(paymentPayload);
@@ -154,7 +163,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
         } catch (error: unknown) { 
             // Handle potential errors from sendTransaction or other issues
             console.error("Investment process failed:", error);
-            let errorMessage = "Failed to process deposit.";
+            let errorMessage = "Looks like the TON Connect is having temporary issues. Please try again shortly";
             if (error instanceof Error) {
                 // Check for common TonConnectUI error codes if available
                 // Note: error structure might vary, this is an example
@@ -164,12 +173,10 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     } else if (error.code === 4) { // Insufficient funds
                         errorMessage = "Insufficient funds for transaction.";
                     }
-                } else {
-                   errorMessage = `Error: ${error.message}`; 
                 }
             }
             toast.error(
-                <ToastNotification title={errorMessage} description="Please try again" />,
+                <ToastNotification title={errorMessage} />,
                 { style: getToastStyle(), icon: <></> }
             );
             // Consider reopening the drawer if the transaction fails? 

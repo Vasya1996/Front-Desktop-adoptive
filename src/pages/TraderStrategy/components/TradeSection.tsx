@@ -17,6 +17,7 @@ import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-rea
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { toast } from 'react-hot-toast';
 import { LocalStorageKeys } from '@/constants/localStorage';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const PairSelector = styled(Select)({
   backgroundColor: '#282825',
@@ -160,6 +161,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
     },
     onError: (error) => {
       console.error('Auth error:', error);
+      toast.error(
+        <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+        { style: getToastStyle(), icon: <></> }
+      );
     },
   });
 
@@ -171,6 +176,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
     },
     onError: (error) => {
       console.error('AuthCheck error:', error);
+      toast.error(
+        <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+        { style: getToastStyle(), icon: <></> }
+      );
     },
   });
 
@@ -271,7 +280,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
           setCookie('trust_api_token', auth_token, 7);
           handlePositionOpen(clickedType);
         } else {
-          toast.error('Please try another wallet');
+          toast.error(
+              <ToastNotification title="Please try another wallet" />,
+              { style: getToastStyle(), icon: <></> }
+          );
           tonConnectUI.disconnect();
           localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
           localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);

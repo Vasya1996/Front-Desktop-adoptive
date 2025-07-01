@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCookie } from '@/utils/cookie'; // Assuming cookie utilities are here
 import { toast } from 'react-hot-toast';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 interface SecuredRouteProps {
   element: React.ReactElement;
@@ -26,7 +27,10 @@ export const SecuredRoute: React.FC<SecuredRouteProps> = ({ element }) => {
 
   useEffect(() => {
     if (!isAuthenticated && !isLoading) {
-        toast.error('You are not authorized to access this page');
+        toast.error(
+            <ToastNotification title="You are not authorized to access this page" />,
+            { style: getToastStyle(), icon: <></> }
+        );
         navigate('/');
     }
   }, [isAuthenticated, isLoading]);

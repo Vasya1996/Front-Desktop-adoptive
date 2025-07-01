@@ -2,6 +2,8 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import { getCookie, removeCookie } from '@/utils';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { createElement } from 'react';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const apiClient = axios.create({
   baseURL: 'https://test.tractioneye.ru/backend_api/',
@@ -161,7 +163,10 @@ testSmartApiClient.interceptors.request.use(
     return config;
   },
   (error) => {
-    toast.error(`Request error: ${JSON.stringify(error)}`);
+    toast.error(
+      createElement(ToastNotification, { title: `Request error: ${JSON.stringify(error)}` }),
+      { style: getToastStyle(), icon: createElement('div') }
+    );
     console.error('Request error:', error);
     return Promise.reject(error);
   }
