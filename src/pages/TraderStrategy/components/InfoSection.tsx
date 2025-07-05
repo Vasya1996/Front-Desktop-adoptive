@@ -369,7 +369,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     return (
         <>
         <Card>
-            {isTraderButNotCreator && (<Box sx={{ 
+            {!isTraderButNotCreator && (<Box sx={{ 
                 display: 'flex', 
                 flexDirection: 'row', 
                 alignItems: 'center', 
