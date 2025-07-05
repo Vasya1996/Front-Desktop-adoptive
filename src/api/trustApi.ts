@@ -160,6 +160,17 @@ export interface WithdrawFromStrategyResponse {
 	message?: string;
 }
 
+// Interface for the /investor_strategy/claim request payload
+export interface ClaimInvestorStrategyPayload {
+	amount: number;
+}
+
+// Interface for the /investor_strategy/claim response
+export interface ClaimInvestorStrategyResponse {
+	success: boolean;
+	message?: string;
+}
+
 // Interface for the /investor/create request body
 export interface CreateInvestorPayload {
     address: string;
@@ -447,6 +458,20 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error getting balance:", error);
+			throw error;
+		}
+	},
+
+	// Method to claim investor strategy rewards
+	claimInvestorStrategy: async (payload: ClaimInvestorStrategyPayload): Promise<ClaimInvestorStrategyResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.claimInvestorStrategy,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error claiming investor strategy:", error);
 			throw error;
 		}
 	},

@@ -6,3 +6,4 @@ export * from './AddMarginDrawer';
 export * from './RemoveMarginDrawer';
 export * from './AddLiquidityDrawer';
 export * from "./WithdrawDrawer";
+export * from './ClaimSuccessModal';

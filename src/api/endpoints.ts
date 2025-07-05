@@ -53,6 +53,7 @@ export const trustApiEndpoints = {
   getBalance: '/balance',
   getInvestorStrategy: '/investor_strategy/get',
   getInvestor: '/investor/get',
+  claimInvestorStrategy: '/investor_strategy/claim',
 };
 
 export const smartContractEndpoints = {

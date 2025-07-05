@@ -139,14 +139,15 @@ const validationSchema = Yup.object({
     takeProfit: Yup.string()
         .test('valid-take-profit', 'Invalid take profit', value => !value || !isNaN(Number(value))),
     limitPrice: Yup.string()
-        .when('orderType', {
-            is: 'limit',
+        .when(['orderType', 'selectedStopType'], {
+            is: (orderType: string, selectedStopType: string | null) => 
+                orderType === 'limit' || (orderType === 'stop' && selectedStopType === 'Stop Limit'),
             then: (schema) => schema.required('Limit price is required')
         }),
     stopPrice: Yup.string()
         .when(['orderType', 'selectedStopType'], {
             is: (orderType: string, selectedStopType: string | null) => 
-                orderType === 'stop' && selectedStopType === 'Stop Market',
+                orderType === 'stop' && (selectedStopType === 'Stop Market' || selectedStopType === 'Stop Limit'),
             then: (schema) => schema.required('Stop price is required')
         }),
 });
@@ -677,6 +678,53 @@ export const TradingForm: FC = () => {
                         const stopPriceNum = Number(values.stopPrice);
                         const isLong = values.direction === 'long';
                         const marketPriceNum = Number(marketPrice); // Убедимся, что marketPrice - число
+                        const stopLossNum = Number(values.stopLoss);
+                        const takeProfitNum = Number(values.takeProfit);
+
+                        // Determine entry price based on order type
+                        let entryPrice: number;
+                        if (values.orderType === 'market' || 
+                            (values.orderType === 'stop' && values.selectedStopType === 'Stop Market')) {
+                            entryPrice = marketPriceNum;
+                        } else if (values.orderType === 'limit' || 
+                                  (values.orderType === 'stop' && values.selectedStopType === 'Stop Limit')) {
+                            entryPrice = limitPriceNum;
+                        } else {
+                            entryPrice = marketPriceNum;
+                        }
+
+                        // Stop Loss and Take Profit validation
+                        if (values.stopLoss && stopLossNum > 0) {
+                            if (isLong) {
+                                // For long positions, Stop Loss must be below entry price
+                                if (stopLossNum >= entryPrice) {
+                                    setWarningMessage(`Stop Loss must be below entry price (${formatNumber(entryPrice, true)} USD).`);
+                                    return;
+                                }
+                            } else {
+                                // For short positions, Stop Loss must be above entry price
+                                if (stopLossNum <= entryPrice) {
+                                    setWarningMessage(`Stop Loss must be above entry price (${formatNumber(entryPrice, true)} USD).`);
+                                    return;
+                                }
+                            }
+                        }
+
+                        if (values.takeProfit && takeProfitNum > 0) {
+                            if (isLong) {
+                                // For long positions, Take Profit must be above entry price
+                                if (takeProfitNum <= entryPrice) {
+                                    setWarningMessage(`Take Profit must be above entry price (${formatNumber(entryPrice, true)} USD).`);
+                                    return;
+                                }
+                            } else {
+                                // For short positions, Take Profit must be below entry price
+                                if (takeProfitNum >= entryPrice) {
+                                    setWarningMessage(`Take Profit must be below entry price (${formatNumber(entryPrice, true)} USD).`);
+                                    return;
+                                }
+                            }
+                        }
 
                         // Scenario 1: Limit Orders
                         if (values.orderType === 'limit') {
@@ -735,6 +783,8 @@ export const TradingForm: FC = () => {
                         values.stopPrice,
                         values.direction,
                         values.selectedStopType,
+                        values.stopLoss,
+                        values.takeProfit,
                         marketPrice,
                         setWarningMessage // Include setter in dependency array
                     ]);
@@ -762,7 +812,12 @@ export const TradingForm: FC = () => {
                                             }
                                         }
                                         if(newValue === 'limit') {
-                                            setFieldValue('limitPrice', marketPrice?.toFixed(6) ?? '0');
+                                            const defaultLimitPrice = marketPrice ? marketPrice.toString() : '0';
+                                            setFieldValue('limitPrice', defaultLimitPrice);
+                                        } else if(newValue === 'market') {
+                                            // Clear stop/limit prices when switching to market
+                                            setFieldValue('stopPrice', '');
+                                            setFieldValue('limitPrice', '');
                                         }
                                     }}
                                     sx={{ mb: 2 }}
@@ -777,7 +832,10 @@ export const TradingForm: FC = () => {
                                         value="stop" 
                                         onClick={(event: React.MouseEvent<HTMLElement>) => {
                                             setStopAnchorEl(event.currentTarget);
-                                            setFieldValue('selectedStopType', 'Stop Market');
+                                            // Only set selectedStopType if not already set, to avoid conflicts
+                                            if (!values.selectedStopType) {
+                                                setFieldValue('selectedStopType', 'Stop Market');
+                                            }
                                         }}
                                         sx={{ 
                                             flex: 1, 
@@ -830,7 +888,7 @@ export const TradingForm: FC = () => {
                                             setFieldValue('selectedStopType', 'Stop Market');
                                             setFieldValue('orderType', 'stop');
                                             // Set default stopPrice based on marketPrice
-                                            const defaultStopPrice = marketPrice ? marketPrice : ''; 
+                                            const defaultStopPrice = marketPrice ? marketPrice.toString() : ''; 
                                             setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
                                             setStopAnchorEl(null);
                                         }}
@@ -847,11 +905,11 @@ export const TradingForm: FC = () => {
                                             setFieldValue('selectedStopType', 'Stop Limit');
                                             setFieldValue('orderType', 'stop');
                                             // Set default stopPrice based on marketPrice
-                                            const defaultStopPrice = marketPrice ? marketPrice : ''; 
+                                            const defaultStopPrice = marketPrice ? marketPrice.toString() : ''; 
                                             setFieldValue('stopPrice', defaultStopPrice, false); // Set default, don't mark touched
-                                            // Optionally set default limit price as well, maybe based on stop or market?
-                                            // const defaultLimitPrice = marketPrice ? formatNumber(marketPrice, false, 4) : '';
-                                            // setFieldValue('limitPrice', defaultLimitPrice, false); 
+                                            // Set default limit price as well, based on market price
+                                            const defaultLimitPrice = marketPrice ? marketPrice.toString() : '';
+                                            setFieldValue('limitPrice', defaultLimitPrice, false); 
                                             setStopAnchorEl(null);
                                         }}
                                         sx={{ 

@@ -11,7 +11,10 @@ import { UserResponse } from '@/types/user';
 import { UserServiceApi } from '@/api/userServiceApi';
 import { formatNumber } from '@/utils';
 import { ORACLE_API } from '@/api/oracleApi';
-import { Strategy } from '@/api/trustApi';
+import { Strategy, TRUST_API } from '@/api/trustApi';
+import { ClaimSuccessModal } from './ClaimSuccessModal';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { toast } from 'react-hot-toast';
 
 const Card = styled(Box)({
     background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
@@ -107,6 +110,8 @@ interface InfoSectionProps {
     investorDeposit?: number;
     availableProfit?: number;
     strategyData?: Strategy;
+    isInvestor: boolean;
+    isTraderButNotCreator: boolean;
 }
 
 export const InfoSection: React.FC<InfoSectionProps> = ({
@@ -123,11 +128,15 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     investorDeposit,
     availableProfit,
     strategyData,
+    isInvestor,
+    isTraderButNotCreator
 }) => {
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
     const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
     const [tooltipPosition, setTooltipPosition] = useState({ top: 0 });
+    const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+    const [isClaimLoading, setIsClaimLoading] = useState(false);
 
     // Fetch TON price from Oracle API
     const { data: tonPriceData } = useQuery<number>({
@@ -149,7 +158,42 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         staleTime: Infinity,
     });
 
+
     const languageCode = initData?.user?.languageCode || 'en';
+    
+    const handleClaim = async () => {
+        if (!availableProfit || availableProfit <= 0) {
+            toast.error(
+                <ToastNotification title="No rewards available to claim" />,
+                { style: getToastStyle(), icon: <></> }
+            );
+            return;
+        }
+
+        setIsClaimLoading(true);
+        try {
+            const response = await TRUST_API.claimInvestorStrategy({
+                amount: availableProfit
+            });
+
+            if (response.success) {
+                setIsClaimModalOpen(true);
+            } else {
+                toast.error(
+                    <ToastNotification title="Temporary issue with the TON provider. Please try again later." />,
+                    { style: getToastStyle(), icon: <></> }
+                );
+            }
+        } catch (error) {
+            console.error('Error claiming rewards:', error);
+            toast.error(
+                <ToastNotification title="Temporary issue with the TON provider. Please try again later." />,
+                { style: getToastStyle(), icon: <></> }
+            );
+        } finally {
+            setIsClaimLoading(false);
+        }
+    };
     
     const toggleTooltip = (key: string, event: React.MouseEvent) => {
         const target = event.currentTarget;
@@ -325,7 +369,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     return (
         <>
         <Card>
-            <Box sx={{ 
+            {isTraderButNotCreator && (<Box sx={{ 
                 display: 'flex', 
                 flexDirection: 'row', 
                 alignItems: 'center', 
@@ -342,7 +386,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             }}>
                 <WarningIcon size={24} className="mr-[10px]" />
                 This pool will be unavailable to new users if your balance falls below 10% of the total assets under your management.
-            </Box>
+            </Box>)}
             <ProgressBar>
                  {/* Render sections in decreasing width order */}
                  {progressSections.map(section => (
@@ -576,6 +620,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 )}
             </Box>
         </Card>
+        { isInvestor && (
+            <>
+            
+     
         <Typography sx={{ color: 'white', fontSize: 15, mt: "20px", marginBottom: '10px' }}>
             Rewards
         </Typography>
@@ -604,6 +652,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             </Box>
             
             <Button 
+                onClick={handleClaim}
+                disabled={isClaimLoading || !availableProfit || availableProfit <= 0}
                 sx={{ 
                     width: '100%', 
                     height: 40, 
@@ -616,12 +666,24 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     '&:hover': {
                         backgroundColor: '#E5BD30'
                     },
+                    '&:disabled': {
+                        backgroundColor: '#A6A9AE',
+                        color: '#666',
+                        cursor: 'not-allowed'
+                    },
                     textTransform: 'none'
                 }}
             >
-                Claim
+                {isClaimLoading ? 'Claiming...' : 'Claim'}
             </Button>
         </Card>
+        </>
+        )}
+        
+        <ClaimSuccessModal 
+            isOpen={isClaimModalOpen}
+            onClose={() => setIsClaimModalOpen(false)}
+        />
         </>
     );
 };
