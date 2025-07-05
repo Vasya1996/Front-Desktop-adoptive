@@ -1,10 +1,7 @@
 import { FC, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import AssetList from "@/components/AssetList";
 import { ShareIcon } from "@/components/icons";
 import ProfileAvatar from '@/pages/IndexPage/TELogo.svg'; 
-import NFTList from "@/components/NFTList";
-import { ProtocolsList } from "@/components/ProtocolList";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { API } from "@/api/api";
@@ -19,9 +16,8 @@ import { useTelegramShare } from "@/hooks";
 import { shareButtonStyles } from "./styles/styles";
 import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
-import walletConnect from "@/assets/images/walletConnect.png";
-import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 import cyber from '@/assets/images/grid.png';
+import foots from "./foots.png";
 
 export const shortenWallet = (
 	wallet: string,
@@ -39,7 +35,6 @@ export const IndexPage: FC = () => {
 	const { initDataRaw, initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
 	const { isFromRefLink } = useAuthStore();
-	const { connectWallet, isLoading } = useTonConnectLogin();
 	const userId = initData?.user?.id;
 
 	useEffect(() => {
@@ -166,10 +161,42 @@ export const IndexPage: FC = () => {
 							padding: '20px 20px 128px 20px',
 							backgroundColor: 'transparent',
 							borderTop: '1px solid #FFD235',
+							display: 'flex',
+							flexDirection: 'column',
+							justifyContent: 'center',
+							alignItems: 'center',
 						}}
 						className="rounded-t-3xl bg-gray-50"
 					>
-						<AssetList />
+						<div className="w-full flex flex-col justify-center items-center mb-[20px]">
+							<p 
+								className="text-white text-center mb-[30px]"
+								style={{
+									fontFamily: 'Inter, sans-serif',
+									fontWeight: 600,
+									fontSize: '20px',
+									lineHeight: '22px',
+									letterSpacing: '0px',
+									width: '239px'
+								}}
+							>
+								Portfolio analytics –<br/>
+								<span 
+									style={{
+										fontFamily: 'Inter, sans-serif',
+										fontWeight: 600,
+										fontSize: '20px',
+										lineHeight: '22px',
+										letterSpacing: '0px',
+										color: '#6B7280'
+									}}
+								>
+									coming soon...
+								</span>
+							</p>
+							<img src={foots} alt="foots" className="w-[108px] h-[108px]" />
+						</div>
+						{/* <AssetList />
 						{walletAddress ? (
 							<>
 								<NFTList />
@@ -198,7 +225,7 @@ export const IndexPage: FC = () => {
 									{isLoading ? 'Connecting...' : 'Connect wallet'}
 								</Button>
 							</div>
-						)}
+						)} */}
 					</div>
 				</div>
 			</div>
