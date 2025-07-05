@@ -19,7 +19,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
   const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD'
-  }).format(Math.abs(1000));
+  }).format(Math.abs(trader.roi));
 
   return (
       <Card 
