@@ -170,10 +170,21 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             return;
         }
 
+        const userId = initData?.user?.id;
+        if (!userId) {
+            toast.error(
+                <ToastNotification title="User ID not found" />,
+                { style: getToastStyle(), icon: <></> }
+            );
+            return;
+        }
+
         setIsClaimLoading(true);
         try {
             const response = await TRUST_API.claimInvestorStrategy({
-                amount: availableProfit
+                amount: availableProfit,
+                investor_id: userId,
+                strategy_id: Number(strategyId)
             });
 
             if (response.success) {

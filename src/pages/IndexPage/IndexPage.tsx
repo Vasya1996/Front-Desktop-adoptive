@@ -1,6 +1,6 @@
 import { FC, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ShareIcon } from "@/components/icons";
+// import { ShareIcon } from "@/components/icons";
 import ProfileAvatar from '@/pages/IndexPage/TELogo.svg'; 
 import { useTonAddress } from "@tonconnect/ui-react";
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
@@ -9,15 +9,15 @@ import { useQuery } from "@tanstack/react-query";
 import { ChartHome } from "@/components/ChartHome";
 import { TimelineToolbar } from "@/components/TImelineToolbar";
 import { TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
-import { Button } from "@mui/material";
-import { UserResponse } from "@/types";
-import { UserServiceApi } from "@/api/userServiceApi";
-import { useTelegramShare } from "@/hooks";
-import { shareButtonStyles } from "./styles/styles";
+// import { Button } from "@mui/material";
+// import { UserResponse } from "@/types";
+// import { UserServiceApi } from "@/api/userServiceApi";
+// import { useTelegramShare } from "@/hooks";
+// import { shareButtonStyles } from "./styles/styles";
 import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
 import cyber from '@/assets/images/grid.png';
-import foots from "./foots.png";
+import foots from "./foots.gif";
 
 export const shortenWallet = (
 	wallet: string,
@@ -33,7 +33,7 @@ export const IndexPage: FC = () => {
 	const navigate = useNavigate();
 	const walletAddress = useTonAddress();
 	const { initDataRaw, initData } = retrieveLaunchParams();
-	const { shareContent } = useTelegramShare();
+	// const { shareContent } = useTelegramShare();
 	const { isFromRefLink } = useAuthStore();
 	const userId = initData?.user?.id;
 
@@ -58,13 +58,13 @@ export const IndexPage: FC = () => {
 		// }, 300);
 	}, [walletAddress, userId]);
 
-	const { data: userData } = useQuery<UserResponse>({
-		queryKey: ["userData-referrals"],
-		queryFn: () => UserServiceApi.getUser(),
-		retry: 2,
-		refetchOnWindowFocus: false,
-		staleTime: Infinity,
-	});
+	// const { data: userData } = useQuery<UserResponse>({
+	// 	queryKey: ["userData-referrals"],
+	// 	queryFn: () => UserServiceApi.getUser(),
+	// 	retry: 2,
+	// 	refetchOnWindowFocus: false,
+	// 	staleTime: Infinity,
+	// });
 
 	const { data } = useQuery({
 		queryKey: ["login"],
@@ -123,7 +123,7 @@ export const IndexPage: FC = () => {
 								</Link>
 							)}
 
-							{userData?.referral_link && walletAddress && (
+							{/* {userData?.referral_link && walletAddress && (
 								<Button
 									variant="outlined"
 									sx={shareButtonStyles}
@@ -138,7 +138,7 @@ export const IndexPage: FC = () => {
 									<ShareIcon size={12} color="#FFD235" className="mr-1" />
 									Share portfolio
 								</Button>
-							)}
+							)} */}
 						</div>
 						<div style={{ touchAction: "none" }} className="mt-auto relative">
 							<div className="absolute inset-0 z-0">

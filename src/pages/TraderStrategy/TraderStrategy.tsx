@@ -209,14 +209,37 @@ export const TraderStrategy = () => {
   useEffect(() => {
     if (markets.length) {
       const filteredMarkets = markets.filter(m => m.config.settlementToken === 'TON');
-      const market = filteredMarkets.find(m => 
-        m.config?.baseAsset === 'TON' && 
-        m.config?.quoteAsset === 'USD'
-      );
       setFilteredMarkets(filteredMarkets);
-    
-      if(market) {
-        setSelectedMarket({name: market.config.name, config: market.config, label: market.config.name, market: market, amm: market.amm, settings: market.settings});
+      
+      if (selectedMarket?.name) {
+        // Если есть уже выбранный маркет, ищем его в новых данных и обновляем
+        const updatedMarket = filteredMarkets.find(m => m.config.name === selectedMarket.name);
+        if (updatedMarket) {
+          setSelectedMarket({
+            name: updatedMarket.config.name, 
+            config: updatedMarket.config, 
+            label: updatedMarket.config.name, 
+            market: updatedMarket, 
+            amm: updatedMarket.amm, 
+            settings: updatedMarket.settings
+          });
+        }
+      } else {
+        // Если нет выбранного маркета, устанавливаем по умолчанию TON/USD
+        const defaultMarket = filteredMarkets.find(m => 
+          m.config?.baseAsset === 'TON' && 
+          m.config?.quoteAsset === 'USD'
+        );
+        if (defaultMarket) {
+          setSelectedMarket({
+            name: defaultMarket.config.name, 
+            config: defaultMarket.config, 
+            label: defaultMarket.config.name, 
+            market: defaultMarket, 
+            amm: defaultMarket.amm, 
+            settings: defaultMarket.settings
+          });
+        }
       }
     }
   }, [markets]);
@@ -337,7 +360,7 @@ export const TraderStrategy = () => {
               investorDeposit={investorStrategyData?.total_deposit}
               availableProfit={investorStrategyData?.available_profit}
               strategyData={strategyData}
-              isInvestor={!!investorStrategyData}
+              isInvestor={Number(investorStrategyData?.total_deposit) > 0 || isCurrentUserCreator}
               isTraderButNotCreator={!!investorData?.is_trader && !isCurrentUserCreator}
             />
           ) : (

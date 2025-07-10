@@ -163,10 +163,11 @@ export function ChartHome({
 
 	// Генерируем пустые данные, если нет реальных данных
 	const chartDataToUse = useMemo(() => {
-		if (updatedChartData && updatedChartData.length > 0) {
-			return updatedChartData;
-		}
 		return generateEmptyChartData(timeline);
+		// if (updatedChartData && updatedChartData.length > 0) {
+		// 	return updatedChartData;
+		// }
+		// return generateEmptyChartData(timeline);
 	}, [updatedChartData, timeline]);
 
 	const lastChartData = useMemo(
