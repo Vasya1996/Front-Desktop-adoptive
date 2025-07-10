@@ -333,10 +333,26 @@ export const TradingForm: FC = () => {
 
      // Helper function to calculate potential loss with percentage
      const calculatePotentialLoss = (vals: TradingFormValues, currentTonPriceUSD: number | undefined): string => {
-        const { amount, leverage, stopLoss, direction, entryPrice: entryPriceStr } = vals;
+        const { amount, leverage, stopLoss, direction, orderType, selectedStopType, limitPrice, stopPrice } = vals;
 
         // Basic validation for input values
-        if (!stopLoss || !amount || !leverage || !entryPriceStr || !currentTonPriceUSD || currentTonPriceUSD <= 0) {
+        if (!stopLoss || !amount || !leverage || !currentTonPriceUSD || currentTonPriceUSD <= 0) {
+            return '-0.00 TON (-0.00$)';
+        }
+
+        // Determine correct entry price based on order type
+        let entryPrice: number;
+        if (orderType === 'market') {
+            entryPrice = marketPrice;
+        } else if (orderType === 'stop' && selectedStopType === 'Stop Market') {
+            entryPrice = Number(stopPrice); // Для стоп-маркет используем стоп-цену
+        } else if (orderType === 'limit' || (orderType === 'stop' && selectedStopType === 'Stop Limit')) {
+            entryPrice = Number(limitPrice);
+        } else {
+            entryPrice = marketPrice;
+        }
+
+        if (!entryPrice || entryPrice <= 0) {
             return '-0.00 TON (-0.00$)';
         }
 
@@ -344,7 +360,7 @@ export const TradingForm: FC = () => {
             const amountBN = bn(Number(amount));
             const leverageBN = bn(Number(leverage));
             const stopLossPriceBN = bn(Number(stopLoss));
-            const entryPriceBN = bn(Number(entryPriceStr)); // Use entryPrice from form values
+            const entryPriceBN = bn(entryPrice); // Use calculated entry price
 
             // Further validation for numeric values
             if (amountBN.isNaN() || leverageBN.isNaN() || stopLossPriceBN.isNaN() || entryPriceBN.isNaN() ||
@@ -396,17 +412,34 @@ export const TradingForm: FC = () => {
 
     // Helper function to calculate potential profit
     const calculatePotentialProfit = (vals: TradingFormValues, currentTonPriceUSD: number | undefined): string => {
-        const { takeProfit, direction, amount, leverage, entryPrice: entryPriceStr } = vals;
+        const { takeProfit, direction, amount, leverage, orderType, selectedStopType, limitPrice, stopPrice } = vals;
 
         // Basic validation
-        if (!takeProfit || !amount || !leverage || !entryPriceStr || !currentTonPriceUSD || currentTonPriceUSD <= 0) {
+        if (!takeProfit || !amount || !leverage || !currentTonPriceUSD || currentTonPriceUSD <= 0) {
             return '+0.00 TON (+0.00$)';
         }
+
+        // Determine correct entry price based on order type
+        let entryPrice: number;
+        if (orderType === 'market') {
+            entryPrice = marketPrice;
+        } else if (orderType === 'stop' && selectedStopType === 'Stop Market') {
+            entryPrice = Number(stopPrice); // Для стоп-маркет используем стоп-цену
+        } else if (orderType === 'limit' || (orderType === 'stop' && selectedStopType === 'Stop Limit')) {
+            entryPrice = Number(limitPrice);
+        } else {
+            entryPrice = marketPrice;
+        }
+
+        if (!entryPrice || entryPrice <= 0) {
+            return '+0.00 TON (+0.00$)';
+        }
+
          try {
             const amountBN = bn(Number(amount));
             const leverageBN = bn(Number(leverage));
             const takeProfitPriceBN = bn(Number(takeProfit));
-            const entryPriceBN = bn(Number(entryPriceStr)); // Use entryPrice from form values
+            const entryPriceBN = bn(entryPrice); // Use calculated entry price
 
             // Further validation
             if (amountBN.isNaN() || leverageBN.isNaN() || takeProfitPriceBN.isNaN() || entryPriceBN.isNaN() ||
@@ -488,9 +521,18 @@ export const TradingForm: FC = () => {
                         ) {
                             try {
                                 const indexPrice = Number(ammState.indexPrice) / 1e9;
-                                const price = values.orderType === 'market' ? 
-                                    indexPrice : 
-                                    Number(values.limitPrice);
+                                
+                                // Determine correct price based on order type
+                                let price: number;
+                                if (values.orderType === 'market') {
+                                    price = indexPrice;
+                                } else if (values.orderType === 'stop' && values.selectedStopType === 'Stop Market') {
+                                    price = Number(values.stopPrice); // Для стоп-маркет используем стоп-цену
+                                } else if (values.orderType === 'limit' || (values.orderType === 'stop' && values.selectedStopType === 'Stop Limit')) {
+                                    price = Number(values.limitPrice);
+                                } else {
+                                    price = indexPrice;
+                                }
     
                                 const order = {
                                     leverage: bn(values.leverage).times(1e9),
@@ -683,9 +725,10 @@ export const TradingForm: FC = () => {
 
                         // Determine entry price based on order type
                         let entryPrice: number;
-                        if (values.orderType === 'market' || 
-                            (values.orderType === 'stop' && values.selectedStopType === 'Stop Market')) {
+                        if (values.orderType === 'market') {
                             entryPrice = marketPriceNum;
+                        } else if (values.orderType === 'stop' && values.selectedStopType === 'Stop Market') {
+                            entryPrice = stopPriceNum; // Для стоп-маркет используем стоп-цену
                         } else if (values.orderType === 'limit' || 
                                   (values.orderType === 'stop' && values.selectedStopType === 'Stop Limit')) {
                             entryPrice = limitPriceNum;

@@ -163,6 +163,8 @@ export interface WithdrawFromStrategyResponse {
 // Interface for the /investor_strategy/claim request payload
 export interface ClaimInvestorStrategyPayload {
 	amount: number;
+	investor_id: number;
+	strategy_id: number;
 }
 
 // Interface for the /investor_strategy/claim response
