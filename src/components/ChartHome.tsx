@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import Chart, { SelectedPoint } from "./Chart";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useElementIntersection } from "@/hooks";
-import { Skeleton } from "./ui/skeleton";
+// import { Skeleton } from "./ui/skeleton";
 import {
 	formatIntNumber,
 	formatNumber,
@@ -132,7 +132,7 @@ export function ChartHome({
 
 	const {
 		data: mainChartData,
-		isLoading: isLoadingMainChartData,
+		// isLoading: isLoadingMainChartData,
 		refetch: refetchMainChartData,
 	} = useQuery<ChartData[]>({
 		queryKey: [
@@ -199,17 +199,17 @@ export function ChartHome({
 		checkIntersection();
 	}, [currentNetWorth, currentPnlData, currentTimestamp]);
 
-	if (isLoadingMainChartData) {
-		return (
-			<div className="pb-4 mb-14">
-				<div className="px-4">
-					<Skeleton className="w-20 h-4 bg-gray-700 mb-1 rounded-xl" />
-					<Skeleton className="w-40 h-10 bg-gray-700 rounded-xl" />
-					<Skeleton className="w-32 h-4 bg-gray-700 mt-1 rounded-xl" />
-				</div>
-			</div>
-		);
-	}
+	// if (isLoadingMainChartData) {
+	// 	return (
+	// 		<div className="pb-4 mb-14">
+	// 			<div className="px-4">
+	// 				<Skeleton className="w-20 h-4 bg-gray-700 mb-1 rounded-xl" />
+	// 				<Skeleton className="w-40 h-10 bg-gray-700 rounded-xl" />
+	// 				<Skeleton className="w-32 h-4 bg-gray-700 mt-1 rounded-xl" />
+	// 			</div>
+	// 		</div>
+	// 	);
+	// }
 
 	// const hasMainChartData = updatedChartData && updatedChartData?.length > 0 && targetAddress;
 
