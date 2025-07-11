@@ -111,7 +111,6 @@ interface InfoSectionProps {
     availableProfit?: number;
     strategyData?: Strategy;
     isInvestor: boolean;
-    isTraderButNotCreator: boolean;
 }
 
 export const InfoSection: React.FC<InfoSectionProps> = ({
@@ -129,7 +128,6 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     availableProfit,
     strategyData,
     isInvestor,
-    isTraderButNotCreator
 }) => {
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
@@ -380,7 +378,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     return (
         <>
         <Card>
-            {!isTraderButNotCreator && (<Box sx={{ 
+            {isCreator && (<Box sx={{ 
                 display: 'flex', 
                 flexDirection: 'row', 
                 alignItems: 'center', 

@@ -361,7 +361,6 @@ export const TraderStrategy = () => {
               availableProfit={investorStrategyData?.available_profit}
               strategyData={strategyData}
               isInvestor={Number(investorStrategyData?.total_deposit) > 0 || isCurrentUserCreator}
-              isTraderButNotCreator={!!investorData?.is_trader && !isCurrentUserCreator}
             />
           ) : (
             <TradeSection
