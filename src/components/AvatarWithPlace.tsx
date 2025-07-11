@@ -1,13 +1,13 @@
-import { CupIcon } from '@/pages/SocialTradePage/components/Leaderboard/icons/CupIcon';
+// import { CupIcon } from '@/pages/SocialTradePage/components/Leaderboard/icons/CupIcon';
 import { Box, Avatar } from '@mui/material';
 import socialAvatar from '@/assets/images/socialAvatarV2.png';
-import { useMemo } from 'react';
+// import { useMemo } from 'react';
 
-const TROPHY_COLORS = {
-  GOLD: '#FFD700',
-  SILVER: '#C0C0C0',
-  BRONZE: '#CD7F32'
-};
+// const TROPHY_COLORS = {
+//   GOLD: '#FFD700',
+//   SILVER: '#C0C0C0',
+//   BRONZE: '#CD7F32'
+// };
 
 interface AvatarWithPlaceProps {
   place: number;
@@ -21,28 +21,28 @@ export enum PLACE_VARIANTS {
   LEADERBOARD = 'leaderboard'
 }
 
-export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ place, size = 52, variant = PLACE_VARIANTS.SOCIAL_SCORE, src}) => {
+export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ size = 52, src}) => {
 
-  const placeStyle = useMemo(() => {
-    if (variant === PLACE_VARIANTS.LEADERBOARD) {
-      return {
-        top: '35px',
-        right: place <= 2 ? '7px' : (place < 100 ? '10px' : '8px')
-      }
-    }
+  // const placeStyle = useMemo(() => {
+  //   if (variant === PLACE_VARIANTS.LEADERBOARD) {
+  //     return {
+  //       top: '35px',
+  //       right: place <= 2 ? '7px' : (place < 100 ? '10px' : '8px')
+  //     }
+  //   }
 
-    return {
-      top: place <= 2 ? '23px' : '23px',
-      right: place <= 2 ? '6px' : (place < 100 ? '10px' : '3px')
-    }
-  }, [place, variant, size])
+  //   return {
+  //     top: place <= 2 ? '23px' : '23px',
+  //     right: place <= 2 ? '6px' : (place < 100 ? '10px' : '3px')
+  //   }
+  // }, [place, variant, size])
 
   return (
     <Box className="relative">
       <Avatar sx={{ height: size, width: size, marginRight: "10px", backgroundColor: "transparent" }}>
         <img src={src ?? socialAvatar} className="w-full h-full object-contain" alt="Avatar" />
       </Avatar>
-      <Box className="absolute" sx={placeStyle}>
+      {/* <Box className="absolute" sx={placeStyle}>
         <div className="relative">
           {place <= 2 ? (
             <>
@@ -72,7 +72,7 @@ export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ place, size = 
             </div>
           )}
         </div>
-      </Box>
+      </Box> */}
     </Box>
   );
 };
