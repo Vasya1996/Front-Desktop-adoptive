@@ -471,9 +471,11 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 )
               })
           ) : (
-            <Typography sx={{ textAlign: 'center', mt: 2, color: '#fff', opacity: 0.7 }}>
-              No open positions.
-            </Typography>
+            <Box height={400} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Typography sx={{ textAlign: 'center', mt: 2, color: '#fff', opacity: 0.7 }}>
+                No open positions.
+              </Typography>
+              </Box>
           )}
         </Box>
       )}

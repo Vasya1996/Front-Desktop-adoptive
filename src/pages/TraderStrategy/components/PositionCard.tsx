@@ -85,15 +85,15 @@ export const PositionCard: React.FC<PositionCardProps> = ({
           )}
           <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type}</Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', padding: '0px 5px', height: 17}}>
-          <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontWeight: 700, fontSize: '15px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', padding: '0px 5px'}}>
+          <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontSize: '14px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
         </Box>
       </Box>
       
-      <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
+      <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px', marginBottom: '10px'}}/>
 
       <OrderRow>
-        <Box sx={{ display: 'flex', alignItems: 'center', marginTop: '10px' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <img src={pair.icons.first} width={29} height={29} alt={pair.name} style={{ borderRadius: '50%' }} />
           <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
         <Typography sx={{ color: '#fff', fontSize: '15px'}}>{pair.name}</Typography>

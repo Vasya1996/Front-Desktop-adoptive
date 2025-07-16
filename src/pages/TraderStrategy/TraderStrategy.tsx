@@ -65,6 +65,7 @@ const TabsContainer = styled(Box)({
   gap: '24px',
   position: 'relative',
   padding: '12px 0',
+  paddingTop: '6px',
   '&:after': {
     content: '""',
     position: 'absolute',
@@ -196,6 +197,25 @@ export const TraderStrategy = () => {
     setSelectedTimeline(timeline);
   };
 
+  const handleTabChange = (tab: string) => {
+    // Проверяем, нужно ли менять таб
+    if (activeTab === tab) return;
+    
+    // Меняем активный таб
+    setActiveTab(tab);
+    
+    // Скроллим к началу табов после рендеринга нового компонента
+    requestAnimationFrame(() => {
+      const tabsContainer = document.querySelector('[data-tabs-container="true"]');
+      if (tabsContainer) {
+        tabsContainer.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+      } else {
+        // Fallback: скролл к стандартной позиции
+        window.scrollTo({ top: 431, behavior: 'smooth' });
+      }
+    });
+  };
+
   const { data: markets = [] } = useQuery<Market[]>({
     queryKey: ['markets'],
     queryFn: async () => {
@@ -324,23 +344,23 @@ export const TraderStrategy = () => {
 
       <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative">
         <ChartStrategy timeline={selectedTimeline} />
-        <div className='mb-[-30px]'>
+        <div className='mb-[-30px]' data-tabs-container="true">
           <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
         </div>
       </div>
 
       <StyledBox>
-        <Box sx={{ p: 2, overflowY: 'auto', marginBottom: '100px', overflowX: 'hidden'}}>
+        <Box sx={{ p: 2, pt: 0, overflowY: 'auto', marginBottom: '100px', overflowX: 'hidden'}}>
           <TabsContainer>
             <TabButton 
               active={activeTab === 'info'} 
-              onClick={() => setActiveTab('info')}
+              onClick={() => handleTabChange('info')}
             >
               Information
             </TabButton>
             <TabButton 
               active={activeTab === 'positions'} 
-              onClick={() => setActiveTab('positions')}
+              onClick={() => handleTabChange('positions')}
             >
               Positions
             </TabButton>
