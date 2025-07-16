@@ -138,7 +138,7 @@ export const MyStrategy: FC = () => {
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            {!investorData?.is_trader && !isInvestorDataLoading && (<button 
+            {investorData?.is_trader && !isInvestorDataLoading && (<button 
                 className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px] flex items-center justify-center gap-[10px]"
                 onClick={handleCreateStrategy}
             >
