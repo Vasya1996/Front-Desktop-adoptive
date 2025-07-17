@@ -133,18 +133,22 @@ export const MyStrategy: FC = () => {
                     width="100%" 
                     height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150} 
                     itemCount={userStrategies?.length ?? 0} 
-                    itemSize={130}
+                    itemSize={136}
                 >
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            {investorData?.is_trader && !isInvestorDataLoading && (<button 
-                className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px] flex items-center justify-center gap-[10px]"
+            {investorData?.is_trader && !isInvestorDataLoading && (
+                <Box className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] flex justify-center bg-transparent">
+                <button 
+                className="w-[100%] bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px] flex items-center justify-center gap-[10px]"
                 onClick={handleCreateStrategy}
             >
                 <NewStrategyIcon />
                 Create new strategy
-            </button>)}
+            </button>
+            </Box>
+            )}
         </Box>
     )
 };
