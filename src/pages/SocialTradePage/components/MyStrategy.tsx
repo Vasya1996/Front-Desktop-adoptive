@@ -33,8 +33,6 @@ export const MyStrategy: FC = () => {
         ...CACHE_OPTIONS_FAST
     });
 
-    console.log('investorData,', investorData);
-
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
 

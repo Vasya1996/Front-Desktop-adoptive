@@ -276,7 +276,7 @@ export const TradingForm: FC = () => {
             );
 
             await openPositionMutation.mutateAsync({ strategy_id, payload });
-            navigate(`/social-trade/strategy?id=${strategy_id}`);
+            navigate(`/social-trade/strategy?id=${strategy_id}&tab=positions`);
             
         } catch (error) {
             toast.error(

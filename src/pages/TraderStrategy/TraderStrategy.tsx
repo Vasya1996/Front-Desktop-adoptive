@@ -185,7 +185,11 @@ export const TraderStrategy = () => {
 
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
   const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
-  const [activeTab, setActiveTab] = useState('info');
+  
+  // Читаем tab из URL параметров, по умолчанию 'info'
+  const tabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(tabParam === 'positions' ? 'positions' : 'info');
+  
   // State for selected timeline
   const [selectedTimeline, setSelectedTimeline] = useState<
     keyof typeof TIMELINES_INTERVALS_SECONDS
@@ -203,6 +207,18 @@ export const TraderStrategy = () => {
     
     // Меняем активный таб
     setActiveTab(tab);
+    
+    // Обновляем URL параметры
+    const newSearchParams = new URLSearchParams(searchParams);
+    if (tab === 'info') {
+      newSearchParams.delete('tab'); // Удаляем параметр для дефолтной вкладки
+    } else {
+      newSearchParams.set('tab', tab);
+    }
+    
+    // Обновляем URL без перезагрузки страницы
+    const newUrl = `${window.location.pathname}?${newSearchParams.toString()}`;
+    window.history.replaceState({}, '', newUrl);
     
     // Скроллим к началу табов после рендеринга нового компонента
     requestAnimationFrame(() => {
@@ -225,6 +241,13 @@ export const TraderStrategy = () => {
     refetchInterval: 15000,
     refetchOnMount: true,
   });
+
+  // Отслеживаем изменения URL параметров для синхронизации activeTab
+  useEffect(() => {
+    const currentTabParam = searchParams.get('tab');
+    const expectedTab = currentTabParam === 'positions' ? 'positions' : 'info';
+    setActiveTab(expectedTab);
+  }, [searchParams]);
 
   useEffect(() => {
     if (markets.length) {
