@@ -247,6 +247,17 @@ export const TraderStrategy = () => {
     const currentTabParam = searchParams.get('tab');
     const expectedTab = currentTabParam === 'positions' ? 'positions' : 'info';
     setActiveTab(expectedTab);
+
+    // Скроллим к началу табов после рендеринга нового компонента
+    requestAnimationFrame(() => {
+      const tabsContainer = document.querySelector('[data-tabs-container="true"]');
+      if (tabsContainer) {
+        tabsContainer.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+      } else {
+        // Fallback: скролл к стандартной позиции
+        window.scrollTo({ top: 431, behavior: 'smooth' });
+      }
+    });
   }, [searchParams]);
 
   useEffect(() => {
