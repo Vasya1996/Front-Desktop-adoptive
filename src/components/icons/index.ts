@@ -53,3 +53,5 @@ export * from "./LinkIcon";
 export * from "./TelegramIcon";
 // export * from "./SocialAvatar";
 // export * from "./InviteBonus";
+export * from "./UserIcon";
+export * from "./FollowersIcon";

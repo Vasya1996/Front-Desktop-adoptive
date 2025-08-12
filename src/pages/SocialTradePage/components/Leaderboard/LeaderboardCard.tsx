@@ -1,11 +1,9 @@
 import { FC } from 'react';
-import { Card, Typography, Box, IconButton } from '@mui/material';
+import { Card, Typography, Box } from '@mui/material';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { TraderData } from './types';
-import { ArrowIcon, TradersIcon } from '@/components/icons';
-import StormTrade from "./icons/StormTrade.png"
+import { TradersIcon } from '@/components/icons';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
-import tonIcon from '@/assets/images/ton.png';
 
 interface Props {
   trader: TraderData;
@@ -23,10 +21,10 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
 
   return (
       <Card 
-        className="w-full h-[116px] relative border-[1px] border-[#FFD235]" 
+        className="w-full h-[116px] relative" 
         sx={{ 
-          background: 'transparent',
-          borderRadius: '16px'
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          borderRadius: '15px'
         }}
         onClick={() => {
           handleMyStrategyClick();
@@ -74,7 +72,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
             </Box>
 
           </Box>
-          <Box className="ml-[28px] mb-[20px] flex-1" style={{ maxWidth: '105px' }}>
+          <Box className="ml-[28px] mb-[20px] flex-1" style={{ maxWidth: '110px' }}>
             <ResponsiveContainer width="100%" height={60}>
               <LineChart data={trader.roi_chart}>
                 <Line
@@ -89,34 +87,6 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
               </LineChart>
             </ResponsiveContainer>
           </Box>
-
-          <Box className="absolute bottom-3 right-3 flex gap-2">
-            <img src={StormTrade} alt="Storm Trade" className="w-[26px] h-[26px]" />
-            <img 
-                src={tonIcon} 
-                alt="Toncoin" 
-                width="26" 
-                height="26" 
-                style={{ borderRadius: '50%' }}
-            />
-          </Box>
-          <IconButton 
-            sx={{
-              position: 'absolute',
-              top: '6px',
-              right: '6px',
-              '&:hover': {
-                opacity: 0.8,
-                backgroundColor: 'transparent'
-              }
-            }}
-            onClick={() => {
-              // здесь обработчик клика
-              handleMyStrategyClick();
-            }}
-          >
-            <ArrowIcon height={13} color="#FFFFFF"/>
-          </IconButton>
         </Box>
       </Card>
   );

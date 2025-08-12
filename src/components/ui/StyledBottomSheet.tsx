@@ -10,10 +10,13 @@ const bottomSheetGlobalStyles = `
     --rsbs-overlay-rounded: 30px; /* Set desired border radius */
   }
   [data-rsbs-overlay] {
-    border-top: 1px solid #FFD235 !important; /* Apply top border */
     /* Ensure the direct overlay respects the rounded variable if not by default */
     /* border-top-left-radius: var(--rsbs-overlay-rounded) !important; */
     /* border-top-right-radius: var(--rsbs-overlay-rounded) !important; */
+  }
+  [data-rsbs-header] {
+    padding: 0 !important;
+    padding-top: 4px !important;
   }
 `;
 

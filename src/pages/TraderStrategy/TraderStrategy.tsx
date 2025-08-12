@@ -3,7 +3,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import { Box, Link, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { PlusWithBorder } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { TradeSection } from './components/TradeSection';
@@ -19,6 +18,7 @@ import type { Order, Position, Strategy } from '@/api/trustApi';
 import { retrieveLaunchParams, useUtils } from '@telegram-apps/sdk-react';
 import type { InvestorStrategyData } from '@/api/trustApi';
 import telegramPng from './telegram.png';
+import { TradersIcon } from '@/components/icons';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -38,16 +38,13 @@ const UserInfo = styled(Box)({
 });
 
 const Balance = styled(Box)({
-  width: 150,
-  minHeight: 30,
+  minHeight: 38,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '5px',
-  padding: '6px 18px',
-  borderRadius: '20px',
-  border: '1px solid #FFD700',
-  color: '#FFD700',
+  padding: '8px 16px',
+  borderRadius: '10px',
+  backgroundColor: '#E0E0E0',
   cursor: 'pointer'
 });
 
@@ -55,8 +52,8 @@ const Balance = styled(Box)({
 const StyledBox = styled(Box)({
   borderTopLeftRadius: '30px',
   borderTopRightRadius: '30px',
-  borderTop: '1px solid #FFD700',
-  overflowY: 'auto'
+  overflowY: 'auto',
+  backgroundColor: '#101010'
 });
 
 const TabsContainer = styled(Box)({
@@ -64,8 +61,8 @@ const TabsContainer = styled(Box)({
   justifyContent: 'center',
   gap: '24px',
   position: 'relative',
-  padding: '12px 0',
-  paddingTop: '6px',
+  paddingTop: '16px',
+  paddingBottom: '24px',
   '&:after': {
     content: '""',
     position: 'absolute',
@@ -148,6 +145,8 @@ export const TraderStrategy = () => {
     enabled: !!strategyId,
     refetchInterval: 300000
   });
+
+  console.log('strategyData',strategyData);
 
   const { data: investorData } = useQuery({
     queryKey: ['investorData'],
@@ -346,7 +345,13 @@ export const TraderStrategy = () => {
         <UserInfo>
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
           <Box>
-            <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
+            <Box className="flex items-center">
+              <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
+              <Box className="flex h-[21px] items-center ml-[4px]">
+                <TradersIcon/>
+                <Typography sx={{ fontSize: 12, lineHeight: '22px', whiteSpace: 'nowrap', marginLeft: '5px', color: '#9CA3AF' }}>{strategyData?.followers_amount}</Typography>
+              </Box>
+            </Box>
             {strategyData?.tg_channel && 
             <Link 
                 component="button" 
@@ -361,7 +366,8 @@ export const TraderStrategy = () => {
           }
           </Box>
         </UserInfo>
-        {(!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && <Balance onClick={() => {
+        {(!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && 
+        <Balance onClick={() => {
           if (isConnected) {
             setIsAddLiquidityOpen(true);
           } else {
@@ -369,9 +375,8 @@ export const TraderStrategy = () => {
             connectWallet();
           }
         }}>
-          <PlusWithBorder />
-          <Typography sx={{ color: '#fff', fontSize: 15 }}>
-            {Number(investorStrategyData?.total_deposit) === 0 ? "Join Strategy" : "Add Liquidity"}
+          <Typography sx={{ color: '#494949', fontSize: 15, lineHeight: '22px', fontWeight: 500 }}>
+            {Number(investorStrategyData?.total_deposit) === 0 ? "Invest" : "Add Liquidity"}
           </Typography>
         </Balance>}
       </UserHeader>
