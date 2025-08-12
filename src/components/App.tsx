@@ -29,6 +29,7 @@ import { UserServiceApi } from "@/api/userServiceApi";
 import { CACHE_OPTIONS_FAST } from "@/constants/cache";
 import { API } from "@/api/api";
 import { TRUST_API } from "@/api/trustApi";
+import { WithdrawSuccessDrawer } from "./WithdrawSuccessDrawer";
 
 const queryClient = new QueryClient();
 
@@ -461,7 +462,7 @@ const AppContent: FC = () => {
                     </BottomNavigation>
                 </>
                 <DepositSuccessModal />
-                {/* <WithdrawSuccessDrawer /> */}
+                <WithdrawSuccessDrawer />
             </Router>
         </Box>
     );

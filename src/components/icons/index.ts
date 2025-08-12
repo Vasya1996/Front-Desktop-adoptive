@@ -55,3 +55,4 @@ export * from "./TelegramIcon";
 // export * from "./InviteBonus";
 export * from "./UserIcon";
 export * from "./FollowersIcon";
+export * from "./SuccessEmojiIcon";

@@ -12,6 +12,8 @@ import { formatNumber } from '@/utils/formatNumber';
 import toast from 'react-hot-toast';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { LocalStorageKeys } from '@/constants/localStorage';
+import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 
 interface WithdrawContentProps {
     onClose: () => void;
@@ -20,6 +22,7 @@ interface WithdrawContentProps {
     amount: number;
     strategyId: string;
     userId: number;
+    strategyName: string;
 }
 
 export const WithdrawContent: FC<WithdrawContentProps> = ({
@@ -28,7 +31,8 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     setWithdrawalTokenAmount,
     amount,
     strategyId,
-    userId
+    userId,
+    strategyName
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = useTonAddress();
@@ -50,6 +54,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                 { style: getToastStyle(), icon: <></> }
             );
             handleClose();
+            setLocalStorageWithEvent(LocalStorageKeys.withdrawSuccess, JSON.stringify({ name: strategyName }));
         },
         onError: () => {
             toast.error(

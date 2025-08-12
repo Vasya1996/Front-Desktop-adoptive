@@ -452,6 +452,7 @@ export const TraderStrategy = () => {
           strategyId={strategyId as string} 
           isCreator={isCurrentUserCreator} 
           onClose={() => setIsWithdrawOpen(false)} 
+          strategyName={strategyData?.trader_name || ''}
         />
     </Box>
   );

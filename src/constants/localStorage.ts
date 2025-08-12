@@ -9,5 +9,6 @@ export enum LocalStorageKeys {
     paymentCreated = "paymentCreated",
     addLiquidity = "addLiquidity",
     tonConnectStorageBridgeConnection = "ton-connect-storage_bridge-connection",
-    tonConnectUIPreferredWallet = "ton-connect-ui_preferred-wallet"
+    tonConnectUIPreferredWallet = "ton-connect-ui_preferred-wallet",
+    withdrawSuccess = "withdrawSuccess"
 }
