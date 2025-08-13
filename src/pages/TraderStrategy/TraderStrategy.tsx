@@ -28,7 +28,7 @@ const UserHeader = styled(Box)({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
+  background: '#161616',
 });
 
 const UserInfo = styled(Box)({
@@ -336,7 +336,7 @@ export const TraderStrategy = () => {
   return (
     <Box sx={{
       height: '100vh', 
-      background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+      background: '#222222',
       backgroundAttachment: 'scroll',
       backgroundSize: '100% 100vh',
       overflowY: 'auto' 
@@ -381,7 +381,7 @@ export const TraderStrategy = () => {
         </Balance>}
       </UserHeader>
 
-      <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative">
+      <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative bg-[#222222">
         <ChartStrategy timeline={selectedTimeline} />
         <div className='mb-[-30px]' data-tabs-container="true">
           <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />

@@ -59,7 +59,7 @@ export const SocialTradePage: FC = () => {
             }}
         >
             <Box className="min-h-screen touch-none" sx={{ 
-                background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+                background: '#060606',
                 overflow: 'hidden',
             }}>
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
@@ -68,7 +68,7 @@ export const SocialTradePage: FC = () => {
                         onChange={handleTabChange}
                         variant="fullWidth"
                         sx={{
-                            background: 'linear-gradient(90deg, #2E2E2E 0%, #33332E 50%, #494433 100%)',
+                            background: '#060606',
                             '& .MuiTab-root': {
                                 color: '#9CA3AF',
                                 textTransform: 'none',
