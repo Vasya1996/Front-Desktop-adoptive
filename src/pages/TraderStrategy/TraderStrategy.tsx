@@ -3,7 +3,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import { Box, Link, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { PlusWithBorder } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { TradeSection } from './components/TradeSection';
@@ -19,6 +18,7 @@ import type { Order, Position, Strategy } from '@/api/trustApi';
 import { retrieveLaunchParams, useUtils } from '@telegram-apps/sdk-react';
 import type { InvestorStrategyData } from '@/api/trustApi';
 import telegramPng from './telegram.png';
+import { TradersIcon } from '@/components/icons';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -28,7 +28,7 @@ const UserHeader = styled(Box)({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
+  background: '#161616',
 });
 
 const UserInfo = styled(Box)({
@@ -38,16 +38,13 @@ const UserInfo = styled(Box)({
 });
 
 const Balance = styled(Box)({
-  width: 150,
-  minHeight: 30,
+  minHeight: 38,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '5px',
-  padding: '6px 18px',
-  borderRadius: '20px',
-  border: '1px solid #FFD700',
-  color: '#FFD700',
+  padding: '8px 16px',
+  borderRadius: '10px',
+  backgroundColor: '#E0E0E0',
   cursor: 'pointer'
 });
 
@@ -55,8 +52,8 @@ const Balance = styled(Box)({
 const StyledBox = styled(Box)({
   borderTopLeftRadius: '30px',
   borderTopRightRadius: '30px',
-  borderTop: '1px solid #FFD700',
-  overflowY: 'auto'
+  overflowY: 'auto',
+  backgroundColor: '#101010'
 });
 
 const TabsContainer = styled(Box)({
@@ -64,8 +61,8 @@ const TabsContainer = styled(Box)({
   justifyContent: 'center',
   gap: '24px',
   position: 'relative',
-  padding: '12px 0',
-  paddingTop: '6px',
+  paddingTop: '16px',
+  paddingBottom: '24px',
   '&:after': {
     content: '""',
     position: 'absolute',
@@ -149,6 +146,8 @@ export const TraderStrategy = () => {
     refetchInterval: 300000
   });
 
+  console.log('strategyData',strategyData);
+
   const { data: investorData } = useQuery({
     queryKey: ['investorData'],
     queryFn: () => TRUST_API.getInvestor({ id: userId as number }),
@@ -185,7 +184,11 @@ export const TraderStrategy = () => {
 
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
   const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
-  const [activeTab, setActiveTab] = useState('info');
+  
+  // Читаем tab из URL параметров, по умолчанию 'info'
+  const tabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(tabParam === 'positions' ? 'positions' : 'info');
+  
   // State for selected timeline
   const [selectedTimeline, setSelectedTimeline] = useState<
     keyof typeof TIMELINES_INTERVALS_SECONDS
@@ -203,6 +206,18 @@ export const TraderStrategy = () => {
     
     // Меняем активный таб
     setActiveTab(tab);
+    
+    // Обновляем URL параметры
+    const newSearchParams = new URLSearchParams(searchParams);
+    if (tab === 'info') {
+      newSearchParams.delete('tab'); // Удаляем параметр для дефолтной вкладки
+    } else {
+      newSearchParams.set('tab', tab);
+    }
+    
+    // Обновляем URL без перезагрузки страницы
+    const newUrl = `${window.location.pathname}?${newSearchParams.toString()}`;
+    window.history.replaceState({}, '', newUrl);
     
     // Скроллим к началу табов после рендеринга нового компонента
     requestAnimationFrame(() => {
@@ -225,6 +240,24 @@ export const TraderStrategy = () => {
     refetchInterval: 15000,
     refetchOnMount: true,
   });
+
+  // Отслеживаем изменения URL параметров для синхронизации activeTab
+  useEffect(() => {
+    const currentTabParam = searchParams.get('tab');
+    const expectedTab = currentTabParam === 'positions' ? 'positions' : 'info';
+    setActiveTab(expectedTab);
+
+    // Скроллим к началу табов после рендеринга нового компонента
+    requestAnimationFrame(() => {
+      const tabsContainer = document.querySelector('[data-tabs-container="true"]');
+      if (tabsContainer) {
+        tabsContainer.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+      } else {
+        // Fallback: скролл к стандартной позиции
+        window.scrollTo({ top: 431, behavior: 'smooth' });
+      }
+    });
+  }, [searchParams]);
 
   useEffect(() => {
     if (markets.length) {
@@ -303,7 +336,7 @@ export const TraderStrategy = () => {
   return (
     <Box sx={{
       height: '100vh', 
-      background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+      background: '#222222',
       backgroundAttachment: 'scroll',
       backgroundSize: '100% 100vh',
       overflowY: 'auto' 
@@ -312,7 +345,13 @@ export const TraderStrategy = () => {
         <UserInfo>
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
           <Box>
-            <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
+            <Box className="flex items-center">
+              <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
+              <Box className="flex h-[21px] items-center ml-[4px]">
+                <TradersIcon/>
+                <Typography sx={{ fontSize: 12, lineHeight: '22px', whiteSpace: 'nowrap', marginLeft: '5px', color: '#9CA3AF' }}>{strategyData?.followers_amount}</Typography>
+              </Box>
+            </Box>
             {strategyData?.tg_channel && 
             <Link 
                 component="button" 
@@ -327,7 +366,8 @@ export const TraderStrategy = () => {
           }
           </Box>
         </UserInfo>
-        {(!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && <Balance onClick={() => {
+        {(!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && 
+        <Balance onClick={() => {
           if (isConnected) {
             setIsAddLiquidityOpen(true);
           } else {
@@ -335,16 +375,15 @@ export const TraderStrategy = () => {
             connectWallet();
           }
         }}>
-          <PlusWithBorder />
-          <Typography sx={{ color: '#fff', fontSize: 15 }}>
-            {Number(investorStrategyData?.total_deposit) === 0 ? "Join Strategy" : "Add Liquidity"}
+          <Typography sx={{ color: '#494949', fontSize: 15, lineHeight: '22px', fontWeight: 500 }}>
+            {Number(investorStrategyData?.total_deposit) === 0 ? "Invest" : "Add Liquidity"}
           </Typography>
         </Balance>}
       </UserHeader>
 
-      <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative">
+      <div style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
         <ChartStrategy timeline={selectedTimeline} />
-        <div className='mb-[-30px]' data-tabs-container="true">
+        <div className='mb-[0px]' data-tabs-container="true">
           <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
         </div>
       </div>
@@ -413,6 +452,7 @@ export const TraderStrategy = () => {
           strategyId={strategyId as string} 
           isCreator={isCurrentUserCreator} 
           onClose={() => setIsWithdrawOpen(false)} 
+          strategyName={strategyData?.trader_name || ''}
         />
     </Box>
   );

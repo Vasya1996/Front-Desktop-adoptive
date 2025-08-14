@@ -11,6 +11,7 @@ interface WithdrawDrawerProps {
     amount: number;
     isCreator: boolean;
     strategyId: string;
+    strategyName: string;
 }
 
 export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({ 
@@ -18,6 +19,7 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
     onClose, 
     amount,
     strategyId,
+    strategyName
 }) => {
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
@@ -48,6 +50,7 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
                     amount={amount}
                     strategyId={strategyId}
                     userId={userId}
+                    strategyName={strategyName}
                 />
             </Box>
         </StyledBottomSheet>

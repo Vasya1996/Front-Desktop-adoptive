@@ -82,6 +82,7 @@ export interface Strategy {
 		available_to_trade: string;
 		trading_days: number;
 		tg_channel: string;
+		followers_amount: number;
 }
 
 // Define interface for an Order based on user description

@@ -1,7 +1,7 @@
 import { FC, useMemo, useRef } from 'react';
 // import { useQuery, useMutation } from '@tanstack/react-query';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Box, IconButton, Typography, Avatar, TextField, Divider, Button } from '@mui/material';
+import { Box, IconButton, Typography, Avatar, TextField, Button } from '@mui/material';
 import { WalletIcon, CloseIcon } from '@/components/icons';
 import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST, Colors } from '@/constants';
@@ -12,6 +12,8 @@ import { formatNumber } from '@/utils/formatNumber';
 import toast from 'react-hot-toast';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { LocalStorageKeys } from '@/constants/localStorage';
+import { setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 
 interface WithdrawContentProps {
     onClose: () => void;
@@ -20,6 +22,7 @@ interface WithdrawContentProps {
     amount: number;
     strategyId: string;
     userId: number;
+    strategyName: string;
 }
 
 export const WithdrawContent: FC<WithdrawContentProps> = ({
@@ -28,7 +31,8 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     setWithdrawalTokenAmount,
     amount,
     strategyId,
-    userId
+    userId,
+    strategyName
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const userFriendlyAddress = useTonAddress();
@@ -50,6 +54,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                 { style: getToastStyle(), icon: <></> }
             );
             handleClose();
+            setLocalStorageWithEvent(LocalStorageKeys.withdrawSuccess, JSON.stringify({ name: strategyName }));
         },
         onError: () => {
             toast.error(
@@ -101,12 +106,12 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
         <Box className="p-5">
             <Box className="relative flex flex-col items-center mb-4">
                 <Box className="relative flex items-center justify-center w-full mb-[10px]">
-                    <Typography className="text-white text-[20px] font-medium">
+                    <Typography sx={{ fontWeight: 600, fontSize: '16px', color: 'white' }}>
                         Withdraw funds
                     </Typography>
                     <IconButton 
                         onClick={handleClose} 
-                        sx={{ 
+                        sx={{
                             p: 0, 
                             color: 'white',
                             position: 'absolute',
@@ -118,15 +123,9 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                         <CloseIcon withCircle={false} />
                     </IconButton>
                 </Box>
-                <Divider 
-                    sx={{ 
-                        width: '100%',
-                        borderColor: '#7075794F'
-                    }} 
-                />
             </Box>
 
-            <Box className="flex flex-col h-[52px] mx-[20px] my-[25px]">
+            <Box className="flex flex-col h-[52px] mx-[20px] mt-[25px]">
                 <Box className="flex items-center justify-between w-full mb-[6px]">
                     <Typography 
                         sx={{ 
@@ -242,24 +241,18 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                 </Typography>
             </Box>
 
-            <Divider 
-                sx={{ 
-                    width: '100%',
-                    borderColor: '#7075794F'
-                }} 
-            />
             <Box className="flex flex-col items-center">
-                <Typography sx={{ fontSize: '10px', fontWeight: 500, lineHeight: '17px', margin: '32px 0px 28px', color: '#fff'}}>Your assets will be available for withdrawal at any time</Typography>
+                <Typography sx={{ fontSize: '12px', fontWeight: 500, lineHeight: '17px', margin: '32px 0px 28px', color: '#A6A9AE'}}>Your assets will be available for withdrawal at any time</Typography>
             </Box>
             <Button 
                 sx={{
                     width: '100%',
-                    height: '40px',
-                    borderRadius: '10px',
-                    border: '1px solid #AFAFAF',
-                    color: '#AFAFAF',
+                    height: '43px',
+                    borderRadius: '15px',
+                    color: '#FFFFFF',
                     textTransform: 'none',
                     fontSize: '15px',
+                    backgroundColor: '#717171',
                     '&:hover': {
                         backgroundColor: 'rgba(255, 255, 255, 0.1)',
                     }

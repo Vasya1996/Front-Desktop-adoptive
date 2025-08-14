@@ -23,7 +23,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
         const item = strategiesData[index];
 
         return (
-            <div style={{ ...style, padding: "0 20px 20px", marginTop: "20px" }}>
+            <div style={{ ...style, padding: "0 20px 20px", marginTop: "16px" }}>
                 <LeaderboardCard trader={item} handleMyStrategyClick={() => handleMyStrategyClick(item.id)} index={index} />
             </div>
         );
@@ -45,7 +45,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
                 },
             }}
         >
-            <ListComponent width="100%" height={window.innerHeight - 150} itemCount={strategiesData?.length ?? 0} itemSize={136}>
+            <ListComponent width="100%" height={window.innerHeight} itemCount={strategiesData?.length ?? 0} itemSize={136}>
                 {rowRenderer}
             </ListComponent>
         </Box>

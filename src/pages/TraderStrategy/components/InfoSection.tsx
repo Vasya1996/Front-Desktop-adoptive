@@ -3,7 +3,7 @@ import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
-import { InfoIcon, ShareIcon, WarningIcon } from '@/components/icons';
+import { InfoIcon, ShareIcon, WarningIcon, UserIcon, FollowersIcon } from '@/components/icons';
 import { useTelegramShare } from '@/hooks';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { useQuery } from '@tanstack/react-query';
@@ -17,7 +17,7 @@ import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotificat
 import { toast } from 'react-hot-toast';
 
 const Card = styled(Box)({
-    background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
+    background: '#222222',
     borderRadius: '10px',
     padding: '20px 10px',
     border: 'none',
@@ -51,13 +51,12 @@ const InfoRow = styled(Box)({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '15px',
+    marginBottom: '16px',
 });
 
 const InfoColumn = styled(Box)({
     display: 'flex',
     flexDirection: 'column',
-    marginBottom: '15px',
 });
 
 const InfoLabel = styled(Box)({
@@ -74,13 +73,13 @@ const InfoValue = styled(Typography)({
 });
 
 const ActionButton = styled(Button)({
-    width: '100%',
-    height: '40px',
-    borderRadius: '10px',
-    border: '1px solid #AFAFAF',
-    color: '#AFAFAF',
+    height: '43px',
+    borderRadius: '15px',
+    color: '#FFFFFF',
+    padding: '13px 24px',
     textTransform: 'none',
-    fontSize: '15px',
+    fontSize: '16px',
+    backgroundColor: '#454545',
     '&:hover': {
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
     }
@@ -88,10 +87,9 @@ const ActionButton = styled(Button)({
 
 const StrategyDescription = styled(Typography)({
     color: '#CFD1D3',
-    fontSize: '10px',
-    marginBottom: '20px',
+    fontSize: '14px',
+    marginBottom: '24px',
     lineHeight: '22px',
-    maxWidth: 302
 });
 
 interface InfoSectionProps {
@@ -332,16 +330,14 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         {
             id: 'trader',
             percentage: progressData.traderFundsPerc,
-            color: "#53BC4C",
+            color: "#99AAB5",
             label: `${progressData.traderFundsPerc}%`,
-            gradient: 'linear-gradient(90deg, #53BC4C 0%, #265623 100%)'
         },
         {
             id: 'aum',
             percentage: progressData.otherInvestorsPerc,
-            color: "#D4AF37",
+            color: "#6480FF",
             label: `${progressData.otherInvestorsPerc}%`,
-            gradient: 'linear-gradient(90deg, #FFD235 0%, #997E20 100%)'
         }
     ];
 
@@ -350,9 +346,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         progressSections.push({
             id: 'investor',
             percentage: progressData.investorDepositPerc,
-            color: "#4A90E2",
+            color: "#00ACA9",
             label: `${progressData.investorDepositPerc}%`,
-            gradient: 'linear-gradient(90deg, #FF5D00 0%, #993800 100%)'
         });
     }
 
@@ -361,12 +356,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     // Texts for tooltips - you can centralize or manage them as needed
     const tooltipTexts: Record<string, string> = {
+        totalWinRate: "The percentage of profitable trades over all time",
         traderFunds: "Trader's total assets",
         aum: "Assets Under Management",
         myFunds: "Your total assets",
         tradingProtocol: "Protocol through which trading is conducted",
         collateral: "Deposit token",
-        totalWinRate: "The percentage of profitable trades over all time",
         tradingFrequency: "Number of trades executed in 7 days",
         tradingDays: "Number of days in the service since the first trade"
     };
@@ -377,7 +372,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     return (
         <>
-        <Card>
+        <Card style={{ marginBottom: '24px' }}>
+            <Typography sx={{ color: 'white', fontSize: 15,  mb: '8px'}}>Capital distribution</Typography>
             {isCreator && (<Box sx={{ 
                 display: 'flex', 
                 flexDirection: 'row', 
@@ -402,7 +398,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                      <ProgressSection
                          key={section.id}
                          color={section.color}
-                         sx={{ width: `${section.percentage}%`, fontSize: 12, background: section.gradient }}
+                         sx={{ width: `${section.percentage}%`, fontSize: 12, fontFamily: 'Inter' }}
                      >
                           {section.label}
                      </ProgressSection>
@@ -419,104 +415,41 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                  )}
             </ProgressBar>
 
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <InfoColumn>
-                    <InfoLabel>
-                        <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #53BC4C 0%, #265623 100%)',  borderRadius: '2px' }} />
-                        <Typography sx={{ color: 'white', fontSize: 12 }}>Trader Funds</Typography>
-                        <Box sx={{ position: 'absolute', right: '-16px', bottom: '5px' }}>
-                            <Box 
-                                onClick={(e) => toggleTooltip('traderFunds', e)} 
-                                sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
-                                data-tooltip-trigger="true"
-                            >
-                                <InfoIcon withFill={false} size={14}/>
-                                {activeTooltip === 'traderFunds' && (
-                                    <Typography 
-                                        sx={{
-                                            ...tooltipStyles,
-                                            position: 'fixed',
-                                            left: 30,
-                                            top: `${tooltipPosition.top}px`,
-                                            transform: 'translateY(-50%)',
-                                        }} 
-                                        data-tooltip-content="true"
-                                    >
-                                        {tooltipTexts.traderFunds}
-                                    </Typography>
-                                )}
-                            </Box>
-                        </Box>
-                    </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedTraderFunds} TON</InfoValue>
-                </InfoColumn>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: '24px' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <UserIcon size={24} color="#99AAB5" />
+                    <InfoColumn>
+                        <Typography sx={{ color: 'white', fontSize: 12 }}>Trader&apos;s</Typography>
+                        <InfoValue sx={{ fontSize: 10 }}>{progressData.formattedTraderFunds} TON</InfoValue>
+                    </InfoColumn>
+                </Box>
 
-                <InfoColumn sx={{ marginLeft: '52px' }}> 
-                    <InfoLabel>
-                        <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FFD235 0%, #997E20 100%)', borderRadius: '2px' }} />
-                        <Typography sx={{ color: 'white', fontSize: 12 }}>AUM</Typography>
-                        <Box sx={{ position: 'absolute', right: '6px', bottom: '5px' }}>
-                            <Box 
-                                onClick={(e) => toggleTooltip('aum', e)} 
-                                sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
-                                data-tooltip-trigger="true"
-                            >
-                                <InfoIcon withFill={false} size={14} />
-                                {activeTooltip === 'aum' && (
-                                    <Typography 
-                                        sx={{
-                                            ...tooltipStyles,
-                                            position: 'fixed',
-                                            left: 30,
-                                            top: `${tooltipPosition.top}px`,
-                                            transform: 'translateY(-50%)',
-                                        }} 
-                                        data-tooltip-content="true"
-                                    >
-                                        {tooltipTexts.aum}
-                                    </Typography>
-                                )}
-                            </Box>
-                        </Box>
-                    </InfoLabel>
-                    <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedAum} TON</InfoValue>
-                </InfoColumn>
+                <Box sx={{ display: 'flex', alignItems: 'center', ml: '36px' }}>
+                    <FollowersIcon size={24} color="#6480FF" />
+                    <InfoColumn>
+                        <Typography sx={{ color: 'white', fontSize: 12 }}>Followers</Typography>
+                        <InfoValue sx={{ fontSize: 10 }}>{progressData.formattedAum} TON</InfoValue>
+                    </InfoColumn>
+                </Box>
 
                 {!isCreator && progressData.investorDepositPerc > 0 && ( 
-                    <InfoColumn sx={{ marginLeft: '52px' }}>
-                        <InfoLabel>
-                            <Box sx={{ width: 7, height: 7, background: 'linear-gradient(180deg, #FF5D00 0%, #993800 100%)', borderRadius: '2px' }} />
-                            <Typography sx={{ color: 'white', fontSize: 12 }}>My Funds</Typography>
-                            <Box sx={{ position: 'absolute', right: '-14px', bottom: '5px' }}>
-                                <Box 
-                                    onClick={(e) => toggleTooltip('myFunds', e)} 
-                                    sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
-                                    data-tooltip-trigger="true"
-                                >
-                                    <InfoIcon withFill={false} size={14}/>
-                                    {activeTooltip === 'myFunds' && (
-                                        <Typography 
-                                            sx={{
-                                                ...tooltipStyles,
-                                                position: 'fixed',
-                                                left: 30,
-                                                top: `${tooltipPosition.top}px`,
-                                                transform: 'translateY(-50%)',
-                                            }} 
-                                            data-tooltip-content="true"
-                                        >
-                                            {tooltipTexts.myFunds}
-                                        </Typography>
-                                    )}
-                                </Box>
-                            </Box>
-                        </InfoLabel>
-                        <InfoValue sx={{ marginLeft: '12px', fontSize: 10 }}>{progressData.formattedInvestorDeposit} TON</InfoValue>
-                    </InfoColumn>
+                    <Box sx={{ display: 'flex', alignItems: 'center', ml: '36px' }}>
+                        <UserIcon size={24} color="#00ACA9" />
+                        <InfoColumn>
+                            <Typography sx={{ color: 'white', fontSize: 12 }}>My</Typography>
+                            <InfoValue sx={{ fontSize: 10 }}>{progressData.formattedInvestorDeposit} TON</InfoValue>
+                        </InfoColumn>
+                    </Box>
                 )}
             </Box>
 
-            {(Object.keys(tooltipTexts) as Array<keyof typeof tooltipTexts>).slice(3).map((key) => {
+            {([
+                'totalWinRate',
+                'tradingDays',
+                'tradingFrequency',
+                'tradingProtocol',
+                'collateral',
+            ] as Array<keyof typeof tooltipTexts>).map((key) => {
                 const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
                  let valueComponent;
                  if (key === 'tradingProtocol') {
@@ -542,14 +475,14 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 return (
                     <InfoRow key={key}>
                         <InfoLabel>
-                            <Typography sx={{ color: 'white', fontSize: 15 }}>{label}</Typography>
-                            <Box sx={{ position: 'absolute', right: '-18px', bottom: '5px' }}>
+                            <Typography sx={{ color: '#A3A3A3', fontSize: 15 }}>{label}</Typography>
+                            <Box sx={{ position: 'absolute', right: '-12px', bottom: '5px' }}>
                                 <Box 
                                     onClick={(e) => toggleTooltip(key, e)} 
                                     sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
                                     data-tooltip-trigger="true"
                                 >
-                                    <InfoIcon withFill={false} size={16}/>
+                                    <InfoIcon withFill={false} size={10} color="#616B84"/>
                                     {activeTooltip === key && (
                                         <Typography 
                                             sx={{
@@ -572,7 +505,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 );
             })}
 
-            <Typography sx={{ color: 'white', fontSize: 15,  mb: 1 }}>
+            <Typography sx={{ color: 'white', fontSize: 15,  mb: 1, marginTop: '24px', fontFamily: 'Roboto', fontWeight: 500 }}>
                 Strategy Description
             </Typography>
             
@@ -620,10 +553,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         languageCode === 'ru' ? ruText : enText // Full text including the list
                     );
                 }}>
-                    <ShareIcon size={18} color="#AFAFAF" className="mr-[5px]"/> Share strategy
+                    <ShareIcon size={18} color="#FFFFFF" className="mr-[5px]"/>
                 </ActionButton>
-                {isCreator && (
-                    <ActionButton onClick={onWithdraw}>
+                {!isCreator && (
+                    <ActionButton style={{width: '100%'}} onClick={onWithdraw}>
                         Withdraw
                     </ActionButton>
                 )}
@@ -633,10 +566,10 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             <>
             
      
-        <Typography sx={{ color: 'white', fontSize: 15, mt: "20px", marginBottom: '10px' }}>
+        <Card sx={{ padding: '16px' }}>
+        <Typography sx={{ color: 'white', fontSize: 15, marginBottom: '24px' }}>
             Rewards
         </Typography>
-        <Card sx={{ padding: '20px' }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'space-between' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -660,21 +593,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 </Box>
             </Box>
             
-            <Button 
+            <ActionButton 
                 onClick={handleClaim}
                 disabled={isClaimLoading || !availableProfit || availableProfit <= 0}
                 sx={{ 
                     width: '100%', 
-                    height: 40, 
-                    backgroundColor: '#FFD235', 
-                    color: 'black', 
-                    borderRadius: '10px',
-                    fontSize: '15px',
-                    fontWeight: 'bold',
                     marginTop: '20px',
-                    '&:hover': {
-                        backgroundColor: '#E5BD30'
-                    },
                     '&:disabled': {
                         backgroundColor: '#A6A9AE',
                         color: '#666',
@@ -684,7 +608,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 }}
             >
                 {isClaimLoading ? 'Claiming...' : 'Claim'}
-            </Button>
+            </ActionButton>
         </Card>
         </>
         )}

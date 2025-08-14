@@ -21,12 +21,12 @@ export const TimelineToolbar = ({onTimelineSelect, timelines = TIMELINES}: Timel
 
     return (
         <div className="relative z-100 flex justify-center text-sm mb-[5px]">
-            <ul className="flex gap-1 bg-black px-1 rounded-xl h-[30px] border-[#FFFFFF4D] border-[1px] items-center">
+            <ul className="flex gap-1 bg-[#161616] px-1 rounded-xl h-[30px] items-center">
                 {timelines.map((timeline) => (
                     <li
                         key={timeline}
                         onClick={() => handleTimelineSelect(timeline)}
-                        className={`flex items-center justify-center cursor-pointer h-[24px] w-[40px] rounded-lg text-gray-500 transition-colors duration-300 ${selectedTimeline === timeline ? "bg-gray-600 text-white" : " text-gray-300"}`}
+                        className={`flex items-center justify-center cursor-pointer h-[24px] w-[40px] rounded-lg text-gray-500 transition-colors duration-300 ${selectedTimeline === timeline ? "bg-[#454545] text-white" : " text-gray-300"}`}
                     >
                         {timeline}
                     </li>

@@ -29,6 +29,7 @@ import { UserServiceApi } from "@/api/userServiceApi";
 import { CACHE_OPTIONS_FAST } from "@/constants/cache";
 import { API } from "@/api/api";
 import { TRUST_API } from "@/api/trustApi";
+import { WithdrawSuccessDrawer } from "./WithdrawSuccessDrawer";
 
 const queryClient = new QueryClient();
 
@@ -406,7 +407,7 @@ const AppContent: FC = () => {
                     <img 
                         src={bottomImage} 
                         alt="bottom" 
-                        className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-40 touch-none"
+                        className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[53px] h-auto z-[60] touch-none"
                         style={{ 
                             aspectRatio: 'auto',
                             transition: 'opacity 0.3s ease-in-out, transform 0.3s ease-in-out',
@@ -423,7 +424,8 @@ const AppContent: FC = () => {
                         className="fixed bottom-0 w-full z-50 pb-safe"
                         sx={{
                             height: 90,
-                            background: 'linear-gradient(90deg, #494433 0%, #33332E 50%, #2E2E2E 100%)',
+                            background: '#161616',
+                            backdropFilter: 'blur(100px)',
                             padding: 0,
                             margin: 0,
                             border: "none",
@@ -461,7 +463,7 @@ const AppContent: FC = () => {
                     </BottomNavigation>
                 </>
                 <DepositSuccessModal />
-                {/* <WithdrawSuccessDrawer /> */}
+                <WithdrawSuccessDrawer />
             </Router>
         </Box>
     );

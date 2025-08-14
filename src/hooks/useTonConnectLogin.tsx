@@ -34,26 +34,12 @@ export const useTonConnectLogin = (withRedirect = true) => {
     const loginMutation = useMutation({
         mutationKey: ["login"],
         mutationFn: ({initData, username, ref_code}: {initData: string, username: string, ref_code?: string}) => UserServiceApi.login({initData, username, ref_code}),
-        onError: (error) => {
-            toast.error(
-                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-                { style: getToastStyle(), icon: <></> }
-            );
-            console.error('Login error:', error);
-        }
     });
 
     const addWalletMutation = useMutation({
         mutationKey: ["add-wallet"],
         mutationFn: (params: { telegram_id: number; wallet_address: string }) =>
             API.addWallet(params.telegram_id, params.wallet_address),
-        onError: (error) => {
-            toast.error(
-                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-                { style: getToastStyle(), icon: <></> }
-            );
-            console.error('Add wallet error:', error);
-        }
     });
 
     const createInvestorMutation = useMutation({
@@ -100,10 +86,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
                 tonConnectUI?.disconnect();
                 localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
                 localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
-                toast.error(
-                    <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-                    { style: getToastStyle(), icon: <></> }
-                );
             }, 30000);
         }
 
