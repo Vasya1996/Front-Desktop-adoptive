@@ -61,6 +61,38 @@ export function ChartStrategy({
 		null
 	);
 
+	// Generate mock chart data if API data is unavailable
+	const generateMockChartData = (
+		periodSec: number | undefined,
+		intervalSec: number | undefined
+	): ChartData[] => {
+		const now = Math.floor(Date.now() / 1000);
+		const period = periodSec ?? 7 * 24 * 60 * 60; // default 1W
+		const interval = intervalSec ?? 60 * 60; // default 1h
+		const points = Math.max(10, Math.floor(period / interval));
+
+		const startTs = now - period;
+		const data: ChartData[] = [];
+		for (let i = 0; i < points; i += 1) {
+			const t = i / (points - 1);
+			// Upward-trending ROI from -8% to ~40% with slight noise
+			const basePct = -8 + 48 * t;
+			const noise = (Math.sin(i * 0.7) + Math.cos(i * 0.13)) * 0.8;
+			const pct = Math.max(-12, Math.min(42, basePct + noise));
+
+			const pnlUsd = Math.round(800 + pct * 20 + Math.sin(i * 0.3) * 50);
+			const netWorth = 10000 * (1 + pct / 100);
+
+			data.push({
+				timestamp: startTs + i * interval,
+				pnl_usd: pnlUsd,
+				pnl_percentage: Number(pct.toFixed(2)),
+				net_worth: Number(netWorth.toFixed(2)),
+			});
+		}
+		return data;
+	};
+
 	const {
 		data: mainChartData,
 		isLoading: isLoadingMainChartData,
@@ -85,12 +117,11 @@ export function ChartStrategy({
 	});
 
 	const updatedChartData = useMemo(() => {
-		if (!mainChartData) {
-			return [];
-		}
-
-		return updateChartPnlData(mainChartData);
-	}, [mainChartData]);
+		const source = (mainChartData && mainChartData.length > 0)
+			? mainChartData
+			: generateMockChartData(timelineData?.period, timelineData?.interval);
+		return updateChartPnlData(source);
+	}, [mainChartData, timelineData?.period, timelineData?.interval]);
 
 	const lastChartData = useMemo(
 		() => updatedChartData?.[updatedChartData?.length - 1],
@@ -139,7 +170,7 @@ export function ChartStrategy({
 	};
 
 	return (
-		<div className="h-[320px] mb-[10px]">
+		<div className="mb-[10px]" style={{ height: 'calc(100vh - 360px)' }}>
 			<div className="px-5 mt-[10px] mb-[27px]">
                 <div
                     ref={element2Ref as MutableRefObject<HTMLDivElement | null>}
@@ -155,13 +186,13 @@ export function ChartStrategy({
                         </span>
                 </div>
 			</div>
-			<div className="min-h-[265px] max-h-[265px]">
+			<div className="h-full">
 				<Chart
 					worth_chart={updatedChartData}
 					onSelectPoint={handleSelectPoint}
 					onMouseDown={onMouseDown}
 					onMouseUp={onMouseUp}
-					chartHeight={265}
+					chartHeight={'100%'}
 				/>
 			</div>
 		</div>

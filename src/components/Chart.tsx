@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
-import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis} from "recharts";
+import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ChartData } from "@/types";
 import { GoogleAnalytics } from "@/services";
 
@@ -30,10 +30,10 @@ export interface ChartProps {
     onMouseDown?: () => void;
     onMouseUp?: () => void;
     onSelectPoint: (point: SelectedPoint) => void;
-    chartHeight?: number;
+    chartHeight?: number | string;
 }
 
-export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp, onSelectPoint, chartHeight = 120 }: ChartProps) {
+export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp, onSelectPoint, chartHeight = '100%' }: ChartProps) {
     const walletAddress = useTonAddress();
 
     const [isMouseDown, setIsMouseDown] = useState(false);
@@ -46,12 +46,18 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
 
     const transformed_chart = worth_chart.map((item, index) => ({
         timestamp: item.timestamp,
-        price: item.total_price ?? item.net_worth,
+        // Prefer PnL percentage for ROI chart; fallback to total_price/net_worth
+        price: (typeof item.pnl_percentage === 'number' ? item.pnl_percentage : undefined) ?? (item.total_price ?? item.net_worth),
         isHighlighted: index === highlightedIndex,
         pnlUsd: item.pnl_usd,
         pnl_percentage: item.pnl_percentage,
         totalPrice: item.total_price
     }));
+
+    const hasPercentage = worth_chart.some((i) => typeof i.pnl_percentage === 'number' && !Number.isNaN(i.pnl_percentage));
+    const yTicks = hasPercentage ? [-10, 0, 10, 20, 30, 40] : undefined;
+    const formatPercent = (num: number) =>
+        `${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num)}%`;
 
     useEffect(() => {
         if (isMouseDown) {
@@ -72,7 +78,11 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
 
                 const chartData = worth_chart[index];
                 const pointTimestamp = chartData?.timestamp;
-                const updatedNetWorth = chartData?.total_price ?? chartData?.net_worth ?? 0;
+                // Use same Y metric as the line (pnl_percentage when available)
+                const updatedValue =
+                    (typeof chartData?.pnl_percentage === 'number' && !Number.isNaN(chartData?.pnl_percentage))
+                        ? chartData!.pnl_percentage
+                        : (chartData?.total_price ?? chartData?.net_worth ?? 0);
                 const updatedPnlData = {
                     pnl_percentage: chartData.pnl_percentage,
                     pnl_usd: chartData.pnl_usd
@@ -81,12 +91,12 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 setHighlightedIndex(index);
 
                 setActiveX(pointTimestamp);
-                setActiveY(updatedNetWorth);
+                setActiveY(updatedValue);
 
                 onSelectPoint({
                     balance: chartData.balance,
                     totalPrice: chartData.total_price,
-                    netWorth: updatedNetWorth,
+                    netWorth: (chartData?.total_price ?? chartData?.net_worth ?? 0),
                     pnlData: updatedPnlData,
                     timestamp: pointTimestamp,
                 });
@@ -123,18 +133,34 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 onMouseMove={handleChartMouseMove}
                 onMouseDown={handleMouseDown}
                 onMouseUp={handleMouseUp}
-                margin={walletAddress ? {} : { bottom: 83 }}
+                margin={{ top: 0, right: 8, bottom: walletAddress ? 0 : 83, left: 0 }}
             >
                 <Line
                     type="monotone"
                     dataKey="price"
                     dot={false}
                     stroke="#35E731"
-                    strokeOpacity={highlightedIndex !== undefined ? 0.7 : 1} // Example: Dim the line if a point is highlighted
+                    strokeWidth={2}
+                    strokeOpacity={highlightedIndex !== undefined ? 0.7 : 1}
                 />
 
-                <XAxis hide dataKey="timestamp" domain={['dataMin', 'dataMax']} />
-                <YAxis hide dataKey="price" domain={['auto', 'auto']} />
+                <XAxis
+                    dataKey="timestamp"
+                    domain={['dataMin', 'dataMax']}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#9CA3AF', fontSize: 10 }}
+                    tickFormatter={() => ''}
+                />
+                <YAxis
+                    dataKey="price"
+                    domain={hasPercentage ? [-10, 40] : ['auto', 'auto']}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                    ticks={yTicks}
+                    tickFormatter={(v) => (hasPercentage ? formatPercent(v as number) : `${(v as number).toFixed(0)}`)}
+                />
 
                 {activeX !== null && (
                     <ReferenceLine x={activeX} stroke="#4B5563" strokeDasharray="6 4" />
@@ -142,6 +168,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 {activeY !== null && (
                     <ReferenceLine y={activeY} stroke="#4B5563" strokeDasharray="6 4" />
                 )}
+                {/* Horizontal line follows cursor via activeY */}
                 <Tooltip cursor={false} content={<div></div>} />
             </LineChart>
         </ResponsiveContainer>

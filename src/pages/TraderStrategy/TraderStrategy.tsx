@@ -381,9 +381,9 @@ export const TraderStrategy = () => {
         </Balance>}
       </UserHeader>
 
-      <div style={{ touchAction: "none" }} className="mt-auto h-[370px] relative bg-[#222222">
+      <div style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
         <ChartStrategy timeline={selectedTimeline} />
-        <div className='mb-[-30px]' data-tabs-container="true">
+        <div className='mb-[0px]' data-tabs-container="true">
           <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
         </div>
       </div>
