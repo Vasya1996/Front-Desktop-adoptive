@@ -150,7 +150,7 @@ const TraderCode: React.FC = () => {
         display: 'flex', 
         flexDirection: 'column',
         padding: '20px',
-        background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+        background: '#060606',
         overflow: 'auto',
         paddingBottom: '120px',
       }}
@@ -234,11 +234,11 @@ const TraderCode: React.FC = () => {
             fullWidth 
             onClick={handleSubmit}
             sx={{ 
-                height: '40px',
-                backgroundColor: '#FFD235', 
+                height: '48px',
+                backgroundColor: '#E0E0E0', 
                 color: 'black', 
                 fontWeight: 500,
-                fontSize: '15px',
+                fontSize: '16px',
                 py: '9px',
                 borderRadius: '10px',
                 marginBottom: '14px',
@@ -266,8 +266,8 @@ const TraderCode: React.FC = () => {
             Want a Key?
           </Typography>
           
-          <Box sx={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '10px', alignItems: 'center' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: '20px'}}>
               <Typography variant="body1" sx={{ color: 'white', mr: '5px', fontSize: '12px', lineHeight: '22px' }}>
                 1. 
               </Typography>

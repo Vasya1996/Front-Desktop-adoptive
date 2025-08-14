@@ -12,7 +12,6 @@ import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { FixedSizeList, ListChildComponentProps, FixedSizeListProps } from "react-window";
-import { NewStrategyIcon } from '@/components/icons/NewStrategyIcon';
 import { useLocalStorageSubscription, setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import DollarWithWingsIcon from '@/assets/images/dollarWithWings.png';
@@ -82,26 +81,26 @@ export const MyStrategy: FC = () => {
                         className={`${isSmallScreen ? 'my-[16px]' : 'my-[20px]'}`}
                     />
                 </div>
-                <h2 className={`text-white text-2xl font-bold px-2 ${isSmallScreen ? 'mb-[16px]' : 'mb-10'}`}>
+                <h2 className={`text-white text-[26px] font-bold px-2 ${isSmallScreen ? 'mb-[16px]' : 'mb-10'}`}>
                     Hi! You haven&apos;t started using trader strategies yet
                 </h2>
                 <div className={`text-left w-full px-2 ${isSmallScreen ? 'mb-[32px]' : 'mb-10'}`}>
-                    <h3 className="text-white text-xl mb-4">
+                    <h3 className="text-white text-[15px] bold mb-[16px]">
                         Experienced trader?
                     </h3>
-                    <div className="text-white mb-4 flex ml-[10px]">
+                    <div className="text-white mb-[16px] flex ml-[10px]">
                         <span className="mr-2">•</span>
-                        <p>Create a strategy and earn from fees for profitably managing others&apos; capital.</p>
+                        <p className='text-[15px] leading-[22px]'>Create a strategy and earn from fees for profitably managing others&apos; capital.</p>
                     </div>
-                    <div className="bg-[#FFD235]/10 border border-[#FFD235] rounded-lg py-1 px-[10px] h-[38px] flex items-center w-[266px]">
-                        <WarningIcon size={34} />
-                        <p className="text-[#FFD235] text-[10px] ml-[5px]">
+                    <div className="rounded-lg py-1 px-[10px] h-[38px] flex items-center">
+                        <WarningIcon size={18} />
+                        <p className="text-[#FFD235] text-[10px] leading-[15px] ml-[5px]">
                             Once a strategy is created, a trader will not be able to follow other strategies
                         </p>
                     </div>
                 </div>
                 <button 
-                    className="w-full bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px]"
+                    className="w-full bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"
                     onClick={handleCreateStrategy}
                 >
                     Create strategy
@@ -136,13 +135,12 @@ export const MyStrategy: FC = () => {
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            {investorData?.is_trader && !isInvestorDataLoading && (
+            {!investorData?.is_trader && !isInvestorDataLoading && (
                 <Box className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] flex justify-center bg-transparent">
                 <button 
-                className="w-[100%] bg-[#FFD235] text-black py-2 rounded-lg font-medium h-[40px] flex items-center justify-center gap-[10px]"
+                className="w-full bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"
                 onClick={handleCreateStrategy}
             >
-                <NewStrategyIcon />
                 Create new strategy
             </button>
             </Box>
