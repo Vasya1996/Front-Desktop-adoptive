@@ -64,10 +64,19 @@ export const TraderSettings: FC = () => {
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const [collateral, setCollateral] = useState('TON');
     const [protocol, setProtocol] = useState('STORM');
+    const [strategyName, setStrategyName] = useState('');
+    const [strategyNameError, setStrategyNameError] = useState(false);
     const [strategyDescription, setStrategyDescription] = useState('');
     const [descriptionError, setDescriptionError] = useState(false);
     const [telegramChannel, setTelegramChannel] = useState('');
     const [telegramChannelError, setTelegramChannelError] = useState(false);
+
+    const handleStrategyNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setStrategyName(e.target.value);
+        if (strategyNameError) {
+            setStrategyNameError(false);
+        }
+    };
 
     const handleTelegramChannelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setTelegramChannel(e.target.value);
@@ -89,6 +98,11 @@ export const TraderSettings: FC = () => {
 
     const handleOpenDepositModal = () => {
         let hasErrors = false;
+
+        if (!strategyName.trim()) {
+            setStrategyNameError(true);
+            hasErrors = true;
+        }
 
         if (!strategyDescription.trim()) {
             setDescriptionError(true);
@@ -119,26 +133,24 @@ export const TraderSettings: FC = () => {
     };
 
     const selectStyles = {
-        height: '40px',
-        backgroundColor: 'rgba(0, 0, 0, 0.2)',
-        border: '1px solid rgba(255, 215, 0, 0.3)',
-        borderRadius: '16px',
+        height: '48px',
+        backgroundColor: '#222222',
+        borderRadius: '15px',
         color: 'white',
         '& .MuiOutlinedInput-notchedOutline': {
             border: 'none'
         },
         '& .MuiPaper-root': {
-            backgroundColor: '#1C1C1E'
+            backgroundColor: '#222222'
         }
     };
 
     const menuProps = {
         PaperProps: {
             sx: {
-                bgcolor: '#1C1C1E',
+                bgcolor: '#222222',
                 marginTop: '4px',
-                borderRadius: '12px',
-                border: '1px solid rgba(255, 215, 0, 0.3)',
+                borderRadius: '15px',
                 '& .MuiMenuItem-root': {
                     color: 'white',
                     '&:hover': {
@@ -156,7 +168,7 @@ export const TraderSettings: FC = () => {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-[#1C1C1E] overflow-y-auto">
+        <div className="flex flex-col min-h-screen bg-[#060606] overflow-y-auto">
             <div className="h-[60px] flex items-center justify-center border-b border-gray-800">
                 <h1 className="text-white text-[17px] font-normal">
                     Trader settings
@@ -164,63 +176,29 @@ export const TraderSettings: FC = () => {
             </div>
 
             <div className="flex flex-col flex-1 px-5 pt-[10px] overflow-y-auto">
-                <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
-                    <div className="flex items-center justify-between gap-2">
+
+            <div className="mb-[16px]">
+                    <div className="flex items-center justify-between">
                         <span className="text-white text-[15px] whitespace-nowrap">
-                            Strategy Description<span className="text-red-500">*</span>
-                        </span>
-                        <span className="text-[#AFAFAF] text-[10px] whitespace-nowrap">
-                            (Boost follower trust)
-                        </span>
-                    </div>
-                    <textarea 
-                        value={strategyDescription}
-                        onChange={handleDescriptionChange}
-                        className={`w-full h-[134px] mt-2 bg-[#000000]/20 border ${
-                            descriptionError ? 'border-red-500' : 'border-[#FFD235]/30'
-                        } rounded-2xl p-3 text-white text-[11px] placeholder:text-[#AFAFAF] focus:outline-none`}
-                        placeholder="specify the recommended deposit for your strategy, maximum leverage used, maximum possible losses per day, minimum trade duration, maximum trade duration and trading pairs."
-                        maxLength={300}
-                    />
-                    <div className="flex justify-between text-[13px] mt-1">
-                        {descriptionError && (
-                            <div className="text-red-500">This field is required</div>
-                        )}
-                        <div className={`text-gray-400 ${descriptionError ? '' : 'ml-auto'}`}>
-                            {strategyDescription.length}/300
-                        </div>
-                    </div>
-                </div>
-                <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="text-white text-[15px] whitespace-nowrap">
-                            Telegram channel
+                            Strategy name<span className="text-red-500 ml-1">*</span>
                         </span>
                     </div>
                     <TextField
-                        value={telegramChannel}
-                        onChange={handleTelegramChannelChange}
-                        placeholder="https://t.me/your_channel"
-                        error={telegramChannelError}
+                        value={strategyName}
+                        onChange={handleStrategyNameChange}
+                        placeholder="Give a name to your strategy"
+                        error={strategyNameError}
                         variant="outlined"
                         fullWidth
-                        InputProps={{
-                            startAdornment: (
-                                <Box sx={{ display: 'flex', alignItems: 'center', mr: '10px', ml: '0px' }}>
-                                    <LinkIcon size={15} color="#AFAFAF" />
-                                </Box>
-                            ),
-                        }}
                         sx={{
                             mt: '8px',
                             '& .MuiOutlinedInput-root': {
-                                height: '40px',
-                                backgroundColor: 'rgba(0, 0, 0, 0.2)',
-                                border: telegramChannelError ? '1px solid #ef4444' : '1px solid rgba(255, 215, 53, 0.3)',
-                                borderRadius: '16px',
+                                height: '48px',
+                                backgroundColor: '#222222',
                                 color: 'white',
                                 fontSize: '12px',
                                 lineHeight: '22px',
+                                borderRadius: '15px',
                                 '&:hover': {
                                     '& .MuiOutlinedInput-notchedOutline': {
                                         border: 'none'
@@ -234,7 +212,101 @@ export const TraderSettings: FC = () => {
                                 '& .MuiInputBase-input': {
                                     padding: '12px 12px 12px 0',
                                     color: 'white',
-                                    fontSize: '11px',
+                                    fontSize: '12px',
+                                    marginLeft: '12px',
+                                    '&::placeholder': {
+                                        color: '#AFAFAF',
+                                        opacity: 1
+                                    }
+                                }
+                            },
+                            '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                            }
+                        }}
+                    />
+                    {strategyNameError && (
+                        <div className="text-red-500 text-[13px] mt-1">
+                            This field is required
+                        </div>
+                    )}
+                </div>
+                <div className="mb-[16px]">
+                    <div className="flex flex-col">
+                        <span className="text-white text-[15px] mb-[5px] whitespace-nowrap">
+                            Strategy Description<span className="text-red-500 ml-1">*</span>
+                        </span>
+                        <span className="text-[#AFAFAF] text-[12px] mb-[8px] whitespace-nowrap">
+                            Boost follower trust
+                        </span>
+                    </div>
+                    <div className="relative">
+                        <textarea 
+                            value={strategyDescription}
+                            onChange={handleDescriptionChange}
+                            className={`w-full h-[134px] mt-2 bg-[#222222] rounded-[15px] p-3 text-white text-[11px] placeholder:text-[#AFAFAF] focus:outline-none pr-12`}
+                            placeholder={`Specify:
+• recommended deposit and maximum leverage
+• maximum daily losses
+• minimum / maximum trade duration and trading pairs`}
+                            maxLength={300}
+                        />
+                        <div className="absolute bottom-3 right-3 text-[#AFAFAF] text-[11px]">
+                            {strategyDescription.length}/300
+                        </div>
+                    </div>
+                    <div className="flex justify-between text-[13px] mt-1">
+                        {descriptionError && (
+                            <div className="text-red-500">This field is required</div>
+                        )}
+                    </div>
+                </div>
+                <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
+                    <div className="flex flex-col">
+                        <span className="text-white text-[15px] mb-[5px] whitespace-nowrap">
+                            Telegram channel
+                        </span>
+                        <span className="text-[#AFAFAF] text-[12px] mb-[8px] whitespace-nowrap">
+                            All strategy viewers will see the channel link.
+                        </span>
+                    </div>
+                    <TextField
+                        value={telegramChannel}
+                        onChange={handleTelegramChannelChange}
+                        placeholder="add a link to your telegram channel or community chat"
+                        error={telegramChannelError}
+                        variant="outlined"
+                        fullWidth
+                        InputProps={{
+                            startAdornment: (
+                                <Box sx={{ display: 'flex', alignItems: 'center', mr: '10px', ml: '0px' }}>
+                                    <LinkIcon size={15} color="#AFAFAF" />
+                                </Box>
+                            ),
+                        }}
+                        sx={{
+                            mt: '8px',
+                            '& .MuiOutlinedInput-root': {
+                                height: '48px',
+                                backgroundColor: '#222222',
+                                color: 'white',
+                                fontSize: '12px',
+                                lineHeight: '22px',
+                                borderRadius: '15px',
+                                '&:hover': {
+                                    '& .MuiOutlinedInput-notchedOutline': {
+                                        border: 'none'
+                                    }
+                                },
+                                '&.Mui-focused': {
+                                    '& .MuiOutlinedInput-notchedOutline': {
+                                        border: 'none'
+                                    }
+                                },
+                                '& .MuiInputBase-input': {
+                                    padding: '12px 12px 12px 0',
+                                    color: 'white',
+                                    fontSize: '12px',
                                     '&::placeholder': {
                                         color: '#AFAFAF',
                                         opacity: 1
@@ -253,7 +325,7 @@ export const TraderSettings: FC = () => {
                     )}
                 </div>
 
-                <div className="mb-5">
+                <div className="mb-[16px]">
                     <label className="text-white text-[15px] block mb-2">
                         Select collateral
                     </label>
@@ -261,7 +333,7 @@ export const TraderSettings: FC = () => {
                         value={collateral}
                         onChange={(e) => setCollateral(e.target.value)}
                         fullWidth
-                        IconComponent={() => <IoIosArrowDown className="text-[#FFD235] mr-2" size={20} />}
+                        IconComponent={() => <IoIosArrowDown className="text-[#E0E0E0] mr-2" size={20} />}
                         sx={selectStyles}
                         MenuProps={menuProps}
                     >
@@ -277,7 +349,7 @@ export const TraderSettings: FC = () => {
                 </div>
 
 
-                <div className={`${isSmallScreen ? 'mb-[24px]' : 'mb-6'}`}>
+                <div className="mb-[32px]">
                     <label className="text-white text-[15px] block mb-2">
                         Select a Trading Protocol
                     </label>
@@ -285,7 +357,7 @@ export const TraderSettings: FC = () => {
                         value={protocol}
                         onChange={(e) => setProtocol(e.target.value)}
                         fullWidth
-                        IconComponent={() => <IoIosArrowDown className="text-[#FFD235] mr-2" size={20} />}
+                        IconComponent={() => <IoIosArrowDown className="text-[#E0E0E0] mr-2" size={20} />}
                         sx={selectStyles}
                         MenuProps={menuProps}
                     >
@@ -302,7 +374,7 @@ export const TraderSettings: FC = () => {
 
                 <div className="mb-[143px]">
                     <button 
-                        className="w-full py-2 rounded-lg font-medium h-[40px] bg-[#FFD235] text-black"
+                        className="w-full py-2 rounded-[15px] font-medium h-[48px] bg-[#E0E0E0] text-black"
                         onClick={handleOpenDepositModal}
                     >
                         Deposit
