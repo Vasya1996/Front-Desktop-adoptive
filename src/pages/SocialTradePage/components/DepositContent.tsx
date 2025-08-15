@@ -1,6 +1,6 @@
 import { FC, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Box, IconButton, Typography, Avatar, TextField, Divider } from '@mui/material';
+import { Box, IconButton, Typography, Avatar, TextField } from '@mui/material';
 import { WalletIcon, CloseIcon, WarningIcon } from '@/components/icons';
 import { Colors } from '@/constants';
 import notcoinIcon from '@/assets/images/notcoin.png';
@@ -161,16 +161,15 @@ export const DepositContent: FC<DepositContentProps> = ({
             ref={containerRef}
             className="p-5" 
             sx={{ 
-                backgroundColor: '#1C1C1E',
+                backgroundColor: '#222222',
                 pb: "110px",
                 overflowY: 'hidden',
                 flexGrow: 1,
-                mt: "-20px"
             }}
         >
-            <Box className="relative flex flex-col items-center mb-4">
+            <Box className="relative flex flex-col items-center bg-[#222222] mt-[4px]">
                 <Box className="relative flex items-center justify-center w-full mb-[10px]">
-                    <Typography className="text-white text-[20px] font-medium">
+                    <Typography className="text-white text-[16px] font-medium">
                         Deposit in strategy
                     </Typography>
                     <IconButton 
@@ -184,18 +183,12 @@ export const DepositContent: FC<DepositContentProps> = ({
                             transform: 'translateY(-50%)'
                         }}
                     >
-                        <CloseIcon withCircle={false} />
+                        <CloseIcon color="#FFFFFF" withCircle={false} />
                     </IconButton>
                 </Box>
-                <Divider 
-                    sx={{ 
-                        width: '100%',
-                        borderColor: '#7075794F'
-                    }} 
-                />
             </Box>
 
-            <Box className="flex flex-col h-[52px] mx-[20px] my-[25px]">
+            <Box className="flex flex-col h-[52px] mx-[20px] my-[32px]">
                 <Box className="flex items-center justify-between w-full mb-[6px]">
                     <Typography 
                         sx={{ 
@@ -309,13 +302,6 @@ export const DepositContent: FC<DepositContentProps> = ({
                     ${formatNumber(usdAmount, false)}
                 </Typography>
             </Box>
-
-            <Divider 
-                    sx={{ 
-                        width: '100%',
-                        borderColor: '#7075794F'
-                    }} 
-                />
             {/* Warning */}
             <Box sx={{ 
                     display: 'flex', 
@@ -326,16 +312,14 @@ export const DepositContent: FC<DepositContentProps> = ({
                     height: '35px', 
                     padding: '9px 16px', 
                     fontSize: '10px', 
-                    border: "1px solid #FFD235", 
-                    borderRadius: "4px", 
                     color: "#FFD235", 
-                    margin: '20px 0px 21px'
+                    margin: '0px 0px 21px'
             }}>
                 <WarningIcon size={18} className="mr-[10px]" />
                 {isAddLiquidity ? `Minimum deposit: 1 TON. Your assets will be available for withdrawal at any time.` : `Minimum deposit to create a pool is $100 ≈ ${minAmountOfDeposit} TON`}
             </Box>
             <button 
-                className="w-full h-[40px] bg-[#FFD235] text-black rounded-xl font-medium text-[17px] mb-[20px] disabled:opacity-50"
+                className="w-full h-[48px] bg-[#E0E0E0] text-black rounded-[15px] font-medium text-[17px] mb-[20px] disabled:opacity-50"
                 style={{ position: 'relative', zIndex: 2 }}
                 onClick={handleInvest}
                 // disabled={!canDoSwap || !sendTokenAmount || usdAmount < 100 || issLoadingAddress}
