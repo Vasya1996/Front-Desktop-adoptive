@@ -90,6 +90,10 @@ const StrategyDescription = styled(Typography)({
     fontSize: '14px',
     marginBottom: '24px',
     lineHeight: '22px',
+    whiteSpace: 'pre-wrap',
+    wordWrap: 'break-word',
+    overflowWrap: 'break-word',
+    wordBreak: 'break-word',
 });
 
 interface InfoSectionProps {
@@ -314,11 +318,11 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         const numericWinRate = Number(totalWinRate);
 
         return {
-            formattedTraderFunds: formatNumber(tf, false),
-            formattedInvestorDeposit: formatNumber(myFunds, false),
-            formattedAum: formatNumber(otherAum, false), // This is "Other Investors AUM" value
+            formattedTraderFunds: formatNumber(tf, false, 2),
+            formattedInvestorDeposit: formatNumber(myFunds, false, 2),
+            formattedAum: formatNumber(otherAum, false, 2), // This is "Other Investors AUM" value
             formattedWinRate: !isNaN(numericWinRate) ? numericWinRate.toFixed(2) : '0',
-            formattedAvailableProfit: formatNumber(availableProfit ?? 0, false),
+            formattedAvailableProfit: formatNumber(availableProfit ?? 0, false, 2),
             traderFundsPerc: rTfPerc,
             investorDepositPerc: rMyFundsPerc,
             otherInvestorsPerc: rOtherAumPerc
@@ -553,9 +557,9 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         languageCode === 'ru' ? ruText : enText // Full text including the list
                     );
                 }}>
-                    <ShareIcon size={18} color="#FFFFFF" className="mr-[5px]"/>
+                    <ShareIcon size={24} color="#FFFFFF" className="mr-[5px]"/>
                 </ActionButton>
-                {!isCreator && (
+                {(isInvestor || isCreator) && (
                     <ActionButton style={{width: '100%'}} onClick={onWithdraw}>
                         Withdraw
                     </ActionButton>

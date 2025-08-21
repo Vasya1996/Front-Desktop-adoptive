@@ -21,9 +21,15 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
         const item = strategiesData[index];
+        const isLastItem = index === (strategiesData?.length ?? 0) - 1;
 
         return (
-            <div style={{ ...style, padding: "0 20px 20px", marginTop: "16px" }}>
+            <div style={{ 
+                ...style, 
+                padding: "0 20px 20px", 
+                marginTop: "16px",
+                paddingBottom: isLastItem ? "120px" : "20px"
+            }}>
                 <LeaderboardCard trader={item} handleMyStrategyClick={() => handleMyStrategyClick(item.id)} index={index} />
             </div>
         );
@@ -33,7 +39,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
         <Box
             className="h-full w-full touch-none"
             sx={{
-                overflow: "hidden",
+                overflow: "auto",
                 WebkitOverflowScrolling: "touch",
                 touchAction: "pan-y pinch-zoom",
                 "&::-webkit-scrollbar-thumb": {
@@ -45,7 +51,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
                 },
             }}
         >
-            <ListComponent width="100%" height={window.innerHeight} itemCount={strategiesData?.length ?? 0} itemSize={136}>
+            <ListComponent width="100%" height={window.innerHeight - 150} itemCount={strategiesData?.length ?? 0} itemSize={136}>
                 {rowRenderer}
             </ListComponent>
         </Box>
