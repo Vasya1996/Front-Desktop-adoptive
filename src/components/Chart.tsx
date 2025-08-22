@@ -139,7 +139,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                     type="monotone"
                     dataKey="price"
                     dot={false}
-                    stroke="#35E731"
+                    stroke="#00B92D"
                     strokeWidth={2}
                     strokeOpacity={highlightedIndex !== undefined ? 0.7 : 1}
                 />
