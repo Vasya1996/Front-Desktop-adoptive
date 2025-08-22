@@ -28,7 +28,7 @@ const ProgressBar = styled(Box)({
     borderRadius: '20px',
     overflow: 'hidden',
     display: 'flex',
-    marginBottom: '20px',
+    marginBottom: '8px',
 });
 
 const ProgressSection = styled(Box)<{ color: string }>(({ color }) => ({
@@ -377,7 +377,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     return (
         <>
         <Card style={{ marginBottom: '24px' }}>
-            <Typography sx={{ color: 'white', fontSize: 15,  mb: '8px'}}>Capital distribution</Typography>
+            <Typography sx={{ color: 'white', fontSize: 15, fontWeight: 'medium', mb: '8px' }}>Capital distribution</Typography>
             {isCreator && (<Box sx={{ 
                 display: 'flex', 
                 flexDirection: 'row', 
@@ -479,7 +479,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 return (
                     <InfoRow key={key}>
                         <InfoLabel>
-                            <Typography sx={{ color: '#A3A3A3', fontSize: 15 }}>{label}</Typography>
+                            <Typography sx={{ color: '#A3A3A3', fontSize: 15, fontWeight: 400 }}>{label}</Typography>
                             <Box sx={{ position: 'absolute', right: '-12px', bottom: '5px' }}>
                                 <Box 
                                     onClick={(e) => toggleTooltip(key, e)} 
@@ -509,7 +509,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 );
             })}
 
-            <Typography sx={{ color: 'white', fontSize: 15,  mb: 1, marginTop: '24px', fontFamily: 'Roboto', fontWeight: 500 }}>
+            <Typography sx={{ color: 'white', fontSize: 15,  mb: 1, marginTop: '24px', fontWeight: 'medium' }}>
                 Strategy Description
             </Typography>
             

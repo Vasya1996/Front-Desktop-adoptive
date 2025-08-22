@@ -175,10 +175,10 @@ export const TraderSettings: FC = () => {
                 </h1>
             </div>
 
-            <div className="flex flex-col flex-1 px-5 pt-[10px] overflow-y-auto">
+            <div className="flex flex-col flex-1 px-5 pt-[16px] overflow-y-auto">
 
             <div className="mb-[16px]">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between mb-[8px]">
                         <span className="text-white text-[15px] whitespace-nowrap">
                             Strategy name<span className="text-red-500 ml-1">*</span>
                         </span>
@@ -191,7 +191,6 @@ export const TraderSettings: FC = () => {
                         variant="outlined"
                         fullWidth
                         sx={{
-                            mt: '8px',
                             '& .MuiOutlinedInput-root': {
                                 height: '48px',
                                 backgroundColor: '#222222',
@@ -231,9 +230,9 @@ export const TraderSettings: FC = () => {
                         </div>
                     )}
                 </div>
-                <div className="mb-[16px]">
+                <div className="mb-[14px]">
                     <div className="flex flex-col">
-                        <span className="text-white text-[15px] mb-[5px] whitespace-nowrap">
+                        <span className="text-white text-[15px] mb-[4px] whitespace-nowrap">
                             Strategy Description<span className="text-red-500 ml-1">*</span>
                         </span>
                         <span className="text-[#AFAFAF] text-[12px] mb-[8px] whitespace-nowrap">
@@ -244,7 +243,7 @@ export const TraderSettings: FC = () => {
                         <textarea 
                             value={strategyDescription}
                             onChange={handleDescriptionChange}
-                            className={`w-full h-[134px] mt-2 bg-[#222222] rounded-[15px] p-3 text-white text-[11px] placeholder:text-[#AFAFAF] focus:outline-none pr-12`}
+                            className={`w-full h-[134px] bg-[#222222] rounded-[15px] p-3 text-white text-[11px] placeholder:text-[#AFAFAF] focus:outline-none pr-12`}
                             placeholder={`Specify:
 • recommended deposit and maximum leverage
 • maximum daily losses
@@ -255,15 +254,15 @@ export const TraderSettings: FC = () => {
                             {strategyDescription.length}/300
                         </div>
                     </div>
-                    <div className="flex justify-between text-[13px] mt-1">
-                        {descriptionError && (
+                    {descriptionError && (
+                        <div className="flex justify-between text-[13px] mt-1">
                             <div className="text-red-500">This field is required</div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
-                <div className={`${isSmallScreen ? 'mb-[4px]' : 'mb-6'}`}>
+                <div className="mb-[16px]">
                     <div className="flex flex-col">
-                        <span className="text-white text-[15px] mb-[5px] whitespace-nowrap">
+                        <span className="text-white text-[15px] mb-[4px] whitespace-nowrap">
                             Telegram channel
                         </span>
                         <span className="text-[#AFAFAF] text-[12px] mb-[8px] whitespace-nowrap">
@@ -285,7 +284,6 @@ export const TraderSettings: FC = () => {
                             ),
                         }}
                         sx={{
-                            mt: '8px',
                             '& .MuiOutlinedInput-root': {
                                 height: '48px',
                                 backgroundColor: '#222222',

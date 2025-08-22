@@ -89,8 +89,6 @@ export const PositionCard: React.FC<PositionCardProps> = ({
           <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontSize: '14px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
         </Box>
       </Box>
-      
-      <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px', marginBottom: '10px'}}/>
 
       <OrderRow>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -148,7 +146,6 @@ export const PositionCard: React.FC<PositionCardProps> = ({
       </Box>
       )}
 
-      <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', margin: '10px 0px' }}>
         <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600, opacity: 0.5 }}>Margin</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600, opacity: 0.5 }}>Leverage</Typography>
