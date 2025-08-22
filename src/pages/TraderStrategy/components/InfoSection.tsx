@@ -28,7 +28,7 @@ const ProgressBar = styled(Box)({
     borderRadius: '20px',
     overflow: 'hidden',
     display: 'flex',
-    marginBottom: '20px',
+    marginBottom: '8px',
 });
 
 const ProgressSection = styled(Box)<{ color: string }>(({ color }) => ({
@@ -90,6 +90,10 @@ const StrategyDescription = styled(Typography)({
     fontSize: '14px',
     marginBottom: '24px',
     lineHeight: '22px',
+    whiteSpace: 'pre-wrap',
+    wordWrap: 'break-word',
+    overflowWrap: 'break-word',
+    wordBreak: 'break-word',
 });
 
 interface InfoSectionProps {
@@ -314,11 +318,11 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         const numericWinRate = Number(totalWinRate);
 
         return {
-            formattedTraderFunds: formatNumber(tf, false),
-            formattedInvestorDeposit: formatNumber(myFunds, false),
-            formattedAum: formatNumber(otherAum, false), // This is "Other Investors AUM" value
+            formattedTraderFunds: formatNumber(tf, false, 2),
+            formattedInvestorDeposit: formatNumber(myFunds, false, 2),
+            formattedAum: formatNumber(otherAum, false, 2), // This is "Other Investors AUM" value
             formattedWinRate: !isNaN(numericWinRate) ? numericWinRate.toFixed(2) : '0',
-            formattedAvailableProfit: formatNumber(availableProfit ?? 0, false),
+            formattedAvailableProfit: formatNumber(availableProfit ?? 0, false, 2),
             traderFundsPerc: rTfPerc,
             investorDepositPerc: rMyFundsPerc,
             otherInvestorsPerc: rOtherAumPerc
@@ -373,7 +377,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     return (
         <>
         <Card style={{ marginBottom: '24px' }}>
-            <Typography sx={{ color: 'white', fontSize: 15,  mb: '8px'}}>Capital distribution</Typography>
+            <Typography sx={{ color: 'white', fontSize: 15, fontWeight: 'medium', mb: '8px' }}>Capital distribution</Typography>
             {isCreator && (<Box sx={{ 
                 display: 'flex', 
                 flexDirection: 'row', 
@@ -475,7 +479,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 return (
                     <InfoRow key={key}>
                         <InfoLabel>
-                            <Typography sx={{ color: '#A3A3A3', fontSize: 15 }}>{label}</Typography>
+                            <Typography sx={{ color: '#A3A3A3', fontSize: 15, fontWeight: 400 }}>{label}</Typography>
                             <Box sx={{ position: 'absolute', right: '-12px', bottom: '5px' }}>
                                 <Box 
                                     onClick={(e) => toggleTooltip(key, e)} 
@@ -505,7 +509,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 );
             })}
 
-            <Typography sx={{ color: 'white', fontSize: 15,  mb: 1, marginTop: '24px', fontFamily: 'Roboto', fontWeight: 500 }}>
+            <Typography sx={{ color: 'white', fontSize: 15,  mb: 1, marginTop: '24px', fontWeight: 'medium' }}>
                 Strategy Description
             </Typography>
             
@@ -553,9 +557,9 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                         languageCode === 'ru' ? ruText : enText // Full text including the list
                     );
                 }}>
-                    <ShareIcon size={18} color="#FFFFFF" className="mr-[5px]"/>
+                    <ShareIcon size={24} color="#FFFFFF" className="mr-[5px]"/>
                 </ActionButton>
-                {!isCreator && (
+                {(isInvestor || isCreator) && (
                     <ActionButton style={{width: '100%'}} onClick={onWithdraw}>
                         Withdraw
                     </ActionButton>

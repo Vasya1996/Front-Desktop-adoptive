@@ -3,7 +3,6 @@ import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 // import { CloseIcon } from '@/components/icons';
 import { LongPositionArrow } from '@/components/icons';
-import { Divider } from '@mui/material';
 import { formatOrderDate } from '@/utils/formatDate';
 
 const Card = styled(Box)({
@@ -93,8 +92,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Typography sx={{ color: statusColor, fontWeight: 700, fontSize: '15px' }}>{status}</Typography>
         </Box>
       </Box>
-      
-      <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
 
       <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 700, margin: '10px 0px' }}>
         {getOrderTypeLabel(orderType)}

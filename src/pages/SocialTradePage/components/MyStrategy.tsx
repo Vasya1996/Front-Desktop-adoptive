@@ -63,7 +63,7 @@ export const MyStrategy: FC = () => {
         const item = userStrategies[index];
 
         return (
-            <div style={{ ...style, padding: "0 20px 20px", marginTop: "20px" }}>
+            <div style={{ ...style, padding: "0 20px 20px", marginTop: "16px" }}>
                 <LeaderboardCard trader={item} handleMyStrategyClick={() => navigate(`/social-trade/strategy?id=${item.id}`)} index={index} />
             </div>
         );
@@ -135,7 +135,7 @@ export const MyStrategy: FC = () => {
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            {investorData?.is_trader && !isInvestorDataLoading && (
+            {!investorData?.is_trader && !isInvestorDataLoading && (
                 <Box className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] flex justify-center bg-transparent">
                 <button 
                 className="w-full bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"
