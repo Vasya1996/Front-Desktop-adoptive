@@ -2,7 +2,6 @@ import { Box, Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { LongPositionArrow } from '@/components/icons';
 // import { LongPositionArrow, PlusInSquare } from '@/components/icons';
-import { Divider } from '@mui/material';
 // import { LargeMinus } from '@/components/icons/LargeMinus';
 
 const Card = styled(Box)({
