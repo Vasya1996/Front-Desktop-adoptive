@@ -64,37 +64,43 @@ const PairSelector = styled(Select)({
 
 const ActionButtons = styled(Box)({
   display: 'flex',
-  gap: '5px',
-  marginBottom: '30px',
+  gap: '16px',
+  marginBottom: '24px',
 });
 
 const LongButton = styled(Box)({
   flex: 1,
-  height: '49px',
-  backgroundColor: '#16A34A',
+  height: '43px',
+  backgroundColor: '#00B92D',
   color: 'white',
-  borderRadius: '10px',
+  borderRadius: '15px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
-  '&:hover': {
-    backgroundColor: '#388E3C'
+  fontSize: '16px',
+  '@media (hover: hover)': {
+    '&:hover': {
+      backgroundColor: '#388E3C'
+    }
   }
 });
 
 const ShortButton = styled(Box)({
   flex: 1,
-  height: '49px',
-  backgroundColor: '#E01B3C',
+  height: '43px',
+  backgroundColor: '#FF3333',
   color: 'white',
-  borderRadius: '10px',
+  borderRadius: '15px',
   display: 'flex',
+  fontSize: '16px',
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
-  '&:hover': {
-    backgroundColor: '#d32f2f'
+  '@media (hover: hover)': {
+    '&:hover': {
+      backgroundColor: '#d32f2f'
+    }
   }
 });
 
@@ -198,8 +204,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   // Загружаем PnL данные для всех позиций
   useEffect(() => {
-    console.log('--useEffect triggered, positions:', positions.length);
-    
     const loadPositionPnlData = async () => {
       const validPositions = positions.filter(p => Number(p.entry_price) > 0 && !!p.idx);
       

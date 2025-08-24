@@ -377,17 +377,13 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     return (
         <>
         <Card style={{ marginBottom: '24px' }}>
-            <Typography sx={{ color: 'white', fontSize: 15, fontWeight: 'medium', mb: '8px' }}>Capital distribution</Typography>
             {isCreator && (<Box sx={{ 
                 display: 'flex', 
                 flexDirection: 'row', 
                 alignItems: 'center', 
-                mb: 2, 
+                mb: 3, 
                 minHeight: '35px', 
-                padding: '4px 4px 8px 12px', 
                 fontSize: '10px', 
-                border: "1px solid #FFD235", 
-                borderRadius: "4px", 
                 color: "#FFD235",
                 '@media (max-width: 390px)': {
                     fontSize: '8px',
@@ -396,6 +392,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 <WarningIcon size={24} className="mr-[10px]" />
                 This pool will be unavailable to new users if your balance falls below 10% of the total assets under your management.
             </Box>)}
+            <Typography sx={{ color: 'white', fontSize: 15, fontWeight: 'medium', mb: '8px' }}>Capital distribution</Typography>
             <ProgressBar>
                  {/* Render sections in decreasing width order */}
                  {progressSections.map(section => (
