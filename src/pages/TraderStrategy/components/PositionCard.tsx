@@ -5,7 +5,7 @@ import { LongPositionArrow } from '@/components/icons';
 // import { LargeMinus } from '@/components/icons/LargeMinus';
 
 const Card = styled(Box)({
-    background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
+    background: '#222222',
     borderRadius: '10px',
     padding: '10px',
     border: 'none',
@@ -16,7 +16,7 @@ const OrderRow = styled(Box)({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '20px',
+    marginBottom: '16px',
     color: 'rgba(255,255,255,0.7)'
 });
 
@@ -68,34 +68,38 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   // onRemoveMargin,
   isCreator
 }) => {
+  console.log('--pair:', pair);
 
   return (
     <Card>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '22px', marginTop: '10px' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', marginTop: '10px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           {type === 'Long' ? (
             <LongPositionArrow size={14} />
           ) : (
             <LongPositionArrow 
               size={14} 
-              fill="#EF4444" 
+              fill="#00B92D" 
               style={{ transform: 'rotate(90deg)' }} 
             />
           )}
-          <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type}</Typography>
+          <Typography sx={{ color: '#00B92D', fontSize: '15px', marginLeft: '6px', fontWeight: 600, fontFamily: 'Roboto'}}>{type.toUpperCase()} {leverage}</Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', padding: '0px 5px'}}>
-          <Typography sx={{ color: profit.amount < 0  ? '#A81E35' : '#1C8842', fontSize: '14px' }}><span style={{color: '#fff'}}>Profit: </span> {profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0px 5px'}}>
+          <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit</Typography>
+        
         </Box>
       </Box>
 
       <OrderRow>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <img src={pair.icons.first} width={29} height={29} alt={pair.name} style={{ borderRadius: '50%' }} />
-          <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
-        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{pair.name}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 1, }}>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <img src={pair.icons.first} width={18} height={18} alt={pair.name} style={{ borderRadius: '50%' }} />
+            <img src={pair.icons.second} width={18} height={18} alt={pair.name} style={{ marginRight: 4, borderRadius: '50%', marginLeft: -4 }} />
+            <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600, fontFamily: 'Roboto'}}>{amount}</Typography>
+          </Box>
+        <Typography sx={{ color: profit.amount > 0  ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 500 }}>{profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
         </Box>
-        <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount}</Typography>
       </OrderRow>
 
       <OrderRow>
@@ -109,8 +113,8 @@ export const PositionCard: React.FC<PositionCardProps> = ({
       </OrderRow>
 
       <OrderRow>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Unrealized PnL:</Typography>
-        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount < 0 ? '#A81E35' : '#1C8842'}}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500}}>Unrealized PnL:</Typography>
+        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount < 0 ? '#00B92D' : '#FF3333'}}>
           {unrealizedPnL.amount} USDT ({unrealizedPnL.percentage ? Number(unrealizedPnL.percentage).toFixed(2) : '0'}%)
         </Typography>
       </OrderRow>

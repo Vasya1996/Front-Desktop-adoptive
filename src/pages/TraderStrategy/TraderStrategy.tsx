@@ -392,16 +392,16 @@ export const TraderStrategy = () => {
         <Box sx={{ p: 2, pt: 0, overflowY: 'auto', marginBottom: '100px', overflowX: 'hidden'}}>
           <TabsContainer>
             <TabButton 
-              active={activeTab === 'info'} 
-              onClick={() => handleTabChange('info')}
-            >
-              Information
-            </TabButton>
-            <TabButton 
               active={activeTab === 'positions'} 
               onClick={() => handleTabChange('positions')}
             >
               Positions
+            </TabButton>
+            <TabButton 
+              active={activeTab === 'info'} 
+              onClick={() => handleTabChange('info')}
+            >
+              Information
             </TabButton>
           </TabsContainer>
 
@@ -431,7 +431,8 @@ export const TraderStrategy = () => {
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
               orders={ordersData || []}
-              isCreator={isCurrentUserCreator}
+              isCreator
+              // isCreator={isCurrentUserCreator}
             />
           )}
           </Box>

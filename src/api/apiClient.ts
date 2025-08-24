@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const apiClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru/backend_api/',
+  baseURL: 'https://test.tractioneye.xyz/backend_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -21,17 +21,6 @@ apiClient.interceptors.request.use(
     return config;
   },
   (error) => {
-    if (error.response) {
-      console.log('Request error status---:', error.response.status);
-      console.log('Request error response---:', error.response);
-      if (error.response.status === 401) {
-        console.error('Unauthorized request (401):', error.response.data);
-        // Potentially add a toast notification here for 401 errors
-        // toast.error('Unauthorized: Please log in again.');
-      }
-    } else {
-      console.log('Request error---:', error);
-    }
     return Promise.reject(error);
   }
 );
@@ -49,7 +38,7 @@ apiClient.interceptors.response.use(
 );
 
 export const newApiClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru/',
+  baseURL: 'https://test.tractioneye.xyz/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -77,7 +66,7 @@ export const tonCenterApi = axios.create({
 });
 
 export const userServiceClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru/referral/',
+  baseURL: 'https://test.tractioneye.xyz/referral/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -98,21 +87,21 @@ userServiceClient.interceptors.request.use(
   }
 );
 export const settleTonClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru/settleton_api/',
+  baseURL: 'https://test.tractioneye.xyz/settleton_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 export const stormTonClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru/stormtrade_api/',
+  baseURL: 'https://test.tractioneye.xyz/stormtrade_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 export const testTrustApiClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru/trust_api/',
+  baseURL: 'https://test.tractioneye.xyz/trust_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -148,7 +137,7 @@ testTrustApiClient.interceptors.response.use(
 );
 
 export const testSmartApiClient = axios.create({
-  baseURL: 'https://test.tractioneye.ru/trust_smart/',
+  baseURL: 'https://test.tractioneye.xyz/trust_smart/',
   headers: {
     'Content-Type': 'application/json',
   },
