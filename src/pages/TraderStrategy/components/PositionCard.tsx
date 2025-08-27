@@ -50,6 +50,7 @@ interface PositionCardProps {
   onAddMargin: () => void;
   onRemoveMargin: () => void;
   isCreator: boolean;
+  createdAt: Date;
 }
 
 export const PositionCard: React.FC<PositionCardProps> = ({
@@ -64,6 +65,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   margin,
   leverage,
   onClosePosition,
+  createdAt,
   // onAddMargin,
   // onRemoveMargin,
   isCreator
@@ -83,7 +85,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
               style={{ transform: 'rotate(90deg)' }} 
             />
           )}
-          <Typography sx={{ color: '#00B92D', fontSize: '15px', marginLeft: '6px', fontWeight: 600, fontFamily: 'Roboto'}}>{type.toUpperCase()} {leverage}</Typography>
+          <Typography sx={{ color: '#00B92D', fontSize: '15px', marginLeft: '6px', fontWeight: 600}}>{type.toUpperCase()} {leverage}</Typography>
         </Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0px 5px'}}>
           <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit</Typography>
@@ -96,67 +98,94 @@ export const PositionCard: React.FC<PositionCardProps> = ({
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <img src={pair.icons.first} width={18} height={18} alt={pair.name} style={{ borderRadius: '50%' }} />
             <img src={pair.icons.second} width={18} height={18} alt={pair.name} style={{ marginRight: 4, borderRadius: '50%', marginLeft: -4 }} />
-            <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600, fontFamily: 'Roboto'}}>{amount}</Typography>
+            <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600}}>{amount}</Typography>
           </Box>
         <Typography sx={{ color: profit.amount > 0  ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 500 }}>{profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
         </Box>
       </OrderRow>
 
       <OrderRow>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Entry price:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(entryPrice).toFixed(6)} USD</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Margin</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(margin).toFixed(2)} TON</Typography>
       </OrderRow>
 
       <OrderRow>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Est.Liq. Price</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{Number(estLiqPrice).toFixed(6)} USD</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Entry price</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(entryPrice).toFixed(6)} USD</Typography>
       </OrderRow>
 
       <OrderRow>
-        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500}}>Unrealized PnL:</Typography>
-        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount < 0 ? '#00B92D' : '#FF3333'}}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Est.Liq. Price</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(estLiqPrice).toFixed(6)} USD</Typography>
+      </OrderRow>
+
+      <OrderRow>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Unrealized PnL</Typography>
+        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount > 0 ? '#00B92D' : '#FF3333'}}>
           {unrealizedPnL.amount} USDT ({unrealizedPnL.percentage ? Number(unrealizedPnL.percentage).toFixed(2) : '0'}%)
         </Typography>
       </OrderRow>
 
       <OrderRow>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Realized PnL:</Typography>
-        <Typography sx={{ fontSize: '15px', color: realizedPnL.amount < 0 ? '#A81E35' : '#1C8842'}}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Realized PnL</Typography>
+        <Typography sx={{ fontSize: '15px', color: realizedPnL.amount > 0 ? '#00B92D' : '#FF3333'}}>
           {realizedPnL.amount} USDT ({realizedPnL.percentage ? Number(realizedPnL.percentage).toFixed(2) : '0'}%)
         </Typography>
       </OrderRow>
 
+      <OrderRow>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Opening Date</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>
+            {`${new Date(createdAt).toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            })} - ${new Date(createdAt).toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            })}`}
+        </Typography>
+      </OrderRow>
+
       {isCreator && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '36px', marginBottom: '32px' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '24px', marginBottom: '32px', gap: '24px' }}>
           <Button 
             fullWidth 
             variant="outlined"
             onClick={onClosePosition}
             sx={{
-              mt: 2,
-              color: '#AFAFAF',
+              color: '#fff',
               fontSize: '15px',
-              height: 30,
-              width: 130,
-              borderColor: '#AFAFAF',
-              borderRadius: '5px',
+              height: 43,
+              backgroundColor: '#454545',
+              borderWidth: 0,
+              borderRadius: '15px',
               textTransform: 'none',
               whiteSpace: 'nowrap',
           }}
         >
           Close position
         </Button>
+        <Button 
+            fullWidth 
+            variant="outlined"
+            onClick={onClosePosition}
+            sx={{
+              color: '#101010',
+              fontSize: '15px',
+              height: 43,
+              backgroundColor: '#E0E0E0',
+              borderWidth: 0,
+              borderRadius: '15px',
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+          }}
+        >
+          Create order
+        </Button>
       </Box>
       )}
-
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', margin: '10px 0px' }}>
-        <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600, opacity: 0.5 }}>Margin</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600, opacity: 0.5 }}>Leverage</Typography>
-      </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', margin: '10px 0px' }}>
-        <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>{margin}</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>{leverage}</Typography>
-      </Box>
       
      {/* {isCreator && (
         <Box sx={{ display: 'flex', flex: 1, justifyContent: 'center', alignItems: 'center', margin: '20px 0px 10px', gap: '10px' }}>

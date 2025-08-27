@@ -20,8 +20,8 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const PairSelector = styled(Select)({
-  backgroundColor: '#282825',
-  padding: '12px 16px',
+  backgroundColor: '#222222',
+  padding: '8px 16px',
   marginBottom: '20px',
   borderRadius: '8px',
   display: 'flex',
@@ -44,7 +44,8 @@ const PairSelector = styled(Select)({
     padding: 0,
   },
   '& .MuiMenuItem-root': {
-    padding: '12px 16px',
+    height: '48px',
+    padding: '8px 16px',
     '&:hover': {
       backgroundColor: 'rgba(255, 255, 255, 0.05)'
     }
@@ -306,10 +307,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
-    console.log('isCreator', isCreator);
   };
 
 
+  console.log('--filteredMarkets',filteredMarkets)
 
   return (
     <Box>
@@ -323,10 +324,11 @@ export const TradeSection: FC<TradeSectionProps> = ({
             MenuProps={{
               PaperProps: {
                 sx: {
-                  backgroundColor: '#282825',
+                  backgroundColor: '#222222',
                   maxHeight: 400,
                   '& .MuiMenuItem-root': {
-                    padding: '12px 16px'
+                    height: '48px',
+                    padding: '8px 16px'
                   }
                 }
               }
@@ -346,20 +348,17 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     <Typography 
                       sx={{ 
                         fontSize: '15px',
-                        fontWeight: 600,
                         lineHeight: '18px',
-                        color: '#fff'
+                        color: '#B6B7B9'
                       }}
                     >
-                      {market.config.name}
+                      <span style={{ fontWeight: 'semibold', color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
                     </Typography>
                     <Typography 
                       sx={{ 
                         fontSize: '12px',
                         fontWeight: 400,
-                        opacity: 0.7,
-                        lineHeight: '15px',
-                        color: '#fff'
+                        color: '#A3A3A3'
                       }}
                     >
                       {market.config.description}
@@ -437,6 +436,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 const initialMarginUSD = (Number(position.sync_margin) / 1e9) * tonPrice;
                 const profitPercentage = initialMarginUSD > 0 ? (totalProfitUSD / initialMarginUSD) * 100 : 0;
 
+                console.log(position.opened_at);
                 return (
                   <PositionCard
                     key={position.id}
@@ -471,6 +471,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     onAddMargin={() => setIsAddMarginOpen(true)}
                     onRemoveMargin={() => setIsRemoveMarginOpen(true)}
                     isCreator={isCreator}
+                    createdAt={new Date(position.opened_at)}
                   />
                 )
               })
