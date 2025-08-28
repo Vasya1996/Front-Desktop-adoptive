@@ -1,20 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useState, useMemo } from 'react';
 import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ClosePositionData, Market } from '../TraderStrategy';
-import { TRUST_API, type Order, type Position, type AuthPayload, type AuthResponse, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
+import { TRUST_API, type Order, type Position, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
 import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard, PositionCard, CountIndicator } from '.';
-import { formatNumber, getCookie, setCookie } from '@/utils';
+import { formatNumber } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnlWithFunding } from '@/utils/createPosition';
 import { Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
-import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
+import { useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { toast } from 'react-hot-toast';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
@@ -153,27 +152,75 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
-  const walletAddress = useTonAddress();
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
-  const { initData } = retrieveLaunchParams();
   const wallet = useTonWallet();
+
+  // Memoized count of open positions per market for performance
+  const openPositionsByMarket = useMemo(() => {
+    const countMap = new Map<string, number>();
+
+    positions.forEach(position => {
+      if (position.closed_at === null) {
+        const currentCount = countMap.get(position.asset) || 0;
+        countMap.set(position.asset, currentCount + 1);
+      }
+    });
+
+    return countMap;
+  }, [positions]);
+
+  // Optimized function to get open positions count
+  const getOpenPositionsCount = (market: Market): number => {
+    return openPositionsByMarket.get(market.config.baseAsset) || 0;
+  };
   const [tonConnectUI] = useTonConnectUI();
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
 
-  // Auth mutation
-  const authMutation = useMutation<AuthResponse, Error, AuthPayload>({
-    mutationFn: (payload) => TRUST_API.auth(payload),
-    onSuccess: (data) => {
-      console.log('Auth success:', data);
+  // Mock data for orders
+  const mockOrders = [
+    {
+      id: '1',
+      asset: 'TON',
+      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+      size: 1000000000, // 1 TON
+      trigger_price: 6500000000, // 6.5 USD
+      status: 'active',
+      direction: 'long' as const,
+      order_type: 'limit' as const
     },
-    onError: (error) => {
-      console.error('Auth error:', error);
-      toast.error(
-        <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-        { style: getToastStyle(), icon: <></> }
-      );
+    {
+      id: '2',
+      asset: 'NOT',
+      created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
+      size: 500000000, // 0.5 NOT
+      trigger_price: 15000000, // 0.015 USD
+      status: 'active',
+      direction: 'short' as const,
+      order_type: 'stop' as const
     },
-  });
+    {
+      id: '3',
+      asset: 'DOGS',
+      created_at: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
+      size: 2000000000, // 2 DOGS
+      trigger_price: 8000000, // 0.008 USD
+      status: 'active',
+      direction: 'long' as const,
+      order_type: 'take' as const
+    },
+    {
+      id: '4',
+      asset: 'TON',
+      created_at: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
+      size: 750000000, // 0.75 TON
+      trigger_price: 7000000000, // 7.0 USD
+      status: 'active',
+      direction: 'short' as const,
+      order_type: 'market' as const
+    }
+  ];
+
+
 
   // AuthCheck mutation
   const authCheckMutation = useMutation<AuthCheckResponse, Error, AuthCheckPayload>({
@@ -247,8 +294,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   }, [positions, filteredMarkets]);
 
   const handlePositionOpen = async (type: 'long' | 'short') => {
-    const token = getCookie('trust_api_token');
-    if(walletAddress && token) {
+    // const token = getCookie('trust_api_token');
+    // if(walletAddress && token) {
       navigate('/social-trade/open-position', {
         state: {
           type,
@@ -256,22 +303,22 @@ export const TradeSection: FC<TradeSectionProps> = ({
           id: strategyId
         }
       });
-    } else {
-      setClickedType(type);
-      (async () => {
-        tonConnectUI.setConnectRequestParameters({ state: 'loading' });
-        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id || 0)});
-        tonConnectUI.connector.disconnect();
-        localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
-        localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
-        if (!proof) {
-          tonConnectUI.setConnectRequestParameters(null);
-        } else {
-          tonConnectUI.setConnectRequestParameters({ state: 'ready', value: {tonProof: proof.token}});
-          tonConnectUI.openModal();
-        }
-      })();
-    }
+    // } else {
+    //   setClickedType(type);
+    //   (async () => {
+    //     tonConnectUI.setConnectRequestParameters({ state: 'loading' });
+    //     const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id || 0)});
+    //     tonConnectUI.connector.disconnect();
+    //     localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+    //     localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
+    //     if (!proof) {
+    //       tonConnectUI.setConnectRequestParameters(null);
+    //     } else {
+    //       tonConnectUI.setConnectRequestParameters({ state: 'ready', value: {tonProof: proof.token}});
+    //       tonConnectUI.openModal();
+    //     }
+    //   })();
+    // }
   };
 
   useEffect(() => {
@@ -282,7 +329,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         const { auth_token } = await authCheckMutation.mutateAsync(proofObject as any);
         if (auth_token) {
           setClickedType(null);
-          setCookie('trust_api_token', auth_token, 7);
+          // setCookie('trust_api_token', auth_token, 7);
           handlePositionOpen(clickedType);
         } else {
           toast.error(
@@ -310,8 +357,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   };
 
 
-  console.log('--filteredMarkets',filteredMarkets)
-
   return (
     <Box>
       {isCreator && (
@@ -334,39 +379,69 @@ export const TradeSection: FC<TradeSectionProps> = ({
               }
             }}
           >
-            {(filteredMarkets ?? []).map((market) => (
-              <MenuItem key={market.config.address} value={market.config.name}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <img 
-                    src={market.config.imageLink} 
-                    width={29} 
-                    height={29} 
-                    alt={market.config.name} 
-                    style={{ marginRight: 8 }} 
-                  />
-                  <Box>
-                    <Typography 
-                      sx={{ 
-                        fontSize: '15px',
-                        lineHeight: '18px',
-                        color: '#B6B7B9'
-                      }}
-                    >
-                      <span style={{ fontWeight: 'semibold', color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
-                    </Typography>
-                    <Typography 
-                      sx={{ 
-                        fontSize: '12px',
-                        fontWeight: 400,
-                        color: '#A3A3A3'
-                      }}
-                    >
-                      {market.config.description}
-                    </Typography>
+            {(filteredMarkets ?? []).map((market) => {
+              const openPositionsCount = getOpenPositionsCount(market);
+              return (
+                <MenuItem key={market.config.address} value={market.config.name}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      <img
+                        src={market.config.imageLink}
+                        width={29}
+                        height={29}
+                        alt={market.config.name}
+                        style={{ marginRight: 8 }}
+                      />
+                      <Box>
+                        <Typography
+                          sx={{
+                            fontSize: '15px',
+                            lineHeight: '18px',
+                            color: '#B6B7B9'
+                          }}
+                        >
+                          <span style={{ fontWeight: 'semibold', color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: '12px',
+                            fontWeight: 400,
+                            color: '#A3A3A3'
+                          }}
+                        >
+                          {market.config.description}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    {openPositionsCount > 0 && (
+                      <Box
+                        sx={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: '50%',
+                          backgroundColor: '#FFD235',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginLeft: 1
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: '11px',
+                            fontWeight: 'bold',
+                            color: '#000000',
+                            lineHeight: 1
+                          }}
+                        >
+                          {openPositionsCount}
+                        </Typography>
+                      </Box>
+                    )}
                   </Box>
-                </Box>
-              </MenuItem>
-            ))}
+                </MenuItem>
+              );
+            })}
           </PairSelector>
           <ActionButtons>
             <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
@@ -390,22 +465,25 @@ export const TradeSection: FC<TradeSectionProps> = ({
       </TradeTabsWrapper>
 
       {activeTab === 'orders' ? (
-        (orders ?? []).map((order) => (
-          <OrderCard
-            key={`${order.trigger_price}-${order.created_at}`}
-            type={order.direction === 'long' ? 'Long' : 'Short'}
-            orderType={order.order_type}
-            status='ACTIVE'
-            pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
-            amount={formatNumber(Number(order.size) / 1e9 || 0)}
-            triggerPrice={formatNumber(order.trigger_price / 1e9 || 0)}
-            marginIn="TON"
-            date={order.created_at} 
-            isCreator={isCreator}
-          />
-        ))
+        <Box minHeight={300}>
+          {mockOrders.map((order) => (
+            <OrderCard
+              key={`${order.trigger_price}-${order.created_at}`}
+              type={order.direction === 'long' ? 'Long' : 'Short'}
+              orderType={order.order_type}
+              status='ACTIVE'
+              statusColor={order.direction === 'long' ? '#00B92D' : '#FF3333'}
+              pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
+              amount={formatNumber(Number(order.size) / 1e9 || 0)}
+              triggerPrice={formatNumber(order.trigger_price / 1e9 || 0)}
+              marginIn="TON"
+              date={order.created_at}
+              isCreator={isCreator}
+            />
+          ))}
+        </Box>
       ) : (
-        <Box>
+        <Box minHeight={300}>
           {positions.filter(position => Number(position.entry_price) > 0).length > 0 ? (
             (positions ?? [])
               .filter((position) => Number(position.entry_price) > 0 && !!position.idx)

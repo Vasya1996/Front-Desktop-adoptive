@@ -156,7 +156,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
             onClick={onClosePosition}
             sx={{
               color: '#fff',
-              fontSize: '15px',
+              fontSize: '16px',
               height: 43,
               backgroundColor: '#454545',
               borderWidth: 0,
@@ -173,7 +173,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
             onClick={onClosePosition}
             sx={{
               color: '#101010',
-              fontSize: '15px',
+              fontSize: '16px',
               height: 43,
               backgroundColor: '#E0E0E0',
               borderWidth: 0,

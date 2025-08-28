@@ -1,23 +1,20 @@
 import { FC, useState, useEffect, useMemo } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
-import { 
+import {
     Box,
     ToggleButtonGroup,
     ToggleButton,
     TextField,
     Typography,
     Button,
-    Divider,
     Menu,
     MenuItem
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { IoIosArrowDown, WarningIcon, CheckMarkIcon } from '@/components/icons';
+import { IoIosArrowDown, WarningIcon, CheckMarkIcon, UsdtIcon } from '@/components/icons';
 import tonIcon from '@/assets/images/ton.png';
-import Slider from '@mui/material/Slider';
-// import { useTonAddress } from '@tonconnect/ui-react';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { formatNumber, formatNumberWithoutCommas } from '@/utils';
@@ -44,7 +41,7 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(() => ({
         color: '#fff',
         padding: '8px 16px',
         '&.Mui-selected': {
-            backgroundColor: '#4B5563 !important',
+            backgroundColor: '#454545 !important',
             color: '#fff',
         },
         '&:hover': {
@@ -59,16 +56,16 @@ const StyledToggleButton = styled(ToggleButton)({
 
 const StyledTextField = styled(TextField)({
     '& .MuiInputBase-root': {
-        background: '#1E1E1E',
-        border: '1px solid #30313D',
+        background: '#222222',
+        border: 'none',
         borderRadius: '12px',
         color: '#fff',
         height: '47px',
         display: 'flex',
         alignItems: 'center',
         '&.Mui-disabled': {
-            background: '#1E1E1E',
-            border: '1px solid #30313D',
+            background: '#222222',
+            border: 'none',
             color: '#fff',
             '& .MuiInputBase-input': {
                 color: '#fff',
@@ -94,7 +91,6 @@ const MaxButton = styled(Button)({
     padding: '16px 20px',
     minWidth: 'unset',
     fontSize: '15px',
-    borderLeft: '1px solid #30313D',
     borderRadius: 0,
     height: '100%',
     '&:hover': {
@@ -512,16 +508,47 @@ export const TradingForm: FC = () => {
                         setIsAnyInputFocused(false);
                     };
 
-                    const handleProfitRateButtonClick = (percent: number) => {
+                    const handleProfitRateButtonClick = (percentInput: string | number, isStopLoss?: boolean) => {
+                        // Handle "None" case - clear both stop loss and take profit
+                        if (percentInput === 'None') {
+                            if (isStopLoss) {
+                                setFieldValue('stopLoss', '');
+                                setFieldValue('stopLossPercent', 'None');
+                            } else {
+                                setFieldValue('takeProfit', '');
+                                setFieldValue('takeProfitPercent', 'None');
+                            }
+                            return;
+                        }
+
+                        // Extract numeric value from string (e.g., "25%" -> 25)
+                        let percent: number;
+                        if (typeof percentInput === 'string') {
+                            // Remove % sign and convert to number
+                            const numericValue = percentInput.replace('%', '');
+                            percent = Number(numericValue);
+
+                            // Validate that it's a valid number
+                            if (isNaN(percent)) {
+                                toast.error(
+                                    <ToastNotification title="Invalid percentage value." />,
+                                    { style: getToastStyle(), icon: <></> }
+                                );
+                                return;
+                            }
+                        } else {
+                            percent = percentInput;
+                        }
+
                         const { amount } = values;
                         const profitRate = bn(1 + percent / 100); // e.g., -0.15, 0.25
-                    
+
                         if (
                             amount && ammState && ammSettings
                         ) {
                             try {
                                 const indexPrice = Number(ammState.indexPrice) / 1e9;
-                                
+
                                 // Determine correct price based on order type
                                 let price: number;
                                 if (values.orderType === 'market') {
@@ -533,43 +560,43 @@ export const TradingForm: FC = () => {
                                 } else {
                                     price = indexPrice;
                                 }
-    
+
                                 const order = {
                                     leverage: bn(values.leverage).times(1e9),
                                     settlementOraclePrice: bn(price / indexPrice * 1e9),
                                     amount: bn(Number(values.amount)).times(1e9),
                                     direction: values.direction,
                                 };
-    
+
                                 const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
-    
+
                                 const leverage = order.leverage ? order.leverage.div(1e9) : bn(0);
                                 const settlementOraclePrice = (order.settlementOraclePrice ?? bn(0)).div(1e9);
                                 const feeRate = bn(ammSettings.fee);
-    
-                                const fee = getFee({ 
-                                    amount: order.amount, 
-                                    leverage, 
-                                    feeRate: feeRate.plus(bn(ammSettings!.fee || 0)) 
+
+                                const fee = getFee({
+                                    amount: order.amount,
+                                    leverage,
+                                    feeRate: feeRate.plus(bn(ammSettings!.fee || 0))
                                 });
-    
+
                                 const amountWithFee = order.amount.abs().minus(fee);
                                 let amountIn = amountWithFee.times(leverage);
                                 const isShort = order.direction === 'short';
-                                
+
                                 if (isShort) {
                                     amountIn = amountIn.negated();
                                 }
-    
+
                                 let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
                                 baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);
-                                
-                                const fraction = order.direction === 'long' ? 
-                                    adjAmmState.latestLongPremiumFraction : 
+
+                                const fraction = order.direction === 'long' ?
+                                    adjAmmState.latestLongPremiumFraction :
                                     adjAmmState.latestShortPremiumFraction;
-                                    
+
                                 const openNotional = amountIn.multipliedBy(settlementOraclePrice).abs();
-    
+
                                 const position = {
                                     size: baseAssetOutput.negated().decimalPlaces(0, BigNumber.ROUND_DOWN),
                                     notional: openNotional.decimalPlaces(0, BigNumber.ROUND_DOWN),
@@ -597,7 +624,7 @@ export const TradingForm: FC = () => {
                                      <ToastNotification title="Could not calculate price for selected percentage." />,
                                      { style: getToastStyle(), icon: <></> }
                                  );
-                            }   
+                            }
                         } else {
                              toast.error(
                                  <ToastNotification title="Calculation error: Missing required data." />,
@@ -897,7 +924,7 @@ export const TradingForm: FC = () => {
                                                 marginLeft: '20px',
                                                 width: '24px',
                                                 height: '24px',
-                                                color: values.orderType === 'stop' ? "#fff" : "#FFD235",
+                                                color: '#fff',
                                             }}
                                         />
                                     </StyledToggleButton>
@@ -909,19 +936,22 @@ export const TradingForm: FC = () => {
                                     onClose={() => setStopAnchorEl(null)}
                                     PaperProps={{
                                         sx: {
-                                            backgroundColor: '#4B5563',
+                                            backgroundColor: '#454545',
                                             color: '#fff',
                                             mt: 1,
-                                            width: '259px',
+                                            width: '183px',
+                                            height: '90px',
+                                            borderRadius: '15px',
+                                            marginTop: '6px',
                                             '& .MuiList-root': {
                                                 padding: 0,
                                                 height: '76px',
                                             },
                                             '& .MuiMenuItem-root': {
                                                 fontSize: '15px',
-                                                minHeight: '38px',
+                                                minHeight: '18px',
                                                 color: '#fff',
-                                                padding: '0 16px'
+                                                padding: '8px 16px'
                                             }
                                         }
                                     }}
@@ -937,7 +967,8 @@ export const TradingForm: FC = () => {
                                         }}
                                         sx={{ 
                                             display: 'flex',
-                                            justifyContent: 'space-between'
+                                            justifyContent: 'space-between',
+                                            marginTop: '8px',
                                         }}
                                     >
                                         Stop Market
@@ -991,7 +1022,10 @@ export const TradingForm: FC = () => {
                                                 InputProps={{
                                                     startAdornment: (
                                                         <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
-                                                            <Typography>Stop</Typography>
+                                                            <Box sx={{ width: 29, height: 29, borderRadius: '50%', mr: "20px" }}>
+                                                                <UsdtIcon />
+                                                            </Box>
+                                                            <Typography sx={{ fontSize: '15px' }}>Stop</Typography>
                                                         </Box>
                                                     ),
                                                 }}
@@ -1020,7 +1054,10 @@ export const TradingForm: FC = () => {
                                                 InputProps={{
                                                     startAdornment: (
                                                         <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
-                                                            <Typography>Limit</Typography>
+                                                            <Box sx={{ width: 29, height: 29, borderRadius: '50%', mr: "20px" }}>
+                                                                <UsdtIcon />
+                                                            </Box>
+                                                            <Typography sx={{ fontSize: '15px' }}>Limit</Typography>
                                                         </Box>
                                                     ),
                                                 }}
@@ -1058,7 +1095,10 @@ export const TradingForm: FC = () => {
                                             InputProps={{
                                                 startAdornment: (
                                                     <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
-                                                        <Typography>
+                                                        <Box sx={{ width: 29, height: 29, borderRadius: '50%', mr: "20px" }}>
+                                                            <UsdtIcon />
+                                                        </Box>
+                                                        <Typography sx={{ fontSize: '15px' }}>
                                                             {values.orderType === 'market' ? 'Market Price' : 
                                                              values.orderType === 'limit' ? 'Limit' : 'Stop'}
                                                         </Typography>
@@ -1117,7 +1157,7 @@ export const TradingForm: FC = () => {
                                                         src={tonIcon} 
                                                         sx={{ width: 29, height: 29, borderRadius: '50%', mr: "20px" }}
                                                     />
-                                                    <Typography>TON</Typography>
+                                                    <Typography sx={{ fontSize: '15px' }}>TON</Typography>
                                                 </Box>
                                             ),
                                             endAdornment: (
@@ -1130,9 +1170,11 @@ export const TradingForm: FC = () => {
                                             )
                                         }}
                                     />
-                                    <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '10px', mt: '10px' }}>
-                                        On balance {tonAmount} TON
-                                    </Typography>
+                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                        <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '10px', mt: '8px', textAlign: 'right' }}>
+                                            On balance {tonAmount.toFixed(6)} TON
+                                        </Typography>
+                                    </Box>
                                 </Box>
 
                                 {/* Leverage Input */}
@@ -1192,122 +1234,20 @@ export const TradingForm: FC = () => {
                                             }
                                         }}
                                     />
-                                    <Slider
-                                        value={values.leverage}
-                                        onChange={(_, newValue) => setFieldValue('leverage', newValue)}
-                                        min={1}
-                                        max={75}
-                                        marks={[
-                                            { value: 15, label: '' },
-                                            { value: 30, label: '' },
-                                            { value: 45, label: '' },
-                                            { value: 60, label: '' },
-                                        ]}
-                                        sx={{
-                                            color: '#FFD235',
-                                            height: 2,
-                                            top: "-20px",
-                                            marginBottom: 0,
-                                            '& .MuiSlider-thumb': {
-                                                width: 12,
-                                                height: 12,
-                                                backgroundColor: '#FFD235',
-                                                '&:hover, &.Mui-focusVisible': {
-                                                    boxShadow: 'none'
-                                                }
-                                            },
-                                            '& .MuiSlider-rail': {
-                                                opacity: 0.5,
-                                                backgroundColor: '#30313D',
-                                            },
-                                            '& .MuiSlider-track': {
-                                                border: 'none',
-                                            },
-                                            '& .MuiSlider-mark': {
-                                                height: 6,
-                                                width: 2,
-                                                backgroundColor: '#FFD235',
-                                            },
-                                            '& .MuiSlider-markLabel': {
-                                                color: '#fff',
-                                                fontSize: '12px',
-                                                top: 30,
-                                                transform: 'translateX(-55%)',
-                                                fontWeight: 400,
-                                            }
-                                        }}
-                                    />
-                                </Box>
-
-                                {/* Information Blocks */}
-                                <Box>
-                                    <Box sx={{ 
-                                        display: 'flex', 
-                                        justifyContent: 'space-between', 
-                                        alignItems: 'center',
-                                        mb: '20px'
-                                    }}>
-                                        <Typography sx={{ fontSize: '15px' }}>Position size</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{Number(values.amount) * Number(values.leverage)} TON</Typography>
-                                    </Box>
-
-                                    <Box sx={{ 
-                                        display: 'flex', 
-                                        justifyContent: 'space-between', 
-                                        alignItems: 'center',
-                                        mb: '20px'
-                                    }}>
-                                        <Typography sx={{ fontSize: '15px' }}>Entry price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.entryPrice), true)} USD</Typography>
-                                    </Box>
-
-                                    <Box sx={{ 
-                                        display: 'flex', 
-                                        justifyContent: 'space-between', 
-                                        alignItems: 'center',
-                                        mb: '20px'
-                                    }}>
-                                        <Typography sx={{ fontSize: '15px' }}>Est. Liq. Price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.estLiqPrice), true)} USD</Typography>
-                                    </Box>
-
-                                    <Box sx={{ 
-                                        display: 'flex', 
-                                        justifyContent: 'space-between', 
-                                        alignItems: 'center',
-                                        mb: '20px'
-                                    }}>
-                                        <Typography sx={{ fontSize: '15px' }}>Reward Points</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>0</Typography>
-                                    </Box>
-
-                                    <Box sx={{ 
-                                        display: 'flex', 
-                                        justifyContent: 'space-between', 
-                                        alignItems: 'center',
-                                        mb: '20px'
-                                    }}>
-                                        <Typography sx={{ fontSize: '15px' }}>Price impact</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.priceImpact.substring(0, values.priceImpact.length - 1)), true)}%</Typography>
-                                    </Box>
-                                </Box>
-
-                                <Box sx={{ position: 'relative', mx: -3 }}>
-                                    <Divider sx={{ backgroundColor: '#707579' }}/>
                                 </Box>
 
                                 {/* Stop Loss Section */}
-                                <Box sx={{ mb: 2, mt: "20px" }}>
+                                <Box sx={{ mb: 3, mt: "24px" }}>
                                     <Box sx={{ 
                                         display: 'flex', 
                                         justifyContent: 'space-between', 
                                         alignItems: 'center', 
-                                        mb: 1 
+                                        mb: 2 
                                     }}>
                                         <Typography sx={{ fontSize: '15px', fontWeight: 600 }}>
-                                            Stop loss {values.stopLoss}
+                                            Stop loss<span style={{ color: '#FF3333', marginLeft: '5px' }}>{values.stopLoss}</span>
                                         </Typography>
-                                        <Typography sx={{ fontSize: '15px', color: '#DC2626' }}>
+                                        <Typography sx={{ fontSize: '15px', color: '#FF3333' }}>
                                             {calculatePotentialLoss(values, tonPriceData)}
                                         </Typography>
                                     </Box>
@@ -1337,12 +1277,12 @@ export const TradingForm: FC = () => {
                                                             setFieldValue('stopLossPercent', value);
                                                         } else {
                                                             const percentValue = Number(value.replace('%', ''));
-                                                            handleProfitRateButtonClick(percentValue);
+                                                            handleProfitRateButtonClick(percentValue, true);
                                                         }
                                                     }}
                                                     sx={{ 
-                                                        width: '47px',
-                                                        minWidth: '47px',
+                                                        width: value === 'None' ? '52px' : '49px',
+                                                        minWidth: '49px',
                                                         height: '26px', 
                                                         fontSize: '15px',
                                                         padding: 0,
@@ -1398,17 +1338,17 @@ export const TradingForm: FC = () => {
                                 </Box>
 
                                 {/* Take Profit Section */}
-                                <Box sx={{ mb: '51px' }}>
+                                <Box sx={{ mb: '24px' }}>
                                     <Box sx={{ 
                                         display: 'flex', 
                                         justifyContent: 'space-between', 
                                         alignItems: 'center', 
-                                        mb: 1 
+                                        mb: 2
                                     }}>
                                         <Typography sx={{ fontSize: '15px', fontWeight: 600 }}>
-                                            Take profit {values.takeProfit}
+                                            Take profit<span style={{ color: '#00B92D', marginLeft: '5px' }}>{values.takeProfit}</span>
                                         </Typography>
-                                        <Typography sx={{ fontSize: '15px', color: '#16A34A' }}>
+                                        <Typography sx={{ fontSize: '15px', color: '#00B92D' }}>
                                             {calculatePotentialProfit(values, tonPriceData)}
                                         </Typography>
                                     </Box>
@@ -1428,13 +1368,13 @@ export const TradingForm: FC = () => {
                                                 }
                                             }}
                                         >
-                                            {[25, 50, 100, 900].map((percent) => (
+                                            {['None', '25%', '50%', '100%'].map((percent) => (
                                                 <ToggleButton 
                                                     key={percent}
-                                                    value={`${percent}%`}
-                                                    onClick={() => handleProfitRateButtonClick(percent)}
+                                                    value={percent}
+                                                    onClick={() => handleProfitRateButtonClick(percent, false)}
                                                     sx={{ 
-                                                        width: '47px',
+                                                        width: '52px',
                                                         minWidth: '47px',
                                                         height: '26px', 
                                                         fontSize: '15px',
@@ -1447,7 +1387,7 @@ export const TradingForm: FC = () => {
                                                         }
                                                     }}
                                                 >
-                                                    {percent}%
+                                                    {percent}
                                                 </ToggleButton>
                                             ))}
                                         </ToggleButtonGroup>
@@ -1490,28 +1430,79 @@ export const TradingForm: FC = () => {
                                     </Box>
                                 </Box>
 
+
+                                {/* Information Blocks */}
+                                <Box>
+                                    <Box sx={{ 
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        alignItems: 'center',
+                                        mb: '16px'
+                                    }}>
+                                        <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Position size</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{Number(values.amount) * Number(values.leverage)} TON</Typography>
+                                    </Box>
+
+                                    <Box sx={{ 
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        alignItems: 'center',
+                                        mb: '16px'
+                                    }}>
+                                        <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Entry price</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.entryPrice), true)} USD</Typography>
+                                    </Box>
+
+                                    <Box sx={{ 
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        alignItems: 'center',
+                                        mb: '16px'
+                                    }}>
+                                        <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Est. Liq. Price</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.estLiqPrice), true)} USD</Typography>
+                                    </Box>
+
+                                    <Box sx={{ 
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        alignItems: 'center',
+                                        mb: '16px'
+                                    }}>
+                                        <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Price impact</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.priceImpact.substring(0, values.priceImpact.length - 1)), true)}%</Typography>
+                                    </Box>
+
+                                    <Box sx={{ 
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        alignItems: 'center',
+                                        mb: '16px'
+                                    }}>
+                                        <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Commission</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>0.5 TON</Typography>
+                                    </Box>
+                                </Box>
+
                                 {/* Submit Button */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-                                    <Typography sx={{ color: 'rgba(255, 255, 255, 0.3)', fontSize: '15px' }}>
-                                        Fee 0.5 TON
-                                    </Typography>
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '32px' }}>
                                     <Button 
                                         type="submit"
                                         variant="contained" 
                                         disabled={openPositionMutation.isPending || !!warningMessage}
                                         sx={{ 
-                                            width: '175px', 
-                                            height: '40px', 
-                                            borderRadius: '10px',
-                                            bgcolor: type === 'long' ? '#16A34A' : '#E01B3C',
+                                            width: '100%', 
+                                            height: '43px', 
+                                            borderRadius: '15px',
+                                            bgcolor: type === 'long' ? '#00B92D' : '#FF3333',
                                             color: '#fff',
                                             transition: 'background-color 0.3s, opacity 0.3s',
                                             '&:hover': {
-                                                bgcolor: type === 'long' ? '#16A34A' : '#E01B3C',
+                                                bgcolor: type === 'long' ? '#00B92D' : '#FF3333',
                                                 opacity: 0.9
                                             },
                                             '&:disabled': {
-                                                bgcolor: type === 'long' ? '#117733' : '#a01028',
+                                                bgcolor: type === 'long' ? '#00B92D' : '#FF3333',
                                                 color: 'rgba(255, 255, 255, 0.5)',
                                                 opacity: 0.7
                                             }

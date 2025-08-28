@@ -1,12 +1,10 @@
-import { Box, Typography } from '@mui/material';
-// import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-// import { CloseIcon } from '@/components/icons';
 import { LongPositionArrow } from '@/components/icons';
 import { formatOrderDate } from '@/utils/formatDate';
 
 const Card = styled(Box)({
-    background: 'linear-gradient(60deg, #494433 15%,rgb(43, 40, 37) 100%)',
+    background: '#222222',
     borderRadius: '10px',
     padding: '10px',
     border: 'none',
@@ -17,7 +15,7 @@ const OrderRow = styled(Box)({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '20px',
+    marginBottom: '16px',
     color: 'rgba(255,255,255,0.7)'
 });
 
@@ -69,7 +67,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   triggerPrice,
   marginIn,
   date,
-  // isCreator
+  isCreator
 }) => {
   const formattedDate = formatOrderDate(date);
 
@@ -86,10 +84,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               style={{ transform: 'rotate(90deg)' }} 
             />
           )}
-          <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type}</Typography>
+          <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type.toUpperCase()}</Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', border: `1px solid ${statusColor}`, borderRadius: '2px', padding: '0px 5px', height: 17}}>
-          <Typography sx={{ color: statusColor, fontWeight: 700, fontSize: '15px' }}>{status}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center',  padding: '0px 5px', height: 17}}>
+          <Typography sx={{ color: statusColor, fontWeight: 500, fontSize: '15px' }}>{status}</Typography>
         </Box>
       </Box>
 
@@ -103,48 +101,49 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
           <Box>
             <Typography sx={{ color: '#fff', fontSize: '15px', lineHeight: '18px'}}>{pair.name}</Typography>
-            <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.3, lineHeight: '14px'}}>{pair.collateral}</Typography>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', lineHeight: '14px'}}>{pair.collateral}</Typography>
           </Box>
         </Box>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount} {pair.baseAsset}</Typography>
       </OrderRow>
 
       <OrderRow>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Trigger price:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{triggerPrice}</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Trigger price:</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{triggerPrice}</Typography>
       </OrderRow>
 
       <OrderRow>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Margin in:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{marginIn}</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Margin in:</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{marginIn}</Typography>
       </OrderRow>
 
-      <OrderRow>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>Date:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px', opacity: 0.5}}>{formattedDate}</Typography>
+      <OrderRow sx={{ marginBottom: '0px'}}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Date:</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{formattedDate}</Typography>
       </OrderRow>
 
-      {/* {isCreator && (
+      {isCreator && (
         <>
-          <Divider sx={{ borderColor: 'rgba(112, 117, 121, 0.31)', margin: '0px -10px'}}/>
       
       <Button 
-              fullWidth 
-              variant="text"
-              sx={{ 
-                mt: 2,
-                color: '#fff',
-                fontSize: '15px',
-                fontWeight: 700,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <CloseIcon withCircle={false} /> CANCEL
-            </Button>
+            fullWidth
+            variant="outlined"
+            sx={{
+              color: '#fff',
+              fontSize: '16px',
+              height: 43,
+              backgroundColor: '#454545',
+              borderWidth: 0,
+              borderRadius: '15px',
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+              marginTop: '8px',
+          }}
+        >
+          Cancel
+        </Button>
           </>
-      )} */}
+      )}
     </Card>
   );
 }; 
