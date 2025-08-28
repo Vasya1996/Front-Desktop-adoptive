@@ -700,8 +700,6 @@ export const TradingForm: FC = () => {
                                 amountIn = amountIn.negated();
                             }
 
-                            console.log('--order', order, 'adjAmmState', adjAmmState, 'amountIn', amountIn, 'settlementOraclePrice', settlementOraclePrice, 'isShort', isShort);
-
                             let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
                             baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);
                             

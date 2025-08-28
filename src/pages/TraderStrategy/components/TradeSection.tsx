@@ -7,7 +7,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { ClosePositionData, Market } from '../TraderStrategy';
 import { TRUST_API, type Order, type Position, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
 import usdtIcon from '@/assets/images/usdt.png';
-import { OrderCard, PositionCard, CountIndicator } from '.';
+import { OrderCard } from './OrderCard';
+import { PositionCard } from './PositionCard';
+import { CountIndicator } from './CountIndicator';
 import { formatNumber } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnlWithFunding } from '@/utils/createPosition';
 import { Position as DexPosition } from '@storm-trade/dex-math';
@@ -514,7 +516,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 const initialMarginUSD = (Number(position.sync_margin) / 1e9) * tonPrice;
                 const profitPercentage = initialMarginUSD > 0 ? (totalProfitUSD / initialMarginUSD) * 100 : 0;
 
-                console.log(position.opened_at);
                 return (
                   <PositionCard
                     key={position.id}

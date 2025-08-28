@@ -1,6 +1,8 @@
 import { Box, Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { LongPositionArrow } from '@/components/icons';
+import { useState } from 'react';
+import { CreateOrderDrawer } from './CreateOrderDrawer';
 // import { LongPositionArrow, PlusInSquare } from '@/components/icons';
 // import { LargeMinus } from '@/components/icons/LargeMinus';
 
@@ -19,6 +21,8 @@ const OrderRow = styled(Box)({
     marginBottom: '16px',
     color: 'rgba(255,255,255,0.7)'
 });
+
+
 
 interface PositionCardProps {
   type: 'Long' | 'Short';
@@ -70,7 +74,15 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   // onRemoveMargin,
   isCreator
 }) => {
-  console.log('--pair:', pair);
+  const [createOrderDrawerOpen, setCreateOrderDrawerOpen] = useState(false);
+  
+  const handleCreateOrderClick = () => {
+    setCreateOrderDrawerOpen(true);
+  };
+
+  const handleDrawerClose = () => {
+    setCreateOrderDrawerOpen(false);
+  };
 
   return (
     <Card>
@@ -170,7 +182,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
         <Button 
             fullWidth 
             variant="outlined"
-            onClick={onClosePosition}
+            onClick={handleCreateOrderClick}
             sx={{
               color: '#101010',
               fontSize: '16px',
@@ -186,6 +198,13 @@ export const PositionCard: React.FC<PositionCardProps> = ({
         </Button>
       </Box>
       )}
+
+      <CreateOrderDrawer 
+        open={createOrderDrawerOpen}
+        onClose={handleDrawerClose}
+        initialType={type}
+        userBalance={Number(margin)}
+      />
       
      {/* {isCreator && (
         <Box sx={{ display: 'flex', flex: 1, justifyContent: 'center', alignItems: 'center', margin: '20px 0px 10px', gap: '10px' }}>

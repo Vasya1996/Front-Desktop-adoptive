@@ -2,6 +2,7 @@ import { Box, Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { LongPositionArrow } from '@/components/icons';
 import { formatOrderDate } from '@/utils/formatDate';
+import { useMemo } from 'react';
 
 const Card = styled(Box)({
     background: '#222222',
@@ -69,7 +70,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   date,
   isCreator
 }) => {
-  const formattedDate = formatOrderDate(date);
+  const formattedDate = useMemo(() => formatOrderDate(date), [date]);
 
   return (
     <Card>
@@ -128,6 +129,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <Button 
             fullWidth
             variant="outlined"
+            onClick={() => {}}
             sx={{
               color: '#fff',
               fontSize: '16px',

@@ -63,7 +63,6 @@ export const createPosition = ({
         direction,
     };
 
-    console.log('--price', order.settlementOraclePrice, '--settlementOraclePrice', indexPrice / price );
     const adjAmmState = getAdjustedAmmState(ammState, bn(price * 1e9));
 
     const leverageBN = order.leverage ? order.leverage.div(1e9) : bn(0);
@@ -84,7 +83,6 @@ export const createPosition = ({
         amountIn = amountIn.negated();
     }
 
-    console.log('--amountIn', amountIn, '--settlementOraclePrice', settlementOraclePrice, '--isShort', isShort);
     let { baseAssetOutput } = swapInput(adjAmmState, amountIn.multipliedBy(settlementOraclePrice), isShort);
     baseAssetOutput = baseAssetOutput.decimalPlaces(0, BigNumber.ROUND_DOWN);   
     
