@@ -7,7 +7,11 @@ import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { TradeSection } from './components/TradeSection';
 import { InfoSection } from './components/InfoSection';
-import { AddLiquidityDrawer, AddMarginDrawer, ClosePositionDrawer, RemoveMarginDrawer, WithdrawDrawer } from './components';
+import { AddLiquidityDrawer } from './components/AddLiquidityDrawer';
+import { AddMarginDrawer } from './components/AddMarginDrawer';
+import { ClosePositionDrawer } from './components/ClosePositionDrawer';
+import { RemoveMarginDrawer } from './components/RemoveMarginDrawer';
+import { WithdrawDrawer } from './components/WithdrawDrawer';
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
 import { TimelineToolbar } from '@/components/TImelineToolbar';
 import { ChartStrategy } from '@/components/ChartStrategy';
@@ -145,8 +149,6 @@ export const TraderStrategy = () => {
     enabled: !!strategyId,
     refetchInterval: 300000
   });
-
-  console.log('strategyData',strategyData);
 
   const { data: investorData } = useQuery({
     queryKey: ['investorData'],
