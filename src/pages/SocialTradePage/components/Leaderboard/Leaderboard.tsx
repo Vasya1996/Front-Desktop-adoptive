@@ -1,22 +1,30 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React from "react";
+import React, { useEffect } from "react";
 import { FixedSizeList, ListChildComponentProps, FixedSizeListProps } from "react-window";
 import { Box } from "@mui/material";
 import { LeaderboardCard } from "./LeaderboardCard";
 import { useQuery } from "@tanstack/react-query";
 import { TRUST_API } from "@/api/trustApi";
 import { CACHE_OPTIONS_FAST } from "@/constants";
+import toast from "react-hot-toast";
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
 export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void }> = ({ handleMyStrategyClick }) => {
 
-    const { data: strategiesData } = useQuery({
+    const { data: strategiesData, error } = useQuery({
         queryKey: ['strategyList'],
         queryFn: TRUST_API.getStrategyList,
         refetchOnWindowFocus: true,
         refetchInterval: 10000,
         ...CACHE_OPTIONS_FAST
     });
+
+    useEffect(() => {
+        toast.success(JSON.stringify(strategiesData));
+        if (error) {
+            toast.error('Error fetching strategies:' + JSON.stringify(error), );
+        }
+    }, [error]);
     
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
