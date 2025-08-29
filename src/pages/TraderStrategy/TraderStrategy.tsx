@@ -433,8 +433,7 @@ export const TraderStrategy = () => {
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
               orders={ordersData || []}
-              isCreator
-              // isCreator={isCurrentUserCreator}
+              isCreator={isCurrentUserCreator}
             />
           )}
           </Box>
