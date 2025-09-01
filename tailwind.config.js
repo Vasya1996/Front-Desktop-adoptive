@@ -11,6 +11,12 @@ module.exports = {
                 "2xl": "1400px",
             },
         },
+        fontFamily: {
+            'sans': ['"Roboto"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            'serif': ['"Roboto"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            'mono': ['"Roboto"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            'roboto': ['"Roboto"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        },
         extend: {
             keyframes: {
                 "accordion-down": {

@@ -45,7 +45,6 @@ export const ProfileItem: FC<ProfileItemProps> = ({ wallet, managed, balance }) 
         backdropFilter: 'blur(100px)',
         backgroundColor: 'rgba(255, 255, 255, 0.15)',
         borderRadius: '15px',
-        // Force hardware acceleration to potentially fix backdropFilter flickering
         transform: 'translateZ(0)', 
       }}
     >

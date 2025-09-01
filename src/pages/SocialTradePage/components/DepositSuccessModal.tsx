@@ -89,7 +89,7 @@ export const DepositSuccessModal: FC = () => {
                         fontSize: '15px',
                         textAlign: 'center',
                         fontWeight: 500,
-                        fontFamily: 'Inter, sans-serif'
+                        fontFamily: 'Roboto, sans-serif'
                     }}
                 >
                     All ready to go!<br/>{addLiquidityStrategyId ? 'Just wait for the trader to start a new trade' : 'Start a successful trade to attract followers'}

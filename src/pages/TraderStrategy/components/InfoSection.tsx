@@ -383,7 +383,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 alignItems: 'center', 
                 mb: 3, 
                 minHeight: '35px', 
-                fontSize: '10px', 
+                fontSize: '12spx', 
                 color: "#FFD235",
                 '@media (max-width: 390px)': {
                     fontSize: '8px',
@@ -399,7 +399,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                      <ProgressSection
                          key={section.id}
                          color={section.color}
-                         sx={{ width: `${section.percentage}%`, fontSize: 12, fontFamily: 'Inter' }}
+                         sx={{ width: `${section.percentage}%`, fontSize: 12, fontFamily: 'Roboto' }}
                      >
                           {section.label}
                      </ProgressSection>

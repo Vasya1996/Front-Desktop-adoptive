@@ -51,7 +51,7 @@ export const WithdrawSuccessDrawer: FC = () => {
                         fontSize: '15px',
                         textAlign: 'center',
                         fontWeight: 500,
-                        fontFamily: 'Inter, sans-serif'
+                        fontFamily: 'Roboto, sans-serif'
                     }}
                 >
                     You have successfully withdrawn your assets from the<br/>

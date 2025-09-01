@@ -82,7 +82,7 @@ const NFTItemPage: FC = () => {
 					<li className="flex justify-between">
 						<div className="text-[#A6A9AE] font-semibold">TON Address</div>
 						<div
-							className="font-light font-mono cursor-pointer flex items-center text-[#FFFFFF]"
+							className="font-light cursor-pointer flex items-center text-[#FFFFFF]"
 							onClick={() =>
 								copyToClipboard(nft?.nft_address ? nft?.nft_address : "")
 							}
