@@ -1,10 +1,13 @@
-import { Box, Button, Typography, ToggleButtonGroup, ToggleButton, TextField } from '@mui/material';
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Box, 
+  Button, 
+  Typography, 
+  Drawer, 
+  Slider, 
+  TextField
+} from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { CloseIcon } from '@/components/icons';
-import { useEffect, useMemo, useState } from 'react';
-import { Formik, Form } from 'formik';
-import * as Yup from 'yup';
-// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 import { ClosePositionData } from '../TraderStrategy';
 import { getCloseFee, Numeric } from '@storm-trade/dex-math';
 import { BigNumber as BigNumberJS } from 'bignumber.js';
@@ -12,52 +15,66 @@ import { formatNumber } from '@/utils';
 import { useMutation } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { toast } from 'react-hot-toast';
-import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { Spinner } from '@/components/ui/spinner';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { CloseIcon } from '@/components/icons';
 
-const StyledBox = styled(Box)({
-  backgroundColor: '#1C1C1E',
-  padding: '20px',
-  height: 'auto',
-  minHeight: '400px',
-  maxHeight: '85vh',
-  overflowY: 'auto',
-  overscrollBehavior: 'none',
+const PriceField = styled(TextField)({
+  '& .MuiOutlinedInput-root': {
+    backgroundColor: '#1F1F1F',
+    borderRadius: '12px',
+    height: '48px',
+    outline: 'none',
+  },
+  '& .MuiOutlinedInput-input': {
+    color: '#fff',
+    fontSize: '16px',
+    textAlign: 'right',
+    padding: '12px 16px',
+    outline: 'none'
+  },
 });
 
-const StyledTextField = styled(TextField)({
-  '& .MuiInputBase-root': {
-      background: '#1E1E1E',
-      border: '1px solid #30313D',
-      borderRadius: '12px',
-      color: '#fff',
-      height: '47px',
-      display: 'flex',
-      alignItems: 'center',
-      '&.Mui-disabled': {
-          background: '#1E1E1E',
-          border: '1px solid #30313D',
-          color: '#fff',
-          '& .MuiInputBase-input': {
-              color: '#fff',
-              WebkitTextFillColor: '#fff'
-          }
-      },
-      '&:before, &:after': {
-          display: 'none'
-      }
+const CustomSlider = styled(Slider)({
+  color: '#A3A3A3',
+  height: 1,
+  '& .MuiSlider-track': {
+    border: 'none',
+    backgroundColor: '#A3A3A3',
   },
-  '& .MuiOutlinedInput-notchedOutline': {
-      border: 'none'
+  '& .MuiSlider-rail': {
+    backgroundColor: '#333',
   },
-  '& .MuiInputBase-input': {
-      padding: '10px 20px',
-      textAlign: 'right',
-      flex: 1,
-      // Allow text selection but remove tap highlight on mobile
-      WebkitTapHighlightColor: 'transparent'
-  }
+  '& .MuiSlider-mark': {
+    height: 4,
+    width: 4,
+    borderRadius: '50%',
+  },
+  '& .MuiSlider-root': {
+    padding: '16px'
+  },
+  '& .MuiSlider-thumb': {
+    height: 10,
+    width: 10,
+    backgroundColor: '#FFD235',
+    border: '1px solid #FFD235',
+    '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
+      boxShadow: '0 0 0 8px rgba(163, 163, 163, 0.16)',
+    },
+    '&:before': {
+      display: 'none',
+    },
+  },
+  '& .MuiSlider-valueLabel': {
+    backgroundColor: '#A3A3A3',
+    color: '#fff',
+    fontSize: '12px',
+    padding: '4px 8px',
+    borderRadius: '4px',
+    '&:before': {
+      color: '#A3A3A3',
+    },
+  },
 });
 
 interface ClosePositionDrawerProps {
@@ -67,18 +84,8 @@ interface ClosePositionDrawerProps {
   strategyId: string;
 }
 
-const validationSchema = Yup.object({
-  amount: Yup.string()
-    .required('Amount is required')
-    .test('valid-amount', 'Invalid amount', value => !isNaN(Number(value)))
-    .test('max-amount', 'Exceeds balance', function(value) {
-      const amount = Number(value);
-      return amount <= this.parent.maxAmount;
-    })
-});
-
 export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, onClose, data, strategyId }) => {
-  const [closePositionPercentage, setClosePositionPercentage] = useState<number>(100);
+  const [balancePercent, setBalancePercent] = useState(100);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const { 
@@ -89,199 +96,200 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
 
   useEffect(() => {
     if (!open) {
-      setClosePositionPercentage(100);
+      setBalancePercent(100);
     }
   }, [open]);
 
   const isPositive = data?.unrealizedPnL && Number(data?.unrealizedPnL) > 0;
 
-  const amount = useMemo(() => {
+  const totalAmount = useMemo(() => {
     return data?.amount ?? 0;
   }, [data?.amount]);
+
+  const amount = (totalAmount * balancePercent) / 100;
 
   const closePrice = useMemo(() => {
     return formatNumber(Number(data?.market.amm?.indexPrice) / 1e9);
   }, [data?.market.amm?.indexPrice]);
 
+  const closeFee = useMemo(() => {
+    const closePercent = totalAmount && amount ? amount / totalAmount : 0;
+    return getCloseFee(
+      data?.dexPosition?.notional as Numeric,
+      data?.dexPosition?.feeRate as Numeric,
+      closePercent
+    )
+      .decimalPlaces(0, BigNumberJS.ROUND_DOWN)
+      .div(1e9)
+      .toString();
+  }, [data?.dexPosition?.notional, data?.dexPosition?.feeRate, totalAmount, amount]);
+
+  const total = useMemo(() => {
+    return formatNumber(Number(data?.unrealizedPnL) * (balancePercent / 100) - Number(closeFee), true, 4);
+  }, [closeFee, data?.unrealizedPnL, balancePercent]);
+
+  const handleClosePosition = async () => {
+    try {
+      setIsLoading(true);
+      await closePosition({positionId: data?.position.id, amount: Number(amount), strategyId})
+      toast.success(
+          <ToastNotification title="Position close request sent" />,
+          { style: getToastStyle(), icon: <></> }
+      );
+      onClose();
+    } catch (error) {
+      toast.error(
+          <ToastNotification title="Error closing position" />,
+          { style: getToastStyle(), icon: <></> }
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <StyledBottomSheet
+    <Drawer
+      anchor="bottom"
       open={open}
       onClose={onClose}
+      sx={{
+        '& .MuiDrawer-paper': {
+          backgroundColor: '#161616',
+          borderTopLeftRadius: '20px',
+          borderTopRightRadius: '20px',
+          padding: '20px 20px 30px',
+          maxHeight: '75vh',
+          border: 'none',
+        }
+      }}
     >
-      <StyledBox>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: '20px' }}>
-          <Typography sx={{ color: '#fff', fontSize: '20px', fontWeight: 600 }}>Close Position</Typography>
-          <CloseIcon onClick={onClose} style={{ cursor: 'pointer' }} withCircle={false}/>
-        </Box>
-
-        <Formik
-          initialValues={{ amount, maxAmount: amount }}
-          validationSchema={validationSchema}
-                      onSubmit={async (values) => {
-              try {
-                setIsLoading(true);
-                await closePosition({positionId: data?.position.id, amount: Number(values.amount), strategyId})
-                toast.success(
-                    <ToastNotification title="Position close request sent" />,
-                    { style: getToastStyle(), icon: <></> }
-                );
-                onClose();
-              } catch (error) {
-                toast.error(
-                    <ToastNotification title="Error closing position" />,
-                    { style: getToastStyle(), icon: <></> }
-                );
-              } finally {
-                setIsLoading(false);
+      <Box sx={{ position: 'relative' }}>
+        {/* Header */}
+        <Box sx={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center', 
+          marginBottom: '32px' 
+        }}>
+          <Typography sx={{ 
+            color: '#fff', 
+            fontSize: '20px',
+            fontWeight: 400
+          }}>
+            Close position
+          </Typography>
+          <Button
+            onClick={onClose}
+            sx={{ 
+              minWidth: 'auto', 
+              padding: '4px',
+              color: '#A3A3A3',
+              fontSize: '24px',
+              lineHeight: 1,
+              '&:hover': {
+                backgroundColor: '#2A2A2A',
+                color: '#fff',
               }
             }}
-        >
-          {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => {
-            const closeFee = useMemo(() => {
-              const closePercent = amount && values.amount ? Number(values.amount) / Number(amount) : 0;
-              return getCloseFee(
-                data?.dexPosition?.notional as Numeric,
-                data?.dexPosition?.feeRate as Numeric,
-                closePercent
-              )
-                .decimalPlaces(0, BigNumberJS.ROUND_DOWN)
-                .div(1e9)
-                .toString();
-            }, [data?.dexPosition?.notional, data?.dexPosition?.feeRate, amount, values.amount]);
+          >
+            <CloseIcon withCircle={false} />
+          </Button>
+        </Box>
 
-            const total = useMemo(() => {
-              return formatNumber(Number(data?.unrealizedPnL) - Number(closeFee), true, 4);
-            }, [closeFee, data?.unrealizedPnL]);
-
-            return (
-              <Form>
-                <Box sx={{ mb: "10px" }}>
-                  <StyledTextField
-                    fullWidth
-                    name="amount"
-                    value={values.amount}
-                    onChange={handleChange}
-                    onBlur={(e) => {
-                      handleBlur(e);
-                    }}
-                    onFocus={(e) => {
-                      // Prevent automatic text selection on focus - move cursor to end
-                      setTimeout(() => {
-                        const target = e.target as HTMLInputElement;
-                        target.setSelectionRange(target.value.length, target.value.length);
-                      }, 0);
-                    }}
-                    error={touched.amount && Boolean(errors.amount)}
-                    helperText={touched.amount && errors.amount}
-                    variant="standard"
-                    inputProps={{ 
-                        inputMode: 'decimal', 
-                        pattern: '[0-9]*[.,]?[0-9]*'
-                    }}
-                    InputProps={{
-                      startAdornment: (
-                        <Box sx={{ display: 'flex', alignItems: 'center', ml: "20px" }}>
-                          <Box 
-                            component="img" 
-                            src={`https://app.storm.tg/markets/${data?.position?.asset?.toLowerCase()}.png`}
-                            sx={{ width: 29, height: 29, borderRadius: '50%', mr: "20px" }}
-                          />
-                          <Typography sx={{ color: '#FFFFFF', opacity: 0.3 }}>Amount</Typography>
-                        </Box>
-                      ),
-                    }}
+        {/* Amount Field */}
+        <Box sx={{ marginBottom: '8px' }}>
+          <PriceField
+            fullWidth
+            value={amount.toFixed(4)}
+            onChange={() => {}} // Read-only field
+            placeholder="0"
+            InputProps={{
+              readOnly: true,
+              startAdornment: (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <Box 
+                    component="img" 
+                    src={`https://app.storm.tg/markets/${data?.position?.asset?.toLowerCase()}.png`}
+                    sx={{ width: 29, height: 29, borderRadius: '50%', marginRight: '8px' }}
                   />
+                  <Typography sx={{ fontSize: '15px', whiteSpace: 'nowrap', color: '#A3A3A3' }}>
+                    Amount
+                  </Typography>
                 </Box>
+              ),
+            }}
+          />
+          <CustomSlider
+            value={balancePercent}
+            onChange={(_, newValue) => setBalancePercent(newValue as number)}
+            min={0}
+            max={100}
+            step={1}
+            marks={[
+              { value: 25, label: '' },
+              { value: 50, label: '' },
+              { value: 75, label: '' },
+            ]}
+            valueLabelDisplay="auto"
+            valueLabelFormat={(value) => `${value}%`}
+          />
+        </Box>
 
-                <ToggleButtonGroup 
-                  value={closePositionPercentage}
-                  exclusive
-                  sx={{
-                    gap: '16px',
-                    '& .MuiToggleButtonGroup-grouped': {
-                      borderRadius: '5px !important',
-                      marginLeft: '0 !important',
-                      border: '1px solid #686867 !important'
-                    },
-                    marginBottom: '20px'
-                  }}
-                >
-                  {[25, 50, 75, 100].map((percent) => (
-                    <ToggleButton 
-                      key={percent}
-                      value={percent}
-                      onClick={() => {
-                        setClosePositionPercentage(percent)
-                        setFieldValue('amount', formatNumber(Number(amount) * percent / 100, true, 4))
-                      }}
-                      sx={{ 
-                        width: '47px',
-                        minWidth: '47px',
-                        height: '26px', 
-                        fontSize: '15px',
-                        padding: 0,
-                        color: "#686867",
-                        textTransform: 'none',
-                        '&.Mui-selected': {
-                          backgroundColor: '#4B5563 !important',
-                          color: '#fff',
-                        }
-                      }}
-                    >
-                      {percent}%
-                    </ToggleButton>
-                  ))}
-                </ToggleButtonGroup>
+        {/* Stats */}
+        <Box sx={{ marginBottom: '24px' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+            <Typography sx={{ color: '#929292', fontSize: '15px' }}>Your profit</Typography>
+            <Typography sx={{ 
+              color: isPositive ? '#00B92D' : '#EF4444', 
+              fontSize: '15px' 
+            }}>
+              {((Number(data?.unrealizedPnL) * balancePercent / 100) || 0).toFixed(2)} TON
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+            <Typography sx={{ color: '#929292', fontSize: '15px' }}>Total</Typography>
+            <Typography sx={{ color: '#fff', fontSize: '15px' }}>{total} TON</Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+            <Typography sx={{ color: '#929292', fontSize: '15px' }}>Expected close price</Typography>
+            <Typography sx={{ color: '#fff', fontSize: '15px' }}>{closePrice} USD</Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Typography sx={{ color: '#929292', fontSize: '15px' }}>Fee</Typography>
+            <Typography sx={{ color: '#fff', fontSize: '15px' }}>-0.5 TON</Typography>
+          </Box>
+        </Box>
 
-                <Box sx={{ mb: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>Your profit</Typography>
-                    <Typography sx={{ color: isPositive ? '#16A34A' : '#E01B3C' }}>{((Number(data?.unrealizedPnL) * closePositionPercentage / 100) || 0).toFixed(6)} TON</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>Fee</Typography>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-                      {formatNumber(Number(closeFee), true, 4)} TON
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>Total</Typography>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>{total} TON</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: '20px' }}>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>Expected Close Price</Typography>
-                    <Typography sx={{ color: '#fff', fontSize: '15px' }}>{closePrice} USD</Typography>
-                  </Box>
-                                  <Button 
-                    fullWidth 
-                    variant="contained" 
-                    type="submit"
-                    disabled={isLoading}
-                    sx={{ 
-                      height: 40,
-                      maxWidth: 350,
-                      width: '100%',  
-                      borderRadius: '10px',
-                      textTransform: 'uppercase',
-                      fontSize: '15px',
-                      backgroundColor: '#E01B3C',
-                      alignSelf: 'center',
-                      '&.Mui-disabled': {
-                        backgroundColor: '#E01B3C',
-                        color: '#fff',
-                        opacity: 0.8
-                      }
-                    }}
-                    >
-                     CLOSE POSITION {isLoading && <Box sx={{ ml: '10px' }}><Spinner size="6" /></Box>}
-                  </Button>
-                </Box>
-
-              </Form>
-            );
-          }}
-        </Formik>
-      </StyledBox>
-    </StyledBottomSheet>
+        {/* Fee and Close Button */}
+        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
+          
+          <Button
+            fullWidth
+            variant="outlined"
+            onClick={handleClosePosition}
+            disabled={isLoading}
+            sx={{
+              color: '#fff',
+              fontSize: '16px',
+              height: 43,
+              backgroundColor: '#454545',
+              borderWidth: 0,
+              borderRadius: '15px',
+              textTransform: 'none',
+              '&:hover': {
+                backgroundColor: '#454545',
+              },
+              '&.Mui-disabled': {
+                backgroundColor: '#454545',
+                color: '#fff',
+                opacity: 0.8
+              }
+            }}
+          >
+            Close position {isLoading && <Box sx={{ ml: '10px' }}><Spinner size="6" /></Box>}
+          </Button>
+        </Box>
+      </Box>
+    </Drawer>
   );
 };

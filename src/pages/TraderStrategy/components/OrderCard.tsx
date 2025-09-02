@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 const Card = styled(Box)({
     background: '#222222',
     borderRadius: '10px',
-    padding: '10px',
+    padding: '16px',
     border: 'none',
     marginTop: '20px',
 });
@@ -85,10 +85,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               style={{ transform: 'rotate(90deg)' }} 
             />
           )}
-          <Typography sx={{ color: '#fff', fontSize: '14px', marginLeft: '6px'}}>{type.toUpperCase()}</Typography>
+          <Typography sx={{ color: statusColor, fontSize: '15px', fontWeight: 600, marginLeft: '6px'}}>{type.toUpperCase()}</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center',  padding: '0px 5px', height: 17}}>
-          <Typography sx={{ color: statusColor, fontWeight: 500, fontSize: '15px' }}>{status}</Typography>
+          <Typography sx={{ color: '#00B92D', fontWeight: 500, fontSize: '15px' }}>{status}</Typography>
         </Box>
       </Box>
 
@@ -98,11 +98,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <OrderRow>
           <Box sx={{ display: 'flex', alignItems: 'flex-start'}}>
-            <img src={pair.icons.first} width={29} height={29} alt={pair.name} style={{ borderRadius: '50%' }} />
-            <img src={pair.icons.second} width={29} height={29} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
+            <img src={pair.icons.first} width={18} height={18} alt={pair.name} style={{ borderRadius: '50%' }} />
+            <img src={pair.icons.second} width={18} height={18} alt={pair.name} style={{ marginRight: 8, borderRadius: '50%', marginLeft: -8 }} />
           <Box>
             <Typography sx={{ color: '#fff', fontSize: '15px', lineHeight: '18px'}}>{pair.name}</Typography>
-            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', lineHeight: '14px'}}>{pair.collateral}</Typography>
           </Box>
         </Box>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>{amount} {pair.baseAsset}</Typography>
@@ -139,7 +138,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               borderRadius: '15px',
               textTransform: 'none',
               whiteSpace: 'nowrap',
-              marginTop: '8px',
+              marginTop: '24px',
           }}
         >
           Cancel

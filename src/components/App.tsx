@@ -18,7 +18,7 @@ import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tansta
 import { TonConnectUIProvider, useTonAddress, useTonConnectModal } from "@tonconnect/ui-react";
 import { Toaster } from "react-hot-toast";
 import { routes } from "@/navigation/routes.tsx";
-import { SocialCap, AssetsOff, SocialTrade } from "./icons";
+import { StrategiesIcon, MyStrategiesIcon, ProfileIcon } from "./icons";
 import { useAuthStore } from "@/store/store";
 import { GoogleAnalytics } from "@/services";
 import bottomImage from '@/assets/images/bottom.png';
@@ -344,9 +344,9 @@ const AppContent: FC = () => {
         event.preventDefault();
         setValue(newValue);
         if (newValue === 0) {
-            navigator.push("/");
+            navigator.push("/my-strategies");
         } else if (newValue === 1) {
-            navigator.push("/social-trade");
+            navigator.push("/leaderboard");
         } else if (newValue === 2) {
             GoogleAnalytics.socialCapClick();
             navigator.push("/referral");
@@ -356,8 +356,10 @@ const AppContent: FC = () => {
     useEffect(() => {
         if (location?.pathname === "/referral") {
             setValue(2);
-        } else if (location?.pathname.includes("/social-trade") || location?.pathname == '/trader-code') {
+        } else if (location?.pathname === "/leaderboard" || location?.pathname.includes("/social-trade") || location?.pathname == '/trader-code') {
             setValue(1);
+        } else if (location?.pathname === "/my-strategies" || location?.pathname === "/") {
+            setValue(0);
         } else {
             setValue(0);
         }
@@ -440,26 +442,12 @@ const AppContent: FC = () => {
                             }
                         }}
                     >
-                        <BottomNavigationAction icon={<AssetsOff isActive={value === 0} />} />
+                        <BottomNavigationAction icon={<MyStrategiesIcon isActive={value === 0} />} />
                         <BottomNavigationAction 
                             disableRipple
-                            icon={<SocialTrade isActive={value === 1} />}
-                            sx={{
-                                position: 'relative',
-                                top: '-12px',
-                                outline: 'none',
-                                border: 'none',
-                                '&:focus': {
-                                    outline: 'none',
-                                },
-                                '& .MuiSvgIcon-root': {
-                                    fontSize: '2rem',
-                                    transform: 'scale(1.5)',
-                                    marginBottom: '1rem'
-                                }
-                            }}
+                            icon={<StrategiesIcon isActive={value === 1} />}
                         />
-                        <BottomNavigationAction icon={<SocialCap isActive={value === 2} />} />
+                        <BottomNavigationAction icon={<ProfileIcon isActive={value === 2} />} />
                     </BottomNavigation>
                 </>
                 <DepositSuccessModal />

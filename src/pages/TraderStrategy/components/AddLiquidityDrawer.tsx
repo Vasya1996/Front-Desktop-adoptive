@@ -155,8 +155,10 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             const paymentResult = await createPaymentMutation.mutateAsync(paymentPayload);
 
             if (paymentResult && paymentResult.id) {
-                setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, strategyId);
-                setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, paymentResult.id);
+                setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, JSON.stringify({
+                    strategyId,
+                    paymentId: paymentResult.id
+                }));
             }
             // Success/error of createPayment is handled by its own callbacks
 

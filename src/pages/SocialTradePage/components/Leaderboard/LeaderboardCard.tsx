@@ -13,7 +13,7 @@ interface Props {
 
 export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, index }) => {
   const isPositive = trader.roi_percentage >= 0;
-  const roiColor = isPositive ? 'text-[#16A34A]' : 'text-[#E01B3CB2]';
+  const roiColor = isPositive ? 'text-[#00B92D]' : 'text-[#FF3333]';
   const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD'
@@ -78,7 +78,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke={isPositive ? '#22c55e' : '#ef4444'}
+                  stroke={isPositive ? '#00B92D' : '#FF3333'}
                   strokeWidth={1.5}
                   dot={false}
                   isAnimationActive={false}

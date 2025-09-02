@@ -9,7 +9,7 @@ import { CreateOrderDrawer } from './CreateOrderDrawer';
 const Card = styled(Box)({
     background: '#222222',
     borderRadius: '10px',
-    padding: '10px',
+    padding: '16px',
     border: 'none',
     marginTop: '20px',
 });
@@ -161,7 +161,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
       </OrderRow>
 
       {isCreator && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '24px', marginBottom: '32px', gap: '24px' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '24px', gap: '24px' }}>
           <Button 
             fullWidth 
             variant="outlined"

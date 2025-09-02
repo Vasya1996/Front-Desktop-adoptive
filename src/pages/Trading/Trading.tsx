@@ -1477,7 +1477,7 @@ export const TradingForm: FC = () => {
                                         alignItems: 'center',
                                         mb: '16px'
                                     }}>
-                                        <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Commission</Typography>
+                                        <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Fee</Typography>
                                         <Typography sx={{ fontSize: '15px' }}>0.5 TON</Typography>
                                     </Box>
                                 </Box>
