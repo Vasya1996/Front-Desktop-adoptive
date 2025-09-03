@@ -36,7 +36,7 @@ const ProgressSection = styled(Box)<{ color: string }>(({ color }) => ({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    color: 'white', fontSize: 15,
+    color: 'white',
     fontWeight: 'bold',
     backgroundColor: color,
     border: 'none',
@@ -45,6 +45,7 @@ const ProgressSection = styled(Box)<{ color: string }>(({ color }) => ({
     margin: 0,
     padding: 0,
     minWidth: '25px',
+    fontSize: 12,
 }));
 
 const InfoRow = styled(Box)({
@@ -383,7 +384,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 alignItems: 'center', 
                 mb: 3, 
                 minHeight: '35px', 
-                fontSize: '10px', 
+                fontSize: '12spx', 
                 color: "#FFD235",
                 '@media (max-width: 390px)': {
                     fontSize: '8px',
@@ -399,7 +400,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                      <ProgressSection
                          key={section.id}
                          color={section.color}
-                         sx={{ width: `${section.percentage}%`, fontSize: 12, fontFamily: 'Inter' }}
+                         sx={{ width: `${section.percentage}%`, fontSize: 12, fontFamily: 'Roboto' }}
                      >
                           {section.label}
                      </ProgressSection>
@@ -556,11 +557,9 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 }}>
                     <ShareIcon size={24} color="#FFFFFF" className="mr-[5px]"/>
                 </ActionButton>
-                {(isInvestor || isCreator) && (
-                    <ActionButton style={{width: '100%'}} onClick={onWithdraw}>
+                    <ActionButton disabled={!isInvestor && !isCreator} style={{width: '100%'}} onClick={onWithdraw}>
                         Withdraw
                     </ActionButton>
-                )}
             </Box>
         </Card>
         { isInvestor && (

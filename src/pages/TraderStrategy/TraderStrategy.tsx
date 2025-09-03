@@ -67,17 +67,6 @@ const TabsContainer = styled(Box)({
   position: 'relative',
   paddingTop: '16px',
   paddingBottom: '24px',
-  '&:after': {
-    content: '""',
-    position: 'absolute',
-    bottom: 11,
-    left: 0,
-    right: 0,
-    height: '1px',
-    background: '#7075794F',
-    opacity: 0.3,
-    margin: '0px -32px'
-  }
 });
   
 const TabButton = styled(Typography)(({ active }: { active?: boolean }) => ({

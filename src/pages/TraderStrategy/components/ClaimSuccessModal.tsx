@@ -45,7 +45,7 @@ export const ClaimSuccessModal: FC<ClaimSuccessModalProps> = ({ isOpen, onClose 
                         fontSize: '15px',
                         textAlign: 'center',
                         fontWeight: 500,
-                        fontFamily: 'Inter, sans-serif'
+                        fontFamily: 'Roboto, sans-serif'
                     }}
                 >
                     Claim request submitted!<br/>Your rewards are on their way to your wallet.

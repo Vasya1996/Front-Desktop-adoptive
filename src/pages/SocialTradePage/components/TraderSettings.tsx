@@ -375,7 +375,7 @@ export const TraderSettings: FC = () => {
                         className="w-full py-2 rounded-[15px] font-medium h-[48px] bg-[#E0E0E0] text-black"
                         onClick={handleOpenDepositModal}
                     >
-                        Deposit
+                        Save
                     </button>
                 </div>
             </div>

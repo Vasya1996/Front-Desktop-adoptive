@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useState, useMemo, useCallback } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,12 +18,41 @@ export const DepositSuccessModal: FC = () => {
 
     const queryClient = useQueryClient();
 
-    const addLiquidityStrategyId = useLocalStorageSubscription(LocalStorageKeys.addLiquidity);
+    const addLiquidityData = useLocalStorageSubscription(LocalStorageKeys.addLiquidity);
+
+    // Memoized parsing of addLiquidityData with error handling
+    const { addLiquidityStrategyId, addLiquidityPaymentId } = useMemo(() => {
+        let strategyId: string | null = null;
+        let paymentId: string | null = null;
+
+        if (addLiquidityData) {
+            try {
+                const parsed = typeof addLiquidityData === 'string'
+                    ? JSON.parse(addLiquidityData)
+                    : addLiquidityData;
+
+                // Handle both old format (string) and new format (object)
+                if (typeof parsed === 'object' && parsed !== null) {
+                    strategyId = parsed.strategyId || null;
+                    paymentId = parsed.paymentId || null;
+                } else if (typeof parsed === 'string') {
+                    strategyId = parsed;
+                }
+            } catch (error) {
+                // Fallback to old behavior if parsing fails
+                strategyId = typeof addLiquidityData === 'string' ? addLiquidityData : null;
+            }
+        }
+
+        return { addLiquidityStrategyId: strategyId, addLiquidityPaymentId: paymentId };
+    }, [addLiquidityData]);
+
+    const paymentIdForQuery = addLiquidityPaymentId || paymentId;
 
     const { data: paymentStatus } = useQuery({
-        queryKey: ['paymentStatus', paymentId],
-        queryFn: () => TRUST_API.getPaymentStatus(paymentId || ''),
-        enabled: !!paymentId,
+        queryKey: useMemo(() => ['paymentStatus', paymentIdForQuery], [paymentIdForQuery]),
+        queryFn: useCallback(() => TRUST_API.getPaymentStatus(paymentIdForQuery || ''), [paymentIdForQuery]),
+        enabled: !!paymentIdForQuery,
         refetchInterval: 10000,
         staleTime: 0,
     });
@@ -37,8 +66,8 @@ export const DepositSuccessModal: FC = () => {
 
     useEffect(() => {
         if (isOpen && state.status === 'closed') {
-            setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
             setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
+            setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
             setTimeout(() => {
                 queryClient.invalidateQueries({ queryKey: ['investorData'] });
                 queryClient.invalidateQueries({ queryKey: ['strategyList'] });
@@ -48,11 +77,11 @@ export const DepositSuccessModal: FC = () => {
         }
     }, [isOpen, addLiquidityStrategyId, queryClient, userId, state.status]);
 
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         setIsOpen(false);
-        setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
         setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
-    };
+        setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
+    }, []);
 
     return (
         <StyledBottomSheet
@@ -89,7 +118,7 @@ export const DepositSuccessModal: FC = () => {
                         fontSize: '15px',
                         textAlign: 'center',
                         fontWeight: 500,
-                        fontFamily: 'Inter, sans-serif'
+                        fontFamily: 'Roboto, sans-serif'
                     }}
                 >
                     All ready to go!<br/>{addLiquidityStrategyId ? 'Just wait for the trader to start a new trade' : 'Start a successful trade to attract followers'}

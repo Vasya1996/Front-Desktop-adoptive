@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { FC, useEffect, useState, useMemo } from 'react';
-import { Box, Typography, Select, MenuItem, SelectChangeEvent } from '@mui/material';
+import React, { FC, useEffect, useState, useMemo, useCallback } from 'react';
+import { Box, Typography, Select, MenuItem, SelectChangeEvent, ToggleButtonGroup, ToggleButton } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -106,27 +106,50 @@ const ShortButton = styled(Box)({
   }
 });
 
-const TradeTabsWrapper = styled(Box)({
-  display: 'flex',
-  position: 'relative',
-  borderRadius: '5px',
+
+
+const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
+  width: '100%',
+  background: '#2A2A2A',
+  borderRadius: '12px',
+  border: 'none',
+  height: '35px',
+  marginBottom: '8px',
+  '& .MuiToggleButtonGroup-grouped': {
+    margin: 0,
+    border: 0,
+    borderRadius: '8px !important',
+    '&:not(:first-of-type)': {
+      borderRadius: '8px !important',
+    },
+    '&:first-of-type': {
+      borderRadius: '8px !important',
+    },
+  },
 });
 
-const TradeTab = styled(Typography)(({ active }: { active?: boolean }) => ({
-  color: active ? '#FFFFFF' : "#CFD1D3",
-  background: active ? '#4B5563' : 'transparent',
-  position: 'relative',
-  textTransform: 'none',
+const StyledToggleButton = styled(ToggleButton)({
+  flex: 1,
+  height: '35px',
   fontSize: '15px',
-  fontWeight: 500,
-  cursor: 'pointer',
-  padding: '6px 0px',
+  textTransform: 'none',
+  color: '#A3A3A3',
+  backgroundColor: 'transparent',
+  border: 'none',
+  display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  display: 'flex',
-  flex: 1,
-  height: '26px',
-}));
+  gap: '6px',
+  '&.Mui-selected': {
+    color: '#fff',
+    backgroundColor: '#454545',
+  },
+  '@media (hover: hover)': {
+    '&:hover': {
+      backgroundColor: '#363636',
+    },
+  },
+});
 
 interface TradeSectionProps {
   filteredMarkets: Market[];
@@ -171,6 +194,24 @@ export const TradeSection: FC<TradeSectionProps> = ({
     return countMap;
   }, [positions]);
 
+  // Memoized counts to prevent unnecessary re-renders
+  const positionsCount = useMemo(() =>
+    positions.filter(position => Number(position.entry_price) > 0).length,
+    [positions]
+  );
+
+  const ordersCount = useMemo(() =>
+    orders.length,
+    [orders]
+  );
+
+  // Optimized handler to prevent unnecessary re-renders
+  const handleTabChange = useCallback((_: React.MouseEvent<HTMLElement>, newTab: string | null) => {
+    if (newTab !== null) {
+      setActiveTab(newTab);
+    }
+  }, []);
+
   // Optimized function to get open positions count
   const getOpenPositionsCount = (market: Market): number => {
     return openPositionsByMarket.get(market.config.baseAsset) || 0;
@@ -178,8 +219,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const [tonConnectUI] = useTonConnectUI();
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
 
-  // Mock data for orders
-  const mockOrders = [
+  // Mock data for orders - memoized to prevent re-renders
+  const mockOrders = useMemo(() => [
     {
       id: '1',
       asset: 'TON',
@@ -220,7 +261,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
       direction: 'short' as const,
       order_type: 'market' as const
     }
-  ];
+  ], []); // Empty dependency array since this is static mock data
 
 
 
@@ -354,9 +395,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
     }
   };
 
-  const handleTabChange = (tab: string) => {
-    setActiveTab(tab);
-  };
+
 
 
   return (
@@ -451,20 +490,31 @@ export const TradeSection: FC<TradeSectionProps> = ({
           </ActionButtons>
         </>
       )}
-      <TradeTabsWrapper>
-        <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopLeftRadius: '5px', borderBottomLeftRadius: '5px'}}>
-          <TradeTab active={activeTab === 'positions'} onClick={() => handleTabChange('positions')}>
-            Positions
-            <CountIndicator count={positions.filter(position => Number(position.entry_price) > 0).length} />
-          </TradeTab>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #4B5563', flex: 1, borderTopRightRadius: '5px', borderBottomRightRadius: '5px'}}>
-          <TradeTab active={activeTab === 'orders'} onClick={() => handleTabChange('orders')}>
-            Orders
-            <CountIndicator count={orders.length} />
-          </TradeTab>
-        </Box>
-      </TradeTabsWrapper>
+      <StyledToggleButtonGroup
+        exclusive
+        onChange={handleTabChange}
+      >
+        <StyledToggleButton
+          value="positions"
+          sx={{
+            backgroundColor: activeTab === 'positions' ? '#454545 !important' : 'transparent',
+            color: activeTab === 'positions' ? '#fff !important' : '#A3A3A3'
+          }}
+        >
+          Positions
+          <CountIndicator count={positionsCount} />
+        </StyledToggleButton>
+        <StyledToggleButton
+          value="orders"
+          sx={{
+            backgroundColor: activeTab === 'orders' ? '#454545 !important' : 'transparent',
+            color: activeTab === 'orders' ? '#fff !important' : '#A3A3A3'
+          }}
+        >
+          Orders
+          <CountIndicator count={ordersCount} />
+        </StyledToggleButton>
+      </StyledToggleButtonGroup>
 
       {activeTab === 'orders' ? (
         <Box minHeight={300}>

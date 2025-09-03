@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { FC, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import MyStrategyIcon from '@/assets/images/MyStrategyIcon.png';
+import { MyStrategiesIcon } from '@/components/icons';
 import { WarningIcon } from '@/components/icons';
 import { LeaderboardCard } from './Leaderboard/LeaderboardCard';
 import { Box, Button, IconButton, Typography } from '@mui/material';
@@ -73,11 +73,9 @@ export const MyStrategy: FC = () => {
         return (
             <div className="flex flex-col items-center px-5 text-center">
                 <div>
-                    <img 
-                        src={MyStrategyIcon}
-                        alt="Strategy Icon" 
-                        width={98} 
-                        height={98}
+                    <MyStrategiesIcon
+                        size={98}
+                        isActive={false}
                         className={`${isSmallScreen ? 'my-[16px]' : 'my-[20px]'}`}
                     />
                 </div>
@@ -215,7 +213,7 @@ export const WithdrawSuccessDrawer: FC = () => {
                         fontSize: '15px',
                         textAlign: 'center',
                         fontWeight: 500,
-                        fontFamily: 'Inter, sans-serif'
+                        fontFamily: 'Roboto, sans-serif'
                     }}
                 >
                     You have successfully withdrawn funds<br/>from the voxdecaelo strategy

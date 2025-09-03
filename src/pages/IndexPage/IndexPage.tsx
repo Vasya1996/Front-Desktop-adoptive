@@ -172,7 +172,7 @@ export const IndexPage: FC = () => {
 							<p 
 								className="text-white text-center mb-[30px]"
 								style={{
-									fontFamily: 'Inter, sans-serif',
+									fontFamily: 'Roboto, sans-serif',
 									fontWeight: 600,
 									fontSize: '20px',
 									lineHeight: '22px',
@@ -183,7 +183,7 @@ export const IndexPage: FC = () => {
 								Portfolio analytics –<br/>
 								<span 
 									style={{
-										fontFamily: 'Inter, sans-serif',
+										fontFamily: 'Roboto, sans-serif',
 										fontWeight: 600,
 										fontSize: '20px',
 										lineHeight: '22px',
