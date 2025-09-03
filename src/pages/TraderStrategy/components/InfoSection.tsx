@@ -384,14 +384,13 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 alignItems: 'center', 
                 mb: 3, 
                 minHeight: '35px', 
-                fontSize: '12spx', 
                 color: "#FFD235",
                 '@media (max-width: 390px)': {
                     fontSize: '8px',
                 }
             }}>
                 <WarningIcon size={24} className="mr-[10px]" />
-                This pool will be unavailable to new users if your balance falls below 10% of the total assets under your management.
+                <Typography sx={{ fontSize: 12 }}>This pool will be unavailable to new users if your balance falls below 10% of the total assets under your management.</Typography>
             </Box>)}
             <Typography sx={{ color: 'white', fontSize: 15, fontWeight: 'medium', mb: '8px' }}>Capital distribution</Typography>
             <ProgressBar>
