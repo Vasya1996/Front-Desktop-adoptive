@@ -219,8 +219,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const [tonConnectUI] = useTonConnectUI();
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
 
-  // Mock data for orders
-  const mockOrders = [
+  // Mock data for orders - memoized to prevent re-renders
+  const mockOrders = useMemo(() => [
     {
       id: '1',
       asset: 'TON',
@@ -261,7 +261,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
       direction: 'short' as const,
       order_type: 'market' as const
     }
-  ];
+  ], []); // Empty dependency array since this is static mock data
 
 
 

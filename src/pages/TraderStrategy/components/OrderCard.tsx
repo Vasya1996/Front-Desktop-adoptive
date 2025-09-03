@@ -1,8 +1,8 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Typography, Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { LongPositionArrow } from '@/components/icons';
+import { CloseIcon, LongPositionArrow } from '@/components/icons';
 import { formatOrderDate } from '@/utils/formatDate';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 const Card = styled(Box)({
     background: '#222222',
@@ -71,6 +71,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   isCreator
 }) => {
   const formattedDate = useMemo(() => formatOrderDate(date), [date]);
+  const [openCancelModal, setOpenCancelModal] = useState(false);
+
+  const handleCancelOrder = () => {
+    // TODO: Implement cancel order logic
+    console.log('Cancelling order...');
+    setOpenCancelModal(false);
+  };
 
   return (
     <Card>
@@ -128,7 +135,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <Button 
             fullWidth
             variant="outlined"
-            onClick={() => {}}
+            onClick={() => setOpenCancelModal(true)}
             sx={{
               color: '#fff',
               fontSize: '16px',
@@ -143,6 +150,133 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         >
           Cancel
         </Button>
+
+        {/* Cancel Order Modal */}
+        <Dialog
+          open={openCancelModal}
+          onClose={() => setOpenCancelModal(false)}
+          maxWidth="xs"
+          fullWidth
+          PaperProps={{
+            sx: {
+              backgroundColor: '#1a1a1a',
+              color: '#fff',
+              borderRadius: '15px',
+              border: '1px solid #333',
+              padding: '16px'
+            }
+          }}
+        >
+          <DialogTitle sx={{ 
+            color: '#fff', 
+            fontSize: '16px', 
+            fontWeight: 600,
+            textAlign: 'center',
+            padding: 0,
+            paddingBottom: '24px',
+            position: 'relative'
+          }}>
+            Cancel Order
+            <IconButton
+              onClick={() => setOpenCancelModal(false)}
+              sx={{
+                position: 'absolute',
+                right: -16,
+                top: -8,
+                color: '#A3A3A3',
+                '&:hover': {
+                  color: '#fff',
+                }
+              }}
+            >
+              <CloseIcon  withCircle={false} />
+            </IconButton>
+          </DialogTitle>
+          
+          <DialogContent sx={{ padding: 0, marginBottom: '24px' }}>
+            {/* Order Type */}
+            <Box display={'flex'} justifyContent={'space-between'}>
+              <Typography sx={{ 
+                color: '#fff', 
+                fontSize: '15px',
+                fontWeight: 400,
+                textAlign: 'left'
+              }}>
+                {getOrderTypeLabel(orderType)}
+              </Typography>
+
+              {/* Long/Short indicator */}
+              <Box sx={{ 
+                display: 'flex', 
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                marginBottom: '16px'
+              }}>
+                {type === 'Long' ? (
+                  <LongPositionArrow size={16} />
+                ) : (
+                  <LongPositionArrow 
+                    size={16} 
+                    fill="#FF3333" 
+                    style={{ transform: 'rotate(90deg)' }} 
+                  />
+                )}
+                <Typography sx={{ 
+                  color: type === 'Long' ? '#00B92D' : '#FF3333', 
+                  fontSize: '15px', 
+                  fontWeight: 400,
+                  marginLeft: '6px'
+                }}>
+                  {type.toUpperCase()}
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Pair with icons */}
+            <Box sx={{ 
+              display: 'flex', 
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}>
+              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <img src={pair.icons.first} width={18} height={18} alt={pair.name} style={{ borderRadius: '50%', marginRight: 8 }} />
+                <img src={pair.icons.second} width={18} height={18} alt={pair.name} style={{ borderRadius: '50%', marginLeft: -8, marginRight: 8 }} />
+                <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 400 }}>
+                  {pair.name}
+                </Typography>
+              </Box>
+              <Typography sx={{ 
+                color: '#fff', 
+                fontSize: '15px', 
+                fontWeight: 400 
+              }}>
+                {amount} {pair.baseAsset}
+              </Typography>
+            </Box>
+          </DialogContent>
+
+          <DialogActions sx={{ padding: 0 }}>
+            <Button
+              onClick={handleCancelOrder}
+              fullWidth
+              variant="contained"
+              sx={{
+                backgroundColor: '#454545',
+                color: '#fff',
+                borderRadius: '15px',
+                textTransform: 'none',
+                fontSize: '16px',
+                fontWeight: 500,
+                height: '43px',
+                '&:hover': {
+                  backgroundColor: '#666',
+                }
+              }}
+            >
+              Confirm
+            </Button>
+          </DialogActions>
+        </Dialog>
           </>
       )}
     </Card>
