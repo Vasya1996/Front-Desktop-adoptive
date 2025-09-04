@@ -267,7 +267,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
             fullWidth
             variant="outlined"
             onClick={handleClosePosition}
-            disabled={isLoading}
+            disabled={isLoading || Number(amount) <= 0}
             sx={{
               color: '#fff',
               fontSize: '16px',
@@ -281,7 +281,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
               },
               '&.Mui-disabled': {
                 backgroundColor: '#454545',
-                color: '#fff',
+                color: '#898989',
                 opacity: 0.8
               }
             }}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
-import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis } from "recharts";
+import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis } from "recharts";
+// import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ChartData } from "@/types";
 import { GoogleAnalytics } from "@/services";
 
@@ -54,10 +55,10 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
         totalPrice: item.total_price
     }));
 
-    const hasPercentage = worth_chart.some((i) => typeof i.pnl_percentage === 'number' && !Number.isNaN(i.pnl_percentage));
-    const yTicks = hasPercentage ? [-10, 0, 10, 20, 30, 40] : undefined;
-    const formatPercent = (num: number) =>
-        `${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num)}%`;
+    // const hasPercentage = worth_chart.some((i) => typeof i.pnl_percentage === 'number' && !Number.isNaN(i.pnl_percentage));
+    // const yTicks = hasPercentage ? [-10, 0, 10, 20, 30, 40] : undefined;
+    // const formatPercent = (num: number) =>
+    //     `${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num)}%`;
 
     useEffect(() => {
         if (isMouseDown) {
@@ -127,7 +128,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
     };
 
     return (
-        <ResponsiveContainer className="pb-2" width="100%" height={chartHeight}>
+        <ResponsiveContainer className="pb-2 px-4" width="100%" height={chartHeight}>
             <LineChart
                 data={transformed_chart}
                 onMouseMove={handleChartMouseMove}
@@ -152,7 +153,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                     tick={{ fill: '#9CA3AF', fontSize: 10 }}
                     tickFormatter={() => ''}
                 />
-                <YAxis
+                {/* <YAxis
                     dataKey="price"
                     domain={hasPercentage ? [-10, 40] : ['auto', 'auto']}
                     axisLine={false}
@@ -160,7 +161,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                     tick={{ fill: '#9CA3AF', fontSize: 12 }}
                     ticks={yTicks}
                     tickFormatter={(v) => (hasPercentage ? formatPercent(v as number) : `${(v as number).toFixed(0)}`)}
-                />
+                /> */}
 
                 {activeX !== null && (
                     <ReferenceLine x={activeX} stroke="#4B5563" strokeDasharray="6 4" />

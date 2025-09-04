@@ -81,9 +81,16 @@ const ActionButton = styled(Button)({
     textTransform: 'none',
     fontSize: '16px',
     backgroundColor: '#454545',
-    '&:hover': {
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    }
+    '&:disabled': {
+        backgroundColor: '#454545',
+        color: '#898989',
+    },
+    '@media (hover: hover)': {
+        '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        }
+    },
+
 });
 
 const StrategyDescription = styled(Typography)({
@@ -561,7 +568,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     </ActionButton>
             </Box>
         </Card>
-        { isInvestor && (
+        {isInvestor && (
             <>
             
      
@@ -598,9 +605,11 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 sx={{ 
                     width: '100%', 
                     marginTop: '20px',
+                    backgroundColor: '#454545',
+                    color: '#fff',
                     '&:disabled': {
-                        backgroundColor: '#A6A9AE',
-                        color: '#666',
+                        backgroundColor: '#454545',
+                        color: '#898989',
                         cursor: 'not-allowed'
                     },
                     textTransform: 'none'

@@ -145,7 +145,7 @@ export const TraderStrategy = () => {
     refetchOnWindowFocus: true,
     enabled: !!userId,
     ...CACHE_OPTIONS_FAST
-});
+  });
 
 
   // Query for investor-specific strategy data

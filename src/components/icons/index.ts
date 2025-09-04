@@ -59,3 +59,5 @@ export * from "./UserIcon";
 export * from "./FollowersIcon";
 export * from "./SuccessEmojiIcon";
 export * from "./StrategiesIcon";
+export * from "./TraderSettingsIcon";
+export * from "./LogoutIcon";

@@ -6,10 +6,10 @@ import { LeaderboardCard } from "./LeaderboardCard";
 import { useQuery } from "@tanstack/react-query";
 import { TRUST_API } from "@/api/trustApi";
 import { CACHE_OPTIONS_FAST } from "@/constants";
+import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
 export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void }> = ({ handleMyStrategyClick }) => {
-
     const { data: strategiesData } = useQuery({
         queryKey: ['strategyList'],
         queryFn: TRUST_API.getStrategyList,
@@ -17,6 +17,9 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
         refetchInterval: 10000,
         ...CACHE_OPTIONS_FAST
     });
+
+    const { initData } = retrieveLaunchParams();
+    const userId = initData?.user?.id as number;
     
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
@@ -30,7 +33,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
                 marginTop: "16px",
                 paddingBottom: isLastItem ? "120px" : "20px"
             }}>
-                <LeaderboardCard trader={item} handleMyStrategyClick={() => handleMyStrategyClick(item.id)} index={index} />
+                <LeaderboardCard trader={item} isCreator={item.creator_id === userId} handleMyStrategyClick={() => handleMyStrategyClick(item.id)} index={index} />
             </div>
         );
     };

@@ -176,20 +176,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             paddingBottom: '24px',
             position: 'relative'
           }}>
-            Cancel Order
+            Cancel order
             <IconButton
               onClick={() => setOpenCancelModal(false)}
               sx={{
                 position: 'absolute',
                 right: -16,
-                top: -8,
-                color: '#A3A3A3',
+                top: -10,
+                color: '#FFFFFF',
                 '&:hover': {
-                  color: '#fff',
+                  color: '#A3A3A3',
                 }
               }}
             >
-              <CloseIcon  withCircle={false} />
+              <CloseIcon size={30} withCircle={false} color='#FFFFFF' strokeWidth={2.5} />
             </IconButton>
           </DialogTitle>
           

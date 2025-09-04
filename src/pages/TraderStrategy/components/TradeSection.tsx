@@ -118,12 +118,12 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
   '& .MuiToggleButtonGroup-grouped': {
     margin: 0,
     border: 0,
-    borderRadius: '8px !important',
+    borderRadius: '12px !important',
     '&:not(:first-of-type)': {
-      borderRadius: '8px !important',
+      borderRadius: '12px !important',
     },
     '&:first-of-type': {
-      borderRadius: '8px !important',
+      borderRadius: '12px !important',
     },
   },
 });
@@ -140,6 +140,7 @@ const StyledToggleButton = styled(ToggleButton)({
   alignItems: 'center',
   justifyContent: 'center',
   gap: '6px',
+  borderRadius: '12px !important',
   '&.Mui-selected': {
     color: '#fff',
     backgroundColor: '#454545',
@@ -441,7 +442,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                             color: '#B6B7B9'
                           }}
                         >
-                          <span style={{ fontWeight: 'semibold', color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
+                          <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
                         </Typography>
                         <Typography
                           sx={{

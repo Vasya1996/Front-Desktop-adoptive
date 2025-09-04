@@ -301,6 +301,7 @@ const AppContent: FC = () => {
                     miniApp.setBgColor("#000000");
                     break;
                 case location.pathname === "/social-trade/create-strategy":
+                case location.pathname === "/social-trade/edit-strategy":
                     postEvent("web_app_setup_back_button", { is_visible: true });
                     miniApp.setHeaderColor("#000000");
                     miniApp.setBgColor("#000000");
@@ -344,7 +345,7 @@ const AppContent: FC = () => {
         event.preventDefault();
         setValue(newValue);
         if (newValue === 0) {
-            navigator.push("/my-strategies");
+            navigator.push("/");
         } else if (newValue === 1) {
             navigator.push("/leaderboard");
         } else if (newValue === 2) {
@@ -358,7 +359,7 @@ const AppContent: FC = () => {
             setValue(2);
         } else if (location?.pathname === "/leaderboard" || location?.pathname.includes("/social-trade") || location?.pathname == '/trader-code') {
             setValue(1);
-        } else if (location?.pathname === "/my-strategies" || location?.pathname === "/") {
+        } else if (location?.pathname === "/") {
             setValue(0);
         } else {
             setValue(0);
@@ -368,14 +369,16 @@ const AppContent: FC = () => {
     // Pages that need scrolling
     const scrollablePages = [
         '/social-trade/create-strategy',
+        '/social-trade/edit-strategy',
         '/trading',
     ];
-    
-    const needsScrolling = scrollablePages.some(path => location.pathname.includes(path));
+
+    const needsScrolling = scrollablePages.some(path => location.pathname.startsWith(path));
 
     return (
         <Box
-            className={`fixed inset-0 ${needsScrolling ? 'overflow-y-auto' : 'overflow-hidden'} overscroll-none`}
+            className={`fixed inset-0 overflow-y-auto`}
+            // className={`fixed inset-0 ${needsScrolling ? 'overflow-y-auto' : 'overflow-hidden'} overscroll-none`}
             sx={{
                 height: '100dvh',
                 touchAction: needsScrolling ? 'pan-y pinch-zoom' : 'none',

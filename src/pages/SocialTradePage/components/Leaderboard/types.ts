@@ -12,4 +12,5 @@ export interface TraderData {
     roi: number;
     profit: number;
     roi_chart: ChartDataPoint[];
+    strategy_id?: string;
   }
