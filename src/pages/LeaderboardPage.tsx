@@ -53,7 +53,7 @@ export const LeaderboardPage: FC = () => {
             }}
         >
             <Box height={66} bgcolor='#161616' display='flex' alignItems='center' justifyContent='center'>
-                <Typography sx={{ fontSize: 16, color: '#fff', fontWeight: 'semibold', lineHeight: '22px' }}>Leaderboard</Typography>
+                <Typography sx={{ fontSize: 16, color: '#fff', fontWeight: 600, lineHeight: '22px' }}>Leaderboard</Typography>
             </Box>
             <Box className="min-h-screen touch-none" sx={{
                 background: '#060606',

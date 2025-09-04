@@ -14,6 +14,7 @@ interface AvatarWithPlaceProps {
   size?: number;
   variant?: PLACE_VARIANTS;
   src?: string;
+  marginRight?: string;
 }
 
 export enum PLACE_VARIANTS {
@@ -21,7 +22,7 @@ export enum PLACE_VARIANTS {
   LEADERBOARD = 'leaderboard'
 }
 
-export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ size = 52, src}) => {
+export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ size = 52, src, marginRight = '10px'}) => {
 // export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ size = 52, src, variant = PLACE_VARIANTS.SOCIAL_SCORE, place}) => {
 
   // const placeStyle = useMemo(() => {
@@ -40,7 +41,7 @@ export const AvatarWithPlace: React.FC<AvatarWithPlaceProps> = ({ size = 52, src
 
   return (
     <Box className="relative">
-      <Avatar sx={{ height: size, width: size, marginRight: "10px", backgroundColor: "transparent" }}>
+      <Avatar sx={{ height: size, width: size, marginRight: marginRight, backgroundColor: "transparent" }}>
         <img src={src ?? socialAvatar} className="w-full h-full object-contain" alt="Avatar" />
       </Avatar>
       {/* <Box className="absolute" sx={placeStyle}>

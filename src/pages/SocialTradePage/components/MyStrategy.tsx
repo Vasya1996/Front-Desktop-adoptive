@@ -64,7 +64,7 @@ export const MyStrategy: FC = () => {
 
         return (
             <div style={{ ...style, padding: "0 20px 20px", marginTop: "16px" }}>
-                <LeaderboardCard trader={item} handleMyStrategyClick={() => navigate(`/social-trade/strategy?id=${item.id}`)} index={index} />
+                <LeaderboardCard trader={item} isCreator={item.creator_id !== userId} handleMyStrategyClick={() => navigate(`/social-trade/strategy?id=${item.id}`)} index={index} />
             </div>
         );
     };
@@ -126,14 +126,14 @@ export const MyStrategy: FC = () => {
             <Box className="h-[calc(100vh-148px)] w-full">
                 <ListComponent 
                     width="100%" 
-                    height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150} 
+                    height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150}  
                     itemCount={userStrategies?.length ?? 0} 
                     itemSize={136}
                 >
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            {!investorData?.is_trader && !isInvestorDataLoading && (
+            {investorData?.is_trader && !isInvestorDataLoading && (
                 <Box className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] flex justify-center bg-transparent">
                 <button 
                 className="w-full bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"

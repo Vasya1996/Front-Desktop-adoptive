@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 
-import IndexPage from "../pages/IndexPage/IndexPage";
+// import IndexPage from "../pages/IndexPage/IndexPage";
 import { SwapPage } from "../pages/SwapPage";
 import ProfilesListPage from "../pages/ProfilesListPage/ProfilesListPage";
 import NFTListPage from "../pages/NFTListPage/NFTListPage";
@@ -12,7 +12,7 @@ import FriendPage from "@/components/FriendPage";
 import { SocialTradePage } from "@/pages/SocialTradePage";
 import { LeaderboardPage } from "@/pages/LeaderboardPage";
 import { MyStrategiesPage } from "@/pages/MyStrategiesPage";
-import { TraderSettings } from '../pages/SocialTradePage/components/TraderSettings';
+import { TraderSettings, TraderSettingsEdit } from '../pages/SocialTradePage/components';
 import { TradingForm } from "@/pages/Trading/Trading";
 import { TraderStrategy } from "@/pages/TraderStrategy";
 import { TraderCode } from "@/pages/TraderCode";
@@ -26,7 +26,8 @@ interface Route {
 }
 
 export const routes: Route[] = [
-    { path: "/", Component: IndexPage },
+    // { path: "/", Component: IndexPage },
+    { path: "/", Component: MyStrategiesPage },
     { path: "/referral", Component: SocialScorePage },
     { path: "/swap", Component: SwapPage },
     { path: "/social-trade", Component: SocialTradePage },
@@ -42,5 +43,6 @@ export const routes: Route[] = [
     { path: "/asset/:id", Component: AssetItemPage },
     { path: "/premium", Component: PremiumBuyPage },
     { path: '/social-trade/create-strategy', Component: TraderSettings },
+    { path: '/social-trade/edit-strategy/:strategyId', Component: TraderSettingsEdit },
     { path: '/trader-code', Component: TraderCode },
 ];

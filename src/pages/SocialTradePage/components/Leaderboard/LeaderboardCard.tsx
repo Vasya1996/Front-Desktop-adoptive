@@ -2,16 +2,19 @@ import { FC } from 'react';
 import { Card, Typography, Box } from '@mui/material';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { TraderData } from './types';
-import { TradersIcon } from '@/components/icons';
+import { TradersIcon, TraderSettingsIcon } from '@/components/icons';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
   trader: TraderData;
   handleMyStrategyClick: () => void;
   index: number;
+  isCreator: boolean;
 }
 
-export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, index }) => {
+export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategyClick, index }) => {
+  const navigate = useNavigate();
   const isPositive = trader.roi_percentage >= 0;
   const roiColor = isPositive ? 'text-[#00B92D]' : 'text-[#FF3333]';
   const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
@@ -19,10 +22,12 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
     currency: 'USD'
   }).format(Math.abs(trader.roi));
 
+  console.log('--trader',trader)
+
   return (
-      <Card 
-        className="w-full h-[116px] relative" 
-        sx={{ 
+      <Card
+        className="w-full h-[116px] relative"
+        sx={{
           backgroundColor: 'rgba(255, 255, 255, 0.1)',
           borderRadius: '15px'
         }}
@@ -30,6 +35,25 @@ export const LeaderboardCard: FC<Props> = ({ trader, handleMyStrategyClick, inde
           handleMyStrategyClick();
         }}
       >
+        {/* Settings icon in top right corner */}
+        {isCreator && <Box
+          sx={{
+            position: 'absolute',
+            top: '16px',
+            right: '16px',
+            zIndex: 1,
+            cursor: 'pointer',
+            '&:hover': {
+              opacity: 0.7,
+            }
+          }}
+          onClick={(e) => {
+            e.stopPropagation(); // Prevent triggering card click
+              navigate(`/social-trade/edit-strategy/${trader.id}`);
+          }}
+        >
+          <TraderSettingsIcon size={20} color="#E0E0E0" />
+        </Box>}
         <Box className="p-[14px_10px] h-[116px] flex items-center">
           <Box className="flex w-[130px]">
             <Box className="ml-1 flex flex-col">

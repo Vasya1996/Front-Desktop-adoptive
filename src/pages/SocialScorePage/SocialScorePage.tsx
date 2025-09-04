@@ -1,10 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react/no-unescaped-entities */
-import { Box, Button, List, ListItem, ListItemAvatar, Typography, Divider } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 // import { SocialScoreDrawer } from "./components";
-import ticket_left from "./ticket_left.png";
-import ticket_right from "./ticket_right.png";
-import token_social from './token_social.png';
 import tonIcon from '@/assets/images/ton.png';
 import socialAvatarHeader from '@/assets/images/socialAvatarV2.png';
 import { useQuery } from "@tanstack/react-query";
@@ -18,13 +15,21 @@ import { formatNumber } from "@/utils/formatNumber";
 import { UserStrategy, TRUST_API } from "@/api/trustApi";
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { CACHE_OPTIONS_FAST } from "@/constants";
+import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
+import { LogoutIcon } from "@/components/icons";
+import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
+import { LocalStorageKeys } from "@/constants/localStorage";
+import { removeCookie } from "@/utils/cookie";
+import { postEvent } from "@telegram-apps/sdk-react";
+import ticketImg from './ticket.png';
 
 const UserHeader = styled(Box)({
     top: 0,
     zIndex: 1000,
-    padding: '12px 16px 0px',
-    marginBottom: '30px',
+    padding: '8px 16px',
+    marginBottom: '16px',
     display: 'flex',
+    background: '#161616',
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
@@ -35,22 +40,13 @@ const UserHeader = styled(Box)({
     alignItems: 'center',
   });
   
-  const Balance = styled(Box)({
-    width: 185,
-    minHeight: 30,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '6px 13px',
-    borderRadius: '20px',
-    border: '1px solid #FFD700',
-    color: '#FFD700',
-    cursor: 'pointer'
-  });
   
 
 export const SocialScorePage: React.FC = () => {
     const { shareContent } = useTelegramShare();
+    const { connectWallet, isConnected } = useTonConnectLogin(false);
+    const [tonConnectUI] = useTonConnectUI();
+    const userFriendlyAddress = useTonAddress();
 
     const { data: userData } = useQuery<UserResponse>({
         queryKey: ["userData-referrals"],
@@ -60,12 +56,33 @@ export const SocialScorePage: React.FC = () => {
         staleTime: Infinity,
     });
 
-
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
+
+    console.log(initData);
     const languageCode = initData?.user?.languageCode || 'en';
 
-    const { data: userStrategies, isLoading: isUserStrategiesLoading } = useQuery<UserStrategy[]>({
+    const handleLogout = async () => {
+        try {
+            localStorage.removeItem(LocalStorageKeys.userServiceToken);
+            localStorage.removeItem(LocalStorageKeys.user_service_wallet_address);
+            removeCookie('trust_api_token');
+            await tonConnectUI.disconnect();
+            localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+            localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
+            postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'success' });
+        } catch (error) {
+            console.error('Logout error:', error);
+        }
+    };
+
+    const formatWalletAddress = (address: string | null) => {
+        if (!address) return '';
+        if (address.length <= 8) return address;
+        return `${address.slice(0, 4)}...${address.slice(-4)}`;
+    };
+
+    const { data: userStrategies } = useQuery<UserStrategy[]>({
         queryKey: ['userStrategies', userId],
         queryFn: () => TRUST_API.getUserStrategies(userId ?? 0),
         refetchOnWindowFocus: false,
@@ -84,242 +101,288 @@ export const SocialScorePage: React.FC = () => {
     // };
 
     return (
-        <div 
-            className="h-full overflow-y-auto overscroll-none"
-            style={{ 
-                WebkitOverflowScrolling: 'touch',
-                touchAction: 'pan-y pinch-zoom',
-                height: '100dvh',
-            }}
-        >
+        <Box sx={{
+            height: '100vh', 
+            background: '#000000',
+            backgroundAttachment: 'scroll',
+            backgroundSize: '100% 100vh',
+            overflowY: 'auto' 
+          }}>
             <Box
                 sx={{
                     width: "100%",
                     maxWidth: "100%",
-                    minHeight: "100%",
+                    minHeight: "calc(100dvh + 120px)", // Ensure content is taller than viewport
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
-                    background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+                    background: '#000000',
                     paddingBottom: "120px",
                     position: 'relative',
                 }}
             >
                 <UserHeader>
                     <UserInfo>
-                        <img src={socialAvatarHeader} alt="Avatar" style={{ height: "44px", width: "44px", marginRight: "10px", objectFit: 'contain' }} />
+                        <img src={socialAvatarHeader} alt="Avatar" style={{ height: "50px", width: "50px", marginRight: "8px", objectFit: 'contain' }} />
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography sx={{ color: 'white', fontSize: '15px', fontWeight: 700 }}>voxdecaelo</Typography>
-                            <Box sx={{ display: 'flex', alignItems: 'center'}}>
-                                {/* <TractionCoin size={13} /> */}
-                                <Box 
-                                    component="img" 
-                                    src={token_social} 
-                                    sx={{ width: 31, height: 31, marginLeft: '-7px' }}
-                                />
-                                <Typography sx={{ color: '#A6A9AE', fontSize: '15px', fontWeight: 300 }}>1874</Typography>
-                            </Box>
+                            <Typography sx={{ color: 'white', fontSize: '15px', fontWeight: 700 }}>
+                                {initData?.user?.username || 'voxdecaelo'}
+                            </Typography>
+                            {isConnected && userFriendlyAddress && (
+                                <Typography sx={{ color: '#A6A9AE', fontSize: '15px', fontWeight: 300 }}>
+                                    {formatWalletAddress(userFriendlyAddress)}
+                                </Typography>
+                            )}
                         </Box>
                     </UserInfo>
-                    <Balance onClick={() =>{}}>
-                        <Typography sx={{ color: '#fff', fontSize: 15, marginRight: '10px', whiteSpace: 'nowrap' }}>
-                            Claim Reward
-                        </Typography>
-                        <Box 
-                          component="img" 
-                          src={tonIcon} 
-                          sx={{ width: 19, height: 19, borderRadius: '50%', marginRight: '5px' }}
-                        />
-                        <Typography sx={{ color: '#fff', fontSize: 15 }}>
-                            19.3
-                        </Typography>
-                    </Balance>
-                </UserHeader>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 20px'}}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', gap: '10px'}}>
-                        <Box sx={{ 
-                            width: '100%',
-                        }}>
-                            <img 
-                                src={ticket_left} 
-                                alt="ticket_left" 
-                                style={{ 
-                                    width: '100%',
-                                    height: 'auto',
-                                    display: 'block' // Убираем возможные отступы снизу
-                                }} 
-                            />
-                        </Box>
-                        <Box sx={{ 
-                            width: '100%',
-                        }}>
-                            <img 
-                                src={ticket_right} 
-                                alt="ticket_right" 
-                                style={{ 
-                                    width: '100%',
-                                    height: 'auto',
-                                    display: 'block' // Убираем возможные отступы снизу
-                                }} 
-                            />
-                        </Box>
-                    </Box>
-                    {/* Title */}
-                    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', margin: '15px 0 11px'}}>
-                        <Typography sx={{ 
-                            color: "#FFF", 
-                            fontSize: { 
-                                xs: '13px', 
-                                '@media (min-width:360px)': '15px' 
-                            }, 
-                            lineHeight: '31px'
-                        }}>
-                            You and your invitees will get a Social XP
-                        </Typography>
-                        <Box 
-                            component="img" 
-                            src={token_social} 
-                            sx={{ width: 31, height: 31 }}
-                        />
-                    </Box>
-                    {/* Invite Button */}
-                    <Button
-                        variant="contained"
-                        color="warning"
-                        fullWidth
-                        disabled={!userData?.referral_link || isUserStrategiesLoading}
-                        onClick={() => {
-                            GoogleAnalytics.inviteFriend();
-                            const strategies = userStrategies ?? []; // Use the fetched data
-                            const referralLink = userData?.referral_link || '';
-        
-                            let primaryShareUrl = '';
-                            let shareBodyText = ''; 
-        
-                            // Define intro texts
-                            const ruIntro = "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷\n";
-                            const enIntro = "Smart money here — join our pool and earn on alpha trader's edge effortlessly in just 3 clicks 🥷\n";
-                            const introText = languageCode === 'ru' ? ruIntro : enIntro;
-        
-                            if (strategies.length === 0 || !strategies) {
-                                // Case: No strategies
-                                primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__leaderboard=true`;
-                                // shareBodyText remains empty
-                            } else {
-                                // Case: Has strategies
-                                primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}`;
-        
-                                // Generate the list of pools text
-                                shareBodyText = strategies.map((strategy: UserStrategy, index) => { 
-                                    const poolName = `Pool №${index + 1} (7d)`; 
-                                    // Use placeholder for missing PnL
-            
-                                    const isPositive = parseFloat(strategy.roi) > 0;
-                                    const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
-                                      style: 'currency',
-                                      currency: 'USD'
-                                    }).format(Math.abs(1000)); // TODO: Replace 1000 with actual profit data if available
-                                    const roiNum = parseFloat(strategy.roi_percentage) / 100;
-                                    const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
-                                    // Strategy URL now only included within the list text, not as the primary share URL
-                                    const strategyUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${strategy.id}`; 
-                                    
-                                    return `${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}\n${strategyUrl}`;
-                                }).join('\n\n'); 
-                            }
-        
-                            // Construct the full share text
-                            // Append body text only if it's not empty (i.e., if strategies exist)
-                            const fullShareText = shareBodyText ? `${introText}\n${shareBodyText}` : introText;
-        
-                            // Use the dynamically determined primaryShareUrl and fullShareText
-                            shareContent(
-                                primaryShareUrl, 
-                                fullShareText 
-                            );
-                        }}
-                        sx={{
-                            height: "40px",
-                            color: "#1F2937",
-                            fontWeight: 500,
-                            borderRadius: "10px",
-                            backgroundColor: "#FFD235",
-                            textTransform: "none",
-                            fontSize: "18px",
-                        }}
-                    >
-                        Invite
-                    </Button>
-
-                    {/* Social Score */}
-                    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: '30px', width: "100%" }}>
-                        <Typography sx={{ color: "#FFF", fontSize: "26px", fontWeight: 700 }}>
-                            Your invitees
-                        </Typography>
-
-                        {/* Social Score List */}
-                        <List
+                    
+                    {/* Wallet Connection/Logout */}
+                    {isConnected ? (
+                        <Box
                             sx={{
-                                marginTop: 2,
-                                backdropFilter: 'blur(100px)', // Эффект размытия фона
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)', // 10% белый для прозрачности
-                                boxShadow: 'none',
-                                borderRadius: "16px",
-                                width: "100%",
-                                padding: "6px 16px 10px",
-                                // Force hardware acceleration to potentially fix backdropFilter flickering
-                                transform: 'translateZ(0)', 
+                                cursor: 'pointer',
+                                padding: '8px',
+                                borderRadius: '8px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                '&:hover': {
+                                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                }
+                            }}
+                            onClick={handleLogout}
+                        >
+                            <LogoutIcon size={20} color="#E0E0E0" />
+                        </Box>
+                    ) : (
+                        <Button
+                            onClick={connectWallet}
+                            sx={{
+                                backgroundColor: '#E0E0E0',
+                                color: '#161616',
+                                borderRadius: '20px',
+                                padding: '8px 16px',
+                                fontSize: '14px',
+                                fontWeight: 500,
+                                textTransform: 'none',
+                                minWidth: 'auto',
+                                '&:hover': {
+                                    backgroundColor: '#FFFFFF',
+                                }
                             }}
                         >
-                            {/* {(!userData?.referrals || userData?.referrals?.length === 0) && (
-                                <Typography
-                                    sx={{ color: "#707579", padding: "8px 0px", fontWeight: 400, fontSize: '12px' }}
-                                >
-                                    You don't have any invitees
-                                </Typography>
-                            )} */}
-                            <Box sx={{ margin: '4px 4px 10px', display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography sx={{ color: "#FFF", fontSize: "15px", fontWeight: 400 }}>Invitees</Typography>
-                                <Typography sx={{ color: "#FFF", fontSize: "15px", fontWeight: 400 }}>Your rewards</Typography>
-                            </Box>
-                            <Box sx={{ position: 'relative', mx: '-16px', mb: '6px' }}>
-                                <Divider sx={{ backgroundColor: '#7075794F' }}/>
-                            </Box>
-                            {/* {(userData?.referrals ?? []).map(({ referral_id, wallet, net_worth }) => ( */}
-                            {(userData?.referrals_made ?? []).map(({ referral_id, referred_username }, index) => (
-                                <ListItem key={referral_id} sx={{ height: "40px", padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <ListItemAvatar sx={{ minWidth: "33px", marginBottom: '5px' }}>
-                                        <AvatarWithPlace size={33} place={index} variant={PLACE_VARIANTS.SOCIAL_SCORE}/>
-                                    </ListItemAvatar>
-                                    <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 400, lineHeight: '31px', marginLeft: '3px' }}>{referred_username}</Typography>
-                                    <Box
-                                        sx={{
-                                            display: "flex",
-                                            flexGrow: 1,
-                                            alignItems: "center",
-                                            justifyContent: "flex-end",
-                                        }}
-                                    >
+                            Connect wallet
+                        </Button>
+                    )}
+                </UserHeader>
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 20px', width: '100%' }}>
 
-                                        {/* Score aligned to the right */}
-                                        <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 300, lineHeight: '31px' }}>+0</Typography>
-                                        <Box 
-                                            component="img" 
-                                            src={token_social} 
-                                            sx={{ width: 31, height: 31, marginLeft: '-4px' }}
-                                        />
-                                        <Typography sx={{ color: '#707579', fontSize: '15px', fontWeight: 300, lineHeight: '31px', marginRight: '3px'}}>
-                                            +0
-                                        </Typography>
-                                        <Box 
-                                            component="img" 
-                                            src={tonIcon} 
-                                            sx={{ width: 19, height: 19, borderRadius: '50%', marginRight: '5px', lineHeight: '31px' }}
-                                        />
+                    <Box sx={{
+                        width: '100%',
+                        borderRadius: '16px',
+                        background: '#222222',
+                        padding: '16px',
+                        marginBottom: '24px',
+                    }}>
+                        <img src={ticketImg} alt="Ticket" style={{ width: '100%', height: 162, objectFit: 'contain' }} />
+
+                        <Button
+                            fullWidth
+                            sx={{
+                                height: '43px',
+                                borderRadius: '15px',
+                                backgroundColor: '#E0E0E0',
+                                color: '#161616',
+                                textTransform: 'none',
+                                fontSize: '16px',
+                                fontWeight: 500,
+                                marginTop: '24px',
+                                '&.Mui-disabled': {
+                                    backgroundColor: '#454545',
+                                    color: '#898989',
+                                }
+                            }}
+                            onClick={() => {
+                                GoogleAnalytics.inviteFriend();
+                                const strategies = userStrategies ?? []; // Use the fetched data
+                                const referralLink = userData?.referral_link || '';
+            
+                                let primaryShareUrl = '';
+                                let shareBodyText = ''; 
+            
+                                // Define intro texts
+                                const ruIntro = "Умные деньги здесь — залетай в наш пул и зарабатывай на трейдерской альфе в 3 клика 🥷\n";
+                                const enIntro = "Smart money here — join our pool and earn on alpha trader's edge effortlessly in just 3 clicks 🥷\n";
+                                const introText = languageCode === 'ru' ? ruIntro : enIntro;
+            
+                                if (strategies.length === 0 || !strategies) {
+                                    // Case: No strategies
+                                    primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__leaderboard=true`;
+                                    // shareBodyText remains empty
+                                } else {
+                                    // Case: Has strategies
+                                    primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}`;
+            
+                                    // Generate the list of pools text
+                                    shareBodyText = strategies.map((strategy: UserStrategy, index) => { 
+                                        const poolName = `Pool №${index + 1} (7d)`; 
+                                        // Use placeholder for missing PnL
+                
+                                        const isPositive = parseFloat(strategy.roi) > 0;
+                                        const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
+                                          style: 'currency',
+                                          currency: 'USD'
+                                        }).format(Math.abs(1000)); // TODO: Replace 1000 with actual profit data if available
+                                        const roiNum = parseFloat(strategy.roi_percentage) / 100;
+                                        const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
+                                        // Strategy URL now only included within the list text, not as the primary share URL
+                                        const strategyUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${strategy.id}`; 
+                                        
+                                        return `${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}\n${strategyUrl}`;
+                                    }).join('\n\n'); 
+                                }
+            
+                                // Construct the full share text
+                                // Append body text only if it's not empty (i.e., if strategies exist)
+                                const fullShareText = shareBodyText ? `${introText}\n${shareBodyText}` : introText;
+            
+                                // Use the dynamically determined primaryShareUrl and fullShareText
+                                shareContent(
+                                    primaryShareUrl, 
+                                    fullShareText 
+                                );
+                            }}
+                        >
+                            Invite
+                        </Button>
+                    </Box>
+
+                    {/* Referral rewards section */}
+                    <Box sx={{
+                        width: '100%',
+                        borderRadius: '16px',
+                        background: '#222222',
+                        padding: '16px',
+                        marginBottom: '24px',
+                    }}>
+                        <Typography sx={{ 
+                            color: '#FFFFFF', 
+                            fontSize: '15px', 
+                            fontWeight: 500,
+                            marginBottom: '24px'
+                        }}>
+                            Referral rewards
+                        </Typography>
+                        
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', height: 33 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                <Box 
+                                    component="img" 
+                                    src={tonIcon} 
+                                    sx={{ width: 24, height: 24, borderRadius: '50%', marginRight: '8px' }}
+                                />
+                                <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontWeight: 500 }}>
+                                    TON
+                                </Typography>
+                            </Box>
+                            <Box sx={{ textAlign: 'right' }}>
+                                <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontWeight: 500 }}>
+                                    0.00
+                                </Typography>
+                                <Typography sx={{ color: '#A3A3A3', fontSize: '10px', lineHeight: '22px' }}>
+                                    $0.00
+                                </Typography>
+                            </Box>
+                        </Box>
+
+                        <Button
+                            fullWidth
+                            disabled={false}
+                            sx={{
+                                height: '43px',
+                                borderRadius: '15px',
+                                backgroundColor: '#454545',
+                                color: '#fff',
+                                textTransform: 'none',
+                                fontSize: '16px',
+                                fontWeight: 500,
+                                '&.Mui-disabled': {
+                                    backgroundColor: '#454545',
+                                    color: '#898989',
+                                }
+                            }}
+                        >
+                            Claim
+                        </Button>
+                    </Box>
+
+                    {/* Referrals Section */}
+                    <Box sx={{
+                        width: '100%',
+                        borderRadius: '16px',
+                        background: '#222222',
+                        padding: '16px',
+                        marginBottom: '24px',
+                    }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                            <Typography sx={{ color: "#FFFFFF", fontSize: "15px", fontWeight: 500 }}>
+                                Referrals
+                            </Typography>
+                            <Typography sx={{ color: "#FFFFFF", fontSize: "15px", fontWeight: 500 }}>
+                                Your rewards
+                            </Typography>
+                        </Box>
+
+                        {/* Show message if no referrals */}
+                        {(!userData?.referrals_made || userData?.referrals_made?.length === 0) ? (
+                            <Box sx={{ 
+                                textAlign: 'center', 
+                                padding: '40px 20px',
+                                color: 'rgba(255, 255, 255, 0.5)',
+                            }}>
+                                <Typography sx={{ fontSize: '16px', fontWeight: 400 }}>
+                                    You don't have any referrals
+                                </Typography>
+                            </Box>
+                        ) : (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                {(userData?.referrals_made ?? []).map(({ referral_id, referred_username }, index) => (
+                                    <Box key={referral_id} sx={{ 
+                                        display: 'flex', 
+                                        alignItems: 'center', 
+                                        justifyContent: 'space-between',
+                                        padding: '0px 0px 12px',
+                                        borderBottom: index < (userData?.referrals_made?.length ?? 0) - 1 ? '1px solid rgba(255, 255, 255, 0.1)' : 'none'
+                                    }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                            <AvatarWithPlace size={38} place={index} variant={PLACE_VARIANTS.SOCIAL_SCORE} marginRight='6px'/>
+                                            <Typography sx={{ 
+                                                color: '#FFFFFF', 
+                                                fontSize: '15px', 
+                                                fontWeight: 500
+                                            }}>
+                                                {referred_username}
+                                            </Typography>
+                                        </Box>
+                                        
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px'}}>
+                                            <Typography sx={{ 
+                                                color: '#FFFFFF', 
+                                                fontSize: '15px', 
+                                                fontWeight: 500
+                                            }}>
+                                                0.00
+                                            </Typography>
+                                            <Box 
+                                                component="img" 
+                                                src={tonIcon} 
+                                                sx={{ width: 20, height: 20, borderRadius: '50%' }}
+                                            />
+                                        </Box>
                                     </Box>
-                                </ListItem>
-                            ))}
-                        </List>
+                                ))}
+                            </Box>
+                        )}
                     </Box>
                 </Box>
                 {/* <SocialScoreDrawer
@@ -328,6 +391,6 @@ export const SocialScorePage: React.FC = () => {
                     referral_link={`${userData?.referral_link}__wallet=${userFriendlyAddress}`}
                 /> */}
             </Box>
-        </div>
+        </Box>
     );
 };
