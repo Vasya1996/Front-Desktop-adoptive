@@ -59,8 +59,6 @@ export const SocialScorePage: React.FC = () => {
     });
 
 
-    console.log('userData',userData);
-
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
 
