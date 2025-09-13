@@ -133,7 +133,8 @@ export const SocialScorePage: React.FC = () => {
                                 height: "50px", 
                                 width: "50px", 
                                 marginRight: "8px", 
-                                objectFit: 'contain',
+                                objectFit: initData?.user?.photoUrl ? 'fill' : 'contain',
+                                clipPath: initData?.user?.photoUrl ? 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)' : 'none',
                             }} 
                         />
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
