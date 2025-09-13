@@ -62,7 +62,6 @@ export const SocialScorePage: React.FC = () => {
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
 
-    console.log(initData);
     const languageCode = initData?.user?.languageCode || 'en';
 
     const handleLogout = async () => {
@@ -126,17 +125,38 @@ export const SocialScorePage: React.FC = () => {
             >
                 <UserHeader>
                     <UserInfo>
-                        <img 
-                            src={initData?.user?.photoUrl || socialAvatarHeader} 
-                            alt="Avatar" 
+                        <div 
                             style={{ 
                                 height: "50px", 
                                 width: "50px", 
                                 marginRight: "8px", 
-                                objectFit: initData?.user?.photoUrl ? 'fill' : 'contain',
-                                clipPath: initData?.user?.photoUrl ? 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)' : 'none',
-                            }} 
-                        />
+                                position: 'relative',
+                            }}
+                        >
+                            <svg 
+                                width="50" 
+                                height="50" 
+                                style={{ position: 'absolute', top: 0, left: 0 }}
+                            >
+                                <defs>
+                                    <clipPath id="hexagon">
+                                        <polygon points="25,0 46.65,12.5 46.65,37.5 25,50 3.35,37.5 3.35,12.5" />
+                                    </clipPath>
+                                </defs>
+                                <image 
+                                    href={initData?.user?.photoUrl || socialAvatarHeader} 
+                                    width="50" 
+                                    height="50" 
+                                    clipPath="url(#hexagon)"
+                                />
+                                <polygon 
+                                    points="25,0 46.65,12.5 46.65,37.5 25,50 3.35,37.5 3.35,12.5" 
+                                    fill="none" 
+                                    stroke="#9CA3AF" 
+                                    strokeWidth="1"
+                                />
+                            </svg>
+                        </div>
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography sx={{ color: 'white', fontSize: '15px', fontWeight: 700 }}>
                                 {initData?.user?.username || 'voxdecaelo'}
