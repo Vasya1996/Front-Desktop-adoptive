@@ -170,6 +170,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 collateral={collateral}
                 onInputFocus={handleInputFocus}
                 onInputBlur={handleInputBlur}
+                isOpen={isOpen}
             />
         </StyledBottomSheet>
     );

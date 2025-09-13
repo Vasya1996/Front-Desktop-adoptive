@@ -1,4 +1,4 @@
-import { FC, useMemo, useRef } from 'react';
+import React, { FC, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Box, IconButton, Typography, Avatar, TextField } from '@mui/material';
 import { WalletIcon, CloseIcon, WarningIcon } from '@/components/icons';
@@ -21,6 +21,7 @@ interface DepositContentProps {
     isAddLiquidity?: boolean;
     onInputFocus?: () => void;
     onInputBlur?: () => void;
+    isOpen?: boolean;
 }
 
 const TOKEN_ICONS = {
@@ -40,9 +41,22 @@ export const DepositContent: FC<DepositContentProps> = ({
     isAddLiquidity = false,
     onInputFocus,
     onInputBlur,
+    isOpen = false,
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+
+    // Сбрасываем sendTokenAmount при открытии модалки
+    React.useEffect(() => {
+        if (isOpen) {
+            setSendTokenAmount(null);
+        }
+    }, [isOpen, setSendTokenAmount]);
+
+    // Дополнительный сброс при монтировании компонента
+    React.useEffect(() => {
+        setSendTokenAmount(null);
+    }, [setSendTokenAmount]);
 
     const userFriendlyAddress = useTonAddress();
 

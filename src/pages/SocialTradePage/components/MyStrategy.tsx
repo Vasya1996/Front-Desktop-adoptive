@@ -61,7 +61,7 @@ export const MyStrategy: FC = () => {
     }, [isConnected, hasClickedCreate, navigate]);
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
-        const item = [...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies][index];
+        const item = userStrategies[index];
         const isCreator = item.creator_id === userId;
 
         return (
@@ -135,7 +135,7 @@ export const MyStrategy: FC = () => {
                 <ListComponent 
                     width="100%" 
                     height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150}  
-                    itemCount={userStrategies?.length + 10 ?? 0} 
+                    itemCount={userStrategies?.length ?? 0} 
                     itemSize={136}
                 >
                     {rowRenderer}

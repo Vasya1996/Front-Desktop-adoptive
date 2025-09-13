@@ -164,7 +164,6 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
 
         } catch (error: unknown) { 
             // Handle potential errors from sendTransaction or other issues
-            console.error("Investment process failed:", error);
             let errorMessage = "Looks like the TON Connect is having temporary issues. Please try again shortly";
             if (error instanceof Error) {
                 // Check for common TonConnectUI error codes if available
@@ -211,6 +210,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     canDoSwap
                     collateral={collateral}
                     isAddLiquidity={true}
+                    isOpen={isOpen}
                 />
             </Box>
         </StyledBottomSheet>

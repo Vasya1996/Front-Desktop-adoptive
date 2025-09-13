@@ -41,7 +41,7 @@ const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => 
     },
   },
   '& .MuiOutlinedInput-input': {
-    color: '#A3A3A3',
+    color: '#fff',
     fontSize: '15px',
     padding: 0,
     height: '30px',
@@ -482,7 +482,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
               ref={anchorRef} 
               sx={{ 
                 position: 'relative',
-                marginBottom: isDropdownOpen ? '0px' : '20px'
+                marginBottom: 0
               }}
             >
               <CustomSelectorInput

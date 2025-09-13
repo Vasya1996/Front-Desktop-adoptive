@@ -12,6 +12,7 @@ import { useTonConnectModal } from '@tonconnect/ui-react';
 
 export const DepositSuccessModal: FC = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const [modalText, setModalText] = useState('Start a successful trade to attract followers');
     const paymentId = useLocalStorageSubscription(LocalStorageKeys.paymentCreated);
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
@@ -49,6 +50,8 @@ export const DepositSuccessModal: FC = () => {
 
     const paymentIdForQuery = addLiquidityPaymentId || paymentId;
 
+    console.log('addLiquidityPaymentId', addLiquidityPaymentId);
+
     const { data: paymentStatus } = useQuery({
         queryKey: useMemo(() => ['paymentStatus', paymentIdForQuery], [paymentIdForQuery]),
         queryFn: useCallback(() => TRUST_API.getPaymentStatus(paymentIdForQuery || ''), [paymentIdForQuery]),
@@ -59,10 +62,12 @@ export const DepositSuccessModal: FC = () => {
     const { state } = useTonConnectModal();
 
     useEffect(() => {
-        if (paymentStatus?.status === 'confirmed' && state.status === 'closed') {
+        if (paymentStatus?.status === 'confirmed' && state.status === 'closed' || paymentStatus?.status === 'created') {
             setIsOpen(true);
+            // Устанавливаем правильный текст на основе addLiquidityStrategyId
+            setModalText(addLiquidityStrategyId ? 'Just wait for the trader to start a new trade' : 'Start a successful trade to attract followers');
         }
-    }, [paymentStatus, state.status]);
+    }, [paymentStatus, state.status, addLiquidityStrategyId]);
 
     useEffect(() => {
         if (isOpen && state.status === 'closed') {
@@ -79,6 +84,9 @@ export const DepositSuccessModal: FC = () => {
 
     const handleClose = useCallback(() => {
         setIsOpen(false);
+        // Сбрасываем текст к дефолтному
+        setModalText('Start a successful trade to attract followers');
+        // Очищаем localStorage только при закрытии
         setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
         setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
     }, []);
@@ -121,7 +129,7 @@ export const DepositSuccessModal: FC = () => {
                         fontFamily: 'Roboto, sans-serif'
                     }}
                 >
-                    All ready to go!<br/>{addLiquidityStrategyId ? 'Just wait for the trader to start a new trade' : 'Start a successful trade to attract followers'}
+                    All ready to go!<br/>{modalText}
                 </Typography>
             </Box>
                 <button 

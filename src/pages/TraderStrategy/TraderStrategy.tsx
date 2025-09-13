@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import { Box, Link, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -124,6 +124,13 @@ export const TraderStrategy = () => {
   const [isRemoveMarginOpen, setIsRemoveMarginOpen] = useState(false);
   const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
+  
+  // Ref для контейнера табов
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
+  // Ref для основного скроллируемого контейнера
+  const mainScrollRef = useRef<HTMLDivElement>(null);
+  // Флаг для отслеживания первой загрузки
+  const [isFirstLoad, setIsFirstLoad] = useState(true);
 
   const [searchParams] = useSearchParams();
   const strategyId = searchParams.get('id');
@@ -210,16 +217,6 @@ export const TraderStrategy = () => {
     const newUrl = `${window.location.pathname}?${newSearchParams.toString()}`;
     window.history.replaceState({}, '', newUrl);
     
-    // Скроллим к началу табов после рендеринга нового компонента
-    requestAnimationFrame(() => {
-      const tabsContainer = document.querySelector('[data-tabs-container="true"]');
-      if (tabsContainer) {
-        tabsContainer.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
-      } else {
-        // Fallback: скролл к стандартной позиции
-        window.scrollTo({ top: 431, behavior: 'smooth' });
-      }
-    });
   };
 
   const { data: markets = [] } = useQuery<Market[]>({
@@ -237,18 +234,31 @@ export const TraderStrategy = () => {
     const currentTabParam = searchParams.get('tab');
     const expectedTab = currentTabParam === 'positions' ? 'positions' : 'info';
     setActiveTab(expectedTab);
-
-    // Скроллим к началу табов после рендеринга нового компонента
-    requestAnimationFrame(() => {
-      const tabsContainer = document.querySelector('[data-tabs-container="true"]');
-      if (tabsContainer) {
-        tabsContainer.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
-      } else {
-        // Fallback: скролл к стандартной позиции
-        window.scrollTo({ top: 431, behavior: 'smooth' });
-      }
-    });
-  }, [searchParams]);
+    
+    // Скроллим только при первой загрузке страницы
+    if (isFirstLoad) {
+      setTimeout(() => {
+        if (tabsContainerRef.current && mainScrollRef.current) {
+          const elementTop = tabsContainerRef.current.getBoundingClientRect().top;
+          const containerTop = mainScrollRef.current.getBoundingClientRect().top;
+          const relativePosition = elementTop - containerTop;
+          const offsetPosition = relativePosition - 50; // Добавляем отступ 200px сверху
+          
+          // Скроллим внутри основного контейнера
+          mainScrollRef.current.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+        } else {
+          // Fallback: скролл к стандартной позиции с отступом
+          if (mainScrollRef.current) {
+            mainScrollRef.current.scrollTo({ top: 231, behavior: 'smooth' });
+          }
+        }
+        setIsFirstLoad(false); // Помечаем, что первая загрузка прошла
+      }, 100);
+    }
+  }, [searchParams, isFirstLoad]);
 
   useEffect(() => {
     if (markets.length) {
@@ -325,13 +335,16 @@ export const TraderStrategy = () => {
   };
 
   return (
-    <Box sx={{
-      height: '100vh', 
-      background: '#222222',
-      backgroundAttachment: 'scroll',
-      backgroundSize: '100% 100vh',
-      overflowY: 'auto' 
-    }}>
+    <Box 
+      ref={mainScrollRef}
+      sx={{
+        height: '100vh', 
+        background: '#222222',
+        backgroundAttachment: 'scroll',
+        backgroundSize: '100% 100vh',
+        overflowY: 'auto' 
+      }}
+    >
       <UserHeader>
         <UserInfo>
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
@@ -374,7 +387,7 @@ export const TraderStrategy = () => {
 
       <div style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
         <ChartStrategy timeline={selectedTimeline} />
-        <div className='mb-[0px]' data-tabs-container="true">
+        <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
           <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
         </div>
       </div>
@@ -422,8 +435,7 @@ export const TraderStrategy = () => {
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
               orders={ordersData || []}
-              isCreator
-              // isCreator={isCurrentUserCreator}
+              isCreator={isCurrentUserCreator}
             />
           )}
           </Box>
