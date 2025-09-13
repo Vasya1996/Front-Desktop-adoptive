@@ -205,18 +205,35 @@ export const TraderStrategy = () => {
     // Меняем активный таб
     setActiveTab(tab);
     
-    // Обновляем URL параметры
-    const newSearchParams = new URLSearchParams(searchParams);
-    if (tab === 'info') {
-      newSearchParams.delete('tab'); // Удаляем параметр для дефолтной вкладки
-    } else {
-      newSearchParams.set('tab', tab);
-    }
+    // Обновляем хеш-часть URL
+    const baseHash = '#social-trade/strategy';
+    const strategyId = searchParams.get('id');
+    const newHash = tab === 'info' 
+      ? `${baseHash}?id=${strategyId}`
+      : `${baseHash}?id=${strategyId}&tab=${tab}`;
     
     // Обновляем URL без перезагрузки страницы
-    const newUrl = `${window.location.pathname}?${newSearchParams.toString()}`;
-    window.history.replaceState({}, '', newUrl);
+    window.history.replaceState({}, '', newHash);
     
+    // Скроллим к табам при переключении
+    setTimeout(() => {
+      if (tabsContainerRef.current && mainScrollRef.current) {
+
+        const chartContainer = document.querySelector('#chart-container');
+        const offsetPosition = chartContainer?.getBoundingClientRect().height; // Добавляем отступ 200px сверху
+        
+        // Скроллим внутри основного контейнера
+        mainScrollRef.current.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+      } else {
+        // Fallback: скролл к стандартной позиции с отступом
+        if (mainScrollRef.current) {
+          mainScrollRef.current.scrollTo({ top: 331, behavior: 'smooth' });
+        }
+      }
+    }, 100);
   };
 
   const { data: markets = [] } = useQuery<Market[]>({
@@ -229,20 +246,13 @@ export const TraderStrategy = () => {
     refetchOnMount: true,
   });
 
-  // Отслеживаем изменения URL параметров для синхронизации activeTab
+  // Скроллим только при первой загрузке страницы
   useEffect(() => {
-    const currentTabParam = searchParams.get('tab');
-    const expectedTab = currentTabParam === 'positions' ? 'positions' : 'info';
-    setActiveTab(expectedTab);
-    
-    // Скроллим только при первой загрузке страницы
     if (isFirstLoad) {
       setTimeout(() => {
         if (tabsContainerRef.current && mainScrollRef.current) {
-          const elementTop = tabsContainerRef.current.getBoundingClientRect().top;
-          const containerTop = mainScrollRef.current.getBoundingClientRect().top;
-          const relativePosition = elementTop - containerTop;
-          const offsetPosition = relativePosition - 50; // Добавляем отступ 200px сверху
+          const chartContainer = document.querySelector('#chart-container');
+          const offsetPosition = chartContainer?.getBoundingClientRect().height; //бавляем отступ 200px сверху
           
           // Скроллим внутри основного контейнера
           mainScrollRef.current.scrollTo({
@@ -252,13 +262,13 @@ export const TraderStrategy = () => {
         } else {
           // Fallback: скролл к стандартной позиции с отступом
           if (mainScrollRef.current) {
-            mainScrollRef.current.scrollTo({ top: 231, behavior: 'smooth' });
+            mainScrollRef.current.scrollTo({ top: 331, behavior: 'smooth' });
           }
         }
         setIsFirstLoad(false); // Помечаем, что первая загрузка прошла
       }, 100);
     }
-  }, [searchParams, isFirstLoad]);
+  }, [isFirstLoad]);
 
   useEffect(() => {
     if (markets.length) {
@@ -385,7 +395,7 @@ export const TraderStrategy = () => {
         </Balance>}
       </UserHeader>
 
-      <div style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
+      <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
         <ChartStrategy timeline={selectedTimeline} />
         <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
           <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
