@@ -50,7 +50,6 @@ export const DepositSuccessModal: FC = () => {
 
     const paymentIdForQuery = addLiquidityPaymentId || paymentId;
 
-    console.log('addLiquidityPaymentId', addLiquidityPaymentId);
 
     const { data: paymentStatus } = useQuery({
         queryKey: useMemo(() => ['paymentStatus', paymentIdForQuery], [paymentIdForQuery]),

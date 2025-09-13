@@ -22,7 +22,6 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
     currency: 'USD'
   }).format(Math.abs(trader.roi));
 
-  console.log('--trader',trader)
 
   return (
       <Card
