@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { FC, useEffect, useState, useMemo, useCallback } from 'react';
-import { Box, Typography, Select, MenuItem, SelectChangeEvent, ToggleButtonGroup, ToggleButton } from '@mui/material';
+import React, { FC, useEffect, useState, useMemo, useCallback, useRef } from 'react';
+import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Paper, Popper, ClickAwayListener } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { IoIosArrowDown } from '@/components/icons';
+import { IoIosArrowDown, SearchIcon } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ClosePositionData, Market } from '../TraderStrategy';
 import { TRUST_API, type Order, type Position, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
@@ -20,48 +20,70 @@ import { toast } from 'react-hot-toast';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
-const PairSelector = styled(Select)({
+
+const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
   backgroundColor: '#222222',
+  borderRadius: open ? '8px 8px 0 0' : '8px',
+  marginBottom: open ? '0px' : '20px',
+  '& .MuiOutlinedInput-root': {
+    backgroundColor: '#222222',
+    borderRadius: open ? '8px 8px 0 0' : '8px',
+    border: 'none',
+    padding: '8px 16px',
+    '& fieldset': {
+      border: 'none',
+    },
+    '&:hover fieldset': {
+      border: 'none',
+    },
+    '&.Mui-focused fieldset': {
+      border: 'none',
+    },
+  },
+  '& .MuiOutlinedInput-input': {
+    color: '#A3A3A3',
+    fontSize: '15px',
+    padding: 0,
+    height: '30px',
+    '&::placeholder': {
+      color: '#A3A3A3',
+      opacity: 1,
+    },
+  },
+}));
+
+const DropdownPaper = styled(Paper)({
+  backgroundColor: '#222222',
+  borderRadius: '0 0 8px 8px',
+  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+  marginTop: '0px',
+  maxHeight: '400px',
+  overflow: 'auto',
+  '&::-webkit-scrollbar': {
+    width: '6px',
+  },
+  '&::-webkit-scrollbar-track': {
+    background: '#333',
+    borderRadius: '3px',
+  },
+  '&::-webkit-scrollbar-thumb': {
+    background: '#666',
+    borderRadius: '3px',
+    '&:hover': {
+      background: '#777',
+    },
+  },
+});
+
+const DropdownItem = styled(Box)({
   padding: '8px 16px',
-  marginBottom: '20px',
-  borderRadius: '8px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   cursor: 'pointer',
-  '& .MuiSelect-select': {
-    padding: 0,
+  '&:hover': {
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
   },
-  '& .MuiSelect-icon': {
-    color: '#fff',
-    opacity: 0.7
-  },
-  '& .MuiPaper-root': {
-    backgroundColor: '#282825',
-    maxHeight: '500px',
-    marginTop: '8px',
-  },
-  '& .MuiMenu-list': {
-    padding: 0,
-  },
-  '& .MuiMenuItem-root': {
-    height: '48px',
-    padding: '8px 16px',
-    '&:hover': {
-      backgroundColor: 'rgba(255, 255, 255, 0.05)'
-    }
-  },
-  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #323232 !important',
-    boxShadow: 'none !important'
-  },
-  '& .MuiOutlinedInput-root.Mui-focused': {
-    outline: 'none !important',
-    boxShadow: 'none !important'
-  },
-  '&:focus-visible': {
-    outline: 'none !important'
-  }
 });
 
 const ActionButtons = styled(Box)({
@@ -179,6 +201,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
   const wallet = useTonWallet();
 
   // Memoized count of open positions per market for performance
@@ -217,6 +243,61 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const getOpenPositionsCount = (market: Market): number => {
     return openPositionsByMarket.get(market.config.baseAsset) || 0;
   };
+
+  // Filter markets based on search term
+  const searchFilteredMarkets = useMemo(() => {
+    if (!searchTerm.trim()) {
+      return filteredMarkets;
+    }
+    
+    return filteredMarkets.filter(market => 
+      market.config.baseAsset.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      market.config.quoteAsset.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      market.config.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      market.config.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [filteredMarkets, searchTerm]);
+
+  // Handler for search input
+  const handleSearchChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(event.target.value);
+  }, []);
+
+  // Handler for input focus - open dropdown
+  const handleInputFocus = useCallback(() => {
+    setIsDropdownOpen(true);
+  }, []);
+
+  // Handler for click away - close dropdown
+  const handleClickAway = useCallback(() => {
+    setIsDropdownOpen(false);
+    // If no market is selected and search term exists, clear it
+    if (!selectedMarket && searchTerm) {
+      setSearchTerm('');
+    }
+  }, [selectedMarket, searchTerm]);
+
+  // Handler for market selection
+  const handleMarketSelect = useCallback((market: Market) => {
+    setSelectedMarket({
+      name: market.config.name, 
+      config: market.config, 
+      label: market.config.name, 
+      market: market.market, 
+      amm: market.amm, 
+      settings: market.settings
+    });
+    setSearchTerm('');
+    setIsDropdownOpen(false);
+  }, [setSelectedMarket]);
+
+  // Display value for input field
+  const inputDisplayValue = useMemo(() => {
+    if (isDropdownOpen) {
+      return searchTerm;
+    }
+    return selectedMarket ? `${selectedMarket.config.baseAsset} ${selectedMarket.config.quoteAsset}` : '';
+  }, [isDropdownOpen, searchTerm, selectedMarket]);
   const [tonConnectUI] = useTonConnectUI();
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
 
@@ -388,13 +469,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
     }
   }, [wallet, clickedType]);
 
-  const handleChange = (event: SelectChangeEvent<unknown>) => {
-    const marketName = event.target.value as string;
-    const selected = filteredMarkets.find(market => market.config.name === marketName);
-    if(selected) {
-      setSelectedMarket({name: selected.config.name, config: selected.config, label: selected.config.name, market: selected.market, amm: selected.amm, settings: selected.settings});
-    }
-  };
 
 
 
@@ -403,88 +477,134 @@ export const TradeSection: FC<TradeSectionProps> = ({
     <Box>
       {isCreator && (
         <>
-          <PairSelector 
-            value={selectedMarket?.name || ''}
-            onChange={handleChange}
-            displayEmpty
-            IconComponent={() => <IoIosArrowDown color='#fff' />}
-            MenuProps={{
-              PaperProps: {
-                sx: {
-                  backgroundColor: '#222222',
-                  maxHeight: 400,
-                  '& .MuiMenuItem-root': {
-                    height: '48px',
-                    padding: '8px 16px'
-                  }
-                }
-              }
-            }}
-          >
-            {(filteredMarkets ?? []).map((market) => {
-              const openPositionsCount = getOpenPositionsCount(market);
-              return (
-                <MenuItem key={market.config.address} value={market.config.name}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <ClickAwayListener onClickAway={handleClickAway}>
+            <Box 
+              ref={anchorRef} 
+              sx={{ 
+                position: 'relative',
+                marginBottom: isDropdownOpen ? '0px' : '20px'
+              }}
+            >
+              <CustomSelectorInput
+                ref={inputRef}
+                value={inputDisplayValue}
+                onChange={handleSearchChange}
+                onFocus={handleInputFocus}
+                placeholder="Token name or ticker"
+                fullWidth
+                open={isDropdownOpen}
+                InputProps={{
+                  startAdornment: !isDropdownOpen && selectedMarket ? (
+                    <InputAdornment position="start">
                       <img
-                        src={market.config.imageLink}
-                        width={29}
-                        height={29}
-                        alt={market.config.name}
+                        src={selectedMarket.config.imageLink}
+                        width={24}
+                        height={24}
+                        alt={selectedMarket.config.name}
                         style={{ marginRight: 8 }}
                       />
-                      <Box>
-                        <Typography
-                          sx={{
-                            fontSize: '15px',
-                            lineHeight: '18px',
-                            color: '#B6B7B9'
-                          }}
-                        >
-                          <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: '12px',
-                            fontWeight: 400,
-                            color: '#A3A3A3'
-                          }}
-                        >
-                          {market.config.description}
-                        </Typography>
-                      </Box>
+                    </InputAdornment>
+                  ) : (
+                    <InputAdornment position="start">
+                      <SearchIcon style={{ color: '#A3A3A3', fontSize: '18px' }} />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IoIosArrowDown 
+                        color='#fff' 
+                        style={{ 
+                          transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.2s ease'
+                        }} 
+                      />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <Popper
+                open={isDropdownOpen}
+                anchorEl={anchorRef.current}
+                placement="bottom-start"
+                style={{ width: anchorRef.current?.offsetWidth, zIndex: 1300 }}
+              >
+                <DropdownPaper>
+                  {searchFilteredMarkets.length === 0 ? (
+                    <Box sx={{ padding: '16px', textAlign: 'center' }}>
+                      <Typography sx={{ color: '#A3A3A3' }}>
+                        No tokens found
+                      </Typography>
                     </Box>
-                    {openPositionsCount > 0 && (
-                      <Box
-                        sx={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: '50%',
-                          backgroundColor: '#FFD235',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginLeft: 1
-                        }}
-                      >
-                        <Typography
-                          sx={{
-                            fontSize: '11px',
-                            fontWeight: 'bold',
-                            color: '#000000',
-                            lineHeight: 1
-                          }}
+                  ) : (
+                    searchFilteredMarkets.map((market) => {
+                      const openPositionsCount = getOpenPositionsCount(market);
+                      return (
+                        <DropdownItem 
+                          key={market.config.address}
+                          onClick={() => handleMarketSelect(market)}
                         >
-                          {openPositionsCount}
-                        </Typography>
-                      </Box>
-                    )}
-                  </Box>
-                </MenuItem>
-              );
-            })}
-          </PairSelector>
+                          <Box sx={{ display: 'flex', alignItems: 'center', height: '32px' }}>
+                            <img
+                              src={market.config.imageLink}
+                              width={29}
+                              height={29}
+                              alt={market.config.name}
+                              style={{ marginRight: 8 }}
+                            />
+                            <Box>
+                              <Typography
+                                sx={{
+                                  fontSize: '15px',
+                                  lineHeight: '18px',
+                                  color: '#B6B7B9'
+                                }}
+                              >
+                                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
+                              </Typography>
+                              <Typography
+                                sx={{
+                                  fontSize: '12px',
+                                  fontWeight: 400,
+                                  color: '#A3A3A3'
+                                }}
+                              >
+                                {market.config.description}
+                              </Typography>
+                            </Box>
+                          </Box>
+                          {openPositionsCount > 0 && (
+                            <Box
+                              sx={{
+                                width: 18,
+                                height: 18,
+                                borderRadius: '50%',
+                                backgroundColor: '#FFD235',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginLeft: 1
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  fontSize: '11px',
+                                  fontWeight: 'bold',
+                                  color: '#000000',
+                                  lineHeight: 1
+                                }}
+                              >
+                                {openPositionsCount}
+                              </Typography>
+                            </Box>
+                          )}
+                        </DropdownItem>
+                      );
+                    })
+                  )}
+                </DropdownPaper>
+              </Popper>
+            </Box>
+          </ClickAwayListener>
           <ActionButtons>
             <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
             <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
@@ -503,7 +623,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
           }}
         >
           Positions
-          <CountIndicator count={positionsCount} />
+          {activeTab === 'positions' && <CountIndicator count={positionsCount} />}
         </StyledToggleButton>
         <StyledToggleButton
           value="orders"
@@ -513,10 +633,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
           }}
         >
           Orders
-          <CountIndicator count={ordersCount} />
+          {activeTab === 'orders' && <CountIndicator count={ordersCount} />}
         </StyledToggleButton>
       </StyledToggleButtonGroup>
-
       {activeTab === 'orders' ? (
         <Box minHeight={300}>
           {mockOrders.map((order) => (

@@ -185,7 +185,7 @@ export const TraderSettingsEdit: FC = () => {
             <div className="flex flex-col min-h-screen bg-[#060606] overflow-y-auto">
                 <div className="h-[60px] flex items-center justify-center border-b border-gray-800">
                     <h1 className="text-white text-[17px] font-normal">
-                        Trader settings
+                        Edit strategy
                     </h1>
                 </div>
                 <div className="flex flex-col flex-1 px-5 pt-[16px] overflow-y-auto">
@@ -263,24 +263,24 @@ export const TraderSettingsEdit: FC = () => {
                 <div className="mb-[14px]">
                     <div className="flex flex-col">
                         <span className="text-white text-[15px] mb-[4px] whitespace-nowrap">
-                            Strategy Description<span className="text-red-500 ml-1">*</span>
+                            Strategy description<span className="text-red-500 ml-1">*</span>
                         </span>
                         <span className="text-[#AFAFAF] text-[12px] mb-[8px] whitespace-nowrap">
-                            Boost follower trust
+                            Boost followers&apos; trust
                         </span>
                     </div>
                     <div className="relative">
                         <textarea
                             value={strategyDescription}
                             onChange={handleDescriptionChange}
-                            className={`w-full h-[134px] bg-[#222222] rounded-[15px] p-3 text-white text-[11px] placeholder:text-[#AFAFAF] focus:outline-none pr-12`}
+                            className={`w-full h-[134px] bg-[#222222] rounded-[15px] p-3 text-white text-[12px] placeholder:text-[#AFAFAF] focus:outline-none pr-12`}
                             placeholder={`Specify:
 • recommended deposit and maximum leverage
 • maximum daily losses
 • minimum / maximum trade duration and trading pairs`}
                             maxLength={300}
                         />
-                        <div className="absolute bottom-3 right-3 text-[#AFAFAF] text-[11px]">
+                        <div className="absolute bottom-3 right-3 text-[#AFAFAF] text-[12px]">
                             {strategyDescription.length}/300
                         </div>
                     </div>
@@ -302,7 +302,7 @@ export const TraderSettingsEdit: FC = () => {
                     <TextField
                         value={telegramChannel}
                         onChange={handleTelegramChannelChange}
-                        placeholder="add a link to your telegram channel or community chat"
+                        placeholder="Add a link to your telegram channel or community chat"
                         error={telegramChannelError}
                         variant="outlined"
                         fullWidth
@@ -369,7 +369,7 @@ export const TraderSettingsEdit: FC = () => {
                             <MenuItem key={token.value} value={token.value}>
                                 <div className="flex items-center gap-2">
                                     {token.icon}
-                                    <span>{token.name} ({token.ticker})</span>
+                                    <span className='text-[12px]'>{token.name} ({token.ticker})</span>
                                 </div>
                             </MenuItem>
                         ))}
@@ -379,7 +379,7 @@ export const TraderSettingsEdit: FC = () => {
 
                 <div className="mb-[32px]">
                     <label className="text-white text-[15px] block mb-2">
-                        Select a Trading Protocol
+                        Select a trading protocol
                     </label>
                     <Select
                         value={protocol}
@@ -392,7 +392,7 @@ export const TraderSettingsEdit: FC = () => {
                         <MenuItem value="STORM">
                             <div className="flex items-center gap-2">
                                 <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-full' />
-                                <span>Storm Trade DEX</span>
+                                <span className='text-[12px]'>Storm Trade DEX</span>
                             </div>
                         </MenuItem>
                     </Select>

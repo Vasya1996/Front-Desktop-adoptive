@@ -22,6 +22,7 @@ import { LocalStorageKeys } from "@/constants/localStorage";
 import { removeCookie } from "@/utils/cookie";
 import { postEvent } from "@telegram-apps/sdk-react";
 import ticketImg from './ticket.png';
+import { Spinner } from "@/components/ui/spinner";
 
 const UserHeader = styled(Box)({
     top: 0,
@@ -33,6 +34,7 @@ const UserHeader = styled(Box)({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
+    position: 'fixed',
   });
   
   const UserInfo = styled(Box)({
@@ -44,7 +46,7 @@ const UserHeader = styled(Box)({
 
 export const SocialScorePage: React.FC = () => {
     const { shareContent } = useTelegramShare();
-    const { connectWallet, isConnected } = useTonConnectLogin(false);
+    const { connectWallet, isConnected, isConnectionInitialized } = useTonConnectLogin(false);
     const [tonConnectUI] = useTonConnectUI();
     const userFriendlyAddress = useTonAddress();
 
@@ -55,6 +57,9 @@ export const SocialScorePage: React.FC = () => {
         refetchOnWindowFocus: false,
         staleTime: Infinity,
     });
+
+
+    console.log('userData',userData);
 
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
@@ -123,12 +128,21 @@ export const SocialScorePage: React.FC = () => {
             >
                 <UserHeader>
                     <UserInfo>
-                        <img src={socialAvatarHeader} alt="Avatar" style={{ height: "50px", width: "50px", marginRight: "8px", objectFit: 'contain' }} />
+                        <img 
+                            src={initData?.user?.photoUrl || socialAvatarHeader} 
+                            alt="Avatar" 
+                            style={{ 
+                                height: "50px", 
+                                width: "50px", 
+                                marginRight: "8px", 
+                                objectFit: 'contain',
+                            }} 
+                        />
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography sx={{ color: 'white', fontSize: '15px', fontWeight: 700 }}>
                                 {initData?.user?.username || 'voxdecaelo'}
                             </Typography>
-                            {isConnected && userFriendlyAddress && (
+                            {isConnectionInitialized && isConnected && userFriendlyAddress && (
                                 <Typography sx={{ color: '#A6A9AE', fontSize: '15px', fontWeight: 300 }}>
                                     {formatWalletAddress(userFriendlyAddress)}
                                 </Typography>
@@ -137,7 +151,19 @@ export const SocialScorePage: React.FC = () => {
                     </UserInfo>
                     
                     {/* Wallet Connection/Logout */}
-                    {isConnected ? (
+                    {!isConnectionInitialized ? (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '171px',
+                                height: '43px',
+                            }}
+                        >
+                            <Spinner size="6" />
+                        </Box>
+                    ) : isConnected ? (
                         <Box
                             sx={{
                                 cursor: 'pointer',
@@ -160,12 +186,14 @@ export const SocialScorePage: React.FC = () => {
                             sx={{
                                 backgroundColor: '#E0E0E0',
                                 color: '#161616',
-                                borderRadius: '20px',
                                 padding: '8px 16px',
-                                fontSize: '14px',
+                                fontSize: '16px',
+                                width: '171px',
                                 fontWeight: 500,
                                 textTransform: 'none',
+                                borderRadius: '15px',
                                 minWidth: 'auto',
+                                height: '43px',
                                 '&:hover': {
                                     backgroundColor: '#FFFFFF',
                                 }
@@ -175,7 +203,7 @@ export const SocialScorePage: React.FC = () => {
                         </Button>
                     )}
                 </UserHeader>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 20px', width: '100%' }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 20px', width: '100%', marginTop: '82px' }}>
 
                     <Box sx={{
                         width: '100%',
@@ -275,7 +303,7 @@ export const SocialScorePage: React.FC = () => {
                         </Typography>
                         
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', height: 33 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', height: '24px', marginBottom: '9px' }}>
                                 <Box 
                                     component="img" 
                                     src={tonIcon} 
@@ -286,7 +314,7 @@ export const SocialScorePage: React.FC = () => {
                                 </Typography>
                             </Box>
                             <Box sx={{ textAlign: 'right' }}>
-                                <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontWeight: 500 }}>
+                                <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontWeight: 500, marginTop: '10px' }}>
                                     0.00
                                 </Typography>
                                 <Typography sx={{ color: '#A3A3A3', fontSize: '10px', lineHeight: '22px' }}>
@@ -297,7 +325,7 @@ export const SocialScorePage: React.FC = () => {
 
                         <Button
                             fullWidth
-                            disabled={false}
+                            disabled={true}
                             sx={{
                                 height: '43px',
                                 borderRadius: '15px',
@@ -334,13 +362,13 @@ export const SocialScorePage: React.FC = () => {
                         </Box>
 
                         {/* Show message if no referrals */}
-                        {(!userData?.referrals_made || userData?.referrals_made?.length === 0) ? (
+                        {(!userData?.referrals_made || userData?.referrals_made?.length === 1) ? (
                             <Box sx={{ 
                                 textAlign: 'center', 
-                                padding: '40px 20px',
+                                padding: '4px 16px 24px 0px',
                                 color: 'rgba(255, 255, 255, 0.5)',
                             }}>
-                                <Typography sx={{ fontSize: '16px', fontWeight: 400 }}>
+                                <Typography sx={{ fontSize: '16px', fontWeight: 400, textAlign: 'left' }}>
                                     You don't have any referrals
                                 </Typography>
                             </Box>

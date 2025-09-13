@@ -514,7 +514,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             })}
 
             <Typography sx={{ color: 'white', fontSize: 15,  mb: 1, marginTop: '24px', fontWeight: 'medium' }}>
-                Strategy Description
+                Strategy description
             </Typography>
             
             <StrategyDescription>

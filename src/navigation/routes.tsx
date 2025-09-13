@@ -9,7 +9,7 @@ import AssetItemPage from "@/pages/AssetItemPage/AssetItemPage";
 import PremiumBuyPage from "@/pages/PremiumBuyPage/PremiumBuyPage";
 import { SocialScorePage } from "@/pages/SocialScorePage";
 import FriendPage from "@/components/FriendPage";
-import { SocialTradePage } from "@/pages/SocialTradePage";
+// import { SocialTradePage } from "@/pages/SocialTradePage";
 import { LeaderboardPage } from "@/pages/LeaderboardPage";
 import { MyStrategiesPage } from "@/pages/MyStrategiesPage";
 import { TraderSettings, TraderSettingsEdit } from '../pages/SocialTradePage/components';
@@ -30,7 +30,7 @@ export const routes: Route[] = [
     { path: "/", Component: MyStrategiesPage },
     { path: "/referral", Component: SocialScorePage },
     { path: "/swap", Component: SwapPage },
-    { path: "/social-trade", Component: SocialTradePage },
+    { path: "/social-trade", Component: LeaderboardPage },
     { path: "/leaderboard", Component: LeaderboardPage },
     { path: "/my-strategies", Component: MyStrategiesPage },
     { path: "/social-trade/open-position", Component: TradingForm },

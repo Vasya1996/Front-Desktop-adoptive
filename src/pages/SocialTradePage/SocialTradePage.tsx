@@ -7,6 +7,7 @@ import { TRUST_API } from '@/api/trustApi';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST } from '@/constants';
 import { useTonAddress } from '@tonconnect/ui-react';
+import { getStrategyUrl } from '@/utils';
 
 export const SocialTradePage: FC = () => {
     const navigate = useNavigate();
@@ -24,8 +25,8 @@ export const SocialTradePage: FC = () => {
     });
 
 
-    const handleMyStrategyClick = (id: string) => {
-        navigate(`/social-trade/strategy?id=${id}`);
+    const handleMyStrategyClick = (id: string, isCreator?: boolean) => {
+        navigate(getStrategyUrl(id, isCreator || false));
     };
 
     useEffect(() => {
