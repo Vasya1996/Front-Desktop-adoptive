@@ -133,7 +133,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                     icon: <></>
                 }
             );
-            navigate("/social-trade");
+            navigate("/my-strategies");
         } catch (err) {
             console.error("Investment failed:", err);
             toast.error(
@@ -170,6 +170,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 collateral={collateral}
                 onInputFocus={handleInputFocus}
                 onInputBlur={handleInputBlur}
+                isOpen={isOpen}
             />
         </StyledBottomSheet>
     );

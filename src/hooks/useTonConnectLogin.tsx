@@ -31,6 +31,9 @@ export const useTonConnectLogin = (withRedirect = true) => {
         () => localStorage.getItem(LocalStorageKeys.firstLogin) === "true"
     );
 
+    // Add loading state for connection initialization
+    const [isConnectionInitialized, setIsConnectionInitialized] = useState(false);
+
     const loginMutation = useMutation({
         mutationKey: ["login"],
         mutationFn: ({initData, username, ref_code}: {initData: string, username: string, ref_code?: string}) => UserServiceApi.login({initData, username, ref_code}),
@@ -61,6 +64,16 @@ export const useTonConnectLogin = (withRedirect = true) => {
             });
         }
     }, [wallet, userId]);
+
+    // Initialize connection state
+    useEffect(() => {
+        // Small delay to prevent UI flicker
+        const timer = setTimeout(() => {
+            setIsConnectionInitialized(true);
+        }, 100);
+
+        return () => clearTimeout(timer);
+    }, []);
 
     useEffect(() => {
         const walletAddress = localStorage.getItem(
@@ -175,5 +188,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
         isConnected: !!userFriendlyAddress,
         walletAddress: userFriendlyAddress,
         targetAddress,
+        isConnectionInitialized,
     };
 }; 

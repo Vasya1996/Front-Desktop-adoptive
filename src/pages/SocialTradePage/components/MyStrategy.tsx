@@ -17,6 +17,7 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import DollarWithWingsIcon from '@/assets/images/dollarWithWings.png';
 import { CloseIcon } from '@/components/icons';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
+import { getStrategyUrl } from '@/utils';
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
 export const MyStrategy: FC = () => {
@@ -61,10 +62,17 @@ export const MyStrategy: FC = () => {
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
         const item = userStrategies[index];
+        const isCreator = item.creator_id === userId;
 
         return (
             <div style={{ ...style, padding: "0 20px 20px", marginTop: "16px" }}>
-                <LeaderboardCard trader={item} isCreator={item.creator_id !== userId} handleMyStrategyClick={() => navigate(`/social-trade/strategy?id=${item.id}`)} index={index} />
+                <LeaderboardCard
+                    trader={item}
+                    isCreator={true}
+                    // isCreator={isCreator}
+                    handleMyStrategyClick={() => navigate(getStrategyUrl(item.id, isCreator))}
+                    index={index}
+                />
             </div>
         );
     };
@@ -133,20 +141,26 @@ export const MyStrategy: FC = () => {
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            {investorData?.is_trader && !isInvestorDataLoading && (
-                <Box className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] flex justify-center bg-transparent">
-                <button 
-                className="w-full bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"
-                onClick={handleCreateStrategy}
-            >
-                Create new strategy
-            </button>
-            </Box>
+            {!investorData?.is_trader && !isInvestorDataLoading && (
+                <Box
+                    className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] flex justify-center"
+                    sx={{
+                        background: 'transparent !important',
+                        backdropFilter: 'none'
+                    }}
+                >
+                <button
+                    className="w-full bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"
+                    onClick={handleCreateStrategy}
+                >
+                    Create new strategy
+                </button>
+                </Box>
             )}
         </Box>
     )
 };
-
+ 
 export const WithdrawSuccessDrawer: FC = () => {
     const [isOpen, setIsOpen] = useState(true);
     const paymentId = useLocalStorageSubscription(LocalStorageKeys.paymentCreated);

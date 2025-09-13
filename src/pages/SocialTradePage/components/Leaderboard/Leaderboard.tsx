@@ -9,7 +9,7 @@ import { CACHE_OPTIONS_FAST } from "@/constants";
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
-export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void }> = ({ handleMyStrategyClick }) => {
+export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string, isCreator?: boolean) => void }> = ({ handleMyStrategyClick }) => {
     const { data: strategiesData } = useQuery({
         queryKey: ['strategyList'],
         queryFn: TRUST_API.getStrategyList,
@@ -25,15 +25,21 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string) => void
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
         const item = strategiesData[index];
         const isLastItem = index === (strategiesData?.length ?? 0) - 1;
+        const isCreator = item.creator_id === userId;
 
         return (
-            <div style={{ 
-                ...style, 
-                padding: "0 20px 20px", 
+            <div style={{
+                ...style,
+                padding: "0 20px 20px",
                 marginTop: "16px",
                 paddingBottom: isLastItem ? "120px" : "20px"
             }}>
-                <LeaderboardCard trader={item} isCreator={item.creator_id === userId} handleMyStrategyClick={() => handleMyStrategyClick(item.id)} index={index} />
+                <LeaderboardCard
+                    trader={item}
+                    isCreator={isCreator}
+                    handleMyStrategyClick={() => handleMyStrategyClick(item.id, isCreator)}
+                    index={index}
+                />
             </div>
         );
     };

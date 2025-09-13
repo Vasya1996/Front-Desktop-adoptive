@@ -89,15 +89,15 @@ export const PositionCard: React.FC<PositionCardProps> = ({
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', marginTop: '10px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           {type === 'Long' ? (
-            <LongPositionArrow size={14} />
+            <LongPositionArrow fill="#00B92D" size={14} />
           ) : (
             <LongPositionArrow 
               size={14} 
-              fill="#00B92D" 
+              fill="#FF3333" 
               style={{ transform: 'rotate(90deg)' }} 
             />
           )}
-          <Typography sx={{ color: '#00B92D', fontSize: '15px', marginLeft: '6px', fontWeight: 600}}>{type.toUpperCase()} {leverage}</Typography>
+          <Typography sx={{ color: type === 'Long' ? '#00B92D' : '#FF3333', fontSize: '15px', marginLeft: '6px', fontWeight: 600}}>{type.toUpperCase()} {leverage}</Typography>
         </Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0px 5px'}}>
           <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit</Typography>

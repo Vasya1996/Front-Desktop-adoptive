@@ -213,7 +213,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 marginBottom: '16px'
               }}>
                 {type === 'Long' ? (
-                  <LongPositionArrow size={16} />
+                  <LongPositionArrow fill="#00B92D" size={16} />
                 ) : (
                   <LongPositionArrow 
                     size={16} 

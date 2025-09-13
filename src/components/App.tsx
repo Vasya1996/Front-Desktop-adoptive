@@ -226,7 +226,7 @@ const AppContent: FC = () => {
             const startParam = initData?.startParam;
             if (startParam) {
                 if (startParam.includes("__leaderboard=true")) {
-                    navigateSafely("/social-trade");
+                    navigateSafely("/leaderboard");
                 } else {
                     const strategyMatch = startParam.split("__strategyId=");
                     const walletMatch = startParam.split("__wallet=");
@@ -246,7 +246,7 @@ const AppContent: FC = () => {
                 const walletAddressLS = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
                 if (!walletAddressLS) {
                     console.log("Navigating to default /social-trade");
-                    navigateSafely("/social-trade"); 
+                    navigateSafely("/leaderboard"); 
                 }
             }
         }
