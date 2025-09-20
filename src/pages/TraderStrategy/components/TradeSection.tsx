@@ -463,11 +463,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
     }
   }, [isDropdownOpen]);
 
-  console.log('--isDropdownOpen',isDropdownOpen)
-
   return (
     <Box>
-      {!isCreator && (
+      {isCreator && (
         <>
           <Box 
             ref={anchorRef} 

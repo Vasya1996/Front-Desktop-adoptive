@@ -129,7 +129,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{formattedDate}</Typography>
       </OrderRow>
 
-      {!isCreator && (
+      {isCreator && (
         <>
       
       <Button 
