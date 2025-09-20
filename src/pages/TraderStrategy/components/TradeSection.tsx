@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC, useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Paper, Popper, ClickAwayListener } from '@mui/material';
+import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Paper, ClickAwayListener } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown, SearchIcon } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -268,6 +268,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
     setIsDropdownOpen(true);
   }, []);
 
+  // Handler for arrow click - toggle dropdown
+  const handleArrowClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsDropdownOpen(!isDropdownOpen);
+  }, [isDropdownOpen]);
+
   // Handler for click away - close dropdown
   const handleClickAway = useCallback(() => {
     setIsDropdownOpen(false);
@@ -511,98 +517,118 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IoIosArrowDown 
-                        color='#fff' 
-                        style={{ 
-                          transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transition: 'transform 0.2s ease'
-                        }} 
-                      />
+                      <Box
+                        onClick={handleArrowClick}
+                        sx={{
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '4px',
+                          '&:hover': {
+                            opacity: 0.7
+                          }
+                        }}
+                      >
+                        <IoIosArrowDown 
+                          color='#fff' 
+                          style={{ 
+                            transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                            transition: 'transform 0.2s ease'
+                          }} 
+                        />
+                      </Box>
                     </InputAdornment>
                   ),
                 }}
               />
-              <Popper
-                open={isDropdownOpen}
-                anchorEl={anchorRef.current}
-                placement="bottom-start"
-                style={{ width: anchorRef.current?.offsetWidth, zIndex: 1300 }}
-              >
-                <DropdownPaper>
-                  {searchFilteredMarkets.length === 0 ? (
-                    <Box sx={{ padding: '16px', textAlign: 'center' }}>
-                      <Typography sx={{ color: '#A3A3A3' }}>
-                        No tokens found
-                      </Typography>
-                    </Box>
-                  ) : (
-                    searchFilteredMarkets.map((market) => {
-                      const openPositionsCount = getOpenPositionsCount(market);
-                      return (
-                        <DropdownItem 
-                          key={market.config.address}
-                          onClick={() => handleMarketSelect(market)}
-                        >
-                          <Box sx={{ display: 'flex', alignItems: 'center', height: '32px' }}>
-                            <img
-                              src={market.config.imageLink}
-                              width={29}
-                              height={29}
-                              alt={market.config.name}
-                              style={{ marginRight: 8 }}
-                            />
-                            <Box>
-                              <Typography
-                                sx={{
-                                  fontSize: '15px',
-                                  lineHeight: '18px',
-                                  color: '#B6B7B9'
-                                }}
-                              >
-                                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
-                              </Typography>
-                              <Typography
-                                sx={{
-                                  fontSize: '12px',
-                                  fontWeight: 400,
-                                  color: '#A3A3A3'
-                                }}
-                              >
-                                {market.config.description}
-                              </Typography>
+              {isDropdownOpen && (
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: '100%',
+                    left: 0,
+                    right: 0,
+                    zIndex: 1300,
+                    marginTop: '4px'
+                  }}
+                >
+                  <DropdownPaper>
+                    {searchFilteredMarkets.length === 0 ? (
+                      <Box sx={{ padding: '16px', textAlign: 'center' }}>
+                        <Typography sx={{ color: '#A3A3A3' }}>
+                          No tokens found
+                        </Typography>
+                      </Box>
+                    ) : (
+                      searchFilteredMarkets.map((market) => {
+                        const openPositionsCount = getOpenPositionsCount(market);
+                        return (
+                          <DropdownItem 
+                            key={market.config.address}
+                            onClick={() => handleMarketSelect(market)}
+                          >
+                            <Box sx={{ display: 'flex', alignItems: 'center', height: '32px' }}>
+                              <img
+                                src={market.config.imageLink}
+                                width={29}
+                                height={29}
+                                alt={market.config.name}
+                                style={{ marginRight: 8 }}
+                              />
+                              <Box>
+                                <Typography
+                                  sx={{
+                                    fontSize: '15px',
+                                    lineHeight: '18px',
+                                    color: '#B6B7B9'
+                                  }}
+                                >
+                                  <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
+                                </Typography>
+                                <Typography
+                                  sx={{
+                                    fontSize: '12px',
+                                    fontWeight: 400,
+                                    color: '#A3A3A3'
+                                  }}
+                                >
+                                  {market.config.description}
+                                </Typography>
+                              </Box>
                             </Box>
-                          </Box>
-                          {openPositionsCount > 0 && (
-                            <Box
-                              sx={{
-                                width: 18,
-                                height: 18,
-                                borderRadius: '50%',
-                                backgroundColor: '#FFD235',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                marginLeft: 1
-                              }}
-                            >
-                              <Typography
+                            {openPositionsCount > 0 && (
+                              <Box
                                 sx={{
-                                  fontSize: '11px',
-                                  fontWeight: 'bold',
-                                  color: '#000000',
-                                  lineHeight: 1
+                                  width: 18,
+                                  height: 18,
+                                  borderRadius: '50%',
+                                  backgroundColor: '#FFD235',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  marginLeft: 1
                                 }}
                               >
-                                {openPositionsCount}
-                              </Typography>
-                            </Box>
-                          )}
-                        </DropdownItem>
-                      );
-                    })
-                  )}
-                </DropdownPaper>
-              </Popper>
+                                <Typography
+                                  sx={{
+                                    fontSize: '11px',
+                                    fontWeight: 'bold',
+                                    color: '#000000',
+                                    lineHeight: 1
+                                  }}
+                                >
+                                  {openPositionsCount}
+                                </Typography>
+                              </Box>
+                            )}
+                          </DropdownItem>
+                        );
+                      })
+                    )}
+                  </DropdownPaper>
+                </Box>
+              )}
             </Box>
           </ClickAwayListener>
           <ActionButtons>
