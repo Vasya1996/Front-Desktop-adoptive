@@ -399,7 +399,7 @@ export const SocialScorePage: React.FC = () => {
                         </Box>
 
                         {/* Show message if no referrals */}
-                        {(!userData?.referrals_made || userData?.referrals_made?.length === 1) ? (
+                        {(!userData?.referrals_made || userData?.referrals_made?.length === 0) ? (
                             <Box sx={{ 
                                 textAlign: 'center', 
                                 padding: '4px 16px 24px 0px',
