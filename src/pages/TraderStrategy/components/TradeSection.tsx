@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC, useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
+import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Menu } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown, SearchIcon } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -556,7 +556,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     top: '100%',
                     left: 0,
                     right: 0,
-                    zIndex: 1300
+                    zIndex: 1300,
+                    '& .MuiList-root': {
+                      padding: 0,
+                      maxHeight: 'none',
+                      overflow: 'visible'
+                    }
                   }
                 }}
                 transformOrigin={{
@@ -568,7 +573,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   horizontal: 'left',
                 }}
               >
-                {/* Search input inside menu */}
+                {/* Search input inside menu - fixed at top */}
                 <Box sx={{ padding: '8px 16px', borderBottom: '1px solid #333333', flexShrink: 0 }}>
                   <TextField
                     ref={inputRef}
@@ -613,59 +618,75 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   />
                 </Box>
                 {/* Scrollable results container */}
-                <Box sx={{ flex: 1, overflow: 'auto' }}>
+                <Box sx={{ 
+                  flex: 1, 
+                  overflow: 'auto',
+                  maxHeight: 'calc(400px - 60px)', // Subtract search input height
+                  '&::-webkit-scrollbar': {
+                    width: '6px',
+                  },
+                  '&::-webkit-scrollbar-track': {
+                    background: '#333333',
+                  },
+                  '&::-webkit-scrollbar-thumb': {
+                    background: '#666666',
+                    borderRadius: '3px',
+                  },
+                  '&::-webkit-scrollbar-thumb:hover': {
+                    background: '#888888',
+                  },
+                }}>
                   {searchFilteredMarkets.length === 0 ? (
-                    <MenuItem disabled>
-                      <Typography sx={{ color: '#A3A3A3', textAlign: 'center', width: '100%' }}>
+                    <Box sx={{ padding: '16px', textAlign: 'center' }}>
+                      <Typography sx={{ color: '#A3A3A3' }}>
                         No tokens found
                       </Typography>
-                    </MenuItem>
+                    </Box>
                   ) : (
                     searchFilteredMarkets.map((market) => {
                       const openPositionsCount = getOpenPositionsCount(market);
                       return (
-                        <MenuItem 
+                        <Box
                           key={market.config.address}
                           onClick={() => handleMarketSelect(market)}
                           sx={{
                             padding: '8px 16px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            cursor: 'pointer',
                             '&:hover': {
                               backgroundColor: '#333333'
                             }
                           }}
                         >
-                          <ListItemIcon sx={{ minWidth: 'auto', marginRight: '8px' }}>
+                          <Box sx={{ minWidth: 'auto', marginRight: '8px' }}>
                             <img
                               src={market.config.imageLink}
                               width={29}
                               height={29}
                               alt={market.config.name}
                             />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary={
-                              <Typography
-                                sx={{
-                                  fontSize: '15px',
-                                  lineHeight: '18px',
-                                  color: '#B6B7B9'
-                                }}
-                              >
-                                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
-                              </Typography>
-                            }
-                            secondary={
-                              <Typography
-                                sx={{
-                                  fontSize: '12px',
-                                  fontWeight: 400,
-                                  color: '#A3A3A3'
-                                }}
-                              >
-                                {market.config.description}
-                              </Typography>
-                            }
-                          />
+                          </Box>
+                          <Box sx={{ flex: 1 }}>
+                            <Typography
+                              sx={{
+                                fontSize: '15px',
+                                lineHeight: '18px',
+                                color: '#B6B7B9'
+                              }}
+                            >
+                              <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
+                            </Typography>
+                            <Typography
+                              sx={{
+                                fontSize: '12px',
+                                fontWeight: 400,
+                                color: '#A3A3A3'
+                              }}
+                            >
+                              {market.config.description}
+                            </Typography>
+                          </Box>
                           {openPositionsCount > 0 && (
                             <Box
                               sx={{
@@ -691,7 +712,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                               </Typography>
                             </Box>
                           )}
-                        </MenuItem>
+                        </Box>
                       );
                     })
                   )}
