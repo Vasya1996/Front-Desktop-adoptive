@@ -387,6 +387,7 @@ export const TraderSettings: FC = () => {
                 collateral={collateral}
                 protocol={protocol}
                 telegramChannel={telegramChannel}
+                strategyName={strategyName}
             />
         </div>
     );

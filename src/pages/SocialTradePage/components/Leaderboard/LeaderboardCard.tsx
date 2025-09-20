@@ -35,7 +35,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
         }}
       >
         {/* Settings icon in top right corner */}
-        {isCreator && <Box
+        {!isCreator && <Box
           sx={{
             position: 'absolute',
             top: '16px',
@@ -58,7 +58,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
             <Box className="ml-1 flex flex-col">
               <Box className="flex items-center mb-[12px]">
                 <Typography sx={{ fontSize: 15, whiteSpace: 'nowrap', color: "#fff", marginRight: '11px', marginLeft: '4px' }}>
-                  {trader.trader_name}
+                  {trader.name || trader.trader_name}
                 </Typography>
                 <Box className="flex h-[21px] items-center">
                   <TradersIcon/>

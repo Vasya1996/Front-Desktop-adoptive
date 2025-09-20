@@ -21,6 +21,7 @@ interface DepositModalProps {
     collateral: string;
     protocol: string;
     telegramChannel: string;
+    strategyName: string;
 }
 
 export const DepositModal: FC<DepositModalProps> = ({ 
@@ -29,7 +30,8 @@ export const DepositModal: FC<DepositModalProps> = ({
     description,
     collateral,
     protocol,
-    telegramChannel
+    telegramChannel,
+    strategyName
 }) => {
     const navigate = useNavigate();
     const { initData } = retrieveLaunchParams();
@@ -101,6 +103,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 investor_id: userId || -1, protocol, 
                 trader_funds: numericAmount, 
                 trader_name: username,
+                name: strategyName,
                 tg_channel: telegramChannel
             };
             const strategyResult = await createStrategy(strategyPayload);

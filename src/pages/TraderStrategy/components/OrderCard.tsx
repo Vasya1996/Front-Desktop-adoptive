@@ -84,11 +84,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '22px', marginTop: '10px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           {type === 'Long' ? (
-            <LongPositionArrow size={14} />
+            <LongPositionArrow size={14} fill="#00B92D" />
           ) : (
             <LongPositionArrow 
               size={14} 
-              fill="#EF4444" 
+              fill="#FF3333" 
               style={{ transform: 'rotate(90deg)' }} 
             />
           )}
@@ -129,7 +129,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{formattedDate}</Typography>
       </OrderRow>
 
-      {isCreator && (
+      {!isCreator && (
         <>
       
       <Button 

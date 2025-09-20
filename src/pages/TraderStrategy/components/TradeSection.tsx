@@ -475,7 +475,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
-      {isCreator && (
+      {!isCreator && (
         <>
           <ClickAwayListener onClickAway={handleClickAway}>
             <Box 
@@ -623,7 +623,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
           }}
         >
           Positions
-          {activeTab === 'positions' && <CountIndicator count={positionsCount} />}
+            <CountIndicator count={positionsCount} isActive={activeTab === 'positions'} />
         </StyledToggleButton>
         <StyledToggleButton
           value="orders"
@@ -633,7 +633,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
           }}
         >
           Orders
-          {activeTab === 'orders' && <CountIndicator count={ordersCount} />}
+             <CountIndicator count={ordersCount} isActive={activeTab === 'orders'} />
         </StyledToggleButton>
       </StyledToggleButtonGroup>
       {activeTab === 'orders' ? (
