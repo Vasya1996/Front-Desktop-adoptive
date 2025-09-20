@@ -61,7 +61,7 @@ export const MyStrategy: FC = () => {
     }, [isConnected, hasClickedCreate, navigate]);
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
-        const item = [...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies, ...userStrategies][index];
+        const item = [...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? []][index];
         const isCreator = item.creator_id === userId;
 
         return (
