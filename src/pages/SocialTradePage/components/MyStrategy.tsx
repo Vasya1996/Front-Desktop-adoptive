@@ -135,7 +135,7 @@ export const MyStrategy: FC = () => {
                 <ListComponent 
                     width="100%" 
                     height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150}  
-                    itemCount={userStrategies?.length ?? 0} 
+                    itemCount={userStrategies?.length ? 10 : 0} 
                     itemSize={136}
                 >
                     {rowRenderer}
