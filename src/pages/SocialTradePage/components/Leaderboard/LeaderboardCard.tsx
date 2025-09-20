@@ -35,7 +35,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
         }}
       >
         {/* Settings icon in top right corner */}
-        {!isCreator && <Box
+        {isCreator && <Box
           sx={{
             position: 'absolute',
             top: '16px',

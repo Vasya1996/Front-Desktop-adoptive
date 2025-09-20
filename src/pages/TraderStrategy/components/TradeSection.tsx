@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC, useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Paper, ClickAwayListener } from '@mui/material';
+import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { IoIosArrowDown, SearchIcon } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -24,12 +24,13 @@ import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotificat
 const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
   backgroundColor: '#222222',
   borderRadius: open ? '8px 8px 0 0' : '8px',
-  marginBottom: open ? '0px' : '20px',
+  marginBottom: 0,
   '& .MuiOutlinedInput-root': {
     backgroundColor: '#222222',
     borderRadius: open ? '8px 8px 0 0' : '8px',
     border: 'none',
     padding: '8px 16px',
+    minHeight: '46px',
     '& fieldset': {
       border: 'none',
     },
@@ -52,44 +53,12 @@ const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => 
   },
 }));
 
-const DropdownPaper = styled(Paper)({
-  backgroundColor: '#222222',
-  borderRadius: '0 0 8px 8px',
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
-  marginTop: '0px',
-  maxHeight: '400px',
-  overflow: 'auto',
-  '&::-webkit-scrollbar': {
-    width: '6px',
-  },
-  '&::-webkit-scrollbar-track': {
-    background: '#333',
-    borderRadius: '3px',
-  },
-  '&::-webkit-scrollbar-thumb': {
-    background: '#666',
-    borderRadius: '3px',
-    '&:hover': {
-      background: '#777',
-    },
-  },
-});
-
-const DropdownItem = styled(Box)({
-  padding: '8px 16px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  cursor: 'pointer',
-  '&:hover': {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-  },
-});
 
 const ActionButtons = styled(Box)({
   display: 'flex',
   gap: '16px',
   marginBottom: '24px',
+  marginTop: '20px',
 });
 
 const LongButton = styled(Box)({
@@ -203,6 +172,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const wallet = useTonWallet();
@@ -264,24 +234,34 @@ export const TradeSection: FC<TradeSectionProps> = ({
   }, []);
 
   // Handler for input focus - open dropdown
-  const handleInputFocus = useCallback(() => {
+  const handleInputFocus = useCallback((event: React.FocusEvent<HTMLInputElement>) => {
+    setAnchorEl(event.currentTarget);
     setIsDropdownOpen(true);
   }, []);
+
+  // Handler for input click - open dropdown
+  const handleInputClick = useCallback((event: React.MouseEvent<HTMLInputElement>) => {
+    setAnchorEl(event.currentTarget);
+    setIsDropdownOpen(true);
+    // Focus the input inside menu after opening dropdown
+    setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, 100);
+  }, []);
+
 
   // Handler for arrow click - toggle dropdown
   const handleArrowClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!isDropdownOpen) {
+      // If opening dropdown, set anchor element using anchorRef
+      setAnchorEl(anchorRef.current);
+    }
     setIsDropdownOpen(!isDropdownOpen);
   }, [isDropdownOpen]);
 
-  // Handler for click away - close dropdown
-  const handleClickAway = useCallback(() => {
-    setIsDropdownOpen(false);
-    // If no market is selected and search term exists, clear it
-    if (!selectedMarket && searchTerm) {
-      setSearchTerm('');
-    }
-  }, [selectedMarket, searchTerm]);
 
   // Handler for market selection
   const handleMarketSelect = useCallback((market: Market) => {
@@ -295,15 +275,13 @@ export const TradeSection: FC<TradeSectionProps> = ({
     });
     setSearchTerm('');
     setIsDropdownOpen(false);
+    setAnchorEl(null);
   }, [setSelectedMarket]);
 
   // Display value for input field
   const inputDisplayValue = useMemo(() => {
-    if (isDropdownOpen) {
-      return searchTerm;
-    }
     return selectedMarket ? `${selectedMarket.config.baseAsset} ${selectedMarket.config.quoteAsset}` : '';
-  }, [isDropdownOpen, searchTerm, selectedMarket]);
+  }, [selectedMarket]);
   const [tonConnectUI] = useTonConnectUI();
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
 
@@ -476,31 +454,40 @@ export const TradeSection: FC<TradeSectionProps> = ({
   }, [wallet, clickedType]);
 
 
+  // Auto-focus input when dropdown opens
+  useEffect(() => {
+    if (isDropdownOpen && inputRef.current) {
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 0);
+    }
+  }, [isDropdownOpen]);
 
-
+  console.log('--isDropdownOpen',isDropdownOpen)
 
   return (
     <Box>
       {!isCreator && (
         <>
-          <ClickAwayListener onClickAway={handleClickAway}>
-            <Box 
-              ref={anchorRef} 
-              sx={{ 
-                position: 'relative',
-                marginBottom: 0
-              }}
-            >
+          <Box 
+            ref={anchorRef} 
+            data-anchor
+            sx={{ 
+              position: 'relative',
+              marginBottom: 0,
+              zIndex: 1
+            }}
+          >
               <CustomSelectorInput
-                ref={inputRef}
                 value={inputDisplayValue}
                 onChange={handleSearchChange}
                 onFocus={handleInputFocus}
+                onClick={handleInputClick}
                 placeholder="Token name or ticker"
                 fullWidth
                 open={isDropdownOpen}
                 InputProps={{
-                  startAdornment: !isDropdownOpen && selectedMarket ? (
+                  startAdornment: selectedMarket ? (
                     <InputAdornment position="start">
                       <img
                         src={selectedMarket.config.imageLink}
@@ -542,95 +529,175 @@ export const TradeSection: FC<TradeSectionProps> = ({
                   ),
                 }}
               />
-              {isDropdownOpen && (
-                <Box
-                  sx={{
+              <Menu
+                anchorEl={anchorEl}
+                open={isDropdownOpen}
+                onClose={() => {
+                  setIsDropdownOpen(false);
+                  setAnchorEl(null);
+                }}
+                disablePortal={false}
+                disableScrollLock={true}
+                autoFocus={false}
+                disableAutoFocusItem={true}
+                disableRestoreFocus={true}
+                PaperProps={{
+                  sx: {
+                    backgroundColor: '#222222',
+                    borderRadius: '0 0 8px 8px',
+                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+                    marginTop: '0px',
+                    height: '400px',
+                    width: '100%',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column',
                     position: 'absolute',
                     top: '100%',
                     left: 0,
                     right: 0,
-                    zIndex: 1300,
-                    marginTop: '4px'
-                  }}
-                >
-                  <DropdownPaper>
-                    {searchFilteredMarkets.length === 0 ? (
-                      <Box sx={{ padding: '16px', textAlign: 'center' }}>
-                        <Typography sx={{ color: '#A3A3A3' }}>
-                          No tokens found
-                        </Typography>
-                      </Box>
-                    ) : (
-                      searchFilteredMarkets.map((market) => {
-                        const openPositionsCount = getOpenPositionsCount(market);
-                        return (
-                          <DropdownItem 
-                            key={market.config.address}
-                            onClick={() => handleMarketSelect(market)}
-                          >
-                            <Box sx={{ display: 'flex', alignItems: 'center', height: '32px' }}>
-                              <img
-                                src={market.config.imageLink}
-                                width={29}
-                                height={29}
-                                alt={market.config.name}
-                                style={{ marginRight: 8 }}
-                              />
-                              <Box>
-                                <Typography
-                                  sx={{
-                                    fontSize: '15px',
-                                    lineHeight: '18px',
-                                    color: '#B6B7B9'
-                                  }}
-                                >
-                                  <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
-                                </Typography>
-                                <Typography
-                                  sx={{
-                                    fontSize: '12px',
-                                    fontWeight: 400,
-                                    color: '#A3A3A3'
-                                  }}
-                                >
-                                  {market.config.description}
-                                </Typography>
-                              </Box>
-                            </Box>
-                            {openPositionsCount > 0 && (
-                              <Box
+                    zIndex: 1300
+                  }
+                }}
+                transformOrigin={{
+                  vertical: 'top',
+                  horizontal: 'left',
+                }}
+                anchorOrigin={{
+                  vertical: 'bottom',
+                  horizontal: 'left',
+                }}
+              >
+                {/* Search input inside menu */}
+                <Box sx={{ padding: '8px 16px', borderBottom: '1px solid #333333', flexShrink: 0 }}>
+                  <TextField
+                    ref={inputRef}
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    placeholder="Token name or ticker"
+                    fullWidth
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#333333',
+                        borderRadius: '6px',
+                        border: 'none',
+                        '& fieldset': {
+                          border: 'none',
+                        },
+                        '&:hover fieldset': {
+                          border: 'none',
+                        },
+                        '&.Mui-focused fieldset': {
+                          border: 'none',
+                        },
+                      },
+                      '& .MuiOutlinedInput-input': {
+                        color: '#fff',
+                        fontSize: '14px',
+                        padding: '8px 12px',
+                        '&::placeholder': {
+                          color: '#A3A3A3',
+                          opacity: 1,
+                        },
+                      },
+                    }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchIcon style={{ color: '#A3A3A3', fontSize: '16px' }} />
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                </Box>
+                {/* Scrollable results container */}
+                <Box sx={{ flex: 1, overflow: 'auto' }}>
+                  {searchFilteredMarkets.length === 0 ? (
+                    <MenuItem disabled>
+                      <Typography sx={{ color: '#A3A3A3', textAlign: 'center', width: '100%' }}>
+                        No tokens found
+                      </Typography>
+                    </MenuItem>
+                  ) : (
+                    searchFilteredMarkets.map((market) => {
+                      const openPositionsCount = getOpenPositionsCount(market);
+                      return (
+                        <MenuItem 
+                          key={market.config.address}
+                          onClick={() => handleMarketSelect(market)}
+                          sx={{
+                            padding: '8px 16px',
+                            '&:hover': {
+                              backgroundColor: '#333333'
+                            }
+                          }}
+                        >
+                          <ListItemIcon sx={{ minWidth: 'auto', marginRight: '8px' }}>
+                            <img
+                              src={market.config.imageLink}
+                              width={29}
+                              height={29}
+                              alt={market.config.name}
+                            />
+                          </ListItemIcon>
+                          <ListItemText
+                            primary={
+                              <Typography
                                 sx={{
-                                  width: 18,
-                                  height: 18,
-                                  borderRadius: '50%',
-                                  backgroundColor: '#FFD235',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  marginLeft: 1
+                                  fontSize: '15px',
+                                  lineHeight: '18px',
+                                  color: '#B6B7B9'
                                 }}
                               >
-                                <Typography
-                                  sx={{
-                                    fontSize: '11px',
-                                    fontWeight: 'bold',
-                                    color: '#000000',
-                                    lineHeight: 1
-                                  }}
-                                >
-                                  {openPositionsCount}
-                                </Typography>
-                              </Box>
-                            )}
-                          </DropdownItem>
-                        );
-                      })
-                    )}
-                  </DropdownPaper>
+                                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
+                              </Typography>
+                            }
+                            secondary={
+                              <Typography
+                                sx={{
+                                  fontSize: '12px',
+                                  fontWeight: 400,
+                                  color: '#A3A3A3'
+                                }}
+                              >
+                                {market.config.description}
+                              </Typography>
+                            }
+                          />
+                          {openPositionsCount > 0 && (
+                            <Box
+                              sx={{
+                                width: 18,
+                                height: 18,
+                                borderRadius: '50%',
+                                backgroundColor: '#FFD235',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginLeft: 1
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  fontSize: '11px',
+                                  fontWeight: 'bold',
+                                  color: '#000000',
+                                  lineHeight: 1
+                                }}
+                              >
+                                {openPositionsCount}
+                              </Typography>
+                            </Box>
+                          )}
+                        </MenuItem>
+                      );
+                    })
+                  )}
                 </Box>
-              )}
+              </Menu>
             </Box>
-          </ClickAwayListener>
           <ActionButtons>
             <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
             <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>

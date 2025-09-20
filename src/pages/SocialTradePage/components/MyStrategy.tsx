@@ -61,15 +61,14 @@ export const MyStrategy: FC = () => {
     }, [isConnected, hasClickedCreate, navigate]);
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
-        const item = [...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? [], ...userStrategies ?? []][index];
+        const item = userStrategies[index];
         const isCreator = item.creator_id === userId;
 
         return (
             <div style={{ ...style, padding: "0 20px 20px", marginTop: "16px" }}>
                 <LeaderboardCard
                     trader={item}
-                    isCreator={true}
-                    // isCreator={isCreator}
+                    isCreator={isCreator}
                     handleMyStrategyClick={() => navigate(getStrategyUrl(item.id, isCreator))}
                     index={index}
                 />
@@ -122,41 +121,26 @@ export const MyStrategy: FC = () => {
                 overflow: "hidden",
                 WebkitOverflowScrolling: "touch",
                 touchAction: "pan-y pinch-zoom",
-                "&::-webkit-scrollbar-thumb": {
-                    background: "#FFD235",
-                    borderRadius: "4px",
-                },
-                "&::-webkit-scrollbar": {
-                    width: "4px",
-                },
             }}
         >  
             <Box className="h-[calc(100vh-148px)] w-full">
                 <ListComponent 
                     width="100%" 
                     height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150}  
-                    itemCount={userStrategies?.length ? 10 : 0} 
+                    itemCount={userStrategies?.length ?? 0} 
                     itemSize={136}
                 >
                     {rowRenderer}
                 </ListComponent>
             </Box>
-            {/* {!investorData?.is_trader && !isInvestorDataLoading && ( */}
-                <Box
-                    className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] flex justify-center"
-                    sx={{
-                        background: 'transparent !important',
-                        backdropFilter: 'none'
-                    }}
-                >
+            {investorData?.is_trader && !isInvestorDataLoading && (
                 <button
-                    className="w-full bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"
+                    className="absolute bottom-[20px] left-1/2 -translate-x-1/2 max-w-[350px] w-[90%] bg-[#E0E0E0] text-black py-2 rounded-[15px] font-medium h-[48px]"
                     onClick={handleCreateStrategy}
                 >
                     Create new strategy
                 </button>
-                </Box>
-            {/* )} */}
+            )}
         </Box>
     )
 };
