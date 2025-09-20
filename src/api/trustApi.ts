@@ -77,6 +77,7 @@ export interface Strategy {
     roi_percentage: string; // String representation of a number
     trader_funds: string; // String representation of a number
     trader_name: string;
+    name: string;
     trading_frequency: number;
     win_rate: number | null;
 		available_to_trade: string;
@@ -194,6 +195,21 @@ export interface InvestorDetails {
     is_trader: boolean;
     publickey: string;
     // Add other fields if the response is different
+}
+
+export interface UpdateStrategyPayload {
+    id: number;
+    description: string;
+    name: string;
+}
+
+export interface GetReferralCommissionsPayload {
+    user_id: number;
+}
+
+export interface ReferralCommissionsResponse {
+    amount: number;
+    user_id: number;
 }
 
 export const TRUST_API = {
@@ -475,6 +491,30 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error claiming investor strategy:", error);
+			throw error;
+		}
+	},
+	updateStrategy: async (payload: UpdateStrategyPayload) => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.updateStrategy,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error updating strategy:", error);
+			throw error;
+		}
+	},
+	getReferralCommissions: async (payload: GetReferralCommissionsPayload): Promise<ReferralCommissionsResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getReferralCommissions,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting referral commissions:", error);
 			throw error;
 		}
 	},

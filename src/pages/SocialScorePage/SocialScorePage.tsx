@@ -12,7 +12,8 @@ import { GoogleAnalytics } from "@/services";
 import { styled } from '@mui/material/styles';
 import { AvatarWithPlace, PLACE_VARIANTS } from "@/components/AvatarWithPlace";
 import { formatNumber } from "@/utils/formatNumber";
-import { UserStrategy, TRUST_API } from "@/api/trustApi";
+import { UserStrategy, TRUST_API, ReferralCommissionsResponse } from "@/api/trustApi";
+import { ORACLE_API } from "@/api/oracleApi";
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { CACHE_OPTIONS_FAST } from "@/constants";
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
@@ -89,6 +90,23 @@ export const SocialScorePage: React.FC = () => {
         queryFn: () => TRUST_API.getUserStrategies(userId ?? 0),
         refetchOnWindowFocus: false,
         ...CACHE_OPTIONS_FAST
+    });
+
+    const { data: referralCommissions } = useQuery<ReferralCommissionsResponse>({
+        queryKey: ['referralCommissions', userId],
+        queryFn: () => TRUST_API.getReferralCommissions({ user_id: userId ?? 0 }),
+        refetchOnWindowFocus: false,
+        enabled: !!userId,
+        ...CACHE_OPTIONS_FAST
+    });
+
+    // Fetch TON price from Oracle API
+    const { data: tonPriceData } = useQuery<number>({
+        queryKey: ['oraclePrice', 'TON'],
+        queryFn: () => ORACLE_API.getAssetPrice('TON'),
+        staleTime: 3 * 60 * 1000,
+        refetchInterval: 3 * 60 * 1000,
+        refetchOnWindowFocus: true,
     });
 
 
@@ -334,22 +352,22 @@ export const SocialScorePage: React.FC = () => {
                             </Box>
                             <Box sx={{ textAlign: 'right' }}>
                                 <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontWeight: 500, marginTop: '10px' }}>
-                                    0.00
+                                    {referralCommissions?.amount ? formatNumber(referralCommissions.amount, false, 2) : '0.00'}
                                 </Typography>
                                 <Typography sx={{ color: '#A3A3A3', fontSize: '10px', lineHeight: '22px' }}>
-                                    $0.00
+                                    ${referralCommissions?.amount && tonPriceData ? formatNumber(referralCommissions.amount * tonPriceData, false, 2) : '0.00'}
                                 </Typography>
                             </Box>
                         </Box>
 
                         <Button
                             fullWidth
-                            disabled={true}
+                            disabled={!referralCommissions?.amount || referralCommissions.amount <= 0}
                             sx={{
                                 height: '43px',
                                 borderRadius: '15px',
-                                backgroundColor: '#454545',
-                                color: '#fff',
+                                backgroundColor: referralCommissions?.amount && referralCommissions.amount > 0 ? '#E0E0E0' : '#454545',
+                                color: referralCommissions?.amount && referralCommissions.amount > 0 ? '#161616' : '#fff',
                                 textTransform: 'none',
                                 fontSize: '16px',
                                 fontWeight: 500,

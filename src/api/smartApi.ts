@@ -14,6 +14,7 @@ export interface CreateStrategyPayload {
   protocol: string;
   trader_funds: number;
   trader_name: string;
+  name: string;
   tg_channel: string;
 }
 

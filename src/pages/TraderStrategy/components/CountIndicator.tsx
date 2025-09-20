@@ -3,20 +3,22 @@ import { Box, Typography } from '@mui/material';
 
 interface CountIndicatorProps {
   count: number;
+  isActive?: boolean;
 }
 
-const StyledIndicator = styled(Box)({
+const StyledIndicator = styled(Box)<{ isActive?: boolean }>(({ isActive = true }) => ({
   backgroundColor: '#FFD700',
   color: '#000',
   borderRadius: '50%',
-  width: '18px',
+  minWidth: '18px',
   height: '18px',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  marginLeft: '7px'
-});
+  marginLeft: '7px',
+  opacity: isActive ? 1 : 0.7
+}));
 
-export const CountIndicator = ({ count }: CountIndicatorProps) => {
-  return <StyledIndicator><Typography sx={{ fontSize: '12px', fontWeight: 600 }}>{count}</Typography></StyledIndicator>;
+export const CountIndicator = ({ count, isActive = true }: CountIndicatorProps) => {
+  return <StyledIndicator isActive={isActive}><Typography sx={{ fontSize: '12px', fontWeight: 600 }}>{count}</Typography></StyledIndicator>;
 };

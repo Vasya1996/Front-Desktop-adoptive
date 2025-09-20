@@ -5,6 +5,7 @@ interface ChartDataPoint {
 export interface TraderData {
     id: number;
     trader_name: string;
+    name: string;
     collateral: string;
     followers_amount: number;
     rating: number;

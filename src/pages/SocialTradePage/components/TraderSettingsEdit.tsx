@@ -1,14 +1,15 @@
 import { FC, useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { DepositModal } from './DepositModal';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Select, MenuItem, TextField, Box } from '@mui/material';
 import { IoIosArrowDown, LinkIcon } from '@/components/icons';
 import { useSmallScreen } from '@/hooks';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
-import { useQuery } from '@tanstack/react-query';
-import { Strategy, TRUST_API } from '@/api/trustApi';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { Strategy, TRUST_API, UpdateStrategyPayload } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
+import toast from 'react-hot-toast';
+import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 interface CollateralToken {
     value: string;
@@ -36,6 +37,7 @@ const collateralTokens: CollateralToken[] = [
 
 export const TraderSettingsEdit: FC = () => {
     const { strategyId } = useParams<{ strategyId: string }>();
+    const navigate = useNavigate();
 
     if (!strategyId) {
         return (
@@ -55,7 +57,6 @@ export const TraderSettingsEdit: FC = () => {
     }
     const isSmallScreen = useSmallScreen();
 
-    const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const [collateral, setCollateral] = useState('TON');
     const [protocol, setProtocol] = useState('STORM');
     const [strategyName, setStrategyName] = useState('');
@@ -74,10 +75,29 @@ export const TraderSettingsEdit: FC = () => {
         ...CACHE_OPTIONS_FAST
     });
 
+    // Mutation for updating strategy
+    const updateStrategyMutation = useMutation({
+        mutationFn: (payload: UpdateStrategyPayload) => TRUST_API.updateStrategy(payload),
+        onSuccess: () => {
+            toast.success(
+                <ToastNotification title="Strategy updated successfully" />,
+                { style: getToastStyle(), icon: <></> }
+            );
+            navigate(-1); // Go back to previous page
+        },
+        onError: (error) => {
+            console.error('Error updating strategy:', error);
+            toast.error(
+                <ToastNotification title="Failed to update strategy" />,
+                { style: getToastStyle(), icon: <></> }
+            );
+        },
+    });
+
     // Fill initial data when strategyData is loaded
     useEffect(() => {
         if (strategyData) {
-            setStrategyName(strategyData.trader_name || '');
+            setStrategyName(strategyData.name || strategyData.trader_name || '');
             setStrategyDescription(strategyData.description || '');
             setTelegramChannel(strategyData.tg_channel || '');
             setCollateral(strategyData.collateral || 'TON');
@@ -109,7 +129,7 @@ export const TraderSettingsEdit: FC = () => {
         return telegramRegex.test(channel.trim());
     };
 
-    const handleOpenDepositModal = () => {
+    const handleUpdateStrategy = () => {
         let hasErrors = false;
 
         if (!strategyName.trim()) {
@@ -131,12 +151,14 @@ export const TraderSettingsEdit: FC = () => {
             return;
         }
 
-        setIsDepositModalOpen(true);
+        // Call update strategy API
+        updateStrategyMutation.mutate({
+            id: Number(strategyId),
+            description: strategyDescription,
+            name: strategyName
+        });
     };
 
-    const handleCloseDepositModal = () => {
-        setIsDepositModalOpen(false);
-    };
 
     const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         setStrategyDescription(e.target.value);
@@ -402,22 +424,15 @@ export const TraderSettingsEdit: FC = () => {
 
                 <div className="mb-[143px]">
                     <button
-                        className="w-full py-2 rounded-[15px] font-medium h-[48px] bg-[#E0E0E0] text-black"
-                        onClick={handleOpenDepositModal}
+                        className="w-full py-2 rounded-[15px] font-medium h-[48px] bg-[#E0E0E0] text-black disabled:opacity-50"
+                        onClick={handleUpdateStrategy}
+                        disabled={updateStrategyMutation.isPending}
                     >
-                        Save
+                        {updateStrategyMutation.isPending ? 'Saving...' : 'Save'}
                     </button>
                 </div>
             </div>
 
-            <DepositModal
-                isOpen={isDepositModalOpen}
-                onClose={handleCloseDepositModal}
-                description={strategyDescription}
-                collateral={collateral}
-                protocol={protocol}
-                telegramChannel={telegramChannel}
-            />
         </div>
     );
 };

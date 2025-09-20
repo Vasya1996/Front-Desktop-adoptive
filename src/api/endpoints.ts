@@ -38,6 +38,7 @@ export const trustApiEndpoints = {
   createPayment: '/payment/create',
   getPaymentStatus: '/payment/status',
   createStrategy: '/strategy/create',
+  updateStrategy: '/strategy/update',
   getStrategy: '/strategy/get',
   getStrategyList: '/strategy/list',
   getUserStrategies: '/strategy/get/user',
@@ -54,6 +55,7 @@ export const trustApiEndpoints = {
   getInvestorStrategy: '/investor_strategy/get',
   getInvestor: '/investor/get',
   claimInvestorStrategy: '/investor_strategy/claim',
+  getReferralCommissions: '/investor_strategy/referral_commissions',
 };
 
 export const smartContractEndpoints = {
