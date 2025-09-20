@@ -557,13 +557,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     left: 0,
                     right: 0,
                     zIndex: 1300,
-                    '@media (max-width: 768px)': {
-                      position: 'fixed',
-                      top: 'auto',
-                      bottom: 'auto',
-                      left: 'auto',
-                      right: 'auto',
-                    },
                     '& .MuiList-root': {
                       padding: 0,
                       maxHeight: 'none',
