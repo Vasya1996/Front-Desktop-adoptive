@@ -572,7 +572,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 }}
               >
                 {/* Search input inside menu - fixed at top */}
-                <Box sx={{ padding: '8px 16px', borderBottom: '1px solid #333333', flexShrink: 0 }}>
+                <Box sx={{ padding: '8px 16px', flexShrink: 0 }}>
                   <TextField
                     ref={inputRef}
                     value={searchTerm}

@@ -126,7 +126,7 @@ export const MyStrategy: FC = () => {
             <Box className="h-[calc(100vh-148px)] w-full">
                 <ListComponent 
                     width="100%" 
-                    height={investorData?.is_trader ? window.innerHeight - 220 : window.innerHeight - 150}  
+                    height={window.innerHeight - 150}  
                     itemCount={userStrategies?.length ?? 0} 
                     itemSize={136}
                 >
