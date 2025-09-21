@@ -63,7 +63,7 @@ const StyledBox = styled(Box)({
 const TabsContainer = styled(Box)({
   display: 'flex',
   justifyContent: 'center',
-  gap: '24px',
+  gap: '64px',
   position: 'relative',
   paddingTop: '16px',
   paddingBottom: '24px',
