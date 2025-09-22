@@ -266,13 +266,13 @@ export const TraderSettings: FC = () => {
                             Telegram channel
                         </span>
                         <span className="text-[#AFAFAF] text-[12px] mb-[8px] whitespace-nowrap">
-                            All strategy viewers will see the channel link.
+                            All strategy viewers will see the channel link
                         </span>
                     </div>
                     <TextField
                         value={telegramChannel}
                         onChange={handleTelegramChannelChange}
-                        placeholder="Add a link to your telegram channel or community chat"
+                        placeholder="Add a link to your telegram channel or chat"
                         error={telegramChannelError}
                         variant="outlined"
                         fullWidth
