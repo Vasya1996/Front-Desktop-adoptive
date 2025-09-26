@@ -99,8 +99,11 @@ export const DepositModal: FC<DepositModalProps> = ({
             };
             
             const strategyPayload: CreateStrategyPayload = {
-                address, collateral, description, 
-                investor_id: userId || -1, protocol, 
+                address, 
+                collateral, 
+                description, 
+                investor_id: userId || -1, 
+                protocol, 
                 trader_funds: numericAmount, 
                 trader_name: username,
                 name: strategyName,
@@ -122,6 +125,11 @@ export const DepositModal: FC<DepositModalProps> = ({
                 // If timeout occurs, assume transaction was sent (common Telegram wallet issue)
                 console.log('Transaction timeout, but likely sent');
             }
+            if (strategyResult?.payment_id) {
+                setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
+            }
+            onClose();
+            await new Promise(resolve => setTimeout(resolve, 3000));
             
             // Show strategy creation notification before navigating
             toast.success(
