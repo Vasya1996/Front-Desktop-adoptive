@@ -61,7 +61,7 @@ export const DepositSuccessModal: FC = () => {
     const { state } = useTonConnectModal();
 
     useEffect(() => {
-        if (paymentStatus?.status === 'confirmed' && state.status === 'closed' || paymentStatus?.status === 'created') {
+        if (paymentStatus?.status === 'confirmed' && state.status === 'closed') {
             setIsOpen(true);
             // Устанавливаем правильный текст на основе addLiquidityStrategyId
             setModalText(addLiquidityStrategyId ? 'Just wait for the trader to start a new trade' : 'Start a successful trade to attract followers');
