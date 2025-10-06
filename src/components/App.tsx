@@ -357,9 +357,9 @@ const AppContent: FC = () => {
     useEffect(() => {
         if (location?.pathname === "/referral") {
             setValue(2);
-        } else if (location?.pathname === "/leaderboard" || location?.pathname.includes("/social-trade") || location?.pathname == '/trader-code') {
+        } else if (location?.pathname === "/leaderboard" || location?.pathname.includes("/social-trade")) {
             setValue(1);
-        } else if (location?.pathname === "/") {
+        } else if (location?.pathname === "/" || location?.pathname == '/trader-code') {
             setValue(0);
         } else {
             setValue(0);

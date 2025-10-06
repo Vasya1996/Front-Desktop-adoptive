@@ -86,7 +86,7 @@ export const SocialTradePage: FC = () => {
                         }}
                     >
                         <Tab label="Leaderboard" />
-                        <Tab label="My Strategies" />
+                        <Tab label="My strategies" />
                     </Tabs>
                 </Box>
 

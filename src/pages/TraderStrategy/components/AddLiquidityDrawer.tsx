@@ -20,6 +20,7 @@ interface AddLiquidityDrawerProps {
     collateral: string;
     strategyAddress: string | undefined;
     strategyId: string | undefined;
+    strategyName: string | undefined;
 }
 
 export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({ 
@@ -28,6 +29,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     collateral,
     strategyAddress,
     strategyId,
+    strategyName,
 }: AddLiquidityDrawerProps): JSX.Element => {
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
@@ -157,7 +159,9 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             if (paymentResult && paymentResult.id) {
                 setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, JSON.stringify({
                     strategyId,
-                    paymentId: paymentResult.id
+                    paymentId: paymentResult.id,
+                    amount: numericAmount,
+                    strategyName
                 }));
             }
             // Success/error of createPayment is handled by its own callbacks

@@ -22,9 +22,11 @@ export const DepositSuccessModal: FC = () => {
     const addLiquidityData = useLocalStorageSubscription(LocalStorageKeys.addLiquidity);
 
     // Memoized parsing of addLiquidityData with error handling
-    const { addLiquidityStrategyId, addLiquidityPaymentId } = useMemo(() => {
+    const { addLiquidityStrategyId, addLiquidityPaymentId, addLiquidityAmount, addLiquidityName } = useMemo(() => {
         let strategyId: string | null = null;
         let paymentId: string | null = null;
+        let amount: string | null = null;
+        let name: string | null = null;
 
         if (addLiquidityData) {
             try {
@@ -36,6 +38,8 @@ export const DepositSuccessModal: FC = () => {
                 if (typeof parsed === 'object' && parsed !== null) {
                     strategyId = parsed.strategyId || null;
                     paymentId = parsed.paymentId || null;
+                    amount = parsed.amount || null;
+                    name = parsed.name || null;
                 } else if (typeof parsed === 'string') {
                     strategyId = parsed;
                 }
@@ -45,7 +49,7 @@ export const DepositSuccessModal: FC = () => {
             }
         }
 
-        return { addLiquidityStrategyId: strategyId, addLiquidityPaymentId: paymentId };
+        return { addLiquidityStrategyId: strategyId, addLiquidityPaymentId: paymentId, addLiquidityAmount: amount, addLiquidityName: name };
     }, [addLiquidityData]);
 
     const paymentIdForQuery = addLiquidityPaymentId || paymentId;
@@ -128,7 +132,10 @@ export const DepositSuccessModal: FC = () => {
                         fontFamily: 'Roboto, sans-serif'
                     }}
                 >
-                    All ready to go!<br/>{modalText}
+                    {addLiquidityAmount && addLiquidityName ? 
+                        <><span style={{ color: '#0097EA'}}>{addLiquidityAmount}</span>{' TON deposited to '}<span style={{ color: '#0097EA'}}>{addLiquidityName}</span>{'!'}</> : 
+                        'All ready to go!'
+                    }<br/>{modalText}
                 </Typography>
             </Box>
                 <button 

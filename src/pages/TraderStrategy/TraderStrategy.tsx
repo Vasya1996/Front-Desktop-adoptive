@@ -380,19 +380,20 @@ export const TraderStrategy = () => {
           }
           </Box>
         </UserInfo>
-        {(!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && 
-        <Balance onClick={() => {
-          if (isConnected) {
-            setIsAddLiquidityOpen(true);
-          } else {
-            setIsAddLiquidityOpen(true);
-            connectWallet();
-          }
-        }}>
-          <Typography sx={{ color: '#494949', fontSize: 15, lineHeight: '22px', fontWeight: 500 }}>
-            {Number(investorStrategyData?.total_deposit) === 0 ? "Invest" : "Add Liquidity"}
-          </Typography>
-        </Balance>}
+        {!!investorStrategyData && (!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && 
+          <Balance onClick={() => {
+            if (isConnected) {
+              setIsAddLiquidityOpen(true);
+            } else {
+              setIsAddLiquidityOpen(true);
+              connectWallet();
+            }
+          }}>
+            <Typography sx={{ color: '#494949', fontSize: 15, lineHeight: '22px', fontWeight: 500 }}>
+              {Number(investorStrategyData?.total_deposit) === 0 ? "Invest" : "Add Liquidity"}
+            </Typography>
+          </Balance>
+        }
       </UserHeader>
 
       <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
@@ -456,6 +457,7 @@ export const TraderStrategy = () => {
           collateral={strategyData?.collateral?.toString()?.toUpperCase() || "TON"}
           strategyAddress={strategyData?.address}
           strategyId={strategyId as string}
+          strategyName={strategyData?.name || strategyData?.trader_name || ''}
         />
         <ClosePositionDrawer open={closePositionData?.isOpen || false} strategyId={strategyId as string} data={closePositionData} onClose={() => setClosePositionData(null)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
