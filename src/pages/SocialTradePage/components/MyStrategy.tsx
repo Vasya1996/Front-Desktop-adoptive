@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { FC, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MyStrategiesIcon } from '@/components/icons';
 import { WarningIcon } from '@/components/icons';
 import { LeaderboardCard } from './Leaderboard/LeaderboardCard';
 import { Box, Button, IconButton, Typography } from '@mui/material';
@@ -18,6 +17,7 @@ import DollarWithWingsIcon from '@/assets/images/dollarWithWings.png';
 import { CloseIcon } from '@/components/icons';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
 import { getStrategyUrl } from '@/utils';
+import MyStrategyNew from './MyStrategyNew.png';
 const ListComponent = FixedSizeList as unknown as React.ComponentType<FixedSizeListProps<any>>;
 
 export const MyStrategy: FC = () => {
@@ -76,13 +76,14 @@ export const MyStrategy: FC = () => {
         );
     };
 
-    if((userStrategies?.length === 0 || !userStrategies) && !isUserStrategiesLoading && !isInvestorDataLoading) {
+    if((userStrategies?.length ===  0 || !userStrategies) && !isUserStrategiesLoading && !isInvestorDataLoading) {
         return (
             <div className="flex flex-col items-center px-5 text-center">
                 <div>
-                    <MyStrategiesIcon
-                        size={98}
-                        isActive={false}
+                    <img
+                        src={MyStrategyNew}
+                        alt="My Strategy"
+                        style={{width: 98, height: 98}}
                         className={`${isSmallScreen ? 'my-[16px]' : 'my-[20px]'}`}
                     />
                 </div>

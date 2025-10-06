@@ -18,7 +18,8 @@ import tonIcon from '@/assets/images/ton.png';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { formatNumber, formatNumberWithoutCommas } from '@/utils';
-import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState, DECIMAL_UNIT, getPriceByProfitRate} from '@storm-trade/dex-math';
+import { calculateTradingFee, getPositionFee, getPositionDiscount } from '@/utils/feeCalculation';
+import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState, DECIMAL_UNIT, getPriceByProfitRate, getMaximumLeverage} from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
 import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
 import toast from 'react-hot-toast';
@@ -208,6 +209,29 @@ export const TradingForm: FC = () => {
 
     const tonAmount = Number(strategyData?.available_to_trade) ?? 0;
 
+    // Calculate trading fee based on current values
+    const calculateFee = (amount: number, leverage: number) => {
+        if (!ammSettings || !strategyData) {
+            return { feeAmount: 0, feeDisplay: '0.00 TON' };
+        }
+
+        // Get position fee from exchange settings (placeholder - needs implementation)
+        const positionFee = getPositionFee(ammSettings);
+        // Get position discount from strategy data (placeholder - needs implementation)  
+        const positionDiscount = getPositionDiscount(strategyData);
+        const feeCalculation = calculateTradingFee(
+            positionFee,
+            positionDiscount,
+            leverage,
+            amount
+        );
+
+        return {
+            feeAmount: feeCalculation.feeAmount,
+            feeDisplay: `${formatNumber(feeCalculation.feeAmount, true, 2)} TON`
+        };
+    };
+
     const openPositionMutation = useMutation({
         mutationFn: TRUST_API.openPosition,
         onSuccess: (data) => {
@@ -285,6 +309,14 @@ export const TradingForm: FC = () => {
     const [ammState, setAmmState] = useState<AmmState | null>(null);
     const [ammSettings, setAmmSettings] = useState<AmmSettings | null>(null);
     const [marketPrice, setMarketPrice] = useState(0);
+
+    const [maxLeverage, setMaxLeverage] = useState(75);
+
+    useEffect(() => {
+        if (ammSettings) {
+            setMaxLeverage(getMaximumLeverage(ammSettings));
+        }
+    }, [ammSettings])
 
     useEffect(() => {
         try {
@@ -1187,7 +1219,7 @@ export const TradingForm: FC = () => {
                                                 const numericPart = rawValue.substring(1);
                                                 if (/^[0-9]*$/.test(numericPart)) {
                                                     const numValue = numericPart === '' ? 0 : Number(numericPart);
-                                                    if (numValue <= 75) {
+                                                    if (numValue <= maxLeverage) {
                                                         setFieldValue('leverage', numValue);
                                                     }
                                                 }
@@ -1220,7 +1252,7 @@ export const TradingForm: FC = () => {
                                                     transform: 'translateX(-50%)',
                                                     color: 'rgba(255, 255, 255, 0.5)'
                                                 }}>
-                                                    max x75
+                                                    max x{maxLeverage}
                                                 </Typography>
                                             )
                                         }}
@@ -1478,7 +1510,9 @@ export const TradingForm: FC = () => {
                                         mb: '16px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Fee</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>0.5 TON</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>
+                                            {calculateFee(Number(values.amount), Number(values.leverage)).feeDisplay}
+                                        </Typography>
                                     </Box>
                                 </Box>
 

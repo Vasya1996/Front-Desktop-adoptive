@@ -10,15 +10,16 @@ import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard } from './OrderCard';
 import { PositionCard } from './PositionCard';
 import { CountIndicator } from './CountIndicator';
-import { formatNumber } from '@/utils';
+import { formatNumber, getCookie } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnlWithFunding } from '@/utils/createPosition';
 import { Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
+import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { toast } from 'react-hot-toast';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 
 
 const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
@@ -176,6 +177,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const wallet = useTonWallet();
+  const walletAddress = useTonAddress();
 
   // Memoized count of open positions per market for performance
   const openPositionsByMarket = useMemo(() => {
@@ -284,6 +286,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   }, [selectedMarket]);
   const [tonConnectUI] = useTonConnectUI();
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
+  const { initData } = retrieveLaunchParams();
 
   // Mock data for orders - memoized to prevent re-renders
   const mockOrders = useMemo(() => [
@@ -346,6 +349,21 @@ export const TradeSection: FC<TradeSectionProps> = ({
     },
   });
 
+  // Auth mutation
+  const authMutation = useMutation({
+    mutationFn: (payload: { strategy_id: number; user_id: number }) => TRUST_API.auth(payload),
+    onSuccess: (data) => {
+      console.log('Auth success:', data);
+    },
+    onError: (error) => {
+      console.error('Auth error:', error);
+      toast.error(
+        <ToastNotification title="Authentication failed. Please try again." />,
+        { style: getToastStyle(), icon: <></> }
+      );
+    },
+  });
+
   // Извлекаем id из URL search params
   const searchParams = new URLSearchParams(location.search);
   const strategyId = searchParams.get('id');
@@ -403,8 +421,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   }, [positions, filteredMarkets]);
 
   const handlePositionOpen = async (type: 'long' | 'short') => {
-    // const token = getCookie('trust_api_token');
-    // if(walletAddress && token) {
+    const token = getCookie('trust_api_token');
+    if(walletAddress && token) {
       navigate('/social-trade/open-position', {
         state: {
           type,
@@ -412,22 +430,22 @@ export const TradeSection: FC<TradeSectionProps> = ({
           id: strategyId
         }
       });
-    // } else {
-    //   setClickedType(type);
-    //   (async () => {
-    //     tonConnectUI.setConnectRequestParameters({ state: 'loading' });
-    //     const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id || 0)});
-    //     tonConnectUI.connector.disconnect();
-    //     localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
-    //     localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
-    //     if (!proof) {
-    //       tonConnectUI.setConnectRequestParameters(null);
-    //     } else {
-    //       tonConnectUI.setConnectRequestParameters({ state: 'ready', value: {tonProof: proof.token}});
-    //       tonConnectUI.openModal();
-    //     }
-    //   })();
-    // }
+    } else {
+      setClickedType(type);
+      (async () => {
+        tonConnectUI.setConnectRequestParameters({ state: 'loading' });
+        const proof = await authMutation.mutateAsync({ strategy_id: Number(strategyId), user_id: Number(initData?.user?.id || 0)});
+        tonConnectUI.connector.disconnect();
+        localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+        localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
+        if (!proof) {
+          tonConnectUI.setConnectRequestParameters(null);
+        } else {
+          tonConnectUI.setConnectRequestParameters({ state: 'ready', value: {tonProof: proof.token}});
+          tonConnectUI.openModal();
+        }
+      })();
+    }
   };
 
   useEffect(() => {

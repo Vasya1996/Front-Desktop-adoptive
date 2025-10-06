@@ -35,7 +35,7 @@ export const MyStrategiesIcon: React.FC<MyStrategiesIconProps> = ({ size = 51, i
         textAlign: 'center'
       }}
     >
-      My Strategies
+      My strategies
     </Typography>
   </Box>
 );
