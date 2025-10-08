@@ -12,6 +12,7 @@ import { ClosePositionData } from '../TraderStrategy';
 import { getCloseFee, Numeric } from '@storm-trade/dex-math';
 import { BigNumber as BigNumberJS } from 'bignumber.js';
 import { formatNumber } from '@/utils';
+import { calculateTradingFee, getPositionFee, getPositionDiscount } from '@/utils/feeCalculation';
 import { useMutation } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { toast } from 'react-hot-toast';
@@ -114,7 +115,9 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
 
   const closeFee = useMemo(() => {
     const closePercent = totalAmount && amount ? amount / totalAmount : 0;
-    return getCloseFee(
+    
+    // Use existing close fee calculation as fallback
+    const existingCloseFee = getCloseFee(
       data?.dexPosition?.notional as Numeric,
       data?.dexPosition?.feeRate as Numeric,
       closePercent
@@ -122,7 +125,28 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
       .decimalPlaces(0, BigNumberJS.ROUND_DOWN)
       .div(1e9)
       .toString();
-  }, [data?.dexPosition?.notional, data?.dexPosition?.feeRate, totalAmount, amount]);
+
+    // Try to calculate new fee if we have market settings and strategy data
+    if (data?.market?.settings && data?.market?.amm) {
+      try {
+        const positionFee = getPositionFee(data.market.settings);
+        const positionDiscount = getPositionDiscount(data); // Assuming strategy data is available in data
+        
+        const feeCalculation = calculateTradingFee(
+          positionFee,
+          positionDiscount,
+          1, // leverage for close position
+          Number(amount)
+        );
+        
+        return feeCalculation.feeAmount.toString();
+      } catch (error) {
+        console.warn('Failed to calculate new fee, using existing calculation:', error);
+      }
+    }
+    
+    return existingCloseFee;
+  }, [data?.dexPosition?.notional, data?.dexPosition?.feeRate, data?.market?.settings, totalAmount, amount]);
 
   const total = useMemo(() => {
     return formatNumber(Number(data?.unrealizedPnL) * (balancePercent / 100) - Number(closeFee), true, 4);
@@ -256,7 +280,9 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <Typography sx={{ color: '#929292', fontSize: '15px' }}>Fee</Typography>
-            <Typography sx={{ color: '#fff', fontSize: '15px' }}>-0.5 TON</Typography>
+            <Typography sx={{ color: '#fff', fontSize: '15px' }}>
+              -{formatNumber(Number(closeFee), true, 2)} TON
+            </Typography>
           </Box>
         </Box>
 
