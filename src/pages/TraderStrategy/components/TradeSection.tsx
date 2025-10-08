@@ -10,7 +10,7 @@ import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard } from './OrderCard';
 import { PositionCard } from './PositionCard';
 import { CountIndicator } from './CountIndicator';
-import { formatNumber, getCookie } from '@/utils';
+import { formatNumber, getCookie, setCookie } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnlWithFunding } from '@/utils/createPosition';
 import { Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
@@ -448,6 +448,17 @@ export const TradeSection: FC<TradeSectionProps> = ({
     }
   };
 
+
+  const handlePositionOpenWithoutAuth = async (type: 'long' | 'short') => {
+    navigate('/social-trade/open-position', {
+      state: {
+        type,
+        market: selectedMarket,
+        id: strategyId
+      }
+    });
+  };
+
   useEffect(() => {
     if (wallet && wallet.connectItems && wallet.connectItems.tonProof && !('error' in wallet.connectItems.tonProof) && clickedType && wallet.connectItems.tonProof.proof) {
       const proofObject = wallet.connectItems.tonProof.proof;
@@ -456,7 +467,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         const { auth_token } = await authCheckMutation.mutateAsync(proofObject as any);
         if (auth_token) {
           setClickedType(null);
-          // setCookie('trust_api_token', auth_token, 7);
+          setCookie('trust_api_token', auth_token, 7);
           handlePositionOpen(clickedType);
         } else {
           toast.error(
@@ -738,6 +749,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
           <ActionButtons>
             <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
             <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>
+          </ActionButtons>
+          <ActionButtons>
+            <LongButton onClick={() => handlePositionOpenWithoutAuth('long')}>LONG</LongButton>
+            <ShortButton onClick={() => handlePositionOpenWithoutAuth('short')}>SHORT</ShortButton>
           </ActionButtons>
         </>
       )}
