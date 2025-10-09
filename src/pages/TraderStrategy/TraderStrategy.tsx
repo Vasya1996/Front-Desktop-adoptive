@@ -360,7 +360,7 @@ export const TraderStrategy = () => {
           <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1}/>
           <Box>
             <Box className="flex items-center">
-              <Typography sx={{ color: 'white' }}>{strategyData?.trader_name || 'Unknown Trader'}</Typography>
+              <Typography sx={{ color: 'white' }}>{strategyData?.name || strategyData?.trader_name || 'Unknown Trader'}</Typography>
               <Box className="flex h-[21px] items-center ml-[4px]">
                 <TradersIcon/>
                 <Typography sx={{ fontSize: 12, lineHeight: '22px', whiteSpace: 'nowrap', marginLeft: '5px', color: '#9CA3AF' }}>{strategyData?.followers_amount}</Typography>

@@ -20,19 +20,23 @@ export const DepositSuccessModal: FC = () => {
     const queryClient = useQueryClient();
 
     const addLiquidityData = useLocalStorageSubscription(LocalStorageKeys.addLiquidity);
+    const createStrategyData = useLocalStorageSubscription(LocalStorageKeys.createStrategy);
 
-    // Memoized parsing of addLiquidityData with error handling
+    // Memoized parsing of addLiquidityData and createStrategyData with error handling
     const { addLiquidityStrategyId, addLiquidityPaymentId, addLiquidityAmount, addLiquidityName } = useMemo(() => {
         let strategyId: string | null = null;
         let paymentId: string | null = null;
         let amount: string | null = null;
         let name: string | null = null;
 
-        if (addLiquidityData) {
+        // Try to get data from addLiquidity first, then from createStrategy
+        const dataSource = addLiquidityData || createStrategyData;
+
+        if (dataSource) {
             try {
-                const parsed = typeof addLiquidityData === 'string'
-                    ? JSON.parse(addLiquidityData)
-                    : addLiquidityData;
+                const parsed = typeof dataSource === 'string'
+                    ? JSON.parse(dataSource)
+                    : dataSource;
 
                 // Handle both old format (string) and new format (object)
                 if (typeof parsed === 'object' && parsed !== null) {
@@ -45,12 +49,12 @@ export const DepositSuccessModal: FC = () => {
                 }
             } catch (error) {
                 // Fallback to old behavior if parsing fails
-                strategyId = typeof addLiquidityData === 'string' ? addLiquidityData : null;
+                strategyId = typeof dataSource === 'string' ? dataSource : null;
             }
         }
 
         return { addLiquidityStrategyId: strategyId, addLiquidityPaymentId: paymentId, addLiquidityAmount: amount, addLiquidityName: name };
-    }, [addLiquidityData]);
+    }, [addLiquidityData, createStrategyData]);
 
     const paymentIdForQuery = addLiquidityPaymentId || paymentId;
 
@@ -75,6 +79,7 @@ export const DepositSuccessModal: FC = () => {
     useEffect(() => {
         if (isOpen && state.status === 'closed') {
             setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
+            setLocalStorageWithEvent(LocalStorageKeys.createStrategy, '');
             setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
             setTimeout(() => {
                 queryClient.invalidateQueries({ queryKey: ['investorData'] });
@@ -91,6 +96,7 @@ export const DepositSuccessModal: FC = () => {
         setModalText('Start a successful trade to attract followers');
         // Очищаем localStorage только при закрытии
         setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
+        setLocalStorageWithEvent(LocalStorageKeys.createStrategy, '');
         setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
     }, []);
 
@@ -132,10 +138,7 @@ export const DepositSuccessModal: FC = () => {
                         fontFamily: 'Roboto, sans-serif'
                     }}
                 >
-                    {addLiquidityAmount && addLiquidityName ? 
-                        <><span style={{ color: '#0097EA'}}>{addLiquidityAmount}</span>{' TON deposited to '}<span style={{ color: '#0097EA'}}>{addLiquidityName}</span>{'!'}</> : 
-                        'All ready to go!'
-                    }<br/>{modalText}
+                    <><span style={{ color: '#0097EA'}}>{addLiquidityAmount}</span>{' TON deposited to '}<span style={{ color: '#0097EA'}}>{addLiquidityName}</span>{'!'}</><br/>{modalText}
                 </Typography>
             </Box>
                 <button 

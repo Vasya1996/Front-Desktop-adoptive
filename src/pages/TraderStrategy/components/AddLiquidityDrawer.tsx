@@ -139,14 +139,12 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             // Send the transaction via TonConnect with timeout
             try {
                 const txResult = await sendTransactionWithTimeout(tonConnectUI, transaction);
-                console.log('Transaction sent:', txResult);
                 toast.success(
                     <ToastNotification title="Transaction sent successfully!" description="Processing deposit..." />,
                     { style: getToastStyle(), icon: <></> }
                 );
             } catch (timeoutError) {
                 // If timeout occurs, assume transaction was sent (common Telegram wallet issue)
-                console.log('Transaction timeout, but likely sent');
                 toast.success(
                     <ToastNotification title="Transaction sent!" description="Processing deposit..." />,
                     { style: getToastStyle(), icon: <></> }
