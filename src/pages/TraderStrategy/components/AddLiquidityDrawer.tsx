@@ -54,7 +54,6 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     const createPaymentMutation = useMutation({
         mutationFn: (payload: CreatePaymentPayload) => TRUST_API.createPayment(payload),
         onSuccess: (data) => {
-            console.log("Payment created successfully:", data);
             toast.success(
                 <ToastNotification title="Payment request created!" />,
                 { style: getToastStyle(), icon: <></> }
@@ -159,7 +158,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     strategyId,
                     paymentId: paymentResult.id,
                     amount: numericAmount,
-                    strategyName
+                    name: strategyName
                 }));
             }
             // Success/error of createPayment is handled by its own callbacks

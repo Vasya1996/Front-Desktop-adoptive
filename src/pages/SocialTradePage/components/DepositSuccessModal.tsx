@@ -78,9 +78,6 @@ export const DepositSuccessModal: FC = () => {
 
     useEffect(() => {
         if (isOpen && state.status === 'closed') {
-            setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
-            setLocalStorageWithEvent(LocalStorageKeys.createStrategy, '');
-            setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
             setTimeout(() => {
                 queryClient.invalidateQueries({ queryKey: ['investorData'] });
                 queryClient.invalidateQueries({ queryKey: ['strategyList'] });
