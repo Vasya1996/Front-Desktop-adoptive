@@ -53,7 +53,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     // Setup mutation for createPayment
     const createPaymentMutation = useMutation({
         mutationFn: (payload: CreatePaymentPayload) => TRUST_API.createPayment(payload),
-        onSuccess: (data) => {
+        onSuccess: () => {
             toast.success(
                 <ToastNotification title="Payment request created!" />,
                 { style: getToastStyle(), icon: <></> }
@@ -137,7 +137,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
 
             // Send the transaction via TonConnect with timeout
             try {
-                const txResult = await sendTransactionWithTimeout(tonConnectUI, transaction);
+                await sendTransactionWithTimeout(tonConnectUI, transaction);
                 toast.success(
                     <ToastNotification title="Transaction sent successfully!" description="Processing deposit..." />,
                     { style: getToastStyle(), icon: <></> }
