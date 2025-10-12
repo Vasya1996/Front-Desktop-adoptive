@@ -12,7 +12,6 @@ import { ClosePositionData } from '../TraderStrategy';
 import { getCloseFee, Numeric } from '@storm-trade/dex-math';
 import { BigNumber as BigNumberJS } from 'bignumber.js';
 import { formatNumber } from '@/utils';
-import { calculateTradingFee, getPositionFee, getPositionDiscount } from '@/utils/feeCalculation';
 import { useMutation } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { toast } from 'react-hot-toast';
@@ -125,25 +124,6 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
       .decimalPlaces(0, BigNumberJS.ROUND_DOWN)
       .div(1e9)
       .toString();
-
-    // Try to calculate new fee if we have market settings and strategy data
-    if (data?.market?.settings && data?.market?.amm) {
-      try {
-        const positionFee = getPositionFee(data.market.settings);
-        const positionDiscount = getPositionDiscount(data); // Assuming strategy data is available in data
-        
-        const feeCalculation = calculateTradingFee(
-          positionFee,
-          positionDiscount,
-          1, // leverage for close position
-          Number(amount)
-        );
-        
-        return feeCalculation.feeAmount.toString();
-      } catch (error) {
-        console.warn('Failed to calculate new fee, using existing calculation:', error);
-      }
-    }
     
     return existingCloseFee;
   }, [data?.dexPosition?.notional, data?.dexPosition?.feeRate, data?.market?.settings, totalAmount, amount]);

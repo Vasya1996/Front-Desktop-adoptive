@@ -126,7 +126,11 @@ export const DepositModal: FC<DepositModalProps> = ({
                 console.log('Transaction timeout, but likely sent');
             }
             if (strategyResult?.payment_id) {
-                setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
+                setLocalStorageWithEvent(LocalStorageKeys.createStrategy, JSON.stringify({
+                    amount: numericAmount,
+                    name: strategyName,
+                    paymentId: strategyResult.payment_id
+                }));
             }
             onClose();
             await new Promise(resolve => setTimeout(resolve, 3000));

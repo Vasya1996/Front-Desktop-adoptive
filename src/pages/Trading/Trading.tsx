@@ -18,7 +18,6 @@ import tonIcon from '@/assets/images/ton.png';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { formatNumber, formatNumberWithoutCommas } from '@/utils';
-import { calculateTradingFee, getPositionFee, getPositionDiscount } from '@/utils/feeCalculation';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState, DECIMAL_UNIT, getPriceByProfitRate, getMaximumLeverage} from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
 import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
@@ -178,6 +177,8 @@ export const TradingForm: FC = () => {
     const [stopAnchorEl, setStopAnchorEl] = useState<null | HTMLElement>(null);
     const [warningMessage, setWarningMessage] = useState<string | null>(null);
     const [isAnyInputFocused, setIsAnyInputFocused] = useState(false);
+    const [feeInfo, setFeeInfo] = useState({ feeAmount: 0, feeDisplay: '0.00 TON' });
+
 
       // Запрос данных стратегии через react-query
     const { data: strategyData } = useQuery<Strategy>({
@@ -208,29 +209,6 @@ export const TradingForm: FC = () => {
       });
 
     const tonAmount = Number(strategyData?.available_to_trade) ?? 0;
-
-    // Calculate trading fee based on current values
-    const calculateFee = (amount: number, leverage: number) => {
-        if (!ammSettings || !strategyData) {
-            return { feeAmount: 0, feeDisplay: '0.00 TON' };
-        }
-
-        // Get position fee from exchange settings (placeholder - needs implementation)
-        const positionFee = getPositionFee(ammSettings);
-        // Get position discount from strategy data (placeholder - needs implementation)  
-        const positionDiscount = getPositionDiscount(strategyData);
-        const feeCalculation = calculateTradingFee(
-            positionFee,
-            positionDiscount,
-            leverage,
-            amount
-        );
-
-        return {
-            feeAmount: feeCalculation.feeAmount,
-            feeDisplay: `${formatNumber(feeCalculation.feeAmount, true, 2)} TON`
-        };
-    };
 
     const openPositionMutation = useMutation({
         mutationFn: TRUST_API.openPosition,
@@ -317,6 +295,48 @@ export const TradingForm: FC = () => {
             setMaxLeverage(getMaximumLeverage(ammSettings));
         }
     }, [ammSettings])
+
+    // Calculate trading fee using getFee function
+    const calculateFee = (amount: number, leverage: number) => {
+        if (!ammSettings || amount <= 0 || leverage <= 0) {
+            return { feeAmount: 0, feeDisplay: '0.00 TON' };
+        }
+
+        try {
+            const fee = getFee({
+                amount: bn(amount * 1e9), // Convert to wei
+                leverage: bn(leverage),
+                feeRate: bn(ammSettings.fee),
+            });
+
+            const feeInTon = fee.div(1e9).toNumber();
+            
+            return {
+                feeAmount: feeInTon,
+                feeDisplay: `${formatNumber(feeInTon, true, 3)} TON`
+            };
+        } catch (error) {
+            console.error('Error calculating fee:', error);
+            return { feeAmount: 0, feeDisplay: '0.00 TON' };
+        }
+    };
+
+    // Function to update fee when form values change
+    const updateFeeCalculation = (amount: number, leverage: number) => {
+        if (ammSettings && amount > 0 && leverage > 0) {
+            const fee = calculateFee(amount, leverage);
+            setFeeInfo(fee);
+        }
+    };
+
+    // Update fee calculation when form values change
+    useEffect(() => {
+        if (ammSettings) {
+            const fee = calculateFee(0, 1); // Default values for initial calculation
+            setFeeInfo(fee);
+        }
+    }, [ammSettings]);
+
 
     useEffect(() => {
         try {
@@ -609,7 +629,7 @@ export const TradingForm: FC = () => {
                                 const fee = getFee({
                                     amount: order.amount,
                                     leverage,
-                                    feeRate: feeRate.plus(bn(ammSettings!.fee || 0))
+                                    feeRate: feeRate || 0,
                                 });
 
                                 const amountWithFee = order.amount.abs().minus(fee);
@@ -721,7 +741,7 @@ export const TradingForm: FC = () => {
                             const fee = getFee({ 
                                 amount: order.amount, 
                                 leverage, 
-                                feeRate: feeRate.plus(bn(ammSettings!.fee || 0)) 
+                                feeRate: feeRate || 0,
                             });
 
                             const amountWithFee = order.amount.abs().minus(fee);
@@ -763,6 +783,7 @@ export const TradingForm: FC = () => {
                                 1, 
                                 { type: MarketType.base, isSettleBySpotPrice: false }
                             );
+
 
                             setFieldValue('estLiqPrice', liqPrice.div(bn(1e9)).toString());
                             setFieldValue('entryPrice', entryPrice.toString());
@@ -1164,10 +1185,12 @@ export const TradingForm: FC = () => {
                                         fullWidth
                                         name="amount"
                                         value={values.amount}
-                                        onChange={(e) => {
+                                        onChange={async (e) => {
                                             const value = e.target.value.replace(/,/g, '.');
                                             if (/^[0-9]*[.]?[0-9]*$/.test(value) || value === '') {
                                                 setFieldValue('amount', value);
+                                                // Update fee calculation when amount changes
+                                                updateFeeCalculation(Number(value) || 0, Number(values.leverage) || 1);
                                             }
                                         }}
                                         onBlur={handleInputBlur}
@@ -1213,7 +1236,7 @@ export const TradingForm: FC = () => {
                                         fullWidth
                                         name="leverage"
                                         value={`x${values.leverage}`}
-                                        onChange={(e) => {
+                                        onChange={async (e) => {
                                             const rawValue = e.target.value;
                                             if (rawValue.startsWith('x')) {
                                                 const numericPart = rawValue.substring(1);
@@ -1221,10 +1244,14 @@ export const TradingForm: FC = () => {
                                                     const numValue = numericPart === '' ? 0 : Number(numericPart);
                                                     if (numValue <= maxLeverage) {
                                                         setFieldValue('leverage', numValue);
+                                                        // Update fee calculation when leverage changes
+                                                        updateFeeCalculation(Number(values.amount) || 0, numValue);
                                                     }
                                                 }
                                             } else if (rawValue === '') {
                                                 setFieldValue('leverage', 0);
+                                                // Update fee calculation when leverage changes
+                                                updateFeeCalculation(Number(values.amount) || 0, 0);
                                             }
                                         }}
                                         onBlur={(e) => {
@@ -1511,7 +1538,7 @@ export const TradingForm: FC = () => {
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Fee</Typography>
                                         <Typography sx={{ fontSize: '15px' }}>
-                                            {calculateFee(Number(values.amount), Number(values.leverage)).feeDisplay}
+                                            {feeInfo.feeDisplay}
                                         </Typography>
                                     </Box>
                                 </Box>

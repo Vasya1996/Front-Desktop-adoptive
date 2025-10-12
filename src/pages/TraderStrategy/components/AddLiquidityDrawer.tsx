@@ -53,8 +53,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     // Setup mutation for createPayment
     const createPaymentMutation = useMutation({
         mutationFn: (payload: CreatePaymentPayload) => TRUST_API.createPayment(payload),
-        onSuccess: (data) => {
-            console.log("Payment created successfully:", data);
+        onSuccess: () => {
             toast.success(
                 <ToastNotification title="Payment request created!" />,
                 { style: getToastStyle(), icon: <></> }
@@ -138,15 +137,13 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
 
             // Send the transaction via TonConnect with timeout
             try {
-                const txResult = await sendTransactionWithTimeout(tonConnectUI, transaction);
-                console.log('Transaction sent:', txResult);
+                await sendTransactionWithTimeout(tonConnectUI, transaction);
                 toast.success(
                     <ToastNotification title="Transaction sent successfully!" description="Processing deposit..." />,
                     { style: getToastStyle(), icon: <></> }
                 );
             } catch (timeoutError) {
                 // If timeout occurs, assume transaction was sent (common Telegram wallet issue)
-                console.log('Transaction timeout, but likely sent');
                 toast.success(
                     <ToastNotification title="Transaction sent!" description="Processing deposit..." />,
                     { style: getToastStyle(), icon: <></> }
@@ -161,7 +158,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     strategyId,
                     paymentId: paymentResult.id,
                     amount: numericAmount,
-                    strategyName
+                    name: strategyName
                 }));
             }
             // Success/error of createPayment is handled by its own callbacks
