@@ -276,6 +276,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
       amm: market.amm, 
       settings: market.settings
     });
+    console.log('--market',market);
     setSearchTerm('');
     setIsDropdownOpen(false);
     setAnchorEl(null);
@@ -376,6 +377,70 @@ export const TradeSection: FC<TradeSectionProps> = ({
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
     refetchOnWindowFocus: true,
+  });
+
+  // Fetch market data for selected market
+  const { data: marketData } = useQuery({
+    queryKey: ['marketData', selectedMarket?.config.baseAsset],
+    queryFn: async () => {
+      if (!selectedMarket) return null;
+      
+      try {
+        // Get market data from Storm API
+        const response = await fetch(`https://api5.storm.tg/api/markets/${selectedMarket.config.address}`);
+        const data = await response.json();
+        
+        console.log('Market API response:', data);
+        console.log('AMM data:', data.amm);
+        console.log('Change data:', data.change);
+        console.log('Incentive data:', data.incentive);
+        
+        // Parse price from indexPrice (convert from nano units)
+        const price = data.amm?.indexPrice ? data.amm.indexPrice / 1e9 : 0;
+        
+        // Parse volume from change section (try multiple fields)
+        let rawVolume = data.change?.quoteVolume ? parseFloat(data.change.quoteVolume) : 
+                       data.change?.baseVolume ? parseFloat(data.change.baseVolume) :
+                       data.amm?.volume24h ? data.amm.volume24h / 1e9 : 0;
+        
+        // ALWAYS convert from nano units to normal units (divide by 1e9)
+        rawVolume = rawVolume / 1e9;
+        
+        // Ensure volume is a valid number
+        const volume = isNaN(rawVolume) ? 0 : rawVolume;
+        
+        // Parse funding rate from incentive section (convert from basis points to percentage)
+        const funding = data.incentive?.longFundingRate ? parseFloat(data.incentive.longFundingRate) / 10000000 : 
+                       data.amm?.longFundingRate ? parseFloat(data.amm.longFundingRate) / 10000000 :
+                       data.amm?.shortFundingRate ? parseFloat(data.amm.shortFundingRate) / 10000000 : 0;
+        
+        console.log('Raw funding value:', data.incentive?.longFundingRate);
+        console.log('Raw volume values:', { quoteVolume: data.change?.quoteVolume, baseVolume: data.change?.baseVolume });
+        console.log('Raw volume before conversion:', rawVolume);
+        console.log('Volume after conversion:', volume);
+        
+        // Parse next funding time
+        const nextFundingTime = data.amm?.nextFundingBlock ? 
+          Math.floor(new Date(data.amm.nextFundingBlock).getTime() / 1000) : 0;
+        
+        console.log('Parsed market data:', { price, volume, funding, nextFundingTime });
+        
+        return {
+          price,
+          volume,
+          funding,
+          nextFundingTime,
+        };
+      } catch (error) {
+        console.error('Error fetching market data:', error);
+        return null;
+      }
+    },
+    enabled: !!selectedMarket,
+    refetchInterval: 2000, // Refetch every 2 seconds for real-time updates
+    staleTime: 1000, // Consider data stale after 1 second
+    refetchOnWindowFocus: true, // Refetch when window gains focus
+    refetchOnMount: true, // Refetch when component mounts
   });
 
   // Загружаем PnL данные для всех позиций
@@ -500,6 +565,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <TradingViewChart 
           symbol={selectedMarket?.config.baseAsset || 'TON'} 
           height={300}
+          marketData={marketData ? {
+            price: marketData.price,
+            volume: marketData.volume,
+            funding: marketData.funding,
+            nextFundingTime: marketData.nextFundingTime
+          } : undefined}
         />
       </Box>
       

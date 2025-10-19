@@ -7,24 +7,24 @@ interface TradingViewChartProps {
   symbol?: string;
   height?: number;
   width?: number;
+  marketData?: {
+    price: number;
+    volume: number;
+    funding: number;
+    nextFundingTime: number;
+  };
 }
 
 interface ChartData extends CandlestickData {
   volume: number;
 }
 
-interface MarketData {
-  price: number;
-  volume: number;
-  funding: number;
-  countdown: string;
-  nextFundingTime?: number; // Unix timestamp of next funding
-}
 
 export const TradingViewChart: React.FC<TradingViewChartProps> = ({ 
   symbol = 'TON', 
   height = 400, 
-  width 
+  width,
+  marketData: propMarketData
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -67,23 +67,20 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // React Query for market data
-  const { data: marketData } = useQuery<MarketData>({
-    queryKey: ['marketData', symbol],
-    queryFn: async (): Promise<MarketData> => {
-      // Mock data for now - replace with actual API calls
-      const nextFundingTime = getNextFundingTime();
-      return {
-        price: 5.25604,
-        volume: 311000,
-        funding: 0.00318,
-        countdown: '00:00:00', // Will be updated dynamically
-        nextFundingTime
-      };
-    },
-    refetchInterval: 30000, // Refetch every 30 seconds
-    staleTime: 10000, // Consider data stale after 10 seconds
-  });
+  // Use prop market data or fallback to mock data
+  const marketData = propMarketData ? {
+    price: propMarketData.price,
+    volume: propMarketData.volume,
+    funding: propMarketData.funding,
+    countdown: '00:00:00', // Will be updated dynamically
+    nextFundingTime: propMarketData.nextFundingTime
+  } : {
+    price: 5.25604,
+    volume: 311000,
+    funding: 0.00318,
+    countdown: '00:00:00',
+    nextFundingTime: getNextFundingTime()
+  };
 
   // React Query for chart data
   const { data: chartData } = useQuery<ChartData[]>({
@@ -442,6 +439,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     return () => clearInterval(interval);
   }, [marketData?.nextFundingTime]);
 
+  // Force re-render when market data changes
+  useEffect(() => {
+    if (propMarketData) {
+      // Force component to re-render with new market data
+      console.log('Market data updated:', propMarketData);
+      console.log('Current time:', new Date().toLocaleTimeString());
+    }
+  }, [propMarketData]);
+
   // Handle timeframe change
   const handleTimeframeChange = (timeframe: string) => {
     console.log('🔄 Changing timeframe to:', timeframe);
@@ -531,7 +537,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
             <Box>
               <Typography sx={{ color: '#ffffff', fontSize: '24px', fontWeight: 'bold' }}>
-                ${marketData.price.toFixed(5)}
+                ${marketData.price.toFixed(4)}
               </Typography>
               <Typography sx={{ color: '#A3A3A3', fontSize: '14px' }}>
                 Market Price
@@ -539,18 +545,33 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
             </Box>
             <Box>
               <Typography sx={{ color: '#ffffff', fontSize: '16px', fontWeight: '600' }}>
-                ${(marketData.volume / 1000).toFixed(0)}k
+                ${typeof marketData.volume === 'number' && !isNaN(marketData.volume) ? 
+                  (marketData.volume >= 1000000000 ? (marketData.volume / 1000000000).toFixed(1) + 'B' :
+                   marketData.volume >= 1000000 ? (marketData.volume / 1000000).toFixed(1) + 'M' :
+                   marketData.volume >= 1000 ? (marketData.volume / 1000).toFixed(0) + 'k' :
+                   marketData.volume.toFixed(2)) : '0.00'}
               </Typography>
               <Typography sx={{ color: '#A3A3A3', fontSize: '14px' }}>
-                Volume
+                24h Volume
               </Typography>
             </Box>
             <Box>
-              <Typography sx={{ color: '#00B92D', fontSize: '16px', fontWeight: '600' }}>
-                +{marketData.funding.toFixed(5)}%
+              <Typography 
+                sx={{ 
+                  color: marketData.funding >= 0 ? '#00B92D' : '#FF3333', 
+                  fontSize: '16px', 
+                  fontWeight: '600' 
+                }}
+              >
+                {marketData.funding >= 0 ? '+' : ''}{marketData.funding.toFixed(5)}%
               </Typography>
               <Typography sx={{ color: '#A3A3A3', fontSize: '14px' }}>
                 Funding / {currentCountdown}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography sx={{ color: '#A3A3A3', fontSize: '12px' }}>
+                Last update: {new Date().toLocaleTimeString()}
               </Typography>
             </Box>
           </Box>
