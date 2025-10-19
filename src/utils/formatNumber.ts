@@ -95,6 +95,7 @@ export function formatPosition(value: number | string) {
 
   if (absVal.eq(0)) decimals = 2;
   else if (absVal.lt(0.001)) decimals = 8;
+  else if (absVal.lt(0.1)) decimals = 6;
   else if (absVal.lt(1)) decimals = 6;
   else if (absVal.lt(1000)) decimals = 4;
   else if (absVal.lt(100000)) decimals = 2;

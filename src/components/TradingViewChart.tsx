@@ -35,6 +35,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   const lastLoadedRangeRef = useRef<{ from: number; to: number } | null>(null);
   const isLoadingMoreRef = useRef(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isTimeframeChangingRef = useRef(false);
 
   // Function to calculate next funding time (every 8 hours)
   const getNextFundingTime = (): number => {
@@ -215,6 +216,11 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     if (!chartContainerRef.current) return;
     
     console.log('🎨 Initializing chart');
+    
+    // Reset all data and state when symbol changes
+    setVisibleRange(null);
+    lastLoadedRangeRef.current = null;
+    isLoadingMoreRef.current = false;
 
     // Create chart
     const chart = createChart(chartContainerRef.current, {
@@ -276,10 +282,25 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       borderUpColor: '#00B92D',
       wickDownColor: '#FF3333',
       wickUpColor: '#00B92D',
+      // Price formatting - 4 decimal places for values > 1000
+      priceFormat: {
+        type: 'price',
+        precision: 4, // 4 decimal places for values > 1000
+        minMove: 0.0001, // Minimum price movement
+      },
     });
 
     chartRef.current = chart;
     seriesRef.current = candlestickSeries;
+
+    // Set price scale options
+    chart.priceScale('right').applyOptions({
+      autoScale: true,
+      scaleMargins: {
+        top: 0.1,
+        bottom: 0.1,
+      },
+    });
 
     // Subscribe to visible range changes
     chart.timeScale().subscribeVisibleTimeRangeChange(handleVisibleRangeChange);
@@ -334,22 +355,61 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       } else {
         seriesRef.current.setData(chartData);
         
-        // Better initial scaling - show last 12 hours for better zoom level
-        const now = Math.floor(Date.now() / 1000);
-        const last12Hours = now - (12 * 60 * 60);
-        setTimeout(() => {
-          try {
-            chartRef.current?.timeScale().setVisibleRange({
-              from: last12Hours,
-              to: now
-            } as any);
-          } catch (error) {
-            // Ignore type errors
+        // Update price formatting based on data
+        if (chartData.length > 0) {
+          const firstPrice = chartData[0].close;
+          let precision = 4; // Default for values > 1000
+          
+          if (firstPrice < 0.001) {
+            precision = 8;
+          } else if (firstPrice < 0.1) {
+            precision = 6;
+          } else if (firstPrice < 1) {
+            precision = 6;
+          } else if (firstPrice < 1000) {
+            precision = 4;
+          } else if (firstPrice < 100000) {
+            precision = 2;
+          } else {
+            precision = 1;
           }
-        }, 100);
+          
+          // Update series price format
+          seriesRef.current.applyOptions({
+            priceFormat: {
+              type: 'price',
+              precision: precision,
+              minMove: precision >= 8 ? 0.00000001 : precision >= 6 ? 0.000001 : precision >= 4 ? 0.0001 : 0.01,
+            },
+          });
+        }
+        
+        // Only set initial scaling if we don't have visibleRange (initial load) and not changing timeframe
+        if (!visibleRange && !isTimeframeChangingRef.current) {
+          // Better initial scaling - show last 12 hours for better zoom level
+          const now = Math.floor(Date.now() / 1000);
+          const last12Hours = now - (12 * 60 * 60);
+          setTimeout(() => {
+            try {
+              chartRef.current?.timeScale().setVisibleRange({
+                from: last12Hours,
+                to: now
+              } as any);
+            } catch (error) {
+              // Ignore type errors
+            }
+          }, 100);
+        }
       }
     }
-  }, [chartData, visibleRange]);
+  }, [chartData, visibleRange, selectedTimeframe]);
+
+  // Clear chart data when symbol changes
+  useEffect(() => {
+    if (seriesRef.current) {
+      seriesRef.current.setData([]);
+    }
+  }, [symbol]);
 
   // Update countdown every second
   useEffect(() => {
@@ -385,6 +445,10 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   // Handle timeframe change
   const handleTimeframeChange = (timeframe: string) => {
     console.log('🔄 Changing timeframe to:', timeframe);
+    
+    // Set flag to prevent automatic scaling
+    isTimeframeChangingRef.current = true;
+    
     setSelectedTimeframe(timeframe);
     setVisibleRange(null); // Reset visible range when timeframe changes
     lastLoadedRangeRef.current = null; // Reset loaded range tracking
@@ -394,6 +458,49 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
+    
+    // Set proper zoom level after timeframe change
+    setTimeout(() => {
+      if (chartRef.current) {
+        const now = Math.floor(Date.now() / 1000);
+        let hoursBack = 12; // Default to 12 hours
+        
+        // Adjust zoom based on timeframe
+        switch (timeframe) {
+          case '5M':
+            hoursBack = 6; // 6 hours for 5M
+            break;
+          case '15M':
+            hoursBack = 12; // 12 hours for 15M
+            break;
+          case '1H':
+            hoursBack = 24; // 24 hours for 1H
+            break;
+          case '4H':
+            hoursBack = 72; // 72 hours for 4H
+            break;
+          case '1D':
+            hoursBack = 168; // 168 hours (1 week) for 1D
+            break;
+        }
+        
+        const fromTime = now - (hoursBack * 60 * 60);
+        
+        try {
+          chartRef.current.timeScale().setVisibleRange({
+            from: fromTime,
+            to: now
+          } as any);
+        } catch (error) {
+          // Ignore type errors
+        }
+        
+        // Reset flag after setting zoom
+        setTimeout(() => {
+          isTimeframeChangingRef.current = false;
+        }, 1000);
+      }
+    }, 200);
   };
 
   return (
