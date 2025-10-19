@@ -85,7 +85,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   });
 
   // React Query for chart data
-  const { data: chartData, isLoading, isFetching } = useQuery<ChartData[]>({
+  const { data: chartData } = useQuery<ChartData[]>({
     queryKey: ['chartData', symbol, selectedTimeframe, visibleRange],
     queryFn: () => fetchChartData(selectedTimeframe, visibleRange),
     refetchInterval: false, // Disable automatic refetching
@@ -100,11 +100,11 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       
       // Map timeframe to resolution and time range
       const timeframeConfig: { [key: string]: { resolution: string | number; hours: number; countback: number } } = {
-        '5M': { resolution: 5, hours: 24, countback: 300 },
-        '15M': { resolution: 15, hours: 48, countback: 200 },
-        '1H': { resolution: 60, hours: 168, countback: 168 }, // 7 days
-        '4H': { resolution: 240, hours: 720, countback: 180 }, // 30 days
-        '1D': { resolution: '1D', hours: 8760, countback: 365 } // 1 year
+        '5M': { resolution: 5, hours: 24, countback: 500 },
+        '15M': { resolution: 15, hours: 48, countback: 400 },
+        '1H': { resolution: 60, hours: 168, countback: 300 }, // 7 days
+        '4H': { resolution: 240, hours: 720, countback: 250 }, // 30 days
+        '1D': { resolution: '1D', hours: 8760, countback: 200 } // 1 year
       };
       
       const config = timeframeConfig[timeframe] || timeframeConfig['5M'];
@@ -120,7 +120,17 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         to = now;
       }
       
-      const url = `https://api5.storm.tg/datafeed-api/history?symbol=${symbol}&resolution=${config.resolution}&from=${from}&to=${to}&countback=${config.countback}&unitId=`;
+      const url = `https://api5.storm.tg/datafeed-api/history?symbol=${symbol}&resolution=${config.resolution}&from=${from}&to=${to}&countback=500&unitId=`;
+      
+      console.log('🌐 API REQUEST:', { 
+        symbol, 
+        resolution: config.resolution, 
+        from, 
+        to, 
+        fromDate: new Date(from * 1000).toISOString(), 
+        toDate: new Date(to * 1000).toISOString(),
+        url 
+      });
       
       const response = await fetch(url);
       
@@ -140,7 +150,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           close: data.c[index],
           volume: data.v[index]
         }));
-        console.log('✅ Loaded', chartData.length, 'candles');
+        console.log('✅ API RESPONSE:', chartData.length, 'candles');
         return chartData;
       }
       
@@ -153,7 +163,9 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
   // Handle visible range changes for infinite scroll
   const handleVisibleRangeChange = useCallback((newVisibleRange: any) => {
-    if (!newVisibleRange || isLoadingMoreRef.current) return;
+    if (!newVisibleRange || isLoadingMoreRef.current) {
+      return;
+    }
     
     // Clear previous debounce timer
     if (debounceTimerRef.current) {
@@ -177,29 +189,25 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       const timeframeSec = timeframeSeconds[selectedTimeframe] || 300;
       const leftBoundary = Math.floor(from);
       
-      // Check if we need to load more historical data (scrolling left)
-      // Only trigger when we're viewing old data and close to the left edge
-      const shouldLoadMore = leftBoundary < currentTime - (3 * 60 * 60); // More than 3 hours in the past
+      // More lenient condition - trigger when scrolling more than 2 hours in the past
+      const shouldLoadMore = leftBoundary < currentTime - (2 * 60 * 60); // More than 2 hours in the past
       
       if (shouldLoadMore) {
-        // Check if we haven't loaded this range yet
-        if (!lastLoadedRangeRef.current || leftBoundary < lastLoadedRangeRef.current.from - (timeframeSec * 20)) {
-          console.log('⬅️ Loading more historical data');
-          isLoadingMoreRef.current = true;
-          
-          const newFrom = leftBoundary - (timeframeSec * 100);
-          const newTo = leftBoundary;
-          
-          lastLoadedRangeRef.current = { from: newFrom, to: newTo };
-          setVisibleRange({ from: newFrom, to: newTo });
-          
-          // Reset loading flag after a delay
-          setTimeout(() => {
-            isLoadingMoreRef.current = false;
-          }, 2000);
-        }
+        console.log('⬅️ Loading more historical data');
+        isLoadingMoreRef.current = true;
+        
+        const newFrom = leftBoundary - (timeframeSec * 200); // Load 200 more candles
+        const newTo = leftBoundary;
+        
+        lastLoadedRangeRef.current = { from: newFrom, to: newTo };
+        setVisibleRange({ from: newFrom, to: newTo });
+        
+        // Reset loading flag after a delay
+        setTimeout(() => {
+          isLoadingMoreRef.current = false;
+        }, 1000); // Reduced timeout to 1 second
       }
-    }, 500); // Debounce for 500ms
+    }, 500); // Reduced debounce to 500ms for faster response
   }, [selectedTimeframe]);
 
   // Initialize chart
@@ -246,8 +254,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         timeVisible: true,
         secondsVisible: false,
         rightOffset: 12,
-        barSpacing: 6,
-        minBarSpacing: 0.5,
+        barSpacing: 8,
+        minBarSpacing: 1,
         fixLeftEdge: false,
         fixRightEdge: false,
         lockVisibleTimeRangeOnResize: false,
@@ -306,8 +314,6 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       
       // If we have existing data and loading more, merge them
       if (existingData && existingData.length > 0 && visibleRange) {
-        console.log('🔄 Merging:', existingData.length, '+', chartData.length);
-        
         // Create a map for faster lookup
         const dataMap = new Map<number, ChartData>();
         
@@ -324,11 +330,23 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         // Convert back to array and sort
         const mergedData = Array.from(dataMap.values()).sort((a, b) => (a.time as number) - (b.time as number));
         
-        console.log('✅ Total:', mergedData.length, 'candles');
         seriesRef.current.setData(mergedData);
       } else {
         seriesRef.current.setData(chartData);
-        chartRef.current?.timeScale().fitContent();
+        
+        // Better initial scaling - show last 12 hours for better zoom level
+        const now = Math.floor(Date.now() / 1000);
+        const last12Hours = now - (12 * 60 * 60);
+        setTimeout(() => {
+          try {
+            chartRef.current?.timeScale().setVisibleRange({
+              from: last12Hours,
+              to: now
+            } as any);
+          } catch (error) {
+            // Ignore type errors
+          }
+        }, 100);
       }
     }
   }, [chartData, visibleRange]);
@@ -366,10 +384,16 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
   // Handle timeframe change
   const handleTimeframeChange = (timeframe: string) => {
+    console.log('🔄 Changing timeframe to:', timeframe);
     setSelectedTimeframe(timeframe);
     setVisibleRange(null); // Reset visible range when timeframe changes
     lastLoadedRangeRef.current = null; // Reset loaded range tracking
     isLoadingMoreRef.current = false; // Reset loading flag
+    
+    // Clear any pending debounce timers
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
   };
 
   return (
@@ -470,38 +494,6 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           },
         }}
       >
-        {(isLoading || isFetching) && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              color: '#ffffff',
-              fontSize: '14px',
-              zIndex: 10,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <Box
-              sx={{
-                width: '20px',
-                height: '20px',
-                border: '2px solid #333333',
-                borderTop: '2px solid #00B92D',
-                borderRadius: '50%',
-                animation: 'spin 1s linear infinite',
-                '@keyframes spin': {
-                  '0%': { transform: 'rotate(0deg)' },
-                  '100%': { transform: 'rotate(360deg)' },
-                },
-              }}
-            />
-            {isLoading ? 'Loading chart...' : 'Updating chart...'}
-          </Box>
-        )}
         <div
           ref={chartContainerRef}
           style={{
