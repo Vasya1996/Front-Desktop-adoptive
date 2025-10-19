@@ -19,6 +19,22 @@ interface ChartData extends CandlestickData {
   volume: number;
 }
 
+const TIMEFRAME_CONFIG = {
+  '5M': { resolution: 5, hours: 48, countback: 1000 },
+  '15M': { resolution: 15, hours: 168, countback: 800 },
+  '1H': { resolution: 60, hours: 720, countback: 600 },
+  '4H': { resolution: 240, hours: 2160, countback: 500 },
+  '1D': { resolution: '1D', hours: 8760, countback: 400 }
+};
+
+const TIMEFRAME_SECONDS = {
+  '5M': 300,
+  '15M': 900,
+  '1H': 3600,
+  '4H': 14400,
+  '1D': 86400
+};
+
 
 export const TradingViewChart: React.FC<TradingViewChartProps> = ({ 
   symbol = 'TON', 
@@ -37,184 +53,115 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isTimeframeChangingRef = useRef(false);
 
-  // Function to calculate next funding time (every 8 hours)
   const getNextFundingTime = (): number => {
     const now = new Date();
     const currentHour = now.getUTCHours();
-    
-    // Funding happens at 00:00, 08:00, 16:00 UTC
     const fundingHours = [0, 8, 16];
     let nextFundingHour = fundingHours.find(hour => hour > currentHour);
     
     if (!nextFundingHour) {
-      // If no funding hour found today, next is tomorrow at 00:00
       nextFundingHour = 0;
       now.setUTCDate(now.getUTCDate() + 1);
     }
     
     const nextFunding = new Date(now);
     nextFunding.setUTCHours(nextFundingHour, 0, 0, 0);
-    
     return Math.floor(nextFunding.getTime() / 1000);
   };
 
-  // Function to format countdown time
   const formatCountdown = (seconds: number): string => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-    
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Use prop market data or fallback to mock data
-  const marketData = propMarketData ? {
-    price: propMarketData.price,
-    volume: propMarketData.volume,
-    funding: propMarketData.funding,
-    countdown: '00:00:00', // Will be updated dynamically
-    nextFundingTime: propMarketData.nextFundingTime
-  } : {
+  const marketData = propMarketData || {
     price: 0,
     volume: 0,
     funding: 0,
-    countdown: '00:00:00',
     nextFundingTime: getNextFundingTime()
   };
 
-  // React Query for chart data
-  const { data: chartData } = useQuery<ChartData[]>({
-    queryKey: ['chartData', symbol, selectedTimeframe, visibleRange],
-    queryFn: () => fetchChartData(selectedTimeframe, visibleRange),
-    refetchInterval: false, // Disable automatic refetching
-    staleTime: Infinity, // Never consider data stale
-    enabled: !!symbol, // Only fetch when symbol is available
-  });
-
-  // Fetch chart data from Storm API
   const fetchChartData = async (timeframe: string = '5M', range?: { from: number; to: number } | null): Promise<ChartData[]> => {
     try {
       const now = Math.floor(Date.now() / 1000);
+      const config = TIMEFRAME_CONFIG[timeframe as keyof typeof TIMEFRAME_CONFIG] || TIMEFRAME_CONFIG['5M'];
       
-      // Map timeframe to resolution and time range
-      const timeframeConfig: { [key: string]: { resolution: string | number; hours: number; countback: number } } = {
-        '5M': { resolution: 5, hours: 48, countback: 1000 }, // 2 days, 1000 candles
-        '15M': { resolution: 15, hours: 168, countback: 800 }, // 7 days, 800 candles
-        '1H': { resolution: 60, hours: 720, countback: 600 }, // 30 days, 600 candles
-        '4H': { resolution: 240, hours: 2160, countback: 500 }, // 90 days, 500 candles
-        '1D': { resolution: '1D', hours: 8760, countback: 400 } // 1 year, 400 candles
-      };
-      
-      const config = timeframeConfig[timeframe] || timeframeConfig['5M'];
-      
-      // Use provided range or default to current time
       let from: number, to: number;
       if (range) {
         from = Math.floor(range.from);
         to = Math.floor(range.to);
-        console.log('📊 Loading range:', new Date(from * 1000).toISOString(), 'to', new Date(to * 1000).toISOString());
       } else {
         from = now - (config.hours * 60 * 60);
         to = now;
       }
       
       const url = `https://api5.storm.tg/datafeed-api/history?symbol=${symbol}&resolution=${config.resolution}&from=${from}&to=${to}&countback=${config.countback}&unitId=`;
-      
-      console.log('🌐 API REQUEST:', { 
-        symbol, 
-        resolution: config.resolution, 
-        from, 
-        to, 
-        fromDate: new Date(from * 1000).toISOString(), 
-        toDate: new Date(to * 1000).toISOString(),
-        url 
-      });
-      
       const response = await fetch(url);
       
-      if (!response.ok) {
-        console.error('❌ API error:', response.status);
-        return [];
-      }
+      if (!response.ok) return [];
       
       const data = await response.json();
       
       if (data.s === 'ok' && data.t && data.o && data.h && data.l && data.c && data.v) {
-        const chartData = data.t.map((time: number, index: number) => ({
-          time: time, // Keep as seconds (lightweight-charts expects seconds)
+        return data.t.map((time: number, index: number) => ({
+          time,
           open: data.o[index],
           high: data.h[index],
           low: data.l[index],
           close: data.c[index],
           volume: data.v[index]
         }));
-        console.log('✅ API RESPONSE:', chartData.length, 'candles');
-        return chartData;
       }
       
       return [];
     } catch (error) {
-      console.error('❌ Error fetching chart data:', error);
       return [];
     }
   };
 
-  // Handle visible range changes for infinite scroll
+  const { data: chartData } = useQuery<ChartData[]>({
+    queryKey: ['chartData', symbol, selectedTimeframe, visibleRange],
+    queryFn: () => fetchChartData(selectedTimeframe, visibleRange),
+    refetchInterval: false,
+    staleTime: Infinity,
+    enabled: !!symbol,
+  });
+
   const handleVisibleRangeChange = useCallback((newVisibleRange: any) => {
-    if (!newVisibleRange || isLoadingMoreRef.current) {
-      return;
-    }
+    if (!newVisibleRange || isLoadingMoreRef.current) return;
     
-    // Clear previous debounce timer
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
     
-    // Debounce the scroll event
     debounceTimerRef.current = setTimeout(() => {
       const { from } = newVisibleRange;
       const currentTime = Math.floor(Date.now() / 1000);
-      
-      // Calculate timeframe in seconds
-      const timeframeSeconds: { [key: string]: number } = {
-        '5M': 300,
-        '15M': 900,
-        '1H': 3600,
-        '4H': 14400,
-        '1D': 86400
-      };
-      
-      const timeframeSec = timeframeSeconds[selectedTimeframe] || 300;
+      const timeframeSec = TIMEFRAME_SECONDS[selectedTimeframe as keyof typeof TIMEFRAME_SECONDS] || 300;
       const leftBoundary = Math.floor(from);
       
-      // More lenient condition - trigger when scrolling more than 2 hours in the past
-      const shouldLoadMore = leftBoundary < currentTime - (2 * 60 * 60); // More than 2 hours in the past
+      const shouldLoadMore = leftBoundary < currentTime - (2 * 60 * 60);
       
       if (shouldLoadMore) {
-        console.log('⬅️ Loading more historical data');
         isLoadingMoreRef.current = true;
-        
-        const newFrom = leftBoundary - (timeframeSec * 200); // Load 200 more candles
+        const newFrom = leftBoundary - (timeframeSec * 200);
         const newTo = leftBoundary;
         
         lastLoadedRangeRef.current = { from: newFrom, to: newTo };
         setVisibleRange({ from: newFrom, to: newTo });
         
-        // Reset loading flag after a delay
         setTimeout(() => {
           isLoadingMoreRef.current = false;
-        }, 1000); // Reduced timeout to 1 second
+        }, 1000);
       }
-    }, 500); // Reduced debounce to 500ms for faster response
+    }, 500);
   }, [selectedTimeframe]);
 
-  // Initialize chart
   useEffect(() => {
     if (!chartContainerRef.current) return;
     
-    console.log('🎨 Initializing chart');
-    
-    // Reset all data and state when symbol changes
     setVisibleRange(null);
     lastLoadedRangeRef.current = null;
     isLoadingMoreRef.current = false;
@@ -325,90 +272,64 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     };
   }, [symbol, height, width, selectedTimeframe, handleVisibleRangeChange]);
 
-  // Update chart when data changes
   useEffect(() => {
-    if (chartData && Array.isArray(chartData) && chartData.length > 0 && seriesRef.current) {
-      const existingData = seriesRef.current.data();
+    if (!chartData?.length || !seriesRef.current) return;
+    
+    const existingData = seriesRef.current.data();
+    
+    if (existingData?.length && visibleRange) {
+      const dataMap = new Map<number, ChartData>();
+      existingData.forEach(candle => dataMap.set(candle.time as number, candle as ChartData));
+      chartData.forEach(candle => dataMap.set(candle.time as number, candle));
       
-      // If we have existing data and loading more, merge them
-      if (existingData && existingData.length > 0 && visibleRange) {
-        // Create a map for faster lookup
-        const dataMap = new Map<number, ChartData>();
+      const mergedData = Array.from(dataMap.values()).sort((a, b) => (a.time as number) - (b.time as number));
+      seriesRef.current.setData(mergedData);
+    } else {
+      seriesRef.current.setData(chartData);
+      
+      if (chartData.length > 0) {
+        const firstPrice = chartData[0].close;
+        let precision = 4;
         
-        // Add existing data
-        existingData.forEach(candle => {
-          dataMap.set(candle.time as number, candle as ChartData);
+        if (firstPrice < 0.001) precision = 8;
+        else if (firstPrice < 0.1) precision = 6;
+        else if (firstPrice < 1) precision = 6;
+        else if (firstPrice < 1000) precision = 4;
+        else if (firstPrice < 100000) precision = 2;
+        else precision = 1;
+        
+        seriesRef.current.applyOptions({
+          priceFormat: {
+            type: 'price',
+            precision,
+            minMove: precision >= 8 ? 0.00000001 : precision >= 6 ? 0.000001 : precision >= 4 ? 0.0001 : 0.01,
+          },
         });
-        
-        // Add/update with new data
-        chartData.forEach(candle => {
-          dataMap.set(candle.time as number, candle);
-        });
-        
-        // Convert back to array and sort
-        const mergedData = Array.from(dataMap.values()).sort((a, b) => (a.time as number) - (b.time as number));
-        
-        seriesRef.current.setData(mergedData);
-      } else {
-        seriesRef.current.setData(chartData);
-        
-        // Update price formatting based on data
-        if (chartData.length > 0) {
-          const firstPrice = chartData[0].close;
-          let precision = 4; // Default for values > 1000
-          
-          if (firstPrice < 0.001) {
-            precision = 8;
-          } else if (firstPrice < 0.1) {
-            precision = 6;
-          } else if (firstPrice < 1) {
-            precision = 6;
-          } else if (firstPrice < 1000) {
-            precision = 4;
-          } else if (firstPrice < 100000) {
-            precision = 2;
-          } else {
-            precision = 1;
+      }
+      
+      if (!visibleRange && chartData.length > 0 && !isTimeframeChangingRef.current) {
+        const now = Math.floor(Date.now() / 1000);
+        const last12Hours = now - (12 * 60 * 60);
+        setTimeout(() => {
+          try {
+            chartRef.current?.timeScale().setVisibleRange({
+              from: last12Hours,
+              to: now
+            } as any);
+          } catch (error) {
+            // Ignore type errors
           }
-          
-          // Update series price format
-          seriesRef.current.applyOptions({
-            priceFormat: {
-              type: 'price',
-              precision: precision,
-              minMove: precision >= 8 ? 0.00000001 : precision >= 6 ? 0.000001 : precision >= 4 ? 0.0001 : 0.01,
-            },
-          });
-        }
-        
-        // Only set initial scaling if we don't have visibleRange (initial load) and it's not a timeframe change
-        if (!visibleRange && chartData.length > 0 && !isTimeframeChangingRef.current) {
-          // Better initial scaling - show last 12 hours for better zoom level
-          const now = Math.floor(Date.now() / 1000);
-          const last12Hours = now - (12 * 60 * 60);
-          setTimeout(() => {
-            try {
-              chartRef.current?.timeScale().setVisibleRange({
-                from: last12Hours,
-                to: now
-              } as any);
-            } catch (error) {
-              // Ignore type errors
-            }
-          }, 100);
-        }
+        }, 100);
       }
     }
   }, [chartData, visibleRange, selectedTimeframe]);
 
-  // Clear chart data when symbol changes
   useEffect(() => {
     if (seriesRef.current) {
       seriesRef.current.setData([]);
     }
   }, [symbol]);
 
-  // Update countdown every second
   useEffect(() => {
     if (!marketData?.nextFundingTime) return;
 
@@ -423,50 +344,28 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       if (timeLeft > 0) {
         setCurrentCountdown(formatCountdown(timeLeft));
       } else {
-        // If time has passed, recalculate next funding time
         const newNextFundingTime = getNextFundingTime();
         const newTimeLeft = newNextFundingTime - now;
         setCurrentCountdown(formatCountdown(newTimeLeft));
       }
     };
 
-    // Update immediately
     updateCountdown();
-
-    // Set up interval to update every second
     const interval = setInterval(updateCountdown, 1000);
-
     return () => clearInterval(interval);
   }, [marketData?.nextFundingTime]);
 
-  // Force re-render when market data changes
-  useEffect(() => {
-    if (propMarketData) {
-      // Force component to re-render with new market data
-      console.log('Market data updated:', propMarketData);
-      console.log('Current time:', new Date().toLocaleTimeString());
-    }
-  }, [propMarketData]);
-
-  // Handle timeframe change
   const handleTimeframeChange = (timeframe: string) => {
-    console.log('🔄 Changing timeframe to:', timeframe);
-    
-    // Set flag to prevent automatic scaling
     isTimeframeChangingRef.current = true;
-    
     setSelectedTimeframe(timeframe);
-    // Force new data load by setting visibleRange to null
     setVisibleRange(null);
-    lastLoadedRangeRef.current = null; // Reset loaded range tracking
-    isLoadingMoreRef.current = false; // Reset loading flag
+    lastLoadedRangeRef.current = null;
+    isLoadingMoreRef.current = false;
     
-    // Clear any pending debounce timers
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
     
-    // Reset flag after data loads
     setTimeout(() => {
       isTimeframeChangingRef.current = false;
     }, 1000);
