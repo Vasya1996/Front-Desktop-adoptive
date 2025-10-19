@@ -560,19 +560,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
-      {/* TradingView Chart */}
-      <Box sx={{ marginBottom: '24px' }}>
-        <TradingViewChart 
-          symbol={selectedMarket?.config.baseAsset || 'TON'} 
-          height={300}
-          marketData={marketData ? {
-            price: marketData.price,
-            volume: marketData.volume,
-            funding: marketData.funding,
-            nextFundingTime: marketData.nextFundingTime
-          } : undefined}
-        />
-      </Box>
       
       {isCreator && (
         <>
@@ -826,6 +813,18 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 </Box>
               </Menu>
             </Box>
+            <Box sx={{ marginBottom: '16px' }}>
+            <TradingViewChart 
+              symbol={selectedMarket?.config.baseAsset || 'TON'} 
+              height={300}
+              marketData={marketData ? {
+                price: marketData.price,
+                volume: marketData.volume,
+                funding: marketData.funding,
+                nextFundingTime: marketData.nextFundingTime
+              } : undefined}
+            />
+          </Box>
           <ActionButtons>
             <LongButton onClick={() => handlePositionOpen('long')}>LONG</LongButton>
             <ShortButton onClick={() => handlePositionOpen('short')}>SHORT</ShortButton>

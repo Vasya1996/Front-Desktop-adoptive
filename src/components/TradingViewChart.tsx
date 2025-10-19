@@ -75,9 +75,9 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     countdown: '00:00:00', // Will be updated dynamically
     nextFundingTime: propMarketData.nextFundingTime
   } : {
-    price: 5.25604,
-    volume: 311000,
-    funding: 0.00318,
+    price: 0,
+    volume: 0,
+    funding: 0,
     countdown: '00:00:00',
     nextFundingTime: getNextFundingTime()
   };
@@ -513,20 +513,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     <Box
       sx={{
         width: '100%',
-        backgroundColor: '#1a1a1a',
-        borderRadius: '12px',
         overflow: 'hidden',
         position: 'relative',
-        border: '1px solid #333333',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
       }}
     >
       {/* Market Data Header */}
       {marketData && (
         <Box
           sx={{
-            padding: '16px 20px',
-            borderBottom: '1px solid #333333',
+            padding: '16px 0px 0px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -536,42 +531,37 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
             <Box>
-              <Typography sx={{ color: '#ffffff', fontSize: '24px', fontWeight: 'bold' }}>
-                ${marketData.price.toFixed(4)}
-              </Typography>
-              <Typography sx={{ color: '#A3A3A3', fontSize: '14px' }}>
+              <Typography sx={{ color: '#A3A3A3', fontSize: '12px', fontWeight: '500' }}>
                 Market Price
+              </Typography>
+              <Typography sx={{ color: '#ffffff', fontSize: '15px', fontWeight: '500' }}>
+                ${marketData.price.toFixed(4)}
               </Typography>
             </Box>
             <Box>
-              <Typography sx={{ color: '#ffffff', fontSize: '16px', fontWeight: '600' }}>
+              <Typography sx={{ color: '#A3A3A3', fontSize: '12px', fontWeight: '500' }}>
+                Volume
+              </Typography>
+              <Typography sx={{ color: '#ffffff', fontSize: '15px', fontWeight: '500' }}>
                 ${typeof marketData.volume === 'number' && !isNaN(marketData.volume) ? 
                   (marketData.volume >= 1000000000 ? (marketData.volume / 1000000000).toFixed(1) + 'B' :
                    marketData.volume >= 1000000 ? (marketData.volume / 1000000).toFixed(1) + 'M' :
                    marketData.volume >= 1000 ? (marketData.volume / 1000).toFixed(0) + 'k' :
                    marketData.volume.toFixed(2)) : '0.00'}
               </Typography>
-              <Typography sx={{ color: '#A3A3A3', fontSize: '14px' }}>
-                24h Volume
-              </Typography>
             </Box>
             <Box>
+              <Typography sx={{ color: '#A3A3A3', fontSize: '12px', fontWeight: '500' }}>
+                Funding / Countdown
+              </Typography>
               <Typography 
                 sx={{ 
                   color: marketData.funding >= 0 ? '#00B92D' : '#FF3333', 
-                  fontSize: '16px', 
-                  fontWeight: '600' 
+                  fontSize: '15px', 
+                  fontWeight: '500' 
                 }}
               >
-                {marketData.funding >= 0 ? '+' : ''}{marketData.funding.toFixed(5)}%
-              </Typography>
-              <Typography sx={{ color: '#A3A3A3', fontSize: '14px' }}>
-                Funding / {currentCountdown}
-              </Typography>
-            </Box>
-            <Box>
-              <Typography sx={{ color: '#A3A3A3', fontSize: '12px' }}>
-                Last update: {new Date().toLocaleTimeString()}
+                {marketData.funding >= 0 ? '+' : ''}{marketData.funding.toFixed(5)}% / <span style={{color: '#fff'}}>{currentCountdown}</span>
               </Typography>
             </Box>
           </Box>
@@ -581,8 +571,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       {/* Timeframe Selector */}
       <Box
         sx={{
-          padding: '12px 20px',
-          borderBottom: '1px solid #333333',
+          padding: '16px 0px',
           display: 'flex',
           gap: '8px',
         }}
@@ -592,14 +581,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
             key={timeframe}
             onClick={() => handleTimeframeChange(timeframe)}
             sx={{
-              minWidth: '40px',
-              height: '32px',
-              fontSize: '12px',
+              minWidth: '46px',
+              height: '26px',
+              fontSize: '15px',
+              lineHeight: '22px',
               fontWeight: '600',
               color: selectedTimeframe === timeframe ? '#ffffff' : '#A3A3A3',
               backgroundColor: selectedTimeframe === timeframe ? '#454545' : 'transparent',
               border: '1px solid #333333',
-              borderRadius: '6px',
+              borderRadius: '7px',
               textTransform: 'none',
               '&:hover': {
                 backgroundColor: selectedTimeframe === timeframe ? '#454545' : '#333333',
