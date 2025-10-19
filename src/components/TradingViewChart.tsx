@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 
 interface TradingViewChartProps {
   symbol?: string;
+  timeframe?: string;
   height?: number;
   width?: number;
   marketData?: {
@@ -24,7 +25,7 @@ const TIMEFRAME_CONFIG = {
   '15M': { resolution: 15, hours: 168, countback: 800 },
   '1H': { resolution: 60, hours: 720, countback: 600 },
   '4H': { resolution: 240, hours: 2160, countback: 500 },
-  '1D': { resolution: '1D', hours: 8760, countback: 400 }
+  '1D': { resolution: '1D', hours: 8760, countback: 100 } // Reduced countback for 1D to get more recent data
 };
 
 const TIMEFRAME_SECONDS = {
@@ -38,6 +39,7 @@ const TIMEFRAME_SECONDS = {
 
 export const TradingViewChart: React.FC<TradingViewChartProps> = ({ 
   symbol = 'TON', 
+  timeframe: propTimeframe,
   height = 400, 
   width,
   marketData: propMarketData
@@ -45,13 +47,19 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
-  const [selectedTimeframe, setSelectedTimeframe] = useState('5M');
+  const [selectedTimeframe, setSelectedTimeframe] = useState(propTimeframe || '5M');
   const [currentCountdown, setCurrentCountdown] = useState('00:00:00');
+
+  // Update selectedTimeframe when prop changes
+  useEffect(() => {
+    if (propTimeframe && propTimeframe !== selectedTimeframe) {
+      setSelectedTimeframe(propTimeframe);
+    }
+  }, [propTimeframe, selectedTimeframe]);
   const [visibleRange, setVisibleRange] = useState<{ from: number; to: number } | null>(null);
   const lastLoadedRangeRef = useRef<{ from: number; to: number } | null>(null);
   const isLoadingMoreRef = useRef(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const isTimeframeChangingRef = useRef(false);
 
   const getNextFundingTime = (): number => {
     const now = new Date();
@@ -162,9 +170,14 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   useEffect(() => {
     if (!chartContainerRef.current) return;
     
+    // Force reset all state
     setVisibleRange(null);
     lastLoadedRangeRef.current = null;
     isLoadingMoreRef.current = false;
+    
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
 
     // Create chart
     const chart = createChart(chartContainerRef.current, {
@@ -249,6 +262,30 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     // Subscribe to visible range changes
     chart.timeScale().subscribeVisibleTimeRangeChange(handleVisibleRangeChange);
 
+    // Set initial scale after chart creation
+    setTimeout(() => {
+      const now = Math.floor(Date.now() / 1000);
+      let hoursBack = 12;
+      
+      switch (selectedTimeframe) {
+        case '5M': hoursBack = 2; break;
+        case '15M': hoursBack = 6; break;
+        case '1H': hoursBack = 24; break;
+        case '4H': hoursBack = 48; break;
+        case '1D': hoursBack = 7; break;
+      }
+      
+      const fromTime = now - (hoursBack * 60 * 60);
+      try {
+        chart.timeScale().setVisibleRange({
+          from: fromTime,
+          to: now
+        } as any);
+      } catch (error) {
+        // Ignore type errors
+      }
+    }, 200);
+
     // Handle resize
     const handleResize = () => {
       if (chartContainerRef.current && chart) {
@@ -305,21 +342,45 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
             minMove: precision >= 8 ? 0.00000001 : precision >= 6 ? 0.000001 : precision >= 4 ? 0.0001 : 0.01,
           },
         });
+        
       }
       
-      if (!visibleRange && chartData.length > 0 && !isTimeframeChangingRef.current) {
+      if (chartData.length > 0) {
         const now = Math.floor(Date.now() / 1000);
-        const last12Hours = now - (12 * 60 * 60);
+        let hoursBack = 12; // Default for 1D timeframe
+        
+        // Adjust hours based on timeframe
+        switch (selectedTimeframe) {
+          case '5M':
+            hoursBack = 2; // Show last 2 hours for 5M
+            break;
+          case '15M':
+            hoursBack = 6; // Show last 6 hours for 15M
+            break;
+          case '1H':
+            hoursBack = 24; // Show last 24 hours for 1H
+            break;
+          case '4H':
+            hoursBack = 48; // Show last 48 hours for 4H
+            break;
+          case '1D':
+            hoursBack = 7; // Show last 7 days for 1D
+            break;
+        }
+        
+        const fromTime = now - (hoursBack * 60 * 60);
+        
+        // Force scale update when data loads
         setTimeout(() => {
           try {
             chartRef.current?.timeScale().setVisibleRange({
-              from: last12Hours,
+              from: fromTime,
               to: now
             } as any);
           } catch (error) {
             // Ignore type errors
           }
-        }, 100);
+        }, 150);
       }
     }
   }, [chartData, visibleRange, selectedTimeframe]);
@@ -327,6 +388,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   useEffect(() => {
     if (seriesRef.current) {
       seriesRef.current.setData([]);
+    }
+    
+    // Reset scale and state when symbol changes
+    setVisibleRange(null);
+    lastLoadedRangeRef.current = null;
+    isLoadingMoreRef.current = false;
+    
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
     }
   }, [symbol]);
 
@@ -356,7 +426,6 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   }, [marketData?.nextFundingTime]);
 
   const handleTimeframeChange = (timeframe: string) => {
-    isTimeframeChangingRef.current = true;
     setSelectedTimeframe(timeframe);
     setVisibleRange(null);
     lastLoadedRangeRef.current = null;
@@ -366,9 +435,10 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       clearTimeout(debounceTimerRef.current);
     }
     
-    setTimeout(() => {
-      isTimeframeChangingRef.current = false;
-    }, 1000);
+    // Reset chart data when timeframe changes
+    if (seriesRef.current) {
+      seriesRef.current.setData([]);
+    }
   };
 
   return (

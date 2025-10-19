@@ -4,7 +4,7 @@ import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import { Box, Link, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useQuery } from '@tanstack/react-query';
-import { CACHE_OPTIONS_FAST, TIMELINES_STRATEGY, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
+import { CACHE_OPTIONS_FAST, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { TradeSection } from './components/TradeSection';
 import { InfoSection } from './components/InfoSection';
 import { AddLiquidityDrawer } from './components/AddLiquidityDrawer';
@@ -13,8 +13,10 @@ import { ClosePositionDrawer } from './components/ClosePositionDrawer';
 import { RemoveMarginDrawer } from './components/RemoveMarginDrawer';
 import { WithdrawDrawer } from './components/WithdrawDrawer';
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
+import { StrategyChart } from '@/components/StrategyChart';
 import { TimelineToolbar } from '@/components/TImelineToolbar';
 import { ChartStrategy } from '@/components/ChartStrategy';
+import { TIMELINES_STRATEGY } from '@/constants';
 import { useSearchParams } from 'react-router-dom';
 import { AmmSettings, AmmState, Position as DexPosition } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
@@ -131,6 +133,8 @@ export const TraderStrategy = () => {
   const mainScrollRef = useRef<HTMLDivElement>(null);
   // Флаг для отслеживания первой загрузки
   const [isFirstLoad, setIsFirstLoad] = useState(true);
+  // Флаг для отслеживания полной загрузки всех данных
+  const [isFullyLoaded, setIsFullyLoaded] = useState(false);
 
   const [searchParams] = useSearchParams();
   const strategyId = searchParams.get('id');
@@ -318,6 +322,25 @@ export const TraderStrategy = () => {
     return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
   }, [strategyData, userId]);
 
+  // Check if we should show StrategyChart on initial load
+  const shouldShowStrategyChart = useMemo(() => {
+    return isCurrentUserCreator && activeTab === 'positions';
+  }, [isCurrentUserCreator, activeTab]);
+
+  // Check if all critical data is loaded
+  useEffect(() => {
+    const allDataLoaded = !!(
+      strategyData && 
+      userId && 
+      markets.length > 0 && 
+      filteredMarkets.length > 0
+    );
+    
+    if (allDataLoaded && !isFullyLoaded) {
+      setIsFullyLoaded(true);
+    }
+  }, [strategyData, userId, markets, filteredMarkets, isFullyLoaded]);
+
   // Calculate withdrawable amount
   let withdrawableAmountForDrawer: number;
   const traderFunds = Number(strategyData?.trader_funds);
@@ -343,6 +366,8 @@ export const TraderStrategy = () => {
   const handleTelegramClick = () => {
     utils.openTelegramLink(strategyData?.tg_channel || '');
   };
+
+
 
   return (
     <Box 
@@ -396,12 +421,28 @@ export const TraderStrategy = () => {
         }
       </UserHeader>
 
-      <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
-        <ChartStrategy timeline={selectedTimeline} />
-        <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
-          <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
+      {!isFullyLoaded ? (
+        <Box 
+          sx={{
+            height: '400px', 
+            background: '#222222',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          {/* Empty loading screen for chart area */}
+        </Box>
+      ) : shouldShowStrategyChart ? (
+        <StrategyChart />
+      ) : (
+        <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
+          <ChartStrategy timeline={selectedTimeline} />
+          <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
+            <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
+          </div>
         </div>
-      </div>
+      )}
 
       <StyledBox>
         <Box sx={{ p: 2, pt: 0, overflowY: 'auto', marginBottom: '100px', overflowX: 'hidden'}}>
