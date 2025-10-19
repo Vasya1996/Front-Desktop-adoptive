@@ -98,11 +98,11 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       
       // Map timeframe to resolution and time range
       const timeframeConfig: { [key: string]: { resolution: string | number; hours: number; countback: number } } = {
-        '5M': { resolution: 5, hours: 24, countback: 500 },
-        '15M': { resolution: 15, hours: 48, countback: 400 },
-        '1H': { resolution: 60, hours: 168, countback: 300 }, // 7 days
-        '4H': { resolution: 240, hours: 720, countback: 250 }, // 30 days
-        '1D': { resolution: '1D', hours: 8760, countback: 200 } // 1 year
+        '5M': { resolution: 5, hours: 48, countback: 1000 }, // 2 days, 1000 candles
+        '15M': { resolution: 15, hours: 168, countback: 800 }, // 7 days, 800 candles
+        '1H': { resolution: 60, hours: 720, countback: 600 }, // 30 days, 600 candles
+        '4H': { resolution: 240, hours: 2160, countback: 500 }, // 90 days, 500 candles
+        '1D': { resolution: '1D', hours: 8760, countback: 400 } // 1 year, 400 candles
       };
       
       const config = timeframeConfig[timeframe] || timeframeConfig['5M'];
@@ -118,7 +118,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         to = now;
       }
       
-      const url = `https://api5.storm.tg/datafeed-api/history?symbol=${symbol}&resolution=${config.resolution}&from=${from}&to=${to}&countback=500&unitId=`;
+      const url = `https://api5.storm.tg/datafeed-api/history?symbol=${symbol}&resolution=${config.resolution}&from=${from}&to=${to}&countback=${config.countback}&unitId=`;
       
       console.log('🌐 API REQUEST:', { 
         symbol, 
@@ -381,8 +381,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           });
         }
         
-        // Only set initial scaling if we don't have visibleRange (initial load) and not changing timeframe
-        if (!visibleRange && !isTimeframeChangingRef.current) {
+        // Only set initial scaling if we don't have visibleRange (initial load) and it's not a timeframe change
+        if (!visibleRange && chartData.length > 0 && !isTimeframeChangingRef.current) {
           // Better initial scaling - show last 12 hours for better zoom level
           const now = Math.floor(Date.now() / 1000);
           const last12Hours = now - (12 * 60 * 60);
@@ -456,7 +456,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     isTimeframeChangingRef.current = true;
     
     setSelectedTimeframe(timeframe);
-    setVisibleRange(null); // Reset visible range when timeframe changes
+    // Force new data load by setting visibleRange to null
+    setVisibleRange(null);
     lastLoadedRangeRef.current = null; // Reset loaded range tracking
     isLoadingMoreRef.current = false; // Reset loading flag
     
@@ -465,48 +466,10 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       clearTimeout(debounceTimerRef.current);
     }
     
-    // Set proper zoom level after timeframe change
+    // Reset flag after data loads
     setTimeout(() => {
-      if (chartRef.current) {
-        const now = Math.floor(Date.now() / 1000);
-        let hoursBack = 12; // Default to 12 hours
-        
-        // Adjust zoom based on timeframe
-        switch (timeframe) {
-          case '5M':
-            hoursBack = 6; // 6 hours for 5M
-            break;
-          case '15M':
-            hoursBack = 12; // 12 hours for 15M
-            break;
-          case '1H':
-            hoursBack = 24; // 24 hours for 1H
-            break;
-          case '4H':
-            hoursBack = 72; // 72 hours for 4H
-            break;
-          case '1D':
-            hoursBack = 168; // 168 hours (1 week) for 1D
-            break;
-        }
-        
-        const fromTime = now - (hoursBack * 60 * 60);
-        
-        try {
-          chartRef.current.timeScale().setVisibleRange({
-            from: fromTime,
-            to: now
-          } as any);
-        } catch (error) {
-          // Ignore type errors
-        }
-        
-        // Reset flag after setting zoom
-        setTimeout(() => {
-          isTimeframeChangingRef.current = false;
-        }, 1000);
-      }
-    }, 200);
+      isTimeframeChangingRef.current = false;
+    }, 1000);
   };
 
   return (
