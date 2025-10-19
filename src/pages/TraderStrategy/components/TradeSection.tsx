@@ -20,6 +20,7 @@ import { toast } from 'react-hot-toast';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { TradingViewChart } from '@/components/TradingViewChart';
 
 
 const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
@@ -494,6 +495,14 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   return (
     <Box>
+      {/* TradingView Chart */}
+      <Box sx={{ marginBottom: '24px' }}>
+        <TradingViewChart 
+          symbol={selectedMarket?.config.baseAsset || 'TON'} 
+          height={300}
+        />
+      </Box>
+      
       {isCreator && (
         <>
           <Box 

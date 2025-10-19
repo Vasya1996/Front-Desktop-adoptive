@@ -1,3 +1,5 @@
+import BigNumber from "bignumber.js";
+
 enum DECIMALS {
     token = 4,
     usd = 2,
@@ -76,4 +78,32 @@ export const formatIntNumber = (value: number) => {
     const formattedIntegerPart = String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
     return formattedIntegerPart;
+}
+
+/**
+ * Форматирует число с динамическим количеством знаков после запятой
+ * в зависимости от масштаба значения (без карты точности).
+ * @param {number|string} value — значение позиции
+ * @returns {string}
+ */
+export function formatPosition(value: number | string) {
+  const val = new BigNumber(value);
+  if (!val.isFinite()) return "0";
+
+  const absVal = val.abs();
+  let decimals;
+
+  if (absVal.eq(0)) decimals = 2;
+  else if (absVal.lt(0.001)) decimals = 8;
+  else if (absVal.lt(1)) decimals = 6;
+  else if (absVal.lt(1000)) decimals = 4;
+  else if (absVal.lt(100000)) decimals = 2;
+  else decimals = 1;
+
+  // Форматируем и убираем лишние нули справа
+  let formatted = val.toFormat(decimals);
+  formatted = formatted.replace(/(\.\d*?[1-9])0+$/, "$1"); // удаляем хвостовые нули
+  formatted = formatted.replace(/\.$/, ""); // если осталась точка — убираем
+
+  return formatted;
 }
