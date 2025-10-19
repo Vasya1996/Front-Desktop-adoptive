@@ -262,8 +262,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     // Subscribe to visible range changes
     chart.timeScale().subscribeVisibleTimeRangeChange(handleVisibleRangeChange);
 
-    // Set initial scale after chart creation
-    setTimeout(() => {
+    // Set initial scale after chart creation with multiple attempts
+    const setInitialScale = () => {
       const now = Math.floor(Date.now() / 1000);
       let hoursBack = 12;
       
@@ -277,14 +277,45 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       
       const fromTime = now - (hoursBack * 60 * 60);
       try {
-        chart.timeScale().setVisibleRange({
-          from: fromTime,
-          to: now
-        } as any);
+        if (chart && chart.timeScale) {
+          chart.timeScale().setVisibleRange({
+            from: fromTime,
+            to: now
+          } as any);
+        }
       } catch (error) {
-        // Ignore type errors
+        // Retry after delay
+        setTimeout(() => {
+          try {
+            if (chart && chart.timeScale) {
+              chart.timeScale().setVisibleRange({
+                from: fromTime,
+                to: now
+              } as any);
+            }
+          } catch (retryError) {
+            // Final attempt
+            setTimeout(() => {
+              try {
+                if (chart && chart.timeScale) {
+                  chart.timeScale().setVisibleRange({
+                    from: fromTime,
+                    to: now
+                  } as any);
+                }
+              } catch (finalError) {
+                // Ignore final error
+              }
+            }, 500);
+          }
+        }, 100);
       }
-    }, 200);
+    };
+    
+    // Try multiple times to ensure chart is ready
+    setTimeout(setInitialScale, 100);
+    setTimeout(setInitialScale, 300);
+    setTimeout(setInitialScale, 500);
 
     // Handle resize
     const handleResize = () => {
@@ -345,6 +376,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         
       }
       
+      // Always set scale when data loads, regardless of existing data
       if (chartData.length > 0) {
         const now = Math.floor(Date.now() / 1000);
         let hoursBack = 12; // Default for 1D timeframe
@@ -370,17 +402,50 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         
         const fromTime = now - (hoursBack * 60 * 60);
         
-        // Force scale update when data loads
-        setTimeout(() => {
+        // Force scale update when data loads with multiple attempts
+        const setScale = () => {
           try {
-            chartRef.current?.timeScale().setVisibleRange({
-              from: fromTime,
-              to: now
-            } as any);
+            if (chartRef.current) {
+              chartRef.current.timeScale().setVisibleRange({
+                from: fromTime,
+                to: now
+              } as any);
+            }
           } catch (error) {
-            // Ignore type errors
+            // Retry after a short delay if failed
+            setTimeout(() => {
+              try {
+                if (chartRef.current) {
+                  chartRef.current.timeScale().setVisibleRange({
+                    from: fromTime,
+                    to: now
+                  } as any);
+                }
+              } catch (retryError) {
+                // Final attempt after longer delay
+                setTimeout(() => {
+                  try {
+                    if (chartRef.current) {
+                      chartRef.current.timeScale().setVisibleRange({
+                        from: fromTime,
+                        to: now
+                      } as any);
+                    }
+                  } catch (finalError) {
+                    // Ignore final error
+                  }
+                }, 500);
+              }
+            }, 100);
           }
-        }, 150);
+        };
+        
+        // Try immediately
+        setScale();
+        
+        // Also try after a delay to ensure chart is ready
+        setTimeout(setScale, 100);
+        setTimeout(setScale, 300);
       }
     }
   }, [chartData, visibleRange, selectedTimeframe]);
@@ -544,7 +609,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           },
         }}
       >
-        <div
+       <div
           ref={chartContainerRef}
           style={{
             width: '100%',

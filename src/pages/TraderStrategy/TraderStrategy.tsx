@@ -341,6 +341,7 @@ export const TraderStrategy = () => {
     }
   }, [strategyData, userId, markets, filteredMarkets, isFullyLoaded]);
 
+
   // Calculate withdrawable amount
   let withdrawableAmountForDrawer: number;
   const traderFunds = Number(strategyData?.trader_funds);
@@ -433,15 +434,39 @@ export const TraderStrategy = () => {
         >
           {/* Empty loading screen for chart area */}
         </Box>
-      ) : shouldShowStrategyChart ? (
-        <StrategyChart />
       ) : (
-        <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
-          <ChartStrategy timeline={selectedTimeline} />
-          <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
-            <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
-          </div>
-        </div>
+        <>
+          {/* StrategyChart - shown only when creator and positions tab */}
+          {isCurrentUserCreator && (
+            <Box 
+              sx={{ 
+                display: shouldShowStrategyChart ? 'block' : 'none',
+                visibility: shouldShowStrategyChart ? 'visible' : 'hidden',
+                height: shouldShowStrategyChart ? 'auto' : 0,
+                overflow: shouldShowStrategyChart ? 'visible' : 'hidden'
+              }}
+            >
+              <StrategyChart />
+            </Box>
+          )}
+          
+          {/* ChartStrategy - shown when not creator or not positions tab */}
+          <Box 
+            sx={{ 
+              display: shouldShowStrategyChart ? 'none' : 'block',
+              visibility: shouldShowStrategyChart ? 'hidden' : 'visible',
+              height: shouldShowStrategyChart ? 0 : 'auto',
+              overflow: shouldShowStrategyChart ? 'hidden' : 'visible'
+            }}
+          >
+            <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
+              <ChartStrategy timeline={selectedTimeline} />
+              <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
+                <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
+              </div>
+            </div>
+          </Box>
+        </>
       )}
 
       <StyledBox>
@@ -481,7 +506,6 @@ export const TraderStrategy = () => {
             <TradeSection
               filteredMarkets={filteredMarkets}
               selectedMarket={selectedMarket}
-              setSelectedMarket={setSelectedMarket}
               setClosePositionData={setClosePositionData}
               setIsAddMarginOpen={setIsAddMarginOpen}
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}

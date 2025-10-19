@@ -112,9 +112,6 @@ export const StrategyChart: React.FC<StrategyChartProps> = () => {
   // Initialize default market when markets load
   React.useEffect(() => {
     if (markets.length && !selectedMarket) {
-      console.log('Available markets:', markets.length);
-      console.log('First few markets:', markets.slice(0, 3));
-      
       // Try to find TON/USD first
       let defaultMarket = markets.find(m => 
         m.config?.baseAsset === 'TON' && 
@@ -135,14 +132,14 @@ export const StrategyChart: React.FC<StrategyChartProps> = () => {
         defaultMarket = markets.find(m => m.config.settlementToken === 'TON');
       }
       
-      console.log('Default market found:', defaultMarket);
       if (defaultMarket) {
         setSelectedMarket(defaultMarket);
         setInputDisplayValue(`${defaultMarket.config.baseAsset} ${defaultMarket.config.quoteAsset}`);
-        console.log('Selected market set:', defaultMarket.config.baseAsset, defaultMarket.config.quoteAsset);
       }
     }
   }, [markets, selectedMarket]);
+
+  // Don't force re-render on market change, let TradingViewChart handle it internally
 
   // Filter markets based on search term
   const searchFilteredMarkets = useMemo(() => {
@@ -481,21 +478,35 @@ export const StrategyChart: React.FC<StrategyChartProps> = () => {
 
       {/* TradingViewChart */}
       <Box sx={{ marginBottom: '16px' }}>
-        <TradingViewChart 
-          symbol={selectedMarket?.config.baseAsset || 'TON'} 
-          height={307}
-          marketData={marketData ? {
-            price: marketData.price || 0,
-            volume: marketData.volume || 0,
-            funding: marketData.funding || 0,
-            nextFundingTime: marketData.nextFundingTime || 0
-          } : {
-            price: 0,
-            volume: 0,
-            funding: 0,
-            nextFundingTime: 0
-          }}
-        />
+        {selectedMarket ? (
+          <TradingViewChart 
+            symbol={selectedMarket.config.baseAsset} 
+            height={307}
+            marketData={marketData ? {
+              price: marketData.price || 0,
+              volume: marketData.volume || 0,
+              funding: marketData.funding || 0,
+              nextFundingTime: marketData.nextFundingTime || 0
+            } : {
+              price: 0,
+              volume: 0,
+              funding: 0,
+              nextFundingTime: 0
+            }}
+          />
+        ) : (
+          <Box 
+            sx={{ 
+              height: 307, 
+              backgroundColor: '#1a1a1a',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <Typography sx={{ color: '#A3A3A3' }}>Loading chart...</Typography>
+          </Box>
+        )}
       </Box>
 
       {/* Action Buttons */}

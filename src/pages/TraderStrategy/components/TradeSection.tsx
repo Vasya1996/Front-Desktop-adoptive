@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { FC, useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { Box, Typography, ToggleButtonGroup, ToggleButton, TextField, InputAdornment, Menu } from '@mui/material';
+import React, { FC, useEffect, useState, useMemo, useCallback } from 'react';
+import { Box, Typography, ToggleButtonGroup, ToggleButton } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { IoIosArrowDown, SearchIcon } from '@/components/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ClosePositionData, Market } from '../TraderStrategy';
 import { TRUST_API, type Order, type Position, type AuthCheckPayload, type AuthCheckResponse } from '@/api/trustApi';
@@ -20,84 +19,8 @@ import { toast } from 'react-hot-toast';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
-import { TradingViewChart } from '@/components/TradingViewChart';
 
 
-const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
-  backgroundColor: '#222222',
-  borderRadius: open ? '8px 8px 0 0' : '8px',
-  marginBottom: 0,
-  '& .MuiOutlinedInput-root': {
-    backgroundColor: '#222222',
-    borderRadius: open ? '8px 8px 0 0' : '8px',
-    border: 'none',
-    padding: '8px 16px',
-    minHeight: '46px',
-    '& fieldset': {
-      border: 'none',
-    },
-    '&:hover fieldset': {
-      border: 'none',
-    },
-    '&.Mui-focused fieldset': {
-      border: 'none',
-    },
-  },
-  '& .MuiOutlinedInput-input': {
-    color: '#fff',
-    fontSize: '15px',
-    padding: 0,
-    height: '30px',
-    '&::placeholder': {
-      color: '#A3A3A3',
-      opacity: 1,
-    },
-  },
-}));
-
-
-const ActionButtons = styled(Box)({
-  display: 'flex',
-  gap: '16px',
-  marginBottom: '24px',
-  marginTop: '20px',
-});
-
-const LongButton = styled(Box)({
-  flex: 1,
-  height: '43px',
-  backgroundColor: '#00B92D',
-  color: 'white',
-  borderRadius: '15px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  cursor: 'pointer',
-  fontSize: '16px',
-  '@media (hover: hover)': {
-    '&:hover': {
-      backgroundColor: '#388E3C'
-    }
-  }
-});
-
-const ShortButton = styled(Box)({
-  flex: 1,
-  height: '43px',
-  backgroundColor: '#FF3333',
-  color: 'white',
-  borderRadius: '15px',
-  display: 'flex',
-  fontSize: '16px',
-  alignItems: 'center',
-  justifyContent: 'center',
-  cursor: 'pointer',
-  '@media (hover: hover)': {
-    '&:hover': {
-      backgroundColor: '#d32f2f'
-    }
-  }
-});
 
 
 
@@ -148,7 +71,6 @@ const StyledToggleButton = styled(ToggleButton)({
 interface TradeSectionProps {
   filteredMarkets: Market[];
   selectedMarket: Market | null;
-  setSelectedMarket: (market: Market) => void;
   setClosePositionData: (closePositionData: ClosePositionData) => void;
   setIsAddMarginOpen: (isOpen: boolean) => void;
   setIsRemoveMarginOpen: (isOpen: boolean) => void;
@@ -160,7 +82,6 @@ interface TradeSectionProps {
 export const TradeSection: FC<TradeSectionProps> = ({
   filteredMarkets,
   selectedMarket,
-  setSelectedMarket,
   setClosePositionData,
   setIsAddMarginOpen,
   setIsRemoveMarginOpen,
@@ -172,27 +93,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('positions');
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const wallet = useTonWallet();
   const walletAddress = useTonAddress();
 
-  // Memoized count of open positions per market for performance
-  const openPositionsByMarket = useMemo(() => {
-    const countMap = new Map<string, number>();
-
-    positions.forEach(position => {
-      if (position.closed_at === null) {
-        const currentCount = countMap.get(position.asset) || 0;
-        countMap.set(position.asset, currentCount + 1);
-      }
-    });
-
-    return countMap;
-  }, [positions]);
 
   // Memoized counts to prevent unnecessary re-renders
   const positionsCount = useMemo(() =>
@@ -212,80 +115,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
     }
   }, []);
 
-  // Optimized function to get open positions count
-  const getOpenPositionsCount = (market: Market): number => {
-    return openPositionsByMarket.get(market.config.baseAsset) || 0;
-  };
 
-  // Filter markets based on search term
-  const searchFilteredMarkets = useMemo(() => {
-    if (!searchTerm.trim()) {
-      return filteredMarkets;
-    }
-    
-    return filteredMarkets.filter(market => 
-      market.config.baseAsset.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      market.config.quoteAsset.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      market.config.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      market.config.description.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [filteredMarkets, searchTerm]);
-
-  // Handler for search input
-  const handleSearchChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
-  }, []);
-
-  // Handler for input focus - open dropdown
-  const handleInputFocus = useCallback((event: React.FocusEvent<HTMLInputElement>) => {
-    setAnchorEl(event.currentTarget);
-    setIsDropdownOpen(true);
-  }, []);
-
-  // Handler for input click - open dropdown
-  const handleInputClick = useCallback((event: React.MouseEvent<HTMLInputElement>) => {
-    setAnchorEl(event.currentTarget);
-    setIsDropdownOpen(true);
-    // Focus the input inside menu after opening dropdown
-    setTimeout(() => {
-      if (inputRef.current) {
-        inputRef.current.focus();
-      }
-    }, 100);
-  }, []);
-
-
-  // Handler for arrow click - toggle dropdown
-  const handleArrowClick = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!isDropdownOpen) {
-      // If opening dropdown, set anchor element using anchorRef
-      setAnchorEl(anchorRef.current);
-    }
-    setIsDropdownOpen(!isDropdownOpen);
-  }, [isDropdownOpen]);
-
-
-  // Handler for market selection
-  const handleMarketSelect = useCallback((market: Market) => {
-    setSelectedMarket({
-      name: market.config.name, 
-      config: market.config, 
-      label: market.config.name, 
-      market: market.market, 
-      amm: market.amm, 
-      settings: market.settings
-    });
-    console.log('--market',market);
-    setSearchTerm('');
-    setIsDropdownOpen(false);
-    setAnchorEl(null);
-  }, [setSelectedMarket]);
-
-  // Display value for input field
-  const inputDisplayValue = useMemo(() => {
-    return selectedMarket ? `${selectedMarket.config.baseAsset} ${selectedMarket.config.quoteAsset}` : '';
-  }, [selectedMarket]);
   const [tonConnectUI] = useTonConnectUI();
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
   const { initData } = retrieveLaunchParams();
@@ -379,69 +209,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
     refetchOnWindowFocus: true,
   });
 
-  // Fetch market data for selected market
-  const { data: marketData } = useQuery({
-    queryKey: ['marketData', selectedMarket?.config.baseAsset],
-    queryFn: async () => {
-      if (!selectedMarket) return null;
-      
-      try {
-        // Get market data from Storm API
-        const response = await fetch(`https://api5.storm.tg/api/markets/${selectedMarket.config.address}`);
-        const data = await response.json();
-        
-        console.log('Market API response:', data);
-        console.log('AMM data:', data.amm);
-        console.log('Change data:', data.change);
-        console.log('Incentive data:', data.incentive);
-        
-        // Parse price from indexPrice (convert from nano units)
-        const price = data.amm?.indexPrice ? data.amm.indexPrice / 1e9 : 0;
-        
-        // Parse volume from change section (try multiple fields)
-        let rawVolume = data.change?.quoteVolume ? parseFloat(data.change.quoteVolume) : 
-                       data.change?.baseVolume ? parseFloat(data.change.baseVolume) :
-                       data.amm?.volume24h ? data.amm.volume24h / 1e9 : 0;
-        
-        // ALWAYS convert from nano units to normal units (divide by 1e9)
-        rawVolume = rawVolume / 1e9;
-        
-        // Ensure volume is a valid number
-        const volume = isNaN(rawVolume) ? 0 : rawVolume;
-        
-        // Parse funding rate from incentive section (convert from basis points to percentage)
-        const funding = data.incentive?.longFundingRate ? parseFloat(data.incentive.longFundingRate) / 10000000 : 
-                       data.amm?.longFundingRate ? parseFloat(data.amm.longFundingRate) / 10000000 :
-                       data.amm?.shortFundingRate ? parseFloat(data.amm.shortFundingRate) / 10000000 : 0;
-        
-        console.log('Raw funding value:', data.incentive?.longFundingRate);
-        console.log('Raw volume values:', { quoteVolume: data.change?.quoteVolume, baseVolume: data.change?.baseVolume });
-        console.log('Raw volume before conversion:', rawVolume);
-        console.log('Volume after conversion:', volume);
-        
-        // Parse next funding time
-        const nextFundingTime = data.amm?.nextFundingBlock ? 
-          Math.floor(new Date(data.amm.nextFundingBlock).getTime() / 1000) : 0;
-        
-        console.log('Parsed market data:', { price, volume, funding, nextFundingTime });
-        
-        return {
-          price,
-          volume,
-          funding,
-          nextFundingTime,
-        };
-      } catch (error) {
-        console.error('Error fetching market data:', error);
-        return null;
-      }
-    },
-    enabled: !!selectedMarket,
-    refetchInterval: 2000, // Refetch every 2 seconds for real-time updates
-    staleTime: 1000, // Consider data stale after 1 second
-    refetchOnWindowFocus: true, // Refetch when window gains focus
-    refetchOnMount: true, // Refetch when component mounts
-  });
 
   // Загружаем PnL данные для всех позиций
   useEffect(() => {
@@ -515,15 +282,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   };
 
 
-  const handlePositionOpenWithoutAuth = async (type: 'long' | 'short') => {
-    navigate('/social-trade/open-position', {
-      state: {
-        type,
-        market: selectedMarket,
-        id: strategyId
-      }
-    });
-  };
 
   useEffect(() => {
     if (wallet && wallet.connectItems && wallet.connectItems.tonProof && !('error' in wallet.connectItems.tonProof) && clickedType && wallet.connectItems.tonProof.proof) {
@@ -549,14 +307,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   }, [wallet, clickedType]);
 
 
-  // Auto-focus input when dropdown opens
-  useEffect(() => {
-    if (isDropdownOpen && inputRef.current) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 0);
-    }
-  }, [isDropdownOpen]);
 
   return (
     <Box>
