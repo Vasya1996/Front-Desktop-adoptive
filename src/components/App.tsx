@@ -462,7 +462,7 @@ const AppContent: FC = () => {
 
 
 export const App: FC = () => {
-    const manifestUrl = "https://test.tractioneye.ru/tonconnect-manifest.json"; 
+    const manifestUrl = "https://prod.tractioneye.ru/tonconnect-manifest.json"; 
 
     return (
         <TonConnectUIProvider manifestUrl={manifestUrl}>
