@@ -7,7 +7,9 @@ import { Market } from '@/pages/TraderStrategy/TraderStrategy';
 import { useQuery } from '@tanstack/react-query';
 import { TradingViewChart } from '@/components/TradingViewChart';
 
-interface StrategyChartProps {}
+interface StrategyChartProps {
+  strategyId?: string;
+}
 
 const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
   backgroundColor: '#454545',
@@ -84,7 +86,7 @@ const ShortButton = styled(Box)({
   }
 });
 
-export const StrategyChart: React.FC<StrategyChartProps> = () => {
+export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
   const navigate = useNavigate();
   
   // Market selection state
@@ -108,6 +110,7 @@ export const StrategyChart: React.FC<StrategyChartProps> = () => {
     refetchInterval: 15000,
     refetchOnMount: true,
   });
+
 
   // Initialize default market when markets load
   React.useEffect(() => {
@@ -164,13 +167,6 @@ export const StrategyChart: React.FC<StrategyChartProps> = () => {
       if (!selectedMarket) return null;
       const response = await fetch(`https://api5.storm.tg/api/markets/${selectedMarket.config.address}`);
       const data = await response.json();
-      
-      console.log('Market API response:', data);
-      console.log('AMM data:', data.amm);
-      console.log('Change data:', data.change);
-      console.log('Incentive data:', data.incentive);
-      console.log('Index price from amm:', data.amm?.indexPrice);
-      console.log('Index price direct:', data.indexPrice);
       
       let rawVolume = data.change?.quoteVolume || data.change?.baseVolume || 0;
       rawVolume = rawVolume / 1e9;
@@ -242,7 +238,8 @@ export const StrategyChart: React.FC<StrategyChartProps> = () => {
       state: { 
         type: side,
         market: selectedMarket, 
-        isCreator: true 
+        isCreator: true,
+        id: strategyId
       } 
     });
   };

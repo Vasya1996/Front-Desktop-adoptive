@@ -3,6 +3,7 @@ import { styled } from '@mui/material/styles';
 import { CloseIcon, LongPositionArrow } from '@/components/icons';
 import { formatOrderDate } from '@/utils/formatDate';
 import { useMemo, useState } from 'react';
+import { formatPosition } from '@/utils';
 
 const Card = styled(Box)({
     background: '#222222',
@@ -116,12 +117,12 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Trigger price:</Typography>
-        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{triggerPrice}</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{formatPosition(triggerPrice)}</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Margin in:</Typography>
-        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{marginIn}</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{formatPosition(marginIn)}</Typography>
       </OrderRow>
 
       <OrderRow sx={{ marginBottom: '0px'}}>

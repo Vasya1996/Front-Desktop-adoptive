@@ -3,6 +3,7 @@ import { styled } from '@mui/material/styles';
 import { LongPositionArrow } from '@/components/icons';
 import { useState } from 'react';
 import { CreateOrderDrawer } from './CreateOrderDrawer';
+import { formatPosition } from '@/utils';
 // import { LongPositionArrow, PlusInSquare } from '@/components/icons';
 // import { LargeMinus } from '@/components/icons/LargeMinus';
 
@@ -118,17 +119,17 @@ export const PositionCard: React.FC<PositionCardProps> = ({
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Margin</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(margin).toFixed(2)} TON</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{formatPosition(margin)} TON</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Entry price</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(entryPrice).toFixed(6)} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{formatPosition(entryPrice)} USD</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Est.Liq. Price</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(estLiqPrice).toFixed(6)} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{formatPosition(estLiqPrice)} USD</Typography>
       </OrderRow>
 
       <OrderRow>

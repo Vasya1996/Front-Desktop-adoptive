@@ -17,7 +17,7 @@ import { IoIosArrowDown, WarningIcon, CheckMarkIcon, UsdtIcon } from '@/componen
 import tonIcon from '@/assets/images/ton.png';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { formatNumber, formatNumberWithoutCommas } from '@/utils';
+import { formatNumber, formatNumberWithoutCommas, formatPosition } from '@/utils';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState, DECIMAL_UNIT, getPriceByProfitRate, getMaximumLeverage} from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
 import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
@@ -357,8 +357,7 @@ export const TradingForm: FC = () => {
     useEffect(() => {
         try {
             if (markets.length && selectedMarket) {
-                const marketName = selectedMarket.config.name;
-                const selected = markets.find(market => market.config.name === marketName);
+                const selected = markets.find(market => market.config.settlementToken === selectedMarket.config.settlementToken && market.config.baseAsset === selectedMarket.config.baseAsset && market.config.quoteAsset === selectedMarket.config.quoteAsset );
                 if (selected && selected.amm && selected.settings) {
                     setAmmState(selected.amm);
                     setAmmSettings(selected.settings);
@@ -1497,7 +1496,7 @@ export const TradingForm: FC = () => {
                                         mb: '16px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Position size</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{Number(values.amount) * Number(values.leverage)} TON</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatPosition(Number(values.amount) * Number(values.leverage))} TON</Typography>
                                     </Box>
 
                                     <Box sx={{ 
@@ -1507,7 +1506,7 @@ export const TradingForm: FC = () => {
                                         mb: '16px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Entry price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.entryPrice), true)} USD</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatPosition(values.entryPrice)} USD</Typography>
                                     </Box>
 
                                     <Box sx={{ 
@@ -1517,7 +1516,7 @@ export const TradingForm: FC = () => {
                                         mb: '16px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Est. Liq. Price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.estLiqPrice), true)} USD</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatPosition(values.estLiqPrice)} USD</Typography>
                                     </Box>
 
                                     <Box sx={{ 

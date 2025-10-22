@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import { Box, Link, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -446,7 +446,7 @@ export const TraderStrategy = () => {
                 overflow: shouldShowStrategyChart ? 'visible' : 'hidden'
               }}
             >
-              <StrategyChart />
+              <StrategyChart strategyId={strategyId as string} />
             </Box>
           )}
           
