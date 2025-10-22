@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
 import { Box, Link, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
