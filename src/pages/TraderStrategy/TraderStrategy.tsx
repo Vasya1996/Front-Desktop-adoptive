@@ -460,7 +460,7 @@ export const TraderStrategy = () => {
             }}
           >
             <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
-              <ChartStrategy timeline={selectedTimeline} />
+              <ChartStrategy timeline={selectedTimeline} strategyId={strategyId as string} />
               <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
                 <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
               </div>

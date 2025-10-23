@@ -122,7 +122,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Margin in:</Typography>
-        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{formatPosition(marginIn)}</Typography>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>{marginIn}</Typography>
       </OrderRow>
 
       <OrderRow sx={{ marginBottom: '0px'}}>

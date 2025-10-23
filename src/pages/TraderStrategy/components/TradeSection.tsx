@@ -120,52 +120,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const [positionPnlData, setPositionPnlData] = useState<Record<string, { unrealizedPnl: number; remainMargin: number; fundingPayment: number, position: DexPosition }>>({});
   const { initData } = retrieveLaunchParams();
 
-  // Mock data for orders - memoized to prevent re-renders
-  const mockOrders = useMemo(() => [
-    {
-      id: '1',
-      asset: 'TON',
-      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-      size: 1000000000, // 1 TON
-      trigger_price: 6500000000, // 6.5 USD
-      status: 'active',
-      direction: 'long' as const,
-      order_type: 'limit' as const
-    },
-    {
-      id: '2',
-      asset: 'NOT',
-      created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
-      size: 500000000, // 0.5 NOT
-      trigger_price: 15000000, // 0.015 USD
-      status: 'active',
-      direction: 'short' as const,
-      order_type: 'stop' as const
-    },
-    {
-      id: '3',
-      asset: 'DOGS',
-      created_at: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
-      size: 2000000000, // 2 DOGS
-      trigger_price: 8000000, // 0.008 USD
-      status: 'active',
-      direction: 'long' as const,
-      order_type: 'take' as const
-    },
-    {
-      id: '4',
-      asset: 'TON',
-      created_at: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
-      size: 750000000, // 0.75 TON
-      trigger_price: 7000000000, // 7.0 USD
-      status: 'active',
-      direction: 'short' as const,
-      order_type: 'market' as const
-    }
-  ], []); // Empty dependency array since this is static mock data
-
-
-
   // AuthCheck mutation
   const authCheckMutation = useMutation<AuthCheckResponse, Error, AuthCheckPayload>({
     mutationFn: (payload) => TRUST_API.authCheck(payload),
@@ -213,7 +167,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
   // Загружаем PnL данные для всех позиций
   useEffect(() => {
     const loadPositionPnlData = async () => {
-      const validPositions = positions.filter(p => Number(p.entry_price) > 0 && !!p.idx);
+      const validPositions = positions.filter(p => Number(p.entry_price) > 0);
       
       if (validPositions.length === 0) {
         setPositionPnlData({});
@@ -222,7 +176,10 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
       try {
         const pnlPromises = validPositions.map(async (position) => {
-          if (!position.idx) return null;
+          // Если нет idx, возвращаем дефолтные значения
+          if (!position.idx) {
+            return { positionId: position.id, data: { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0, position: {} as DexPosition } };
+          }
           
           try {
             const result = await getUnrealizedPnlWithFunding(String(position.idx), position.entry_price);
@@ -252,6 +209,38 @@ export const TradeSection: FC<TradeSectionProps> = ({
       loadPositionPnlData();
     }
   }, [positions, filteredMarkets]);
+
+  // Принудительное обновление PnL данных каждые 5 секунд
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const validPositions = positions.filter(p => Number(p.entry_price) > 0);
+      
+      if (validPositions.length > 0) {
+        validPositions.forEach(async (position) => {
+          if (!position.idx) {
+            // Для позиций без idx обновляем дефолтные значения
+            setPositionPnlData(prev => ({
+              ...prev,
+              [position.id]: { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0, position: {} as DexPosition }
+            }));
+            return;
+          }
+          
+          try {
+            const result = await getUnrealizedPnlWithFunding(String(position.idx), position.entry_price);
+            setPositionPnlData(prev => ({
+              ...prev,
+              [position.id]: result
+            }));
+          } catch (error) {
+            console.error('Error updating PnL for position:', position.id, error);
+          }
+        });
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [positions]);
 
   const handlePositionOpen = async (type: 'long' | 'short') => {
     const token = getCookie('trust_api_token');
@@ -337,7 +326,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
       </StyledToggleButtonGroup>
       {activeTab === 'orders' ? (
         <Box minHeight={300}>
-          {mockOrders.map((order) => (
+          {orders.map((order) => (
             <OrderCard
               key={`${order.trigger_price}-${order.created_at}`}
               type={order.direction === 'long' ? 'Long' : 'Short'}
@@ -357,7 +346,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
         <Box minHeight={300}>
           {positions.filter(position => Number(position.entry_price) > 0).length > 0 ? (
             (positions ?? [])
-              .filter((position) => Number(position.entry_price) > 0 && !!position.idx)
+              .filter((position) => Number(position.entry_price) > 0)
               .map((position) => {
                 const market = getMarketByBaseAsset(filteredMarkets, position.asset);
 
@@ -369,21 +358,30 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 const pnlData = positionPnlData[position.id] || { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0 };
                 const { unrealizedPnl, fundingPayment, position: positionData } = pnlData;
 
+                console.log('--pnlData',pnlData, 'positionData', positionData);
+                console.log('--unrealizedPnl', unrealizedPnl, 'fundingPayment', fundingPayment);
+
                 const entryPrice = Number((positionPnlData[position.id]?.position as unknown as { order: { indexPrice: string } })?.order?.indexPrice) / 1e9;
 
-                const tonPrice = tonPriceData ?? 0;
-                const unrealizedPnLUSD = Number((unrealizedPnl * tonPrice).toFixed(6));
-                const fundingPaymentUSD = Number((fundingPayment * tonPrice).toFixed(6));
-                const unrealizedPnLPercent = Number(position.sync_margin) ? 
+                // Используем fallback цену TON если данные не загрузились
+                const tonPrice = tonPriceData ?? 2.5; // Примерная цена TON как fallback
+                console.log('--tonPrice', tonPrice, 'tonPriceData', tonPriceData);
+                const unrealizedPnLUSD = Number.isFinite(unrealizedPnl * tonPrice) ? Number((unrealizedPnl * tonPrice).toFixed(6)) : 0;
+                const fundingPaymentUSD = Number.isFinite(fundingPayment * tonPrice) ? Number((fundingPayment * tonPrice).toFixed(6)) : 0;
+                console.log('--unrealizedPnLUSD', unrealizedPnLUSD, 'fundingPaymentUSD', fundingPaymentUSD);
+                const unrealizedPnLPercent = (position.sync_margin && Number(position.sync_margin) > 0 && tonPrice > 0) ? 
                   (unrealizedPnLUSD / (Number(position.sync_margin) * tonPrice / 1e9)) * 100 : 0;
-
-                const realizedPnLPercent = Number(position.sync_amount_ton) && tonPriceData ? 
+                const realizedPnLPercent = (position.sync_amount_ton && position.sync_pnl && Number(position.sync_amount_ton) > 0 && tonPriceData) ? 
                   ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton))) * 100  : 0;
 
+                console.log('--positions', positions);
+
                 // Расчет процента профита от изначальной маржи
-                const totalProfitUSD = Number(((Number(position.sync_pnl) / 1e9) * tonPrice - fundingPaymentUSD || 0).toFixed(6));
-                const initialMarginUSD = (Number(position.sync_margin) / 1e9) * tonPrice;
-                const profitPercentage = initialMarginUSD > 0 ? (totalProfitUSD / initialMarginUSD) * 100 : 0;
+                const totalProfitUSD = (position.sync_pnl && tonPrice > 0) ? 
+                  Number(((Number(position.sync_pnl) / 1e9) * tonPrice - fundingPaymentUSD || 0).toFixed(6)) : 0;
+                const initialMarginUSD = (position.sync_margin && tonPrice > 0) ? 
+                  (Number(position.sync_margin) / 1e9) * tonPrice : 0;
+                const profitPercentage = (initialMarginUSD > 0 && Number.isFinite(totalProfitUSD)) ? (totalProfitUSD / initialMarginUSD) * 100 : 0;
 
                 return (
                   <PositionCard
@@ -400,20 +398,23 @@ export const TradeSection: FC<TradeSectionProps> = ({
                         second: `https://app.storm.tg/markets/usdt.png`,
                       }
                     }}
-                    amount={`${formatNumber(Number(position.sync_amount) / 1e9 || 0)} ${position.asset.toUpperCase()}`}
+                    amount={`${formatNumber(position.sync_amount ? Number(position.sync_amount) / 1e9 : 0)} ${position.asset.toUpperCase()}`}
                     entryPrice={(entryPrice || position.entry_price).toString() ?? '0'}
                     estLiqPrice={position.el_price?.toString() ?? '0'}
                     unrealizedPnL={{ amount: Number.isFinite(unrealizedPnLUSD) ? unrealizedPnLUSD : 0, percentage: Number.isFinite(unrealizedPnLPercent) ? unrealizedPnLPercent : 0 }}
-                    realizedPnL={{ amount: Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(6)), percentage: realizedPnLPercent }}
-                    margin={formatNumber(Number(position.sync_margin) / 1e9 || 0)}
+                    realizedPnL={{ 
+                      amount: (position.sync_pnl && tonPrice > 0) ? Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(6)) : 0, 
+                      percentage: realizedPnLPercent 
+                    }}
+                    margin={formatNumber(position.sync_margin ? Number(position.sync_margin) / 1e9 : 0)}
                     leverage={`x${position.leverage}`}
                     onClosePosition={() => setClosePositionData({
                       isOpen: true,
                       position,
                       dexPosition: positionData as DexPosition, // Не используем старые данные
                       market: market as Market,
-                      unrealizedPnL: unrealizedPnLUSD / tonPrice,
-                      amount: Number(position.sync_amount) / 1e9,
+                      unrealizedPnL: (tonPrice > 0) ? unrealizedPnLUSD / tonPrice : 0,
+                      amount: position.sync_amount ? Number(position.sync_amount) / 1e9 : 0,
                       id: position.id,
                     })}
                     onAddMargin={() => setIsAddMarginOpen(true)}

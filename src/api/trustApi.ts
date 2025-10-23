@@ -212,6 +212,18 @@ export interface ReferralCommissionsResponse {
     user_id: number;
 }
 
+export interface GetStrategyRoiPayload {
+    strategy_id: number;
+    count: number;
+    end: number;
+    start: number;
+}
+
+export interface StrategyRoiResponse {
+    roi: number;
+    timestamp: number;
+}
+
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
 		try {
@@ -515,6 +527,19 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error getting referral commissions:", error);
+			throw error;
+		}
+	},
+
+	getStrategyRoi: async (payload: GetStrategyRoiPayload): Promise<StrategyRoiResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getStrategyRoi,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting strategy ROI:", error);
 			throw error;
 		}
 	},

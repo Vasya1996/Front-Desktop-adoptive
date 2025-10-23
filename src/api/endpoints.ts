@@ -56,6 +56,7 @@ export const trustApiEndpoints = {
   getInvestor: '/investor/get',
   claimInvestorStrategy: '/investor_strategy/claim',
   getReferralCommissions: '/investor_strategy/referral_commissions',
+  getStrategyRoi: '/strategy/roi',
 };
 
 export const smartContractEndpoints = {

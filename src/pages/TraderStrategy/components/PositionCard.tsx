@@ -113,7 +113,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
             <img src={pair.icons.second} width={18} height={18} alt={pair.name} style={{ marginRight: 4, borderRadius: '50%', marginLeft: -4 }} />
             <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600}}>{amount}</Typography>
           </Box>
-        <Typography sx={{ color: profit.amount > 0  ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 500 }}>{profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
+        <Typography sx={{ color: profit.amount >= 0  ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 500 }}>{profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
         </Box>
       </OrderRow>
 
@@ -134,14 +134,14 @@ export const PositionCard: React.FC<PositionCardProps> = ({
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Unrealized PnL</Typography>
-        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount > 0 ? '#00B92D' : '#FF3333'}}>
+        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount >= 0 ? '#00B92D' : '#FF3333'}}>
           {unrealizedPnL.amount} USDT ({unrealizedPnL.percentage ? Number(unrealizedPnL.percentage).toFixed(2) : '0'}%)
         </Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Realized PnL</Typography>
-        <Typography sx={{ fontSize: '15px', color: realizedPnL.amount > 0 ? '#00B92D' : '#FF3333'}}>
+        <Typography sx={{ fontSize: '15px', color: realizedPnL.amount >= 0 ? '#00B92D' : '#FF3333'}}>
           {realizedPnL.amount} USDT ({realizedPnL.percentage ? Number(realizedPnL.percentage).toFixed(2) : '0'}%)
         </Typography>
       </OrderRow>
