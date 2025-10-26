@@ -14,6 +14,7 @@ import {
 	getTimelinePeriodAndIntervalKey,
 	updateChartPnlData,
 } from "@/utils";
+import { getStrategyRoiParams } from "@/utils/getStrategyRoiParams";
 import { TIMELINES_INTERVALS_SECONDS, CACHE_OPTIONS } from "@/constants";
 import { PNL_API } from "@/api/pnl";
 import { ChartData } from "@/types";
@@ -92,13 +93,16 @@ export function ChartStrategy({
 		data: strategyRoiData,
 		isLoading: isLoadingStrategyRoi,
 	} = useQuery({
-		queryKey: ["strategyRoi", strategyId],
-		queryFn: () => TRUST_API.getStrategyRoi({ 
-			strategy_id: Number(strategyId!),
-			count: 0,
-			end: 0,
-			start: 0
-		}),
+		queryKey: ["strategyRoi", strategyId, timeline],
+		queryFn: () => {
+			const roiParams = getStrategyRoiParams(timeline, timelineData || undefined);
+			return TRUST_API.getStrategyRoi({ 
+				strategy_id: Number(strategyId!),
+				count: roiParams.count,
+				end: roiParams.end,
+				start: roiParams.start
+			});
+		},
 		enabled: !!strategyId,
 		retry: false,
 		refetchInterval: 15000, // Обновляем каждые 15 секунд
@@ -107,17 +111,14 @@ export function ChartStrategy({
 
 	const updatedChartData = useMemo(() => {
 		// Если есть данные ROI стратегии и они валидны, используем их
-		if (strategyRoiData && 
-			strategyRoiData.roi !== undefined && 
-			strategyRoiData.roi !== null &&
-			!isNaN(strategyRoiData.roi)) {
-			
-			const roiData: ChartData[] = [{
-				timestamp: strategyRoiData.timestamp || Date.now() / 1000,
-				pnl_usd: strategyRoiData.roi,
-				pnl_percentage: strategyRoiData.roi, // ROI уже в процентах
-				net_worth: 10000 + strategyRoiData.roi, // Базовая стоимость + ROI
-			}];
+		if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
+			// Преобразуем данные ROI в формат ChartData
+			const roiData: ChartData[] = strategyRoiData.map(item => ({
+				timestamp: new Date(item.timestamp).getTime() / 1000, // Конвертируем ISO строку в Unix timestamp
+				pnl_usd: item.roi,
+				pnl_percentage: item.roi, // ROI уже в процентах
+				net_worth: 10000 + item.roi, // Базовая стоимость + ROI
+			}));
 			return updateChartPnlData(roiData);
 		}
 		
@@ -185,9 +186,16 @@ export function ChartStrategy({
                 >
                         <span className="text-[12px] text-[#00B92D] leading-[22px] flex justify-end whitespace-nowrap">
                             <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{" "}
-                            {strategyRoiData && strategyRoiData.roi !== undefined ? (
+                            {strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0 ? (
                                 <>
-                                    {strategyRoiData.roi > 0 ? '+' : ''}{Number(strategyRoiData.roi).toFixed(2)}% (${Number(strategyRoiData.roi).toFixed(2)})
+                                    {(() => {
+                                        const latestRoi = strategyRoiData[strategyRoiData.length - 1];
+                                        return (
+                                            <>
+                                                {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% (${Number(latestRoi.roi).toFixed(2)})
+                                            </>
+                                        );
+                                    })()}
                                 </>
                             ) : (
                                 <>

@@ -221,8 +221,10 @@ export interface GetStrategyRoiPayload {
 
 export interface StrategyRoiResponse {
     roi: number;
-    timestamp: number;
+    timestamp: string;
 }
+
+export interface StrategyRoiData extends Array<StrategyRoiResponse> {}
 
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
@@ -531,7 +533,7 @@ export const TRUST_API = {
 		}
 	},
 
-	getStrategyRoi: async (payload: GetStrategyRoiPayload): Promise<StrategyRoiResponse> => {
+	getStrategyRoi: async (payload: GetStrategyRoiPayload): Promise<StrategyRoiData> => {
 		try {
 			const response = await testTrustApiClient.post(
 				trustApiEndpoints.getStrategyRoi,

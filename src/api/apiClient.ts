@@ -164,7 +164,7 @@ testSmartApiClient.interceptors.request.use(
 
 // Add Oracle API client instance
 export const oracleApiClient = axios.create({
-  baseURL: 'https://oracle.stage.stormtrade.dev/',
+  baseURL: 'https://oracle.storm.tg/',
   headers: {
     'Content-Type': 'application/json',
   },

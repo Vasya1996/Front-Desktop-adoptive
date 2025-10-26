@@ -523,6 +523,7 @@ export const TraderStrategy = () => {
           strategyAddress={strategyData?.address}
           strategyId={strategyId as string}
           strategyName={strategyData?.name || strategyData?.trader_name || ''}
+          isCreator={isCurrentUserCreator}
         />
         <ClosePositionDrawer open={closePositionData?.isOpen || false} strategyId={strategyId as string} data={closePositionData} onClose={() => setClosePositionData(null)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
