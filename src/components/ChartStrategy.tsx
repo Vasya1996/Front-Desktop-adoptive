@@ -177,7 +177,6 @@ export function ChartStrategy({
 		setSelectedPoint(data);
 	};
 
-	console.log('-strategyRoiData',strategyRoiData, selectedPoint);
 	return (
 		<div className="mb-[10px]" style={{ height: 'calc(100vh - 360px)' }}>
 			<div className="px-5 mt-[10px] mb-[27px]">
