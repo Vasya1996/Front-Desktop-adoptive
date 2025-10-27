@@ -604,7 +604,6 @@ export const TradingForm: FC = () => {
                                     timestamp: Date.now(),
                                 };
 
-                                console.log('getPriceByProfitRate(profitRate, position, ammState, ammSettings, settlementOraclePrice):', getPriceByProfitRate(profitRate, position, ammState, ammSettings, settlementOraclePrice));
 
                                 const exitPriceString = getPriceByProfitRate(profitRate, position, ammState, ammSettings, settlementOraclePrice).div(DECIMAL_UNIT).toFixed(6);
 

@@ -333,8 +333,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
               orderType={order.order_type}
               status='ACTIVE'
               statusColor={order.direction === 'long' ? '#00B92D' : '#FF3333'}
-              pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
-              amount={formatNumber(Number(order.size) / 1e9 || 0)}
+              pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: order.asset.toLocaleLowerCase() === 'pump' ? 'https://static.storm.tg/c1f7557d63ddfc05f5d5cb09424e3ff6.png' : `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
+              amount={order.size ? ((Number(order.size) / 1e9).toFixed(2)) : 0}
               triggerPrice={formatNumber(order.trigger_price / 1e9 || 0)}
               marginIn="TON"
               date={order.created_at}
@@ -358,23 +358,17 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 const pnlData = positionPnlData[position.id] || { unrealizedPnl: 0, remainMargin: 0, fundingPayment: 0 };
                 const { unrealizedPnl, fundingPayment, position: positionData } = pnlData;
 
-                console.log('--pnlData',pnlData, 'positionData', positionData);
-                console.log('--unrealizedPnl', unrealizedPnl, 'fundingPayment', fundingPayment);
-
                 const entryPrice = Number((positionPnlData[position.id]?.position as unknown as { order: { indexPrice: string } })?.order?.indexPrice) / 1e9;
 
                 // Используем fallback цену TON если данные не загрузились
                 const tonPrice = tonPriceData ?? 2.5; // Примерная цена TON как fallback
-                console.log('--tonPrice', tonPrice, 'tonPriceData', tonPriceData);
                 const unrealizedPnLUSD = Number.isFinite(unrealizedPnl * tonPrice) ? Number((unrealizedPnl * tonPrice).toFixed(6)) : 0;
                 const fundingPaymentUSD = Number.isFinite(fundingPayment * tonPrice) ? Number((fundingPayment * tonPrice).toFixed(6)) : 0;
-                console.log('--unrealizedPnLUSD', unrealizedPnLUSD, 'fundingPaymentUSD', fundingPaymentUSD);
                 const unrealizedPnLPercent = (position.sync_margin && Number(position.sync_margin) > 0 && tonPrice > 0) ? 
                   (unrealizedPnLUSD / (Number(position.sync_margin) * tonPrice / 1e9)) * 100 : 0;
                 const realizedPnLPercent = (position.sync_amount_ton && position.sync_pnl && Number(position.sync_amount_ton) > 0 && tonPriceData) ? 
                   ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton))) * 100  : 0;
 
-                console.log('--positions', positions);
 
                 // Расчет процента профита от изначальной маржи
                 const totalProfitUSD = (position.sync_pnl && tonPrice > 0) ? 
@@ -394,7 +388,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     pair={{
                       name: `${position.asset}/USD`,
                       icons: {
-                        first: `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
+                        first: position.asset.toLocaleLowerCase() === 'pump' ? 'https://static.storm.tg/c1f7557d63ddfc05f5d5cb09424e3ff6.png' : `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
                         second: `https://app.storm.tg/markets/usdt.png`,
                       }
                     }}
@@ -403,7 +397,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     estLiqPrice={position.el_price?.toString() ?? '0'}
                     unrealizedPnL={{ amount: Number.isFinite(unrealizedPnLUSD) ? unrealizedPnLUSD : 0, percentage: Number.isFinite(unrealizedPnLPercent) ? unrealizedPnLPercent : 0 }}
                     realizedPnL={{ 
-                      amount: (position.sync_pnl && tonPrice > 0) ? Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(6)) : 0, 
+                      amount: (position.sync_pnl && tonPrice > 0) ? Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(2)) : 0, 
                       percentage: realizedPnLPercent 
                     }}
                     margin={formatNumber(position.sync_margin ? Number(position.sync_margin) / 1e9 : 0)}
