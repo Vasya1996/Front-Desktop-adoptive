@@ -177,6 +177,7 @@ export function ChartStrategy({
 		setSelectedPoint(data);
 	};
 
+	console.log('-strategyRoiData',strategyRoiData, selectedPoint);
 	return (
 		<div className="mb-[10px]" style={{ height: 'calc(100vh - 360px)' }}>
 			<div className="px-5 mt-[10px] mb-[27px]">
@@ -186,28 +187,49 @@ export function ChartStrategy({
                 >
                         <span className="text-[12px] text-[#00B92D] leading-[22px] flex justify-end whitespace-nowrap">
                             <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{" "}
-                            {strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0 ? (
-                                <>
-                                    {(() => {
+                            {(() => {
+                                // Если есть данные ROI стратегии и выбранная точка
+                                if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
+                                    if (selectedPoint) {
+                                        // Используем данные из выбранной точки
+                                        const roiValue = (selectedPoint.pnlData?.pnl_percentage || 0) * 100;
+                                        const usdValue = selectedPoint.pnlData?.pnl_usd || 0;
+                                        return (
+                                            <>
+                                                {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% (${Number(usdValue).toFixed(2)})
+                                            </>
+                                        );
+                                    } else {
+                                        // Используем последние данные ROI
                                         const latestRoi = strategyRoiData[strategyRoiData.length - 1];
                                         return (
                                             <>
                                                 {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% (${Number(latestRoi.roi).toFixed(2)})
                                             </>
                                         );
-                                    })()}
-                                </>
-                            ) : (
-                                <>
-                                    {currentPnlData?.pnl_percentage ? `${currentPnlData.pnl_percentage}%` : '0.00%'} 
-                                    {currentPnlData?.pnl_usd ? ` ($${currentPnlData.pnl_usd})` : ' ($0.00)'}
-                                </>
-                            )}
+                                    }
+                                } else {
+                                    // Используем PnL данные (следуем за курсором)
+                                    return (
+                                        <>
+                                            {currentPnlData?.pnl_percentage ? `${currentPnlData.pnl_percentage}%` : '0.00%'} 
+                                            {currentPnlData?.pnl_usd ? ` ($${currentPnlData.pnl_usd})` : ' ($0.00)'}
+                                        </>
+                                    );
+                                }
+                            })()}
                         </span>
                         <span
                             className="text-[10px] text-[#9CA3AF]"
                         >
-                            Sep 4, 2024, 9:10 am
+                            {currentTimestamp ? new Date(currentTimestamp * 1000).toLocaleString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                                hour: 'numeric',
+                                minute: '2-digit',
+                                hour12: true
+                            }) : 'Sep 4, 2024, 9:10 am'}
                         </span>
                 </div>
 			</div>
