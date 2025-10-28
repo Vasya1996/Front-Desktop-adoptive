@@ -368,8 +368,6 @@ export const TraderStrategy = () => {
     utils.openTelegramLink(strategyData?.tg_channel || '');
   };
 
-
-
   return (
     <Box 
       ref={mainScrollRef}
@@ -387,23 +385,26 @@ export const TraderStrategy = () => {
           <Box>
             <Box className="flex items-center">
               <Typography sx={{ color: 'white' }}>{strategyData?.name || strategyData?.trader_name || 'Unknown Trader'}</Typography>
-              <Box className="flex h-[21px] items-center ml-[4px]">
+            </Box>
+            <Box className="flex items-center">
+              {strategyData?.tg_channel && 
+                <Link 
+                    component="button" 
+                    onClick={handleTelegramClick} 
+                    sx={{ color: '#0097EA', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: '15px', lineHeight: '22px', borderBottom: '1px solid #0097EA' }}
+                  >
+                    channel
+                    <Box component="span" sx={{ ml: '5px', display: 'flex', alignItems: 'center' }}>
+                      <img src={telegramPng} alt="Telegram" style={{ width: '14px', height: '14px'}} />
+                    </Box>
+                  </Link>
+              }
+              <Box className="flex h-[21px] items-center" style={{ marginLeft: strategyData?.tg_channel ? '8px' : '0px' }}>
                 <TradersIcon/>
                 <Typography sx={{ fontSize: 12, lineHeight: '22px', whiteSpace: 'nowrap', marginLeft: '5px', color: '#9CA3AF' }}>{strategyData?.followers_amount}</Typography>
               </Box>
             </Box>
-            {strategyData?.tg_channel && 
-            <Link 
-                component="button" 
-                onClick={handleTelegramClick} 
-                sx={{ color: '#0097EA', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: '15px', lineHeight: '22px', borderBottom: '1px solid #0097EA' }}
-              >
-                channel
-                <Box component="span" sx={{ ml: '5px', display: 'flex', alignItems: 'center' }}>
-                  <img src={telegramPng} alt="Telegram" style={{ width: '14px', height: '14px'}} />
-                </Box>
-              </Link>
-          }
+
           </Box>
         </UserInfo>
         {!!investorStrategyData && (!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && 
