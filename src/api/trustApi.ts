@@ -201,6 +201,7 @@ export interface UpdateStrategyPayload {
     id: number;
     description: string;
     name: string;
+    tg_channel: string;
 }
 
 export interface GetReferralCommissionsPayload {

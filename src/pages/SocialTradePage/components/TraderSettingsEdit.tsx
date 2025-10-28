@@ -155,7 +155,8 @@ export const TraderSettingsEdit: FC = () => {
         updateStrategyMutation.mutate({
             id: Number(strategyId),
             description: strategyDescription,
-            name: strategyName
+            name: strategyName,
+            tg_channel: telegramChannel
         });
     };
 
