@@ -114,7 +114,7 @@ export function ChartStrategy({
 		if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
 			// Преобразуем данные ROI в формат ChartData
 			const roiData: ChartData[] = strategyRoiData.map(item => ({
-				timestamp: new Date(item.timestamp).getTime() / 1000, // Конвертируем ISO строку в Unix timestamp
+				timestamp: Number(item.timestamp), // Конвертируем строку в число
 				pnl_usd: item.roi,
 				pnl_percentage: item.roi, // ROI уже в процентах
 				net_worth: 10000 + item.roi, // Базовая стоимость + ROI
