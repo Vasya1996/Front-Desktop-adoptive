@@ -388,8 +388,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     pair={{
                       name: `${position.asset}/USD`,
                       icons: {
-                        first: position.asset.toLocaleLowerCase() === 'pump' ? 'https://static.storm.tg/c1f7557d63ddfc05f5d5cb09424e3ff6.png' : `https://app.storm.tg/markets/${position.asset.toLowerCase()}.png`,
-                        second: `https://app.storm.tg/markets/usdt.png`,
+                        first: position.icon_first,
+                        second: position.icon_second,
                       }
                     }}
                     amount={`${formatNumber(position.sync_amount ? Number(position.sync_amount) / 1e9 : 0)} ${position.asset.toUpperCase()}`}

@@ -60,6 +60,8 @@ export interface Position {
 	sync_pnl: string;
 	sync_margin: string;
 	sync_amount_ton: string;
+	icon_first: string;
+	icon_second: string;
 }
 
 // Define Strategy interface based on the provided image
