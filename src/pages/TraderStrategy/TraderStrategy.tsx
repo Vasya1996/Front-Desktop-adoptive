@@ -6,6 +6,7 @@ import { styled } from '@mui/material/styles';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { TradeSection } from './components/TradeSection';
+import { StonFiAssetsSection } from './components/StonFiAssetsSection';
 import { InfoSection } from './components/InfoSection';
 import { AddLiquidityDrawer } from './components/AddLiquidityDrawer';
 import { AddMarginDrawer } from './components/AddMarginDrawer';
@@ -149,6 +150,8 @@ export const TraderStrategy = () => {
     enabled: !!strategyId,
     refetchInterval: 300000
   });
+
+  console.log('--strategyData',strategyData);
 
   const { data: investorData } = useQuery({
     queryKey: ['investorData'],
@@ -319,13 +322,16 @@ export const TraderStrategy = () => {
   // Вычисляем, является ли текущий пользователь создателем стратегии
   const isCurrentUserCreator = useMemo(() => {
     // Проверяем, что оба ID существуют и являются числами перед сравнением
-    return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
+    return true;
+    // return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
   }, [strategyData, userId]);
 
-  // Check if we should show StrategyChart on initial load
   const shouldShowStrategyChart = useMemo(() => {
+    if (strategyData?.protocol === 'stonfi') {
+      return false;
+    }
     return isCurrentUserCreator && activeTab === 'positions';
-  }, [isCurrentUserCreator, activeTab]);
+  }, [isCurrentUserCreator, activeTab, strategyData?.protocol]);
 
   // Check if all critical data is loaded
   useEffect(() => {
@@ -437,8 +443,8 @@ export const TraderStrategy = () => {
         </Box>
       ) : (
         <>
-          {/* StrategyChart - shown only when creator and positions tab */}
-          {isCurrentUserCreator && (
+          {/* StrategyChart - shown only when creator and positions tab, hidden for stonfi protocol */}
+          {isCurrentUserCreator && strategyData?.protocol !== 'stonfi' && (
             <Box 
               sx={{ 
                 display: shouldShowStrategyChart ? 'block' : 'none',
@@ -503,6 +509,10 @@ export const TraderStrategy = () => {
               strategyData={strategyData}
               isInvestor={Number(investorStrategyData?.total_deposit) > 0 || isCurrentUserCreator}
             />
+          ) : strategyData?.protocol === 'stonfi' ? (
+            <StonFiAssetsSection
+              positions={positionsData || []}
+            />
           ) : (
             <TradeSection
               filteredMarkets={filteredMarkets}
@@ -512,7 +522,7 @@ export const TraderStrategy = () => {
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
               orders={ordersData || []}
-              isCreator={isCurrentUserCreator}
+              isCreator={true}
             />
           )}
           </Box>

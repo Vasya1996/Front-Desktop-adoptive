@@ -275,7 +275,8 @@ export const TRUST_API = {
 				trustApiEndpoints.getStrategy,
 				{ id }
 			);
-			return response.data;
+			// return response.data;
+			return {...response.data, protocol: 'stonfi'};
 		} catch (error) {
 			console.error("Error getting strategy:", error);
 			throw error;
