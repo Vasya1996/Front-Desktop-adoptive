@@ -323,9 +323,21 @@ export const SpotChart: React.FC = () => {
 
   const tokenPrice = tokenPriceData ?? 0;
 
+  const amountNumber = Number(amount) || 0;
+  const feeAmount = 0.25;
+  const hasInsufficientBalance = amountNumber > 0 && amountNumber > tonBalance;
+  const hasInsufficientFee = amountNumber > 0 && tonBalance < feeAmount;
+  const isButtonDisabled = !amount || amountNumber <= 0 || hasInsufficientBalance || hasInsufficientFee;
+
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: '#222222' }}>
-      <div id="chart-container" className="mt-auto relative p-[16px] pb-[16px] bg-[#222222]">
+    <Box sx={{ 
+      minHeight: '100vh', 
+      backgroundColor: '#222222',
+      overflowY: 'auto',
+      WebkitOverflowScrolling: 'touch',
+      touchAction: 'pan-y pinch-zoom'
+    }}>
+      <div id="chart-container" className="mt-auto relative p-[16px] pb-[120px] bg-[#222222]">
       <Box 
         ref={anchorRef} 
         data-anchor
@@ -635,27 +647,80 @@ export const SpotChart: React.FC = () => {
           onChange={(e) => setAmount(e.target.value)}
           placeholder="0"
           fullWidth
+          error={hasInsufficientBalance}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <Typography sx={{ color: '#fff', fontSize: '15px' }}>
+                <Typography sx={{ color: hasInsufficientBalance ? '#FF4444' : '#fff', fontSize: '15px' }}>
                   TON
                 </Typography>
               </InputAdornment>
             ),
           }}
+          sx={{
+            '& .MuiOutlinedInput-input': {
+              color: hasInsufficientBalance ? '#FF4444' : '#fff',
+            },
+          }}
         />
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end'}}>
+        <Box sx={{ display: 'flex', justifyContent: hasInsufficientBalance ? 'space-between' : 'flex-end', alignItems: 'center'}}>
+          {hasInsufficientBalance && (
+            <Typography sx={{ color: '#FF4444', fontSize: '12px' }}>
+              Insufficient balance — change the amount
+            </Typography>
+          )}
           <Typography sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '10px' }}>
             On balance {formatNumber(tonBalance)} TON
           </Typography>
         </Box>
       </Box>
 
+      {amount && Number(amount) > 0 && (
+        <Box sx={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Min. receive
+            </Typography>
+            <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              86.0068
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Value
+            </Typography>
+            <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              $143
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Slippage
+            </Typography>
+            <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              1%
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Fee
+            </Typography>
+            <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              ~ 0,25 TON
+            </Typography>
+          </Box>
+          {hasInsufficientFee && (
+            <Typography sx={{ color: '#FF4444', fontSize: '12px', marginTop: '-8px' }}>
+              Not enough funds — you need 0.25 TON to pay the fee
+            </Typography>
+          )}
+        </Box>
+      )}
+
       <SubmitButton onClick={() => {
         console.log(`${tradeType.toUpperCase()} ${amount} TON of ${selectedToken?.symbol}`);
       }}
-      disabled={!amount || Number(amount) <= 0}
+      disabled={isButtonDisabled}
       >
         {tradeType.toUpperCase()}
       </SubmitButton>
