@@ -211,7 +211,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     setIsDropdownOpen(false);
     setAnchorEl(null);
     
-    navigate(`/stonfi-asset/${token.symbol.toLowerCase()}`);
+    navigate(`/spot/${token.symbol.toLowerCase()}`);
   };
 
   const calculateAssetData = (position: Position) => {

@@ -16,7 +16,7 @@ import { TraderSettings, TraderSettingsEdit } from '../pages/SocialTradePage/com
 import { TradingForm } from "@/pages/Trading/Trading";
 import { TraderStrategy } from "@/pages/TraderStrategy";
 import { TraderCode } from "@/pages/TraderCode";
-import { StonFiAssetChart } from "@/components/StonFiAssetChart";
+import { SpotChart } from "@/components/SpotChart";
 // import { SecuredRoute } from "@/components/SecuredRoute";
 
 interface Route {
@@ -46,5 +46,5 @@ export const routes: Route[] = [
     { path: '/social-trade/create-strategy', Component: TraderSettings },
     { path: '/social-trade/edit-strategy/:strategyId', Component: TraderSettingsEdit },
     { path: '/trader-code', Component: TraderCode },
-    { path: '/stonfi-asset/:tokenSymbol', Component: StonFiAssetChart },
+    { path: '/spot/:tokenSymbol', Component: SpotChart },
 ];

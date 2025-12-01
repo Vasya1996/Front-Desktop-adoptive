@@ -228,7 +228,7 @@ const SubmitButton = styled(Button)({
   },
 });
 
-export const StonFiAssetChart: React.FC = () => {
+export const SpotChart: React.FC = () => {
   const { tokenSymbol } = useParams<{ tokenSymbol: string }>();
   const userFriendlyAddress = useTonAddress();
   const [selectedToken, setSelectedToken] = useState<Token | null>(() => {
