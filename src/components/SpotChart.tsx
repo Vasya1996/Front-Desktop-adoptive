@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Box, Typography, TextField, InputAdornment, Menu, Button, ToggleButtonGroup, ToggleButton, IconButton } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { IoIosArrowDown, SearchIcon } from '@/components/icons';
+import { IoIosArrowDown, SearchIcon, SettingsIcon } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
 import { TradingViewChart } from '@/components/TradingViewChart';
 import { ORACLE_API } from '@/api/oracleApi';
@@ -140,7 +140,7 @@ const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => 
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
   width: '100%',
-  background: '#2A2A2A',
+  background: '#222222',
   borderRadius: '12px',
   border: 'none',
   height: '43px',
@@ -154,6 +154,10 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
     '&:first-of-type': {
       borderRadius: '12px !important',
     },
+    '&.Mui-selected': {
+      backgroundColor: '#454545 !important',
+      color: '#fff !important',
+    },
   },
 });
 
@@ -163,7 +167,7 @@ const StyledToggleButton = styled(ToggleButton)({
   fontSize: '16px',
   textTransform: 'none',
   color: '#A3A3A3',
-  backgroundColor: 'transparent',
+  backgroundColor: '#222222',
   border: 'none',
   display: 'flex',
   alignItems: 'center',
@@ -173,6 +177,9 @@ const StyledToggleButton = styled(ToggleButton)({
   '&.Mui-selected': {
     color: '#fff',
     backgroundColor: '#454545',
+    '&:hover': {
+      backgroundColor: '#454545',
+    },
   },
   '@media (hover: hover)': {
     '&:hover': {
@@ -332,12 +339,11 @@ export const SpotChart: React.FC = () => {
   return (
     <Box sx={{ 
       minHeight: '100vh', 
-      backgroundColor: '#222222',
       overflowY: 'auto',
       WebkitOverflowScrolling: 'touch',
       touchAction: 'pan-y pinch-zoom'
     }}>
-      <div id="chart-container" className="mt-auto relative p-[16px] pb-[120px] bg-[#222222]">
+      <div id="chart-container" className="mt-auto relative p-[16px] pb-[120px] bg-[#101010]">
       <Box 
         ref={anchorRef} 
         data-anchor
@@ -609,31 +615,18 @@ export const SpotChart: React.FC = () => {
           sx={{
             width: '43px',
             height: '43px',
-            backgroundColor: '#2A2A2A',
+            backgroundColor: '#222222',
             borderRadius: '12px',
-            border: '1px solid #454545',
             color: '#fff',
             '&:hover': {
-              backgroundColor: '#363636',
+              backgroundColor: '#454545',
             },
           }}
           onClick={() => {
             console.log('Settings clicked');
           }}
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24" />
-          </svg>
+          <SettingsIcon width={20} height={20} color="#fff" />
         </IconButton>
       </ActionButtonsContainer>
 
