@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import tonIcon from '@/assets/images/ton.png';
 
 interface TransactionDetailsProps {
   amount: number;
@@ -22,9 +23,12 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
           Min. receive
         </Typography>
-        <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
-          86.0068
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+          <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+            86.0068
+          </Typography>
+          <img src={tonIcon} alt="TON" width={18} height={18} style={{ borderRadius: '50%' }} />
+        </Box>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>

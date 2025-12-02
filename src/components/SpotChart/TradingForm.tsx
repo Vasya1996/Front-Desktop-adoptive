@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Box, Typography, InputAdornment, IconButton } from '@mui/material';
 import { SettingsIcon } from '@/components/icons';
 import { formatNumber } from '@/utils';
 import { ActionButtonsContainer, StyledToggleButtonGroup, StyledToggleButton, AmountInput } from './styles';
-import { TradeType } from './types';
+import { TradeType, Token } from './types';
 
 interface TradingFormProps {
   tradeType: TradeType;
   amount: string;
   tonBalance: number;
+  selectedToken: Token | null;
   hasInsufficientBalance: boolean;
   onTradeTypeChange: (type: TradeType) => void;
   onAmountChange: (amount: string) => void;
@@ -19,11 +20,31 @@ export const TradingForm: React.FC<TradingFormProps> = ({
   tradeType,
   amount,
   tonBalance,
+  selectedToken,
   hasInsufficientBalance,
   onTradeTypeChange,
   onAmountChange,
   onSettingsClick,
 }) => {
+  const currencySymbol = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      input.blur();
+    };
+
+    input.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      input.removeEventListener('wheel', handleWheel);
+    };
+  }, []);
+
   return (
     <>
       <ActionButtonsContainer>
@@ -71,11 +92,12 @@ export const TradingForm: React.FC<TradingFormProps> = ({
           placeholder="0"
           fullWidth
           error={hasInsufficientBalance}
+          inputRef={inputRef}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
                 <Typography sx={{ color: hasInsufficientBalance ? '#FF4444' : '#fff', fontSize: '15px' }}>
-                  TON
+                  {currencySymbol}
                 </Typography>
               </InputAdornment>
             ),
@@ -93,7 +115,7 @@ export const TradingForm: React.FC<TradingFormProps> = ({
             </Typography>
           )}
           <Typography sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '10px' }}>
-            On balance {formatNumber(tonBalance)} TON
+            On balance {formatNumber(tonBalance)} {currencySymbol}
           </Typography>
         </Box>
       </Box>

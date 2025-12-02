@@ -71,7 +71,7 @@ export const SlippageModal: React.FC<SlippageModalProps> = ({
         </IconButton>
       </Box>
       
-      <Box>
+      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
         <Typography sx={{ 
           color: '#757E8A', 
           fontSize: '15px', 
@@ -101,9 +101,11 @@ export const SlippageModal: React.FC<SlippageModalProps> = ({
           fullWidth
         />
         
-        <SaveButton onClick={onClose}>
-          Save
-        </SaveButton>
+        <Box sx={{ marginTop: 'auto', minHeight: '24px', paddingTop: '24px' }}>
+          <SaveButton onClick={onClose}>
+            Save
+          </SaveButton>
+        </Box>
       </Box>
     </Box>
   );

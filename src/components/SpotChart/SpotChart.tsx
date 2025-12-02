@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography } from '@mui/material';
+import { useLocation } from 'react-router-dom';
 import { TradingViewChart } from '@/components/TradingViewChart';
 import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
@@ -12,12 +13,16 @@ import { DEFAULT_SLIPPAGE } from './constants';
 import { SubmitButton } from './styles';
 
 export const SpotChart: React.FC = () => {
+  const location = useLocation();
   const { selectedToken, setSelectedToken } = useTokenSelection();
   const tokenPrice = useTokenPrice(selectedToken);
   const tonBalance = useBalance();
 
   const [inputDisplayValue, setInputDisplayValue] = useState(selectedToken?.symbol.toUpperCase() || '');
-  const [tradeType, setTradeType] = useState<TradeType>('buy');
+  const [tradeType, setTradeType] = useState<TradeType>(() => {
+    const state = location.state as { tradeType?: TradeType } | null;
+    return state?.tradeType || 'buy';
+  });
   const [amount, setAmount] = useState('');
   const [isSlippageModalOpen, setIsSlippageModalOpen] = useState(false);
   const [slippage, setSlippage] = useState(DEFAULT_SLIPPAGE);
@@ -28,6 +33,13 @@ export const SpotChart: React.FC = () => {
       setInputDisplayValue(selectedToken.symbol.toUpperCase());
     }
   }, [selectedToken]);
+
+  useEffect(() => {
+    const state = location.state as { tradeType?: TradeType } | null;
+    if (state?.tradeType) {
+      setTradeType(state.tradeType);
+    }
+  }, [location.state]);
 
   const {
     amountNumber,
@@ -98,6 +110,7 @@ export const SpotChart: React.FC = () => {
               tradeType={tradeType}
               amount={amount}
               tonBalance={tonBalance}
+              selectedToken={selectedToken}
               hasInsufficientBalance={hasInsufficientBalance}
               onTradeTypeChange={setTradeType}
               onAmountChange={setAmount}

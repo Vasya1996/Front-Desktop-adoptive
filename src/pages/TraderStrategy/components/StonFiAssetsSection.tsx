@@ -7,6 +7,7 @@ import { ORACLE_API } from '@/api/oracleApi';
 import { useQuery } from '@tanstack/react-query';
 import { AssetCard } from './AssetCard';
 import { useNavigate } from 'react-router-dom';
+import tonIcon from '@/assets/images/ton.png';
 
 interface Token {
   id: string;
@@ -240,7 +241,32 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     };
   };
 
-  const displayedAsset = uniqueAssets.length > 0 ? uniqueAssets[0] : null;
+  const mockAsset: Position = {
+    amount: '1000000000',
+    asset: 'TON',
+    closed_at: null,
+    direction: 'long',
+    id: 1,
+    idx: null,
+    leverage: 1,
+    limit_price: 0,
+    opened_at: new Date().toISOString(),
+    participants: '1',
+    profit_or_loss: 0.5,
+    stop_trigger_price: 0,
+    strategy_id: 1,
+    el_price: 2500000000,
+    entry_price: 2500000000,
+    margin: 1000000000,
+    sync_amount: '1000000000',
+    sync_pnl: '50000000',
+    sync_margin: '1000000000',
+    sync_amount_ton: '1000000000',
+    icon_first: 'https://static.storm.tg/ton.png',
+    icon_second: 'https://static.storm.tg/ton.png',
+  };
+
+  const displayedAsset = uniqueAssets.length > 0 ? uniqueAssets[0] : mockAsset;
 
   return (
     <Box>
@@ -468,22 +494,14 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       </Box>
 
       <Typography sx={{ color: '#fff', fontSize: '26px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-        Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({uniqueAssets.length})</span>
+        Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({uniqueAssets.length || 1})</span>
       </Typography>
 
-      {displayedAsset ? (
-        <AssetCard
-          asset={displayedAsset}
-          assetData={calculateAssetData(displayedAsset)}
-          tonPrice={tonPrice}
-        />
-      ) : (
-        <Box sx={{ padding: '40px', textAlign: 'center' }}>
-          <Typography sx={{ color: '#A3A3A3', fontSize: '15px' }}>
-            No assets found
-          </Typography>
-        </Box>
-      )}
+      <AssetCard
+        asset={displayedAsset}
+        assetData={calculateAssetData(displayedAsset)}
+        tonPrice={tonPrice}
+      />
     </Box>
   );
 };

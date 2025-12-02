@@ -1,8 +1,10 @@
 import React from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import { useNavigate } from 'react-router-dom';
 import { Position } from '@/api/trustApi';
 import { formatNumber } from '@/utils';
+import tonIcon from '@/assets/images/ton.png';
 
 const Card = styled(Box)({
   background: '#222222',
@@ -65,7 +67,16 @@ interface AssetCardProps {
 }
 
 export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice }) => {
+  const navigate = useNavigate();
   const isProfit = assetData.totalPnl >= 0;
+
+  const handleBuyClick = () => {
+    navigate(`/spot/${asset.asset.toLowerCase()}`, { state: { tradeType: 'buy' } });
+  };
+
+  const handleSellClick = () => {
+    navigate(`/spot/${asset.asset.toLowerCase()}`, { state: { tradeType: 'sell' } });
+  };
 
   return (
     <Card>
@@ -81,7 +92,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           
         <img
-          src={asset.icon_first}
+          src={tonIcon}
           width={24}
           height={24}
           alt={asset.asset}
@@ -102,7 +113,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Realized PnL:</Typography>
         <Typography sx={{ color: assetData.realizedPnl >= 0 ? '#35E731' : '#FF3333', fontSize: '15px' }}>
-          {formatNumber(assetData.realizedPnl)} TON (${formatNumber(assetData.realizedPnl * tonPrice)})
+          {formatNumber(assetData.realizedPnl)} TON (${formatNumber(assetData.realizedPnl * tonPrice, false)})
         </Typography>
       </AssetRow>
 
@@ -128,8 +139,8 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
       </AssetRow>
 
       <Box sx={{ display: 'flex', marginTop: '20px' }}>
-        <BuyButton>Buy</BuyButton>
-        <SellButton>Sell</SellButton>
+        <BuyButton onClick={handleBuyClick}>Buy</BuyButton>
+        <SellButton onClick={handleSellClick}>Sell</SellButton>
       </Box>
     </Card>
   );
