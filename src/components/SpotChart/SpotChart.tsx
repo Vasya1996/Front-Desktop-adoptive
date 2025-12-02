@@ -68,7 +68,7 @@ export const SpotChart: React.FC = () => {
       WebkitOverflowScrolling: 'touch',
       touchAction: 'pan-y pinch-zoom'
     }}>
-      <div id="chart-container" className="mt-auto relative p-[16px] pb-[120px] bg-[#101010]">
+      <div id="chart-container" className="mt-auto relative p-[16px] pb-[120px] bg-[#101010] h-[100dvh]">
         <TokenSelector
           selectedToken={selectedToken}
           inputDisplayValue={inputDisplayValue}

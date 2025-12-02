@@ -94,9 +94,12 @@ const AppContent: FC = () => {
         }
     });
 
+    const loginAttemptedRef = useRef(false);
+
     useEffect(() => {
         const existingToken = localStorage.getItem(LocalStorageKeys.userServiceToken);
-        if (initDataRaw && !existingToken && initData?.user?.username) {
+        if (initDataRaw && !existingToken && initData?.user?.username && !loginAttemptedRef.current) {
+            loginAttemptedRef.current = true;
             const refLink = initData?.startParam?.includes('ref_') ? initData?.startParam?.split("__wallet=")[0] : undefined;
             loginMutation.mutateAsync({initData: initDataRaw, username: (initData!.user as unknown as { username: string }).username, ref_code: refLink})
                 .then(data => {
@@ -106,9 +109,10 @@ const AppContent: FC = () => {
                 })
                 .catch(error => {
                     console.error("Login mutation failed:", error);
+                    loginAttemptedRef.current = false;
                 });
         }
-    }, [initDataRaw, initData?.startParam, loginMutation, initData?.user]);
+    }, [initDataRaw, initData?.startParam, initData?.user?.username]);
 
     const userId = initData?.user?.id;
     const username = initData?.user?.username;
