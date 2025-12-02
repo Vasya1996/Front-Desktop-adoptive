@@ -585,7 +585,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
               fontWeight: '600',
               color: selectedTimeframe === timeframe ? '#ffffff' : '#A3A3A3',
               backgroundColor: selectedTimeframe === timeframe ? '#454545' : 'transparent',
-              border: '1px solid #333333',
+              border: selectedTimeframe === timeframe ? '1px solid #333333' : 'none',
               borderRadius: '7px',
               textTransform: 'none',
               '&:hover': {
