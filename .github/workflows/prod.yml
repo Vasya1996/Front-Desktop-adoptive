@@ -17,6 +17,4 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /home/default_user/frontend/Traction-Eye
-            git pull origin dev
-            npm install --force
-            npm run build --host
+            git pull origin dev && npm install --force &&  npm run build --host
