@@ -375,6 +375,7 @@ const AppContent: FC = () => {
         '/social-trade/create-strategy',
         '/social-trade/edit-strategy',
         '/trading',
+        '/spot',
     ];
 
     const needsScrolling = scrollablePages.some(path => location.pathname.startsWith(path));
