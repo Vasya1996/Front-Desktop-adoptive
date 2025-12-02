@@ -1,0 +1,148 @@
+import React from 'react';
+import { Box, Typography, Button } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import { useNavigate } from 'react-router-dom';
+import { Position } from '@/api/trustApi';
+import { formatNumber } from '@/utils';
+import tonIcon from '@/assets/images/ton.png';
+
+const Card = styled(Box)({
+  background: '#222222',
+  borderRadius: '10px',
+  padding: '16px',
+  border: 'none',
+  marginTop: '20px',
+});
+
+const AssetRow = styled(Box)({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+});
+
+const BuyButton = styled(Button)({
+  flex: 1,
+  height: '43px',
+  backgroundColor: '#E0E0E0',
+  color: '#101010',
+  borderRadius: '15px',
+  textTransform: 'none',
+  fontSize: '16px',
+  marginRight: '12px',
+  '&:hover': {
+    backgroundColor: '#E0E0E0',
+  },
+});
+
+const SellButton = styled(Button)({
+  flex: 1,
+  height: '43px',
+  backgroundColor: '#454545',
+  color: '#fff',
+  borderRadius: '15px',
+  textTransform: 'none',
+  fontSize: '16px',
+  marginLeft: '12px',
+  '&:hover': {
+    backgroundColor: '#555555',
+  },
+});
+
+interface AssetData {
+  amount: number;
+  realizedPnl: number;
+  unrealizedPnl: number;
+  initialMargin: number;
+  entryPrice: number;
+  profitPercentage: number;
+  currentValue: number;
+  currentValueUSD: number;
+  totalPnl: number;
+}
+
+interface AssetCardProps {
+  asset: Position;
+  assetData: AssetData;
+  tonPrice: number;
+}
+
+export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice }) => {
+  const navigate = useNavigate();
+  const isProfit = assetData.totalPnl >= 0;
+
+  const handleBuyClick = () => {
+    navigate(`/spot/${asset.asset.toLowerCase()}`, { state: { tradeType: 'buy' } });
+  };
+
+  const handleSellClick = () => {
+    navigate(`/spot/${asset.asset.toLowerCase()}`, { state: { tradeType: 'sell' } });
+  };
+
+  return (
+    <Card>
+      <AssetRow sx={{ marginBottom: '10px' }}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit:</Typography>
+        <Box sx={{ textAlign: 'right' }}>
+          <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 400 }}>
+            {isProfit ? '+' : ''}{formatNumber(assetData.profitPercentage)}% ({formatNumber(assetData.totalPnl)} TON)
+          </Typography>
+        </Box>
+      </AssetRow>
+      <AssetRow sx={{ marginBottom: '24px', height: '36px' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          
+        <img
+          src={tonIcon}
+          width={24}
+          height={24}
+          alt={asset.asset}
+          style={{ borderRadius: '50%', marginRight: '5px' }}
+        />
+        <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>
+          {formatNumber(assetData.amount)} {asset.asset.toUpperCase()}
+        </Typography>
+        </Box>
+        <Box sx={{ alignItems: 'flex-end', display: 'flex', flexDirection: 'column' }}>
+          <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 500 }}>86.000 TON</Typography>
+          <Typography sx={{ color: '#a3a3a3', fontSize: '15px', fontWeight: 400 }}>$174.33</Typography>
+        </Box>
+      </AssetRow>
+
+
+
+      <AssetRow sx={{ marginBottom: '16px' }}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Realized PnL:</Typography>
+        <Typography sx={{ color: assetData.realizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
+          {formatNumber(assetData.realizedPnl)} TON (${formatNumber(assetData.realizedPnl * tonPrice, false)})
+        </Typography>
+      </AssetRow>
+
+      <AssetRow sx={{ marginBottom: '16px' }}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Unrealized PnL:</Typography>
+        <Typography sx={{ color: assetData.unrealizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
+          {formatNumber(assetData.unrealizedPnl)} TON (${formatNumber(assetData.unrealizedPnl * tonPrice)})
+        </Typography>
+      </AssetRow>
+
+      <AssetRow sx={{ marginBottom: '16px' }}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Initial position:</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px' }}>
+          75.4 TON ($143.02) 
+        </Typography>
+      </AssetRow>
+
+      <AssetRow sx={{ marginBottom: '16px' }}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Entry price:</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px' }}>
+          75.4 TON ($143.02) 
+        </Typography>
+      </AssetRow>
+
+      <Box sx={{ display: 'flex', marginTop: '20px' }}>
+        <BuyButton onClick={handleBuyClick}>Buy</BuyButton>
+        <SellButton onClick={handleSellClick}>Sell</SellButton>
+      </Box>
+    </Card>
+  );
+};
+

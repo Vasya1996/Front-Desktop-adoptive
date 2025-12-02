@@ -94,17 +94,22 @@ export function formatPosition(value: number | string) {
   let decimals;
 
   if (absVal.eq(0)) decimals = 2;
-  else if (absVal.lt(0.001)) decimals = 8;
-  else if (absVal.lt(0.1)) decimals = 6;
-  else if (absVal.lt(1)) decimals = 6;
-  else if (absVal.lt(1000)) decimals = 4;
-  else if (absVal.lt(100000)) decimals = 2;
-  else decimals = 1;
+  else if (absVal.gt(1000)) decimals = 2;
+  else if (absVal.gt(100)) decimals = 3;
+  else if (absVal.gt(10)) decimals = 4;
+  else if (absVal.gt(1)) decimals = 5;
+  else decimals = 6;
 
   // Форматируем и убираем лишние нули справа
   let formatted = val.toFormat(decimals);
-  formatted = formatted.replace(/(\.\d*?[1-9])0+$/, "$1"); // удаляем хвостовые нули
-  formatted = formatted.replace(/\.$/, ""); // если осталась точка — убираем
+  
+  // Удаляем хвостовые нули и точку если она осталась
+  formatted = formatted.replace(/\.?0+$/, "");
+  
+  // Если число стало пустым (было 0.00000), возвращаем "0"
+  if (formatted === "" || formatted === "-") {
+    return "0";
+  }
 
   return formatted;
 }

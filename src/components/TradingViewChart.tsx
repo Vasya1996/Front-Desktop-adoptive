@@ -132,8 +132,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   const { data: chartData } = useQuery<ChartData[]>({
     queryKey: ['chartData', symbol, selectedTimeframe, visibleRange],
     queryFn: () => fetchChartData(selectedTimeframe, visibleRange),
-    refetchInterval: false,
-    staleTime: Infinity,
+    refetchInterval: 15000,
+    staleTime: 2000,
     enabled: !!symbol,
   });
 

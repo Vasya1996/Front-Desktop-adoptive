@@ -17,7 +17,7 @@ import { IoIosArrowDown, WarningIcon, CheckMarkIcon, UsdtIcon } from '@/componen
 import tonIcon from '@/assets/images/ton.png';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { formatNumber, formatNumberWithoutCommas } from '@/utils';
+import { formatNumber, formatNumberWithoutCommas, formatPosition } from '@/utils';
 import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, swapInput, getEntryPrice, getPriceImpact, getAdjustedAmmState, DECIMAL_UNIT, getPriceByProfitRate, getMaximumLeverage} from '@storm-trade/dex-math';
 import { BigNumber } from 'bignumber.js';
 import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
@@ -192,9 +192,9 @@ export const TradingForm: FC = () => {
     const { data: tonPriceData, isLoading: isTonPriceLoading } = useQuery<number>({
         queryKey: ['oraclePrice', 'TON'],
         queryFn: () => ORACLE_API.getAssetPrice('TON'),
-        staleTime: 5 * 60 * 1000, // Increased staleTime to 5 minutes
-        refetchInterval: 5 * 60 * 1000, // Increased refetchInterval to 5 minutes
-        refetchOnWindowFocus: false, // Disabled refetch on window focus to reduce resets
+        staleTime: 30 * 1000, // 30 seconds
+        refetchInterval: 30 * 1000, // Refetch every 30 seconds
+        refetchOnWindowFocus: true, // Refetch when window gains focus
     });
 
     const { data: markets = [] } = useQuery<Market[]>({
@@ -357,8 +357,7 @@ export const TradingForm: FC = () => {
     useEffect(() => {
         try {
             if (markets.length && selectedMarket) {
-                const marketName = selectedMarket.config.name;
-                const selected = markets.find(market => market.config.name === marketName);
+                const selected = markets.find(market => market.config.settlementToken === selectedMarket.config.settlementToken && market.config.baseAsset === selectedMarket.config.baseAsset && market.config.quoteAsset === selectedMarket.config.quoteAsset );
                 if (selected && selected.amm && selected.settings) {
                     setAmmState(selected.amm);
                     setAmmSettings(selected.settings);
@@ -380,11 +379,10 @@ export const TradingForm: FC = () => {
     }), [type, tonAmount, isTonPriceLoading, marketPrice]); // Only depend on type, tonAmount, and initial loading state
 
      // Helper function to calculate potential loss with percentage
-     const calculatePotentialLoss = (vals: TradingFormValues, currentTonPriceUSD: number | undefined): string => {
+     const calculatePotentialLoss = (vals: TradingFormValues, currentTonPriceUSD: number | undefined, ammState: AmmState | null, ammSettings: AmmSettings | null): string => {
         const { amount, leverage, stopLoss, direction, orderType, selectedStopType, limitPrice, stopPrice } = vals;
-
-        // Basic validation for input values
-        if (!stopLoss || !amount || !leverage || !currentTonPriceUSD || currentTonPriceUSD <= 0) {
+        
+        if (!stopLoss || stopLoss === '' || !amount || !leverage || !currentTonPriceUSD || currentTonPriceUSD <= 0 || !ammState || !ammSettings) {
             return '-0.00 TON (-0.00$)';
         }
 
@@ -393,7 +391,7 @@ export const TradingForm: FC = () => {
         if (orderType === 'market') {
             entryPrice = marketPrice;
         } else if (orderType === 'stop' && selectedStopType === 'Stop Market') {
-            entryPrice = Number(stopPrice); // Для стоп-маркет используем стоп-цену
+            entryPrice = Number(stopPrice);
         } else if (orderType === 'limit' || (orderType === 'stop' && selectedStopType === 'Stop Limit')) {
             entryPrice = Number(limitPrice);
         } else {
@@ -405,65 +403,39 @@ export const TradingForm: FC = () => {
         }
 
         try {
-            const amountBN = bn(Number(amount));
-            const leverageBN = bn(Number(leverage));
-            const stopLossPriceBN = bn(Number(stopLoss));
-            const entryPriceBN = bn(entryPrice); // Use calculated entry price
+            // Simple calculation: Position size * Price difference
+            const positionSizeUSD = Number(amount) * Number(leverage) * currentTonPriceUSD; // Position size in USD
+            const positionSizeBase = positionSizeUSD / entryPrice; // Position size in base asset
+            
+            const stopLossPrice = Number(stopLoss);
+            const priceDifference = direction === 'long' 
+                ? stopLossPrice - entryPrice  // For long: loss when price goes down
+                : entryPrice - stopLossPrice; // For short: loss when price goes up
+            
+            // Calculate PnL in USD
+            const pnlUSD = positionSizeBase * priceDifference;
+            
+            // Convert to TON
+            const pnlTON = pnlUSD / currentTonPriceUSD;
 
-            // Further validation for numeric values
-            if (amountBN.isNaN() || leverageBN.isNaN() || stopLossPriceBN.isNaN() || entryPriceBN.isNaN() ||
-                amountBN.isLessThanOrEqualTo(0) || leverageBN.isLessThanOrEqualTo(0) ||
-                stopLossPriceBN.isLessThanOrEqualTo(0) || entryPriceBN.isLessThanOrEqualTo(0)) {
-                return '-.-- TON (-.--$)';
-            }
-
-            // Calculate initial margin and position size in USD
-            const initialMarginTON = amountBN;
-            const initialMarginUSD = initialMarginTON.times(currentTonPriceUSD);
-            const positionNotionalUSD = initialMarginUSD.times(leverageBN);
-
-            // Calculate position size in base asset (assuming entryPrice is USD/Base)
-            const positionSizeBase = positionNotionalUSD.div(entryPriceBN);
-
-            let pnlUSD: BigNumber;
-            if (direction === 'long') {
-                // PnL = Size * (Exit - Entry)
-                pnlUSD = positionSizeBase.times(stopLossPriceBN.minus(entryPriceBN));
-            } else { // Short
-                // PnL = Size * (Entry - Exit)
-                pnlUSD = positionSizeBase.times(entryPriceBN.minus(stopLossPriceBN));
-            }
-
-            // Stop Loss should result in negative PnL (or zero)
-            if (pnlUSD.isGreaterThan(0)) {
-                 // Set PnL to zero or handle as invalid input state if SL > entry (long) or SL < entry (short)
-                 pnlUSD = bn(0);
-            }
-
-            // Convert PnL USD to PnL TON
-            const pnlTON = pnlUSD.div(currentTonPriceUSD);
-
-            // Format output: -Value TON (-Value$) (Percent%)
-            const formattedPnlTON = formatNumber(pnlTON.abs().toNumber(), true, 2);
-            const formattedPnlUSD = formatNumber(pnlUSD.abs().toNumber(), false, 2);
-
-             // Ensure '-' sign is present only if loss is non-zero
-            const sign = pnlTON.isLessThan(0) ? '-' : '';
+            const formattedPnlTON = formatNumber(Math.abs(pnlTON), true, 2);
+            const formattedPnlUSD = formatNumber(Math.abs(pnlUSD), false, 2);
+            const sign = '-';
 
             return `${sign}${formattedPnlTON} TON (${sign}${formattedPnlUSD}$)`;
 
         } catch (e) {
-            return '-.-- TON (-.--$)'; // Error case
+            console.error('Error calculating potential loss:', e);
+            return '-.-- TON (-.--$)';
         }
     };
 
 
     // Helper function to calculate potential profit
-    const calculatePotentialProfit = (vals: TradingFormValues, currentTonPriceUSD: number | undefined): string => {
+    const calculatePotentialProfit = (vals: TradingFormValues, currentTonPriceUSD: number | undefined, ammState: AmmState | null, ammSettings: AmmSettings | null): string => {
         const { takeProfit, direction, amount, leverage, orderType, selectedStopType, limitPrice, stopPrice } = vals;
-
-        // Basic validation
-        if (!takeProfit || !amount || !leverage || !currentTonPriceUSD || currentTonPriceUSD <= 0) {
+        
+        if (!takeProfit || takeProfit === '' || !amount || !leverage || !currentTonPriceUSD || currentTonPriceUSD <= 0 || !ammState || !ammSettings) {
             return '+0.00 TON (+0.00$)';
         }
 
@@ -472,7 +444,7 @@ export const TradingForm: FC = () => {
         if (orderType === 'market') {
             entryPrice = marketPrice;
         } else if (orderType === 'stop' && selectedStopType === 'Stop Market') {
-            entryPrice = Number(stopPrice); // Для стоп-маркет используем стоп-цену
+            entryPrice = Number(stopPrice);
         } else if (orderType === 'limit' || (orderType === 'stop' && selectedStopType === 'Stop Limit')) {
             entryPrice = Number(limitPrice);
         } else {
@@ -484,56 +456,30 @@ export const TradingForm: FC = () => {
         }
 
          try {
-            const amountBN = bn(Number(amount));
-            const leverageBN = bn(Number(leverage));
-            const takeProfitPriceBN = bn(Number(takeProfit));
-            const entryPriceBN = bn(entryPrice); // Use calculated entry price
+            // Simple calculation: Position size * Price difference
+            const positionSizeUSD = Number(amount) * Number(leverage) * currentTonPriceUSD; // Position size in USD
+            const positionSizeBase = positionSizeUSD / entryPrice; // Position size in base asset
+            
+            const takeProfitPrice = Number(takeProfit);
+            const priceDifference = direction === 'long' 
+                ? takeProfitPrice - entryPrice  // For long: profit when price goes up
+                : entryPrice - takeProfitPrice; // For short: profit when price goes down
+            
+            // Calculate PnL in USD
+            const pnlUSD = positionSizeBase * priceDifference;
+            
+            // Convert to TON
+            const pnlTON = pnlUSD / currentTonPriceUSD;
 
-            // Further validation
-            if (amountBN.isNaN() || leverageBN.isNaN() || takeProfitPriceBN.isNaN() || entryPriceBN.isNaN() ||
-                amountBN.isLessThanOrEqualTo(0) || leverageBN.isLessThanOrEqualTo(0) ||
-                takeProfitPriceBN.isLessThanOrEqualTo(0) || entryPriceBN.isLessThanOrEqualTo(0)) {
-                return '+.-- TON (+.--$)';
-            }
-
-             // Calculate initial margin and position size in USD
-            const initialMarginTON = amountBN;
-            const initialMarginUSD = initialMarginTON.times(currentTonPriceUSD);
-            const positionNotionalUSD = initialMarginUSD.times(leverageBN);
-
-            // Calculate position size in base asset
-            const positionSizeBase = positionNotionalUSD.div(entryPriceBN);
-
-            let pnlUSD: BigNumber;
-            if (direction === 'long') {
-                // PnL = Size * (Exit - Entry)
-                pnlUSD = positionSizeBase.times(takeProfitPriceBN.minus(entryPriceBN));
-            } else { // Short
-                // PnL = Size * (Entry - Exit)
-                pnlUSD = positionSizeBase.times(entryPriceBN.minus(takeProfitPriceBN));
-            }
-
-             // Take Profit should result in positive PnL (or zero)
-            if (pnlUSD.isLessThan(0)) {
-                 // Set PnL to zero or handle as invalid input state if TP < entry (long) or TP > entry (short)
-                 pnlUSD = bn(0);
-            }
-
-
-            // Convert PnL USD to PnL TON
-            const pnlTON = pnlUSD.div(currentTonPriceUSD);
-
-
-            // Format output: +Value TON (+Value$)
-            const formattedPnlTON = formatNumber(pnlTON.abs().toNumber(), true, 2);
-            const formattedPnlUSD = formatNumber(pnlUSD.abs().toNumber(), false, 2);
-            const sign = pnlTON.isGreaterThan(0) ? '+' : '';
-
+            const formattedPnlTON = formatNumber(Math.abs(pnlTON), true, 2);
+            const formattedPnlUSD = formatNumber(Math.abs(pnlUSD), false, 2);
+            const sign = '+';
 
             return `${sign}${formattedPnlTON} TON (${sign}${formattedPnlUSD}$)`;
 
         } catch (e) {
-            return '+.-- TON (+.--$)'; // Error case
+            console.error('Error calculating potential profit:', e);
+            return '+.-- TON (+.--$)';
         }
     };
 
@@ -658,7 +604,9 @@ export const TradingForm: FC = () => {
                                     timestamp: Date.now(),
                                 };
 
+
                                 const exitPriceString = getPriceByProfitRate(profitRate, position, ammState, ammSettings, settlementOraclePrice).div(DECIMAL_UNIT).toFixed(6);
+
 
                                 if (percent < 0) {
                                     setFieldValue('stopLoss', exitPriceString);
@@ -1305,7 +1253,7 @@ export const TradingForm: FC = () => {
                                             Stop loss<span style={{ color: '#FF3333', marginLeft: '5px' }}>{values.stopLoss}</span>
                                         </Typography>
                                         <Typography sx={{ fontSize: '15px', color: '#FF3333' }}>
-                                            {calculatePotentialLoss(values, tonPriceData)}
+                                            {isTonPriceLoading ? '...' : calculatePotentialLoss(values, tonPriceData, ammState, ammSettings)}
                                         </Typography>
                                     </Box>
                                     <Box sx={{ 
@@ -1406,7 +1354,7 @@ export const TradingForm: FC = () => {
                                             Take profit<span style={{ color: '#00B92D', marginLeft: '5px' }}>{values.takeProfit}</span>
                                         </Typography>
                                         <Typography sx={{ fontSize: '15px', color: '#00B92D' }}>
-                                            {calculatePotentialProfit(values, tonPriceData)}
+                                            {isTonPriceLoading ? '...' : calculatePotentialProfit(values, tonPriceData, ammState, ammSettings)}
                                         </Typography>
                                     </Box>
                                     <Box sx={{ 
@@ -1497,7 +1445,7 @@ export const TradingForm: FC = () => {
                                         mb: '16px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Position size</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{Number(values.amount) * Number(values.leverage)} TON</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatPosition(Number(values.amount) * Number(values.leverage))} TON</Typography>
                                     </Box>
 
                                     <Box sx={{ 
@@ -1507,7 +1455,7 @@ export const TradingForm: FC = () => {
                                         mb: '16px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Entry price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.entryPrice), true)} USD</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatPosition(values.entryPrice)} USD</Typography>
                                     </Box>
 
                                     <Box sx={{ 
@@ -1517,7 +1465,7 @@ export const TradingForm: FC = () => {
                                         mb: '16px'
                                     }}>
                                         <Typography sx={{ fontSize: '15px', color: '#A3A3A3' }}>Est. Liq. Price</Typography>
-                                        <Typography sx={{ fontSize: '15px' }}>{formatNumber(Number(values.estLiqPrice), true)} USD</Typography>
+                                        <Typography sx={{ fontSize: '15px' }}>{formatPosition(values.estLiqPrice)} USD</Typography>
                                     </Box>
 
                                     <Box sx={{ 

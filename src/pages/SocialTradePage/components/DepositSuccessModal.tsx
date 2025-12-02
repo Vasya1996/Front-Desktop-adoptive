@@ -23,11 +23,12 @@ export const DepositSuccessModal: FC = () => {
     const createStrategyData = useLocalStorageSubscription(LocalStorageKeys.createStrategy);
 
     // Memoized parsing of addLiquidityData and createStrategyData with error handling
-    const { addLiquidityStrategyId, addLiquidityPaymentId, addLiquidityAmount, addLiquidityName } = useMemo(() => {
+    const { addLiquidityStrategyId, addLiquidityPaymentId, addLiquidityAmount, addLiquidityName, isCreator } = useMemo(() => {
         let strategyId: string | null = null;
         let paymentId: string | null = null;
         let amount: string | null = null;
         let name: string | null = null;
+        let creator: boolean = false;
 
         // Try to get data from addLiquidity first, then from createStrategy
         const dataSource = addLiquidityData || createStrategyData;
@@ -44,6 +45,7 @@ export const DepositSuccessModal: FC = () => {
                     paymentId = parsed.paymentId || null;
                     amount = parsed.amount || null;
                     name = parsed.name || null;
+                    creator = parsed.isCreator || false;
                 } else if (typeof parsed === 'string') {
                     strategyId = parsed;
                 }
@@ -53,7 +55,7 @@ export const DepositSuccessModal: FC = () => {
             }
         }
 
-        return { addLiquidityStrategyId: strategyId, addLiquidityPaymentId: paymentId, addLiquidityAmount: amount, addLiquidityName: name };
+        return { addLiquidityStrategyId: strategyId, addLiquidityPaymentId: paymentId, addLiquidityAmount: amount, addLiquidityName: name, isCreator: creator };
     }, [addLiquidityData, createStrategyData]);
 
     const paymentIdForQuery = addLiquidityPaymentId || paymentId;
@@ -71,10 +73,10 @@ export const DepositSuccessModal: FC = () => {
     useEffect(() => {
         if (paymentStatus?.status === 'confirmed' && state.status === 'closed') {
             setIsOpen(true);
-            // Устанавливаем правильный текст на основе addLiquidityStrategyId
-            setModalText(addLiquidityStrategyId ? 'Just wait for the trader to start a new trade' : 'Start a successful trade to attract followers');
+            // Устанавливаем правильный текст на основе addLiquidityStrategyId и isCreator
+            setModalText(addLiquidityStrategyId && !isCreator ? 'Just wait for the trader to start a new trade' : 'Start a successful trade to attract followers');
         }
-    }, [paymentStatus, state.status, addLiquidityStrategyId]);
+    }, [paymentStatus, state.status, addLiquidityStrategyId, isCreator]);
 
     useEffect(() => {
         if (isOpen && state.status === 'closed') {

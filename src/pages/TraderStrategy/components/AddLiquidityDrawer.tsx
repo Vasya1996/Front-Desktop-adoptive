@@ -21,6 +21,7 @@ interface AddLiquidityDrawerProps {
     strategyAddress: string | undefined;
     strategyId: string | undefined;
     strategyName: string | undefined;
+    isCreator: boolean;
 }
 
 export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({ 
@@ -30,6 +31,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
     strategyAddress,
     strategyId,
     strategyName,
+    isCreator,
 }: AddLiquidityDrawerProps): JSX.Element => {
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id;
@@ -158,7 +160,8 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                     strategyId,
                     paymentId: paymentResult.id,
                     amount: numericAmount,
-                    name: strategyName
+                    name: strategyName,
+                    isCreator
                 }));
             }
             // Success/error of createPayment is handled by its own callbacks

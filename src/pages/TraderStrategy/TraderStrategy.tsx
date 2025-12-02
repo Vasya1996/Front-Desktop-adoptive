@@ -6,6 +6,7 @@ import { styled } from '@mui/material/styles';
 import { useQuery } from '@tanstack/react-query';
 import { CACHE_OPTIONS_FAST, TimelineKeys, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 import { TradeSection } from './components/TradeSection';
+import { StonFiAssetsSection } from './components/StonFiAssetsSection';
 import { InfoSection } from './components/InfoSection';
 import { AddLiquidityDrawer } from './components/AddLiquidityDrawer';
 import { AddMarginDrawer } from './components/AddMarginDrawer';
@@ -149,6 +150,8 @@ export const TraderStrategy = () => {
     enabled: !!strategyId,
     refetchInterval: 300000
   });
+
+  console.log('--strategyData',strategyData);
 
   const { data: investorData } = useQuery({
     queryKey: ['investorData'],
@@ -319,13 +322,16 @@ export const TraderStrategy = () => {
   // Вычисляем, является ли текущий пользователь создателем стратегии
   const isCurrentUserCreator = useMemo(() => {
     // Проверяем, что оба ID существуют и являются числами перед сравнением
-    return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
+    return true;
+    // return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
   }, [strategyData, userId]);
 
-  // Check if we should show StrategyChart on initial load
   const shouldShowStrategyChart = useMemo(() => {
+    if (strategyData?.protocol === 'stonfi') {
+      return false;
+    }
     return isCurrentUserCreator && activeTab === 'positions';
-  }, [isCurrentUserCreator, activeTab]);
+  }, [isCurrentUserCreator, activeTab, strategyData?.protocol]);
 
   // Check if all critical data is loaded
   useEffect(() => {
@@ -368,8 +374,6 @@ export const TraderStrategy = () => {
     utils.openTelegramLink(strategyData?.tg_channel || '');
   };
 
-
-
   return (
     <Box 
       ref={mainScrollRef}
@@ -387,23 +391,26 @@ export const TraderStrategy = () => {
           <Box>
             <Box className="flex items-center">
               <Typography sx={{ color: 'white' }}>{strategyData?.name || strategyData?.trader_name || 'Unknown Trader'}</Typography>
-              <Box className="flex h-[21px] items-center ml-[4px]">
+            </Box>
+            <Box className="flex items-center">
+              {strategyData?.tg_channel && 
+                <Link 
+                    component="button" 
+                    onClick={handleTelegramClick} 
+                    sx={{ color: '#0097EA', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: '15px', lineHeight: '22px', borderBottom: '1px solid #0097EA' }}
+                  >
+                    channel
+                    <Box component="span" sx={{ ml: '5px', display: 'flex', alignItems: 'center' }}>
+                      <img src={telegramPng} alt="Telegram" style={{ width: '14px', height: '14px'}} />
+                    </Box>
+                  </Link>
+              }
+              <Box className="flex h-[21px] items-center" style={{ marginLeft: strategyData?.tg_channel ? '8px' : '0px' }}>
                 <TradersIcon/>
                 <Typography sx={{ fontSize: 12, lineHeight: '22px', whiteSpace: 'nowrap', marginLeft: '5px', color: '#9CA3AF' }}>{strategyData?.followers_amount}</Typography>
               </Box>
             </Box>
-            {strategyData?.tg_channel && 
-            <Link 
-                component="button" 
-                onClick={handleTelegramClick} 
-                sx={{ color: '#0097EA', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: '15px', lineHeight: '22px', borderBottom: '1px solid #0097EA' }}
-              >
-                channel
-                <Box component="span" sx={{ ml: '5px', display: 'flex', alignItems: 'center' }}>
-                  <img src={telegramPng} alt="Telegram" style={{ width: '14px', height: '14px'}} />
-                </Box>
-              </Link>
-          }
+
           </Box>
         </UserInfo>
         {!!investorStrategyData && (!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && 
@@ -436,8 +443,8 @@ export const TraderStrategy = () => {
         </Box>
       ) : (
         <>
-          {/* StrategyChart - shown only when creator and positions tab */}
-          {isCurrentUserCreator && (
+          {/* StrategyChart - shown only when creator and positions tab, hidden for stonfi protocol */}
+          {isCurrentUserCreator && strategyData?.protocol !== 'stonfi' && (
             <Box 
               sx={{ 
                 display: shouldShowStrategyChart ? 'block' : 'none',
@@ -446,7 +453,7 @@ export const TraderStrategy = () => {
                 overflow: shouldShowStrategyChart ? 'visible' : 'hidden'
               }}
             >
-              <StrategyChart />
+              <StrategyChart strategyId={strategyId as string} />
             </Box>
           )}
           
@@ -460,7 +467,7 @@ export const TraderStrategy = () => {
             }}
           >
             <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
-              <ChartStrategy timeline={selectedTimeline} />
+              <ChartStrategy timeline={selectedTimeline} strategyId={strategyId as string} />
               <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
                 <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
               </div>
@@ -502,6 +509,10 @@ export const TraderStrategy = () => {
               strategyData={strategyData}
               isInvestor={Number(investorStrategyData?.total_deposit) > 0 || isCurrentUserCreator}
             />
+          ) : strategyData?.protocol === 'stonfi' ? (
+            <StonFiAssetsSection
+              positions={positionsData || []}
+            />
           ) : (
             <TradeSection
               filteredMarkets={filteredMarkets}
@@ -511,7 +522,7 @@ export const TraderStrategy = () => {
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
               orders={ordersData || []}
-              isCreator={isCurrentUserCreator}
+              isCreator={true}
             />
           )}
           </Box>
@@ -523,6 +534,7 @@ export const TraderStrategy = () => {
           strategyAddress={strategyData?.address}
           strategyId={strategyId as string}
           strategyName={strategyData?.name || strategyData?.trader_name || ''}
+          isCreator={isCurrentUserCreator}
         />
         <ClosePositionDrawer open={closePositionData?.isOpen || false} strategyId={strategyId as string} data={closePositionData} onClose={() => setClosePositionData(null)} />
         <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />

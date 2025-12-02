@@ -3,6 +3,7 @@ import { styled } from '@mui/material/styles';
 import { LongPositionArrow } from '@/components/icons';
 import { useState } from 'react';
 import { CreateOrderDrawer } from './CreateOrderDrawer';
+import { formatPosition } from '@/utils';
 // import { LongPositionArrow, PlusInSquare } from '@/components/icons';
 // import { LargeMinus } from '@/components/icons/LargeMinus';
 
@@ -112,7 +113,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
             <img src={pair.icons.second} width={18} height={18} alt={pair.name} style={{ marginRight: 4, borderRadius: '50%', marginLeft: -4 }} />
             <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600}}>{amount}</Typography>
           </Box>
-        <Typography sx={{ color: profit.amount > 0  ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 500 }}>{profit.amount} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
+        <Typography sx={{ color: profit.amount >= 0  ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 500 }}>{Number(profit.amount).toFixed(2)} USDT ({Number.isFinite(profit.percentage) ? Number(profit.percentage).toFixed(2) : '0'}%)</Typography>
         </Box>
       </OrderRow>
 
@@ -123,25 +124,25 @@ export const PositionCard: React.FC<PositionCardProps> = ({
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Entry price</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(entryPrice).toFixed(6)} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{formatPosition(entryPrice)} USD</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Est.Liq. Price</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{Number(estLiqPrice).toFixed(6)} USD</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px'}}>{formatPosition(estLiqPrice)} USD</Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Unrealized PnL</Typography>
-        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount > 0 ? '#00B92D' : '#FF3333'}}>
-          {unrealizedPnL.amount} USDT ({unrealizedPnL.percentage ? Number(unrealizedPnL.percentage).toFixed(2) : '0'}%)
+        <Typography sx={{ fontSize: '15px', color: unrealizedPnL.amount >= 0 ? '#00B92D' : '#FF3333'}}>
+          {Number(unrealizedPnL.amount).toFixed(2)} USDT ({unrealizedPnL.percentage ? Number(unrealizedPnL.percentage).toFixed(2) : '0'}%)
         </Typography>
       </OrderRow>
 
       <OrderRow>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px'}}>Realized PnL</Typography>
-        <Typography sx={{ fontSize: '15px', color: realizedPnL.amount > 0 ? '#00B92D' : '#FF3333'}}>
-          {realizedPnL.amount} USDT ({realizedPnL.percentage ? Number(realizedPnL.percentage).toFixed(2) : '0'}%)
+        <Typography sx={{ fontSize: '15px', color: realizedPnL.amount >= 0 ? '#00B92D' : '#FF3333'}}>
+          {Number(realizedPnL.amount).toFixed(2)} USDT ({realizedPnL.percentage ? Number(realizedPnL.percentage).toFixed(2) : '0'}%)
         </Typography>
       </OrderRow>
 

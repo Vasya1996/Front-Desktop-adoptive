@@ -21,10 +21,19 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string, isCreat
     const { initData } = retrieveLaunchParams();
     const userId = initData?.user?.id as number;
     
+    // Сортируем стратегии по ROI по убыванию (от большего к меньшему)
+    const sortedStrategies = React.useMemo(() => {
+        if (!strategiesData) return [];
+        return [...strategiesData].sort((a, b) => {
+            const roiA = Number(a.roi) || 0;
+            const roiB = Number(b.roi) || 0;
+            return roiB - roiA; // По убыванию
+        });
+    }, [strategiesData]);
 
     const rowRenderer = ({ index, style }: ListChildComponentProps) => {
-        const item = strategiesData[index];
-        const isLastItem = index === (strategiesData?.length ?? 0) - 1;
+        const item = sortedStrategies[index];
+        const isLastItem = index === (sortedStrategies?.length ?? 0) - 1;
         const isCreator = item.creator_id === userId;
 
         return (
@@ -60,7 +69,7 @@ export const Leaderboard: React.FC<{ handleMyStrategyClick: (id: string, isCreat
                 },
             }}
         >
-            <ListComponent width="100%" height={window.innerHeight - 150} itemCount={strategiesData?.length ?? 0} itemSize={136}>
+            <ListComponent width="100%" height={window.innerHeight - 150} itemCount={sortedStrategies?.length ?? 0} itemSize={136}>
                 {rowRenderer}
             </ListComponent>
         </Box>

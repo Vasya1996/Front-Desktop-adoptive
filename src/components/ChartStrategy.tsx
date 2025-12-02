@@ -14,16 +14,19 @@ import {
 	getTimelinePeriodAndIntervalKey,
 	updateChartPnlData,
 } from "@/utils";
+import { getStrategyRoiParams } from "@/utils/getStrategyRoiParams";
 import { TIMELINES_INTERVALS_SECONDS, CACHE_OPTIONS } from "@/constants";
 import { PNL_API } from "@/api/pnl";
 import { ChartData } from "@/types";
 import { TON_CENTER_API } from "@/api/tonCenter";
+import { TRUST_API } from "@/api/trustApi";
 
 interface ChartStrategyProps {
 	timeline: keyof typeof TIMELINES_INTERVALS_SECONDS;
 	onMouseDown?: () => void;
 	onMouseUp?: () => void;
 	friendWalletAddress?: string;
+	strategyId?: string;
 }
 
 export function ChartStrategy({
@@ -31,6 +34,7 @@ export function ChartStrategy({
 	onMouseDown,
 	onMouseUp,
 	friendWalletAddress,
+	strategyId,
 }: ChartStrategyProps) {
 	const walletAddress = useTonAddress();
 	const { element2Ref, checkIntersection } =
@@ -61,37 +65,6 @@ export function ChartStrategy({
 		null
 	);
 
-	// Generate mock chart data if API data is unavailable
-	const generateMockChartData = (
-		periodSec: number | undefined,
-		intervalSec: number | undefined
-	): ChartData[] => {
-		const now = Math.floor(Date.now() / 1000);
-		const period = periodSec ?? 7 * 24 * 60 * 60; // default 1W
-		const interval = intervalSec ?? 60 * 60; // default 1h
-		const points = Math.max(10, Math.floor(period / interval));
-
-		const startTs = now - period;
-		const data: ChartData[] = [];
-		for (let i = 0; i < points; i += 1) {
-			const t = i / (points - 1);
-			// Upward-trending ROI from -8% to ~40% with slight noise
-			const basePct = -8 + 48 * t;
-			const noise = (Math.sin(i * 0.7) + Math.cos(i * 0.13)) * 0.8;
-			const pct = Math.max(-12, Math.min(42, basePct + noise));
-
-			const pnlUsd = Math.round(800 + pct * 20 + Math.sin(i * 0.3) * 50);
-			const netWorth = 10000 * (1 + pct / 100);
-
-			data.push({
-				timestamp: startTs + i * interval,
-				pnl_usd: pnlUsd,
-				pnl_percentage: Number(pct.toFixed(2)),
-				net_worth: Number(netWorth.toFixed(2)),
-			});
-		}
-		return data;
-	};
 
 	const {
 		data: mainChartData,
@@ -116,12 +89,47 @@ export function ChartStrategy({
 		...CACHE_OPTIONS,
 	});
 
+	const {
+		data: strategyRoiData,
+		isLoading: isLoadingStrategyRoi,
+	} = useQuery({
+		queryKey: ["strategyRoi", strategyId, timeline],
+		queryFn: () => {
+			const roiParams = getStrategyRoiParams(timeline, timelineData || undefined);
+			return TRUST_API.getStrategyRoi({ 
+				strategy_id: Number(strategyId!),
+				count: roiParams.count,
+				end: roiParams.end,
+				start: roiParams.start
+			});
+		},
+		enabled: !!strategyId,
+		retry: false,
+		refetchInterval: 15000, // Обновляем каждые 15 секунд
+		...CACHE_OPTIONS,
+	});
+
 	const updatedChartData = useMemo(() => {
-		const source = (mainChartData && mainChartData.length > 0)
-			? mainChartData
-			: generateMockChartData(timelineData?.period, timelineData?.interval);
-		return updateChartPnlData(source);
-	}, [mainChartData, timelineData?.period, timelineData?.interval]);
+		// Если есть данные ROI стратегии и они валидны, используем их
+		if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
+			// Преобразуем данные ROI в формат ChartData
+			const roiData: ChartData[] = strategyRoiData.map(item => ({
+				timestamp: Number(item.timestamp), // Конвертируем строку в число
+				pnl_usd: item.roi,
+				pnl_percentage: item.roi, // ROI уже в процентах
+				net_worth: 10000 + item.roi, // Базовая стоимость + ROI
+			}));
+			return updateChartPnlData(roiData);
+		}
+		
+		// Иначе используем только PnL данные (убираем мок)
+		if (mainChartData && mainChartData.length > 0) {
+			return updateChartPnlData(mainChartData);
+		}
+		
+		// Если нет данных, возвращаем пустой массив
+		return [];
+	}, [mainChartData, strategyRoiData]);
 
 	const lastChartData = useMemo(
 		() => updatedChartData?.[updatedChartData?.length - 1],
@@ -152,7 +160,7 @@ export function ChartStrategy({
 		checkIntersection();
 	}, [currentNetWorth, currentPnlData, currentTimestamp]);
 
-	if (isLoadingMainChartData) {
+	if (isLoadingMainChartData || isLoadingStrategyRoi) {
 		return (
 			<div className="my-[10px] min-h-[320px]">
 				<div className="px-4 flex justify-end">
@@ -177,12 +185,50 @@ export function ChartStrategy({
                     className="flex flex-col items-end"
                 >
                         <span className="text-[12px] text-[#00B92D] leading-[22px] flex justify-end whitespace-nowrap">
-                            <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{" "}+12.32% ($1,021.04)
+                            <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{" "}
+                            {(() => {
+                                // Если есть данные ROI стратегии и выбранная точка
+                                if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
+                                    if (selectedPoint) {
+                                        // Используем данные из выбранной точки
+                                        const roiValue = (selectedPoint.pnlData?.pnl_percentage || 0) * 100;
+                                        const usdValue = selectedPoint.pnlData?.pnl_usd || 0;
+                                        return (
+                                            <>
+                                                {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% (${Number(usdValue).toFixed(2)})
+                                            </>
+                                        );
+                                    } else {
+                                        // Используем последние данные ROI
+                                        const latestRoi = strategyRoiData[strategyRoiData.length - 1];
+                                        return (
+                                            <>
+                                                {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% (${Number(latestRoi.roi).toFixed(2)})
+                                            </>
+                                        );
+                                    }
+                                } else {
+                                    // Используем PnL данные (следуем за курсором)
+                                    return (
+                                        <>
+                                            {currentPnlData?.pnl_percentage ? `${currentPnlData.pnl_percentage}%` : '0.00%'} 
+                                            {currentPnlData?.pnl_usd ? ` ($${currentPnlData.pnl_usd})` : ' ($0.00)'}
+                                        </>
+                                    );
+                                }
+                            })()}
                         </span>
                         <span
                             className="text-[10px] text-[#9CA3AF]"
                         >
-                            Sep 4, 2024, 9:10 am
+                            {currentTimestamp ? new Date(currentTimestamp * 1000).toLocaleString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                                hour: 'numeric',
+                                minute: '2-digit',
+                                hour12: true
+                            }) : 'Sep 4, 2024, 9:10 am'}
                         </span>
                 </div>
 			</div>

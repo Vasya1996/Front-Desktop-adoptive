@@ -60,6 +60,8 @@ export interface Position {
 	sync_pnl: string;
 	sync_margin: string;
 	sync_amount_ton: string;
+	icon_first: string;
+	icon_second: string;
 }
 
 // Define Strategy interface based on the provided image
@@ -201,6 +203,7 @@ export interface UpdateStrategyPayload {
     id: number;
     description: string;
     name: string;
+    tg_channel: string;
 }
 
 export interface GetReferralCommissionsPayload {
@@ -211,6 +214,20 @@ export interface ReferralCommissionsResponse {
     amount: number;
     user_id: number;
 }
+
+export interface GetStrategyRoiPayload {
+    strategy_id: number;
+    count: number;
+    end: number;
+    start: number;
+}
+
+export interface StrategyRoiResponse {
+    roi: number;
+    timestamp: string;
+}
+
+export interface StrategyRoiData extends Array<StrategyRoiResponse> {}
 
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
@@ -258,7 +275,8 @@ export const TRUST_API = {
 				trustApiEndpoints.getStrategy,
 				{ id }
 			);
-			return response.data;
+			// return response.data;
+			return {...response.data, protocol: 'stonfi'};
 		} catch (error) {
 			console.error("Error getting strategy:", error);
 			throw error;
@@ -515,6 +533,19 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error getting referral commissions:", error);
+			throw error;
+		}
+	},
+
+	getStrategyRoi: async (payload: GetStrategyRoiPayload): Promise<StrategyRoiData> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getStrategyRoi,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting strategy ROI:", error);
 			throw error;
 		}
 	},
