@@ -364,7 +364,7 @@ export const SpotChart: React.FC = () => {
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: '#222222' }}>
-      <div id="chart-container" className="mt-auto relative p-[16px] pb-[16px] bg-[#222222]">
+      <div id="chart-container" className="mt-auto relative p-[16px] pb-[16px] bg-[#222222] h-[100vh]">
       <Box 
         ref={anchorRef} 
         data-anchor

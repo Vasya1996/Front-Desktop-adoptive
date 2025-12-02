@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const apiClient = axios.create({
-  baseURL: 'https://prod.tractioneye.xyz/backend_api/',
+  baseURL: 'https://test.tractioneye.xyz/backend_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -38,7 +38,7 @@ apiClient.interceptors.response.use(
 );
 
 export const newApiClient = axios.create({
-  baseURL: 'https://prod.tractioneye.xyz/',
+  baseURL: 'https://test.tractioneye.xyz/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -67,7 +67,7 @@ export const tonCenterApi = axios.create({
 });
 
 export const userServiceClient = axios.create({
-  baseURL: 'https://prod.tractioneye.xyz/referral/',
+  baseURL: 'https://test.tractioneye.xyz/referral/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -88,21 +88,21 @@ userServiceClient.interceptors.request.use(
   }
 );
 export const settleTonClient = axios.create({
-  baseURL: 'https://prod.tractioneye.xyz/settleton_api/',
+  baseURL: 'https://test.tractioneye.xyz/settleton_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 export const stormTonClient = axios.create({
-  baseURL: 'https://prod.tractioneye.xyz/stormtrade_api/',
+  baseURL: 'https://test.tractioneye.xyz/stormtrade_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 export const testTrustApiClient = axios.create({
-  baseURL: 'https://prod.tractioneye.xyz/trust_api/',
+  baseURL: 'https://test.tractioneye.xyz/trust_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -138,7 +138,7 @@ testTrustApiClient.interceptors.response.use(
 );
 
 export const testSmartApiClient = axios.create({
-  baseURL: 'https://prod.tractioneye.xyz/trust_smart/',
+  baseURL: 'https://test.tractioneye.xyz/trust_smart/',
   headers: {
     'Content-Type': 'application/json',
   },
