@@ -83,7 +83,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
       <AssetRow sx={{ marginBottom: '10px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit:</Typography>
         <Box sx={{ textAlign: 'right' }}>
-          <Typography sx={{ color: isProfit ? '#35E731' : '#FF3333', fontSize: '15px', fontWeight: 400 }}>
+          <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 400 }}>
             {isProfit ? '+' : ''}{formatNumber(assetData.profitPercentage)}% ({formatNumber(assetData.totalPnl)} TON)
           </Typography>
         </Box>
@@ -112,14 +112,14 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Realized PnL:</Typography>
-        <Typography sx={{ color: assetData.realizedPnl >= 0 ? '#35E731' : '#FF3333', fontSize: '15px' }}>
+        <Typography sx={{ color: assetData.realizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
           {formatNumber(assetData.realizedPnl)} TON (${formatNumber(assetData.realizedPnl * tonPrice, false)})
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Unrealized PnL:</Typography>
-        <Typography sx={{ color: assetData.unrealizedPnl >= 0 ? '#35E731' : '#FF3333', fontSize: '15px' }}>
+        <Typography sx={{ color: assetData.unrealizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
           {formatNumber(assetData.unrealizedPnl)} TON (${formatNumber(assetData.unrealizedPnl * tonPrice)})
         </Typography>
       </AssetRow>
