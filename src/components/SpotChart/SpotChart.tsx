@@ -62,13 +62,8 @@ export const SpotChart: React.FC = () => {
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh', 
-      overflowY: 'auto',
-      WebkitOverflowScrolling: 'touch',
-      touchAction: 'pan-y pinch-zoom'
-    }}>
-      <div id="chart-container" className="mt-auto relative p-[16px] pb-[120px] bg-[#101010] h-[100dvh]">
+    <Box>
+      <div id="chart-container" className="relative p-[16px] pb-[120px] bg-[#101010] min-h-[100dvh]">
         <TokenSelector
           selectedToken={selectedToken}
           inputDisplayValue={inputDisplayValue}
