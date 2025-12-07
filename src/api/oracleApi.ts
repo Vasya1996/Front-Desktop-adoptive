@@ -1,5 +1,14 @@
 import { oracleApiClient } from "./apiClient";
 
+// Normalize symbol for API requests (e.g., USD₮ -> USDT)
+const normalizeSymbol = (symbol: string): string => {
+  const symbolMap: Record<string, string> = {
+    'USD₮': 'USDT',
+  };
+  
+  return symbolMap[symbol] || symbol;
+};
+
 // Interface based on the provided JSON structure from https://oracle.stage.stormtrade.dev/feed/TON/last
 export interface OracleFeedResponse {
     feed: string;
@@ -42,8 +51,10 @@ export const ORACLE_API = {
      */
     getAssetPrice: async (asset: string): Promise<number> => {
         try {
+            // Normalize symbol before encoding (e.g., USD₮ -> USDT)
+            const normalizedAsset = normalizeSymbol(asset);
             // Ensure the asset is properly encoded if it might contain special characters
-            const encodedAsset = encodeURIComponent(asset);
+            const encodedAsset = encodeURIComponent(normalizedAsset);
             const response = await oracleApiClient.get<OracleFeedResponse>(
                 `/feed/${encodedAsset}/last`
             );

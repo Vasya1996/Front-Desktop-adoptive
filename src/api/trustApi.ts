@@ -229,6 +229,41 @@ export interface StrategyRoiResponse {
 
 export interface StrategyRoiData extends Array<StrategyRoiResponse> {}
 
+export interface StonFiPool {
+	address: string;
+	apy_1d: string;
+	apy_30d: string;
+	apy_7d: string;
+	collected_token0_protocol_fee: string;
+	collected_token1_protocol_fee: string;
+	deprecated: boolean;
+	lp_fee: string;
+	lp_price_usd: string;
+	lp_total_supply: string;
+	lp_total_supply_usd: string;
+	popularity_index: number;
+	protocol_fee: string;
+	protocol_fee_address: string;
+	ref_fee?: string;
+	reserve0: string;
+	reserve1: string;
+	router_address: string;
+	tags: string[];
+	token0_address: string;
+	token1_address: string;
+	volume_24h_usd: string;
+	w0?: string;
+}
+
+export interface StonFiPoolsResponse {
+	asset_0_address: string;
+	asset_1_address: string;
+	pool_count: number;
+	pool_list: StonFiPool[];
+	total_lp_supply_usd: string;
+	total_volume_24h_usd: string;
+}
+
 export const TRUST_API = {
 	createPayment: async (payload: CreatePaymentPayload) => {
 		try {
@@ -546,6 +581,30 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error getting strategy ROI:", error);
+			throw error;
+		}
+	},
+
+	searchStonfiAssets: async (q: string, limit = 50) => {
+		try {
+			const response = await testTrustApiClient.get(
+				trustApiEndpoints.searchStonfiAssets(q, limit)
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error searching StonFi assets:", error);
+			throw error;
+		}
+	},
+
+	getStonfiPools: async (asset0Address: string, asset1Address: string): Promise<StonFiPoolsResponse> => {
+		try {
+			const response = await testTrustApiClient.get(
+				trustApiEndpoints.getStonfiPools(asset0Address, asset1Address)
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting StonFi pools:", error);
 			throw error;
 		}
 	},

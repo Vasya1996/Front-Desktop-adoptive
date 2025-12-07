@@ -6,17 +6,22 @@ import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
 import { TransactionDetails } from './TransactionDetails';
 import { SlippageModal } from './SlippageModal';
-import { useTokenSelection, useTokenPrice, useBalance, useTransactionValidation } from './hooks';
+import { useTokenSelection, useTokenPrice, useBalance, useTransactionValidation, useTokenVolumeData, useMarketData, useTokenMetrics } from './hooks';
 import { Token } from './types';
 import { TradeType } from './types';
 import { DEFAULT_SLIPPAGE } from './constants';
 import { SubmitButton } from './styles';
+import { MetricsHeader } from './MetricsHeader';
 
 export const SpotChart: React.FC = () => {
   const location = useLocation();
   const { selectedToken, setSelectedToken } = useTokenSelection();
   const tokenPrice = useTokenPrice(selectedToken);
+  const tokenVolume = useTokenVolumeData(selectedToken);
+  const { data: marketData } = useMarketData(selectedToken?.symbol || null);
+  const { data: tokenMetrics } = useTokenMetrics(selectedToken, tokenPrice);
   const tonBalance = useBalance();
+
 
   const [inputDisplayValue, setInputDisplayValue] = useState(selectedToken?.symbol.toUpperCase() || '');
   const [tradeType, setTradeType] = useState<TradeType>(() => {
@@ -72,14 +77,30 @@ export const SpotChart: React.FC = () => {
           onInputDisplayChange={setInputDisplayValue}
         />
 
+        {selectedToken && (
+          <MetricsHeader
+            mcap={tokenMetrics?.mcap ?? 0}
+            fdv={tokenMetrics?.fdv ?? 0}
+            liquidity={tokenMetrics?.liquidity ?? 0}
+            volume24h={tokenMetrics?.volume24h ?? 0}
+          />
+        )}
+
         <Box>
           {selectedToken ? (
             <TradingViewChart 
               symbol={selectedToken.symbol} 
               height={307}
-              marketData={{
+              headerType="market"
+              showHeader={false}
+              marketData={marketData ? {
+                price: marketData.price || tokenPrice || 0,
+                volume: marketData.volume || tokenVolume || 0,
+                funding: marketData.funding || 0,
+                nextFundingTime: marketData.nextFundingTime || 0
+              } : {
                 price: tokenPrice || 0,
-                volume: 0,
+                volume: tokenVolume || 0,
                 funding: 0,
                 nextFundingTime: 0
               }}
