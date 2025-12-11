@@ -3,6 +3,7 @@ import { Box, Typography, TextField, InputAdornment, Menu, IconButton } from '@m
 import { styled } from '@mui/material/styles';
 import copy from 'clipboard-copy';
 import { postEvent } from '@telegram-apps/sdk';
+import toast from 'react-hot-toast';
 import { IoIosArrowDown, SearchIcon, FaRegCopy } from '@/components/icons';
 import { Position } from '@/api/trustApi';
 import { ORACLE_API } from '@/api/oracleApi';
@@ -11,101 +12,8 @@ import { AssetCard } from './AssetCard';
 import { useNavigate } from 'react-router-dom';
 import { formatNumber } from '@/utils';
 import tonIcon from '@/assets/images/ton.png';
-
-interface Token {
-  id: string;
-  symbol: string;
-  name: string;
-  icon: string;
-  address: string;
-}
-
-const MOCK_TOKENS: Token[] = [
-  {
-    id: '1',
-    symbol: 'TON',
-    name: 'Toncoin',
-    icon: 'https://static.storm.tg/ton.png',
-    address: 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c'
-  },
-  {
-    id: '2',
-    symbol: 'REDO',
-    name: 'Redo',
-    icon: 'https://static.storm.tg/redo.png',
-    address: 'EQD0vdSA_NedR9uvbgN9EikRX-suesDxGeFg69XQMavfLqIo'
-  },
-  {
-    id: '3',
-    symbol: 'USDT',
-    name: 'Tether USD',
-    icon: 'https://static.storm.tg/usdt.png',
-    address: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
-  },
-  {
-    id: '4',
-    symbol: 'USDC',
-    name: 'USD Coin',
-    icon: 'https://static.storm.tg/usdc.png',
-    address: 'EQBynBO23ywHy_CgarY9NK9FTz0yDsG82fqJlR8kYETiu5A4'
-  },
-  {
-    id: '5',
-    symbol: 'JUSDT',
-    name: 'JetTon USDT',
-    icon: 'https://static.storm.tg/jusdt.png',
-    address: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
-  },
-  {
-    id: '6',
-    symbol: 'JUSDC',
-    name: 'JetTon USDC',
-    icon: 'https://static.storm.tg/jusdc.png',
-    address: 'EQBynBO23ywHy_CgarY9NK9FTz0yDsG82fqJlR8kYETiu5A4'
-  },
-  {
-    id: '7',
-    symbol: 'PUMP',
-    name: 'Pump Fun',
-    icon: 'https://static.storm.tg/c1f7557d63ddfc05f5d5cb09424e3ff6.png',
-    address: 'EQD0vdSA_NedR9uvbgN9EikRX-suesDxGeFg69XQMavfLqIo'
-  },
-  {
-    id: '8',
-    symbol: 'NOT',
-    name: 'Notcoin',
-    icon: 'https://static.storm.tg/not.png',
-    address: 'EQD0vdSA_NedR9uvbgN9EikRX-suesDxGeFg69XQMavfLqIo'
-  },
-  {
-    id: '9',
-    symbol: 'STON',
-    name: 'STON',
-    icon: 'https://static.storm.tg/ston.png',
-    address: 'EQD0vdSA_NedR9uvbgN9EikRX-suesDxGeFg69XQMavfLqIo'
-  },
-  {
-    id: '10',
-    symbol: 'BTC',
-    name: 'Bitcoin',
-    icon: 'https://static.storm.tg/btc.png',
-    address: 'EQD0vdSA_NedR9uvbgN9EikRX-suesDxGeFg69XQMavfLqIo'
-  },
-  {
-    id: '11',
-    symbol: 'ETH',
-    name: 'Ethereum',
-    icon: 'https://static.storm.tg/eth.png',
-    address: 'EQD0vdSA_NedR9uvbgN9EikRX-suesDxGeFg69XQMavfLqIo'
-  },
-  {
-    id: '12',
-    symbol: 'DOGE',
-    name: 'Dogecoin',
-    icon: 'https://static.storm.tg/doge.png',
-    address: 'EQD0vdSA_NedR9uvbgN9EikRX-suesDxGeFg69XQMavfLqIo'
-  }
-];
+import { useTokenFilter } from '@/components/SpotChart/hooks';
+import { Token } from '@/components/SpotChart/types';
 
 const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
   backgroundColor: '#454545',
@@ -142,9 +50,10 @@ const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => 
 
 interface StonFiAssetsSectionProps {
   positions: Position[];
+  strategyId: string | null;
 }
 
-export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positions }) => {
+export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positions, strategyId }) => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -175,17 +84,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     return Array.from(assetMap.values());
   }, [positions]);
 
-  const filteredTokens = useMemo(() => {
-    if (!searchTerm.trim()) {
-      return MOCK_TOKENS;
-    }
-    
-    return MOCK_TOKENS.filter(token => 
-      token.symbol.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      token.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      token.address.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [searchTerm]);
+  const { filteredTokens, isLoading } = useTokenFilter(searchTerm);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -215,11 +114,18 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     setIsDropdownOpen(false);
     setAnchorEl(null);
     
-    navigate(`/spot/${token.symbol.toLowerCase()}`);
+    if (strategyId) {
+      sessionStorage.setItem('currentStrategyId', strategyId);
+    }
+    
+    navigate(`/spot/${token.symbol.toLowerCase()}`, {
+      state: { strategyId: strategyId || undefined }
+    });
   };
 
   const copyToClipboard = (text: string) => {
     copy(text);
+    toast('Copied to clipboard');
     postEvent("web_app_trigger_haptic_feedback", {
       type: "impact",
       impact_style: "medium",
@@ -235,25 +141,6 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     const start = address.substring(0, startLength);
     const end = address.substring(address.length - endLength);
     return `${start}...${end}`;
-  };
-
-  // Mock data for token prices, volumes, and 24h changes
-  const getTokenMarketData = (tokenSymbol: string) => {
-    const mockData: Record<string, { price: number; priceChange24h: number; volume: number; volumeChange24h: number }> = {
-      'TON': { price: 2.5, priceChange24h: 1.23, volume: 1000000, volumeChange24h: 5.67 },
-      'REDO': { price: 0.15, priceChange24h: -2.88, volume: 26850, volumeChange24h: 120.67 },
-      'USDT': { price: 1.0, priceChange24h: 0.01, volume: 5000000, volumeChange24h: 2.34 },
-      'USDC': { price: 1.0, priceChange24h: 0.02, volume: 3000000, volumeChange24h: 1.56 },
-      'JUSDT': { price: 1.0, priceChange24h: 0.01, volume: 2000000, volumeChange24h: 3.45 },
-      'JUSDC': { price: 1.0, priceChange24h: 0.02, volume: 1500000, volumeChange24h: 2.78 },
-      'PUMP': { price: 0.05, priceChange24h: -5.12, volume: 50000, volumeChange24h: -15.23 },
-      'NOT': { price: 0.008, priceChange24h: 3.45, volume: 800000, volumeChange24h: 8.90 },
-      'STON': { price: 0.12, priceChange24h: -1.23, volume: 120000, volumeChange24h: 4.56 },
-      'BTC': { price: 45000, priceChange24h: 2.34, volume: 50000000, volumeChange24h: 6.78 },
-      'ETH': { price: 2800, priceChange24h: 1.89, volume: 30000000, volumeChange24h: 5.12 },
-      'DOGE': { price: 0.08, priceChange24h: -3.21, volume: 500000, volumeChange24h: -8.45 },
-    };
-    return mockData[tokenSymbol.toUpperCase()] || { price: 0, priceChange24h: 0, volume: 0, volumeChange24h: 0 };
   };
 
   const calculateAssetData = (position: Position) => {
@@ -476,61 +363,73 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
               background: '#888888',
             },
           }}>
-            {filteredTokens.length === 0 ? (
+            {isLoading ? (
+              <Box sx={{ padding: '16px', textAlign: 'center' }}>
+                <Typography sx={{ color: '#A3A3A3' }}>
+                  Loading tokens...
+                </Typography>
+              </Box>
+            ) : filteredTokens.length === 0 ? (
               <Box sx={{ padding: '16px', textAlign: 'center' }}>
                 <Typography sx={{ color: '#A3A3A3' }}>
                   No tokens found
                 </Typography>
               </Box>
             ) : (
-              filteredTokens.map((token) => {
-                const marketData = getTokenMarketData(token.symbol);
-                const isPricePositive = marketData.priceChange24h >= 0;
-                const isVolumePositive = marketData.volumeChange24h >= 0;
+              filteredTokens.map((token: Token) => {
+                const price = token.price || 0;
+                const priceChange24h = token.priceChange24h || 0;
+                const volume = token.volume || 0;
+                const volumeChange24h = token.volumeChange24h || 0;
+                const isPricePositive = priceChange24h >= 0;
+                const isVolumePositive = volumeChange24h >= 0;
                 
                 return (
-                  <Box
-                    key={token.id}
-                    onClick={() => handleTokenSelect(token)}
-                    sx={{
-                      padding: '8px 16px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                      '&:hover': {
-                        backgroundColor: '#333333'
-                      }
-                    }}
-                  >
-                    <Box sx={{ minWidth: 'auto', marginRight: '8px' }}>
-                      <img
-                        src={tonIcon}
+                <Box
+                  key={token.id}
+                  onClick={() => handleTokenSelect(token)}
+                  sx={{
+                    padding: '8px 16px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      backgroundColor: '#333333'
+                    }
+                  }}
+                >
+                  <Box sx={{ minWidth: 'auto', marginRight: '8px' }}>
+                    <img
+                        src={token.icon || tonIcon}
                         width={30}
                         height={30}
-                        alt={token.symbol}
-                        style={{ borderRadius: '50%' }}
-                      />
-                    </Box>
+                      alt={token.symbol}
+                      style={{ borderRadius: '50%' }}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = tonIcon;
+                        }}
+                    />
+                  </Box>
                     <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <Box sx={{ flex: 1 }}>
-                        <Typography
-                          sx={{
-                            fontSize: '15px',
-                            lineHeight: '18px',
-                            color: '#FFFFFF',
+                  <Box sx={{ flex: 1 }}>
+                    <Typography
+                      sx={{
+                        fontSize: '15px',
+                        lineHeight: '18px',
+                        color: '#FFFFFF',
                             fontWeight: 600,
-                          }}
-                        >
-                          {token.symbol.toUpperCase()}
-                        </Typography>
+                      }}
+                    >
+                      {token.symbol.toUpperCase()}
+                    </Typography>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Typography
-                            sx={{
-                              fontSize: '12px',
-                              fontWeight: 400,
-                              color: '#A3A3A3'
-                            }}
-                          >
+                    <Typography
+                      sx={{
+                        fontSize: '12px',
+                        fontWeight: 400,
+                        color: '#A3A3A3'
+                      }}
+                    >
                             {shortenAddress(token.address)}
                           </Typography>
                           <IconButton
@@ -564,53 +463,59 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
                               fontWeight: 300
                             }}
                           >
-                            <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatNumber(marketData.price, true, 6)}
+                            <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatNumber(price, true, 6)}
                           </Typography>
-                          <Typography
-                            component="span"
-                            sx={{
-                              fontFamily: 'Roboto',
-                              fontSize: '12px',
-                              letterSpacing: '0%',
-                              lineHeight: '15px',
-                              color: isPricePositive ? '#00B92D' : '#FF3333',
-                              fontWeight: 300,
-                              marginLeft: '4px'
-                            }}
-                          >
-                            {isPricePositive ? '+' : ''}{formatNumber(marketData.priceChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
-                          </Typography>
+                          {priceChange24h !== 0 && (
+                            <Typography
+                              component="span"
+                              sx={{
+                                fontFamily: 'Roboto',
+                                fontSize: '12px',
+                                letterSpacing: '0%',
+                                lineHeight: '15px',
+                                color: isPricePositive ? '#00B92D' : '#FF3333',
+                                fontWeight: 300,
+                                marginLeft: '4px'
+                              }}
+                            >
+                              {isPricePositive ? '+' : ''}{formatNumber(priceChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
+                            </Typography>
+                          )}
                         </Box>
-                        <Box>
-                          <Typography
-                            component="span"
-                            sx={{
-                              fontFamily: 'Roboto',
-                              fontSize: '12px',
-                              lineHeight: '15px',
-                              height: '15px',
-                              letterSpacing: '0%',
-                              color: '#FFFFFF',
-                              fontWeight: 300
-                            }}
-                          >
-                            <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatNumber(marketData.volume, true, 2)}
-                          </Typography>
-                          <Typography
-                            component="span"
-                            sx={{
-                              fontFamily: 'Roboto',
-                              fontSize: '12px',
-                              lineHeight: '100%',
-                              letterSpacing: '0%',
-                              color: isVolumePositive ? '#00B92D' : '#FF3333',
-                              fontWeight: 300,
-                              marginLeft: '4px'
-                            }}
-                          >
-                            {isVolumePositive ? '+' : ''}{formatNumber(marketData.volumeChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
-                          </Typography>
-                        </Box>
+                        {volume > 0 && (
+                          <Box>
+                            <Typography
+                              component="span"
+                              sx={{
+                                fontFamily: 'Roboto',
+                                fontSize: '12px',
+                                lineHeight: '15px',
+                                height: '15px',
+                                letterSpacing: '0%',
+                                color: '#FFFFFF',
+                                fontWeight: 300
+                              }}
+                            >
+                              <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatNumber(volume, true, 2)}
+                            </Typography>
+                            {volumeChange24h !== 0 && (
+                              <Typography
+                                component="span"
+                                sx={{
+                                  fontFamily: 'Roboto',
+                                  fontSize: '12px',
+                                  lineHeight: '100%',
+                                  letterSpacing: '0%',
+                                  color: isVolumePositive ? '#00B92D' : '#FF3333',
+                                  fontWeight: 300,
+                                  marginLeft: '4px'
+                                }}
+                              >
+                                {isVolumePositive ? '+' : ''}{formatNumber(volumeChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
+                    </Typography>
+                            )}
+                          </Box>
+                        )}
                       </Box>
                     </Box>
                   </Box>
@@ -625,11 +530,12 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
         Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({uniqueAssets.length || 1})</span>
       </Typography>
 
-      <AssetCard
-        asset={displayedAsset}
-        assetData={calculateAssetData(displayedAsset)}
-        tonPrice={tonPrice}
-      />
+        <AssetCard
+          asset={displayedAsset}
+          assetData={calculateAssetData(displayedAsset)}
+          tonPrice={tonPrice}
+          strategyId={strategyId}
+        />
     </Box>
   );
 };

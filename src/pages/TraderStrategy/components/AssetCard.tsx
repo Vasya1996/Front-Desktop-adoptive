@@ -64,18 +64,35 @@ interface AssetCardProps {
   asset: Position;
   assetData: AssetData;
   tonPrice: number;
+  strategyId?: string | null;
 }
 
-export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice }) => {
+export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice, strategyId }) => {
   const navigate = useNavigate();
   const isProfit = assetData.totalPnl >= 0;
 
   const handleBuyClick = () => {
-    navigate(`/spot/${asset.asset.toLowerCase()}`, { state: { tradeType: 'buy' } });
+    if (strategyId) {
+      sessionStorage.setItem('currentStrategyId', strategyId);
+    }
+    navigate(`/spot/${asset.asset.toLowerCase()}`, { 
+      state: { 
+        tradeType: 'buy',
+        strategyId: strategyId || undefined
+      } 
+    });
   };
 
   const handleSellClick = () => {
-    navigate(`/spot/${asset.asset.toLowerCase()}`, { state: { tradeType: 'sell' } });
+    if (strategyId) {
+      sessionStorage.setItem('currentStrategyId', strategyId);
+    }
+    navigate(`/spot/${asset.asset.toLowerCase()}`, { 
+      state: { 
+        tradeType: 'sell',
+        strategyId: strategyId || undefined
+      } 
+    });
   };
 
   return (

@@ -1,21 +1,75 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box, Typography } from '@mui/material';
 import tonIcon from '@/assets/images/ton.png';
+import { formatNumber } from '@/utils';
 
 interface TransactionDetailsProps {
   amount: number;
   slippage: number;
   customSlippage: string;
   hasInsufficientFee: boolean;
+  simulationData?: any;
+  tokenPrice?: number;
+  tradeType?: 'buy' | 'sell';
+  selectedToken?: { symbol: string; address: string; icon?: string } | null;
 }
+
+const fromNano = (amount: string, decimals: number = 9): number => {
+  return parseInt(amount) / Math.pow(10, decimals);
+};
+
+const USDT_ADDRESS = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
+
+const getTokenDecimals = (token: { symbol: string; address?: string } | null | undefined): number => {
+  if (!token) return 9;
+  
+  const symbolUpper = token.symbol.toUpperCase();
+  const normalizedSymbol = symbolUpper.replace(/[₮₽$]/g, '');
+  
+  if (
+    normalizedSymbol === 'USDT' || 
+    normalizedSymbol === 'USDC' ||
+    symbolUpper.includes('USDT') ||
+    symbolUpper.includes('USD₮') ||
+    token.address === USDT_ADDRESS
+  ) {
+    return 6;
+  }
+  
+  return 9;
+};
 
 export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
   amount,
   slippage,
   customSlippage,
   hasInsufficientFee,
+  simulationData,
+  tokenPrice = 0,
+  tradeType = 'buy',
+  selectedToken,
 }) => {
   if (amount <= 0) return null;
+
+  const minReceive = useMemo(() => {
+    if (!simulationData?.min_ask_units) return 0;
+    const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+    return fromNano(simulationData.min_ask_units, decimals);
+  }, [simulationData, tradeType, selectedToken]);
+
+  const minReceiveTokenIcon = useMemo(() => {
+    if (tradeType === 'buy' && selectedToken?.icon) {
+      return selectedToken.icon;
+    }
+    return tonIcon;
+  }, [tradeType, selectedToken]);
+
+  const valueUsd = useMemo(() => {
+    if (!simulationData?.ask_units || !tokenPrice) return 0;
+    const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+    const amount = fromNano(simulationData.ask_units, decimals);
+    return amount * tokenPrice;
+  }, [simulationData, tokenPrice, tradeType, selectedToken]);
 
   return (
     <Box sx={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -25,9 +79,18 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
-            86.0068
+            {simulationData ? formatNumber(minReceive, false, 6) : '0'}
           </Typography>
-          <img src={tonIcon} alt="TON" width={18} height={18} style={{ borderRadius: '50%' }} />
+          <img 
+            src={minReceiveTokenIcon} 
+            alt={tradeType === 'buy' ? selectedToken?.symbol || 'Token' : 'TON'} 
+            width={18} 
+            height={18} 
+            style={{ borderRadius: '50%' }}
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = tonIcon;
+            }}
+          />
         </Box>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -35,7 +98,7 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
           Value
         </Typography>
         <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
-          $143
+          ${formatNumber(valueUsd, true, 2)}
         </Typography>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

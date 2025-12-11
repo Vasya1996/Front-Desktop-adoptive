@@ -5,6 +5,7 @@ import { IoIosArrowDown, LinkIcon } from '@/components/icons';
 import { useSmallScreen } from '@/hooks';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
+import omnistonIcon from '@/assets/images/omniston-icon.svg';
 
 interface CollateralToken {
     value: string;
@@ -63,7 +64,7 @@ export const TraderSettings: FC = () => {
 
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const [collateral, setCollateral] = useState('TON');
-    const [protocol, setProtocol] = useState('STORM');
+    const [protocol, setProtocol] = useState('stonfi');
     const [strategyName, setStrategyName] = useState('');
     const [strategyNameError, setStrategyNameError] = useState(false);
     const [strategyDescription, setStrategyDescription] = useState('');
@@ -160,6 +161,13 @@ export const TraderSettings: FC = () => {
                         backgroundColor: 'rgba(255, 255, 255, 0.1)',
                         '&:hover': {
                             backgroundColor: 'rgba(255, 255, 255, 0.15)'
+                        }
+                    },
+                    '&.Mui-disabled': {
+                        opacity: 0.6,
+                        backgroundColor: 'transparent',
+                        '&:hover': {
+                            backgroundColor: 'transparent'
                         }
                     }
                 }
@@ -359,10 +367,30 @@ export const TraderSettings: FC = () => {
                         sx={selectStyles}
                         MenuProps={menuProps}
                     >
-                        <MenuItem value="STORM">
+                        <MenuItem value="stonfi">
                             <div className="flex items-center gap-2">
-                                <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-full' />
-                                <span className='text-[12px]'>Storm Trade DEX</span>
+                                <img src={omnistonIcon} alt="Omniston" width="26" height="26" className='rounded-[6px]' />
+                                <span className='text-[12px]'>Spot trading any token via Omniston</span>
+                            </div>
+                        </MenuItem>
+                        <MenuItem value="storm" disabled>
+                            <div className="flex items-center justify-between gap-2 flex-1">
+                                <div className="flex items-center gap-2">
+                                    <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-[6px]' />
+                                    <span className='text-[12px]'>Storm Trade DEX</span>
+                                </div>
+                                <span 
+                                    className='text-white text-[15px] font-normal leading-[100%] tracking-[0px] px-2 py-0.5 rounded-[10px]'
+                                    style={{
+                                        background: 'linear-gradient(180deg, #000000 0%, #323441 100%)',
+                                        height: '18px',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center'
+                                    }}
+                                >
+                                    soon
+                                </span>
                             </div>
                         </MenuItem>
                     </Select>

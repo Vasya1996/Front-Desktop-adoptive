@@ -151,8 +151,6 @@ export const TraderStrategy = () => {
     refetchInterval: 300000
   });
 
-  console.log('--strategyData',strategyData);
-
   const { data: investorData } = useQuery({
     queryKey: ['investorData'],
     queryFn: () => TRUST_API.getInvestor({ id: userId as number }),
@@ -174,8 +172,8 @@ export const TraderStrategy = () => {
   });
 
   const { data: positionsData } = useQuery<Position[]>({
-    queryKey: ['positions', strategyId],
-    queryFn: () => TRUST_API.getPositions(strategyId as string),
+    queryKey: ['positions', strategyId, strategyData?.protocol],
+    queryFn: () => TRUST_API.getPositions(strategyId as string, strategyData?.protocol),
     enabled: !!strategyId,
     ...CACHE_OPTIONS_FAST,
   });
@@ -512,6 +510,7 @@ export const TraderStrategy = () => {
           ) : strategyData?.protocol === 'stonfi' ? (
             <StonFiAssetsSection
               positions={positionsData || []}
+              strategyId={strategyId}
             />
           ) : (
             <TradeSection
@@ -523,6 +522,7 @@ export const TraderStrategy = () => {
               positions={positionsData || []}
               orders={ordersData || []}
               isCreator={true}
+              protocol={strategyData?.protocol}
             />
           )}
           </Box>

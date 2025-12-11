@@ -14,6 +14,14 @@ interface TradingViewChartProps {
     funding: number;
     nextFundingTime: number;
   };
+  headerType?: 'market' | 'metrics';
+  metricsData?: {
+    mcap?: number;
+    fdv?: number;
+    liquidity?: number;
+    volume24h?: number;
+  };
+  showHeader?: boolean;
 }
 
 interface ChartData extends CandlestickData {
@@ -36,13 +44,37 @@ const TIMEFRAME_SECONDS = {
   '1D': 86400
 };
 
+// Normalize symbol for API requests (e.g., USD₮ -> USDT)
+const normalizeSymbol = (symbol: string): string => {
+  const symbolMap: Record<string, string> = {
+    'USD₮': 'USDT',
+  };
+  
+  return symbolMap[symbol] || symbol;
+};
+
+const formatMetricValue = (value: number): string => {
+  if (value >= 1000000000) {
+    return `$${(value / 1000000000).toFixed(2)}b`;
+  }
+  if (value >= 1000000) {
+    return `$${(value / 1000000).toFixed(2)}m`;
+  }
+  if (value >= 1000) {
+    return `$${(value / 1000).toFixed(0)}k`;
+  }
+  return `$${value.toFixed(2)}`;
+};
 
 export const TradingViewChart: React.FC<TradingViewChartProps> = ({ 
   symbol = 'TON', 
   timeframe: propTimeframe,
   height = 400, 
   width,
-  marketData: propMarketData
+  marketData: propMarketData,
+  headerType = 'market',
+  metricsData,
+  showHeader = true
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -91,6 +123,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     nextFundingTime: getNextFundingTime()
   };
 
+  console.log('symbol', symbol);
   const fetchChartData = async (timeframe: string = '5M', range?: { from: number; to: number } | null): Promise<ChartData[]> => {
     try {
       const now = Math.floor(Date.now() / 1000);
@@ -105,12 +138,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         to = now;
       }
       
-      const url = `https://api5.storm.tg/datafeed-api/history?symbol=${symbol}&resolution=${config.resolution}&from=${from}&to=${to}&countback=${config.countback}&unitId=`;
+      // Normalize symbol before using in URL
+      const normalizedSymbol = normalizeSymbol(symbol);
+      const url = `https://api5.storm.tg/datafeed-api/history?symbol=${encodeURIComponent(normalizedSymbol)}&resolution=${config.resolution}&from=${from}&to=${to}&countback=${config.countback}&unitId=`;
       const response = await fetch(url);
       
       if (!response.ok) return [];
       
       const data = await response.json();
+      console.log('response', data);
       
       if (data.s === 'ok' && data.t && data.o && data.h && data.l && data.c && data.v) {
         return data.t.map((time: number, index: number) => ({
@@ -514,8 +550,110 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         position: 'relative',
       }}
     >
-      {/* Market Data Header */}
-      {marketData && (
+      {/* Header */}
+      {showHeader && headerType === 'metrics' && metricsData ? (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            padding: '16px 0px 0px',
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: '16px',
+            }}
+          >
+            <Box sx={{ flex: 1 }}>
+              <Typography
+                sx={{
+                  color: '#A3A3A3',
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  marginBottom: '4px',
+                }}
+              >
+                Mcap
+              </Typography>
+              <Typography
+                sx={{
+                  color: '#ffffff',
+                  fontSize: '15px',
+                  fontWeight: '500',
+                }}
+              >
+                {metricsData.mcap !== undefined ? formatMetricValue(metricsData.mcap) : '$0.00'}
+              </Typography>
+            </Box>
+            <Box sx={{ flex: 1 }}>
+              <Typography
+                sx={{
+                  color: '#A3A3A3',
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  marginBottom: '4px',
+                }}
+              >
+                FDV
+              </Typography>
+              <Typography
+                sx={{
+                  color: '#ffffff',
+                  fontSize: '15px',
+                  fontWeight: '500',
+                }}
+              >
+                {metricsData.fdv !== undefined ? formatMetricValue(metricsData.fdv) : '$0.00'}
+              </Typography>
+            </Box>
+            <Box sx={{ flex: 1 }}>
+              <Typography
+                sx={{
+                  color: '#A3A3A3',
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  marginBottom: '4px',
+                }}
+              >
+                LIQ
+              </Typography>
+              <Typography
+                sx={{
+                  color: '#ffffff',
+                  fontSize: '15px',
+                  fontWeight: '500',
+                }}
+              >
+                {metricsData.liquidity !== undefined ? formatMetricValue(metricsData.liquidity) : '$0.00'}
+              </Typography>
+            </Box>
+            <Box sx={{ flex: 1 }}>
+              <Typography
+                sx={{
+                  color: '#A3A3A3',
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  marginBottom: '4px',
+                }}
+              >
+                Volume 24h
+              </Typography>
+              <Typography
+                sx={{
+                  color: '#ffffff',
+                  fontSize: '15px',
+                  fontWeight: '500',
+                }}
+              >
+                {metricsData.volume24h !== undefined ? formatMetricValue(metricsData.volume24h) : '$0.00'}
+              </Typography>
+            </Box>
+          </Box>
+        </Box>
+      ) : showHeader && marketData ? (
         <Box
           sx={{
             padding: '16px 0px 0px',
@@ -563,7 +701,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
             </Box>
           </Box>
         </Box>
-      )}
+      ) : null}
 
       {/* Timeframe Selector */}
       <Box

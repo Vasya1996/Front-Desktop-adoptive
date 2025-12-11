@@ -20,10 +20,6 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 
-
-
-
-
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
   width: '100%',
   background: '#2A2A2A',
@@ -77,6 +73,7 @@ interface TradeSectionProps {
   positions: Position[];
   orders: Order[];
   isCreator: boolean;
+  protocol?: string;
 }
 
 export const TradeSection: FC<TradeSectionProps> = ({
@@ -87,7 +84,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
   setIsRemoveMarginOpen,
   positions,
   orders,
-  isCreator
+  isCreator,
+  protocol = 'storm'
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -150,7 +148,6 @@ export const TradeSection: FC<TradeSectionProps> = ({
     },
   });
 
-  // Извлекаем id из URL search params
   const searchParams = new URLSearchParams(location.search);
   const strategyId = searchParams.get('id');
 
@@ -415,6 +412,9 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     onRemoveMargin={() => setIsRemoveMarginOpen(true)}
                     isCreator={isCreator}
                     createdAt={new Date(position.opened_at)}
+                    protocol={protocol}
+                    assetSymbol={position.asset}
+                    strategyId={strategyId}
                   />
                 )
               })

@@ -2,6 +2,7 @@ import { Box, Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { LongPositionArrow } from '@/components/icons';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { CreateOrderDrawer } from './CreateOrderDrawer';
 import { formatPosition } from '@/utils';
 // import { LongPositionArrow, PlusInSquare } from '@/components/icons';
@@ -56,6 +57,9 @@ interface PositionCardProps {
   onRemoveMargin: () => void;
   isCreator: boolean;
   createdAt: Date;
+  protocol?: string;
+  assetSymbol?: string;
+  strategyId?: string | null;
 }
 
 export const PositionCard: React.FC<PositionCardProps> = ({
@@ -71,10 +75,12 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   leverage,
   onClosePosition,
   createdAt,
-  // onAddMargin,
-  // onRemoveMargin,
-  isCreator
+  isCreator,
+  protocol = 'storm',
+  assetSymbol,
+  strategyId
 }) => {
+  const navigate = useNavigate();
   const [createOrderDrawerOpen, setCreateOrderDrawerOpen] = useState(false);
   
   const handleCreateOrderClick = () => {
@@ -83,6 +89,30 @@ export const PositionCard: React.FC<PositionCardProps> = ({
 
   const handleDrawerClose = () => {
     setCreateOrderDrawerOpen(false);
+  };
+
+  const handleBuyClick = () => {
+    if (strategyId && assetSymbol) {
+      sessionStorage.setItem('currentStrategyId', strategyId);
+      navigate(`/spot/${assetSymbol.toLowerCase()}`, { 
+        state: { 
+          tradeType: 'buy',
+          strategyId: strategyId
+        } 
+      });
+    }
+  };
+
+  const handleSellClick = () => {
+    if (strategyId && assetSymbol) {
+      sessionStorage.setItem('currentStrategyId', strategyId);
+      navigate(`/spot/${assetSymbol.toLowerCase()}`, { 
+        state: { 
+          tradeType: 'sell',
+          strategyId: strategyId
+        } 
+      });
+    }
   };
 
   return (
@@ -163,41 +193,82 @@ export const PositionCard: React.FC<PositionCardProps> = ({
 
       {isCreator && (
         <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '24px', gap: '24px' }}>
-          <Button 
-            fullWidth 
-            variant="outlined"
-            onClick={onClosePosition}
-            sx={{
-              color: '#fff',
-              fontSize: '16px',
-              height: 43,
-              backgroundColor: '#454545',
-              borderWidth: 0,
-              borderRadius: '15px',
-              textTransform: 'none',
-              whiteSpace: 'nowrap',
-          }}
-        >
-          Close position
-        </Button>
-        <Button 
-            fullWidth 
-            variant="outlined"
-            onClick={handleCreateOrderClick}
-            sx={{
-              color: '#101010',
-              fontSize: '16px',
-              height: 43,
-              backgroundColor: '#E0E0E0',
-              borderWidth: 0,
-              borderRadius: '15px',
-              textTransform: 'none',
-              whiteSpace: 'nowrap',
-          }}
-        >
-          Create order
-        </Button>
-      </Box>
+          {protocol === 'stonfi' ? (
+            <>
+              <Button 
+                fullWidth 
+                variant="outlined"
+                onClick={handleBuyClick}
+                sx={{
+                  color: '#101010',
+                  fontSize: '16px',
+                  height: 43,
+                  backgroundColor: '#E0E0E0',
+                  borderWidth: 0,
+                  borderRadius: '15px',
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Buy
+              </Button>
+              <Button 
+                fullWidth 
+                variant="outlined"
+                onClick={handleSellClick}
+                sx={{
+                  color: '#fff',
+                  fontSize: '16px',
+                  height: 43,
+                  backgroundColor: '#454545',
+                  borderWidth: 0,
+                  borderRadius: '15px',
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Sell
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button 
+                fullWidth 
+                variant="outlined"
+                onClick={onClosePosition}
+                sx={{
+                  color: '#fff',
+                  fontSize: '16px',
+                  height: 43,
+                  backgroundColor: '#454545',
+                  borderWidth: 0,
+                  borderRadius: '15px',
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Close position
+              </Button>
+              <Button 
+                fullWidth 
+                variant="outlined"
+                onClick={handleCreateOrderClick}
+                sx={{
+                  color: '#101010',
+                  fontSize: '16px',
+                  height: 43,
+                  backgroundColor: '#E0E0E0',
+                  borderWidth: 0,
+                  borderRadius: '15px',
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Create order
+              </Button>
+            </>
+          )}
+        </Box>
       )}
 
       <CreateOrderDrawer 

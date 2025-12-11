@@ -14,7 +14,8 @@ const endpoints = {
   addWallet: '/add_wallet/',
   getPnlByAddress: ({ wallet_address, interval, period}: getPnlByAddressPayload) => `wallet_parser/pnl/${wallet_address}?period=${period}&interval=${interval}`,
   getTokenPnlByAddress: ({ wallet_address, token_address, interval, period }: getTokenPnlByAddressPayload ) => `wallet_parser/pnl/${wallet_address}/${token_address}?period=${period}&interval=${interval}`,
-  getUserWalletCreationDate: (wallet_address: string) => `transactions?account=${wallet_address}&limit=1&offset=0&sort=asc`
+  getUserWalletCreationDate: (wallet_address: string) => `transactions?account=${wallet_address}&limit=1&offset=0&sort=asc`,
+  getStonfiAssets: (limit = 30, offset = 0) => `/stonfi/assets?limit=${limit}&offset=${offset}`
 };
 
 export const userServiceEndpoints = {
@@ -46,6 +47,7 @@ export const trustApiEndpoints = {
   closePosition: (position_id: string) => `/strategy/${position_id}/deal/close`,
   createAddress: '/strategy/address',
   getPositions: (strategy_id: string) => `/strategy/${strategy_id}/deals`,
+  getAggregatedPositions: (strategy_id: string) => `/strategy/${strategy_id}/deals/aggregated`,
   getOrders: (strategy_id: string) => `/strategy/${strategy_id}/orders`,
   auth: '/auth',
   authCheck: '/auth/check',
@@ -57,6 +59,11 @@ export const trustApiEndpoints = {
   claimInvestorStrategy: '/investor_strategy/claim',
   getReferralCommissions: '/investor_strategy/referral_commissions',
   getStrategyRoi: '/strategy/roi',
+  searchStonfiAssets: (q: string, limit = 50) => `/stonfi/assets/search?q=${encodeURIComponent(q)}&limit=${limit}`,
+  getStonfiPools: (asset0Address: string, asset1Address: string) => `/stonfi/pools/${asset0Address}/${asset1Address}`,
+  simulateSwap: (strategyId: string) => `/strategy/${strategyId}/swap/simulate`,
+  executeSwap: (strategyId: string) => `/strategy/${strategyId}/swap/execute`,
+  checkSwap: (strategyId: string) => `/strategy/${strategyId}/swap/check`,
 };
 
 export const smartContractEndpoints = {
