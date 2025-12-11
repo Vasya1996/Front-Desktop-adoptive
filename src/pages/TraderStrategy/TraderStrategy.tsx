@@ -172,8 +172,8 @@ export const TraderStrategy = () => {
   });
 
   const { data: positionsData } = useQuery<Position[]>({
-    queryKey: ['positions', strategyId],
-    queryFn: () => TRUST_API.getPositions(strategyId as string),
+    queryKey: ['positions', strategyId, strategyData?.protocol],
+    queryFn: () => TRUST_API.getPositions(strategyId as string, strategyData?.protocol),
     enabled: !!strategyId,
     ...CACHE_OPTIONS_FAST,
   });
@@ -522,6 +522,7 @@ export const TraderStrategy = () => {
               positions={positionsData || []}
               orders={ordersData || []}
               isCreator={true}
+              protocol={strategyData?.protocol}
             />
           )}
           </Box>

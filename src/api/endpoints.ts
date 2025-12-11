@@ -47,6 +47,7 @@ export const trustApiEndpoints = {
   closePosition: (position_id: string) => `/strategy/${position_id}/deal/close`,
   createAddress: '/strategy/address',
   getPositions: (strategy_id: string) => `/strategy/${strategy_id}/deals`,
+  getAggregatedPositions: (strategy_id: string) => `/strategy/${strategy_id}/deals/aggregated`,
   getOrders: (strategy_id: string) => `/strategy/${strategy_id}/orders`,
   auth: '/auth',
   authCheck: '/auth/check',

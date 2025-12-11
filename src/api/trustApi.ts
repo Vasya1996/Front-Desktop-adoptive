@@ -365,22 +365,22 @@ export const TRUST_API = {
 				trustApiEndpoints.getStrategy,
 				{ id }
 			);
-			// return response.data;
-			return {...response.data, protocol: 'stonfi'};
+			return response.data;
 		} catch (error) {
 			console.error("Error getting strategy:", error);
 			throw error;
 		}
 	},
 
-	getPositions: async (id: string): Promise<Position[]> => {
+	getPositions: async (id: string, protocol?: string): Promise<Position[]> => {
 		try {
-			const response = await testTrustApiClient.get(
-				trustApiEndpoints.getPositions(id)
-			);
+			const endpoint = protocol === 'stonfi' 
+				? trustApiEndpoints.getAggregatedPositions(id)
+				: trustApiEndpoints.getPositions(id);
+			const response = await testTrustApiClient.get(endpoint);
 			return response.data;
 		} catch (error) {
-			console.error("Error getting strategy:", error);
+			console.error("Error getting positions:", error);
 			throw error;
 		}
 	},
