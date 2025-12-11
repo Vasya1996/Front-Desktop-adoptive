@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { Box, Typography, TextField, InputAdornment, Menu, Button, ToggleButtonGroup, ToggleButton, IconButton } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import copy from 'clipboard-copy';
@@ -7,12 +7,13 @@ import { IoIosArrowDown, SearchIcon, FaRegCopy } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
 import { TradingViewChart } from '@/components/TradingViewChart';
 import { ORACLE_API } from '@/api/oracleApi';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants';
 import { formatNumber } from '@/utils';
 import tonIcon from '@/assets/images/ton.png';
+import toast from 'react-hot-toast';
 
 interface Token {
   id: string;
@@ -213,6 +214,17 @@ const AmountInput = styled(TextField)({
     color: '#fff',
     fontSize: '16px',
     padding: '12px 16px',
+    '&[type=number]': {
+      MozAppearance: 'textfield',
+    },
+    '&[type=number]::-webkit-outer-spin-button': {
+      WebkitAppearance: 'none',
+      margin: 0,
+    },
+    '&[type=number]::-webkit-inner-spin-button': {
+      WebkitAppearance: 'none',
+      margin: 0,
+    },
   },
 });
 
@@ -233,6 +245,8 @@ const SubmitButton = styled(Button)({
 
 export const SpotChart: React.FC = () => {
   const { tokenSymbol } = useParams<{ tokenSymbol: string }>();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
   const userFriendlyAddress = useTonAddress();
   const [selectedToken, setSelectedToken] = useState<Token | null>(() => {
     if (tokenSymbol) {
@@ -246,6 +260,10 @@ export const SpotChart: React.FC = () => {
   const [inputDisplayValue, setInputDisplayValue] = useState(selectedToken?.symbol.toUpperCase() || '');
   const [tradeType, setTradeType] = useState<'buy' | 'sell'>('buy');
   const [amount, setAmount] = useState('');
+  const [simulationData, setSimulationData] = useState<any>(null);
+  const [slippage] = useState(1);
+  const [customSlippage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   
   const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -361,6 +379,113 @@ export const SpotChart: React.FC = () => {
   };
 
   const tokenPrice = tokenPriceData ?? 0;
+
+  const amountNumber = useMemo(() => {
+    const num = parseFloat(amount);
+    return isNaN(num) ? 0 : num;
+  }, [amount]);
+
+  const toNano = (amount: number, decimals: number = 9): string => {
+    return (amount * Math.pow(10, decimals)).toFixed(0);
+  };
+
+  const fromNano = (amount: string, decimals: number = 9): number => {
+    return parseInt(amount) / Math.pow(10, decimals);
+  };
+
+  const getTokenDecimals = (token: Token | null): number => {
+    if (!token) return 9;
+    if (token.symbol.toUpperCase() === 'USDT' || token.symbol.toUpperCase() === 'USDC') {
+      return 6;
+    }
+    return 9;
+  };
+
+  const getOfferAddress = (): string => {
+    if (tradeType === 'buy') {
+      return 'native';
+    }
+    return selectedToken?.address || 'native';
+  };
+
+  const getAskAddress = (): string => {
+    if (tradeType === 'buy') {
+      return selectedToken?.address || 'native';
+    }
+    return 'native';
+  };
+
+  const handleSimulate = useCallback(async () => {
+    if (!selectedToken || !amountNumber || amountNumber <= 0) {
+      setSimulationData(null);
+      return;
+    }
+
+    const strategyId = 
+      (location.state as { strategyId?: string } | null)?.strategyId ||
+      searchParams.get('strategyId') ||
+      null;
+    
+    if (!strategyId) {
+      console.warn('Strategy ID not found. Cannot simulate swap. Check location.state or URL query params.');
+      return;
+    }
+
+    try {
+      const offerAddress = getOfferAddress();
+      const askAddress = getAskAddress();
+      const decimals = tradeType === 'buy' ? 9 : getTokenDecimals(selectedToken);
+      const offerAmount = toNano(amountNumber, decimals);
+
+      console.log('Simulating swap:', { strategyId, offerAddress, askAddress, offerAmount, tradeType });
+
+      const result = await TRUST_API.simulateSwap(strategyId, {
+        offer_address: offerAddress,
+        ask_address: askAddress,
+        offer_amount: offerAmount
+      });
+
+      console.log('Simulation result:', result);
+
+      if (result.success) {
+        setSimulationData(result);
+      } else {
+        console.error('Simulation failed:', result.error);
+        setSimulationData(null);
+      }
+    } catch (error: any) {
+      console.error('Failed to simulate swap:', error);
+      setSimulationData(null);
+    }
+  }, [selectedToken, amountNumber, tradeType, location.state, location.search]);
+
+  useEffect(() => {
+    if (amountNumber > 0 && selectedToken && !isLoading) {
+      const timeoutId = setTimeout(() => {
+        handleSimulate();
+      }, 500);
+      return () => clearTimeout(timeoutId);
+    } else {
+      setSimulationData(null);
+    }
+  }, [amountNumber, selectedToken, tradeType, slippage, customSlippage, isLoading, handleSimulate]);
+
+  const minReceive = useMemo(() => {
+    if (!simulationData?.min_ask_units) return 0;
+    const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+    return fromNano(simulationData.min_ask_units, decimals);
+  }, [simulationData, tradeType, selectedToken]);
+
+  const valueUsd = useMemo(() => {
+    if (!simulationData?.ask_units || !tokenPrice) return 0;
+    const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+    const amount = fromNano(simulationData.ask_units, decimals);
+    return amount * tokenPrice;
+  }, [simulationData, tokenPrice, tradeType, selectedToken]);
+
+  const hasInsufficientBalance = amountNumber > tonBalance;
+  const hasInsufficientFee = tonBalance < 0.25;
+  const isButtonDisabled = !selectedToken || amountNumber <= 0 || hasInsufficientBalance || hasInsufficientFee || isLoading;
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: '#222222' }}>
@@ -771,17 +896,158 @@ export const SpotChart: React.FC = () => {
             ),
           }}
         />
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
+        <Box sx={{ display: 'flex', justifyContent: hasInsufficientBalance ? 'space-between' : 'flex-end', alignItems: 'center', marginTop: '8px' }}>
+          {hasInsufficientBalance && (
+            <Typography sx={{ color: '#FF4444', fontSize: '12px' }}>
+              Insufficient balance — change the amount
+            </Typography>
+          )}
           <Typography sx={{ color: '#A3A3A3', fontSize: '12px' }}>
             On balance {formatNumber(tonBalance)} TON
           </Typography>
         </Box>
       </Box>
 
-      <SubmitButton onClick={() => {
-        console.log(`${tradeType.toUpperCase()} ${amount} TON of ${selectedToken?.symbol}`);
-      }}>
-        {tradeType.toUpperCase()}
+      {amountNumber > 0 && (
+        <Box sx={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Min. receive
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+                {simulationData ? formatNumber(minReceive, false, 6) : '0'}
+              </Typography>
+              <img src={tonIcon} alt="TON" width={18} height={18} style={{ borderRadius: '50%' }} />
+            </Box>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Value
+            </Typography>
+            <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              ${formatNumber(valueUsd, true, 2)}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Slippage
+            </Typography>
+            <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              {customSlippage ? `${customSlippage}%` : `${slippage}%`}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              Fee
+            </Typography>
+            <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
+              ~ 0,25 TON
+            </Typography>
+          </Box>
+          {hasInsufficientFee && (
+            <Typography sx={{ color: '#FF4444', fontSize: '12px', marginTop: '-8px' }}>
+              Not enough funds — you need 0.25 TON to pay the fee
+            </Typography>
+          )}
+        </Box>
+      )}
+
+      <SubmitButton 
+        onClick={async () => {
+          if (!selectedToken || !amountNumber || amountNumber <= 0) {
+            toast.error('Please enter a valid amount');
+            return;
+          }
+
+          const strategyId = 
+            (location.state as { strategyId?: string } | null)?.strategyId ||
+            searchParams.get('strategyId') ||
+            null;
+          
+          if (!strategyId) {
+            toast.error('Strategy ID is required for swap');
+            return;
+          }
+
+          setIsLoading(true);
+
+          try {
+            const offerAddress = getOfferAddress();
+            const askAddress = getAskAddress();
+            const decimals = tradeType === 'buy' ? 9 : getTokenDecimals(selectedToken);
+            const offerAmount = toNano(amountNumber, decimals);
+            const slippageTolerance = customSlippage 
+              ? (parseFloat(customSlippage) / 100).toFixed(4)
+              : (slippage / 100).toFixed(4);
+
+            const result = await TRUST_API.executeSwap(strategyId, {
+              offer_address: offerAddress,
+              ask_address: askAddress,
+              offer_amount: offerAmount,
+              slippage_tolerance: slippageTolerance
+            });
+
+            if (result.success) {
+              if (result.deal_id) {
+                toast.success(
+                  `Swap completed successfully! Deal ID: ${result.deal_id}${result.tx_hash ? `\nTransaction: ${result.tx_hash}` : ''}`
+                );
+                setAmount('');
+                setSimulationData(null);
+              } else if (result.tx_hash?.startsWith('seqno:')) {
+                toast.success('Transaction sent, waiting for confirmation...');
+                setTimeout(async () => {
+                  try {
+                    const checkResult = await TRUST_API.checkSwap(strategyId, {
+                      tx_hash: result.tx_hash!
+                    });
+                    if (checkResult.success) {
+                      toast.success(`Deal registered: ${checkResult.deal_id}`);
+                      setAmount('');
+                      setSimulationData(null);
+                    }
+                  } catch (error: any) {
+                    console.error('Failed to check swap status:', error);
+                  }
+                }, 60000);
+              } else if (result.deal_warning) {
+                toast.error(`Swap executed, but deal registration failed: ${result.deal_warning}`, {
+                  duration: 5000
+                });
+                if (result.tx_hash) {
+                  setTimeout(async () => {
+                    try {
+                      const checkResult = await TRUST_API.checkSwap(strategyId, {
+                        tx_hash: result.tx_hash!
+                      });
+                      if (checkResult.success) {
+                        toast.success(`Deal registered: ${checkResult.deal_id}`);
+                        setAmount('');
+                        setSimulationData(null);
+                      }
+                    } catch (error: any) {
+                      console.error('Failed to retry deal registration:', error);
+                    }
+                  }, 5000);
+                }
+              } else {
+                toast.success('Swap executed successfully');
+                setAmount('');
+                setSimulationData(null);
+              }
+            } else {
+              toast.error(result.error || 'Swap failed');
+            }
+          } catch (error: any) {
+            toast.error(error?.message || 'Failed to execute swap');
+          } finally {
+            setIsLoading(false);
+          }
+        }}
+        disabled={isButtonDisabled}
+      >
+        {isLoading ? 'Processing...' : tradeType.toUpperCase()}
       </SubmitButton>
       </div>
     </Box>

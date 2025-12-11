@@ -255,6 +255,61 @@ export interface StonFiPool {
 	w0?: string;
 }
 
+export interface SimulateSwapPayload {
+	offer_address: string;
+	ask_address: string;
+	offer_amount: string;
+}
+
+export interface SimulateSwapResponse {
+	success: boolean;
+	offer_address: string;
+	ask_address: string;
+	offer_units: string;
+	ask_units: string;
+	min_ask_units: string;
+	price_impact: string;
+	swap_rate: string;
+	router_address?: string;
+	error?: string;
+}
+
+export interface ExecuteSwapPayload {
+	offer_address: string;
+	ask_address: string;
+	offer_amount: string;
+	slippage_tolerance?: string;
+}
+
+export interface ExecuteSwapResponse {
+	success: boolean;
+	tx_hash?: string;
+	deal_id?: number;
+	swap_type?: 'buy' | 'sell';
+	deal_message?: string;
+	deal_warning?: string;
+	simulation?: {
+		offer_units: string;
+		ask_units: string;
+		min_ask_units: string;
+		price_impact: string;
+	};
+	error?: string;
+}
+
+export interface CheckSwapPayload {
+	tx_hash: string;
+}
+
+export interface CheckSwapResponse {
+	success: boolean;
+	deal_id?: number;
+	swap_type?: 'buy' | 'sell';
+	message?: string;
+	error?: string;
+	error_code?: number;
+}
+
 export interface StonFiPoolsResponse {
 	asset_0_address: string;
 	asset_1_address: string;
@@ -606,6 +661,65 @@ export const TRUST_API = {
 		} catch (error) {
 			console.error("Error getting StonFi pools:", error);
 			throw error;
+		}
+	},
+
+	simulateSwap: async (strategyId: string, payload: SimulateSwapPayload): Promise<SimulateSwapResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.simulateSwap(strategyId),
+				payload
+			);
+			return response.data;
+		} catch (error: any) {
+			console.error("Error simulating swap:", error);
+			return {
+				success: false,
+				offer_address: payload.offer_address,
+				ask_address: payload.ask_address,
+				offer_units: payload.offer_amount,
+				ask_units: '0',
+				min_ask_units: '0',
+				price_impact: '0',
+				swap_rate: '0',
+				error: error?.response?.data?.error || error?.message || 'Simulation failed'
+			};
+		}
+	},
+
+	executeSwap: async (strategyId: string, payload: ExecuteSwapPayload): Promise<ExecuteSwapResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.executeSwap(strategyId),
+				{
+					...payload,
+					slippage_tolerance: payload.slippage_tolerance || '0.01'
+				}
+			);
+			return response.data;
+		} catch (error: any) {
+			console.error("Error executing swap:", error);
+			return {
+				success: false,
+				error: error?.response?.data?.error || error?.message || 'Swap execution failed'
+			};
+		}
+	},
+
+	checkSwap: async (strategyId: string, payload: CheckSwapPayload): Promise<CheckSwapResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.checkSwap(strategyId),
+				payload
+			);
+			return response.data;
+		} catch (error: any) {
+			console.error("Error checking swap:", error);
+			return {
+				success: false,
+				error: error?.response?.data?.error || error?.message || 'Swap check failed',
+				error_code: error?.response?.status || 500
+			};
 		}
 	},
 };

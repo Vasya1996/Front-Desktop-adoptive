@@ -58,7 +58,7 @@ export const TraderSettingsEdit: FC = () => {
     const isSmallScreen = useSmallScreen();
 
     const [collateral, setCollateral] = useState('TON');
-    const [protocol, setProtocol] = useState('STORM');
+    const [protocol, setProtocol] = useState('storm');
     const [strategyName, setStrategyName] = useState('');
     const [strategyNameError, setStrategyNameError] = useState(false);
     const [strategyDescription, setStrategyDescription] = useState('');
@@ -101,7 +101,7 @@ export const TraderSettingsEdit: FC = () => {
             setStrategyDescription(strategyData.description || '');
             setTelegramChannel(strategyData.tg_channel || '');
             setCollateral(strategyData.collateral || 'TON');
-            setProtocol(strategyData.protocol?.toUpperCase() || 'STORM');
+            setProtocol(strategyData.protocol?.toLowerCase() || 'storm');
         }
     }, [strategyData]);
 

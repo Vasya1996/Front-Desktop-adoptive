@@ -151,8 +151,6 @@ export const TraderStrategy = () => {
     refetchInterval: 300000
   });
 
-  console.log('--strategyData',strategyData);
-
   const { data: investorData } = useQuery({
     queryKey: ['investorData'],
     queryFn: () => TRUST_API.getInvestor({ id: userId as number }),
@@ -512,6 +510,7 @@ export const TraderStrategy = () => {
           ) : strategyData?.protocol === 'stonfi' ? (
             <StonFiAssetsSection
               positions={positionsData || []}
+              strategyId={strategyId}
             />
           ) : (
             <TradeSection

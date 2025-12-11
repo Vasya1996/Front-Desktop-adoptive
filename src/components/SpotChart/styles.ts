@@ -111,6 +111,17 @@ export const AmountInput = styled(TextField)({
     color: '#fff',
     fontSize: '15px',
     padding: '12px 0px',
+    '&[type=number]': {
+      MozAppearance: 'textfield',
+    },
+    '&[type=number]::-webkit-outer-spin-button': {
+      WebkitAppearance: 'none',
+      margin: 0,
+    },
+    '&[type=number]::-webkit-inner-spin-button': {
+      WebkitAppearance: 'none',
+      margin: 0,
+    },
   },
 });
 

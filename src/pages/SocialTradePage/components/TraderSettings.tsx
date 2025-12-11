@@ -64,7 +64,7 @@ export const TraderSettings: FC = () => {
 
     const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
     const [collateral, setCollateral] = useState('TON');
-    const [protocol, setProtocol] = useState('OMNISTON');
+    const [protocol, setProtocol] = useState('stonfi');
     const [strategyName, setStrategyName] = useState('');
     const [strategyNameError, setStrategyNameError] = useState(false);
     const [strategyDescription, setStrategyDescription] = useState('');
@@ -367,13 +367,13 @@ export const TraderSettings: FC = () => {
                         sx={selectStyles}
                         MenuProps={menuProps}
                     >
-                        <MenuItem value="OMNISTON">
+                        <MenuItem value="stonfi">
                             <div className="flex items-center gap-2">
                                 <img src={omnistonIcon} alt="Omniston" width="26" height="26" className='rounded-[6px]' />
                                 <span className='text-[12px]'>Spot trading any token via Omniston</span>
                             </div>
                         </MenuItem>
-                        <MenuItem value="STORM" disabled>
+                        <MenuItem value="storm" disabled>
                             <div className="flex items-center justify-between gap-2 flex-1">
                                 <div className="flex items-center gap-2">
                                     <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-[6px]' />

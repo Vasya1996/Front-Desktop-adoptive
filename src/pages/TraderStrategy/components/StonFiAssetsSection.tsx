@@ -50,9 +50,10 @@ const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => 
 
 interface StonFiAssetsSectionProps {
   positions: Position[];
+  strategyId: string | null;
 }
 
-export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positions }) => {
+export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positions, strategyId }) => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -113,7 +114,13 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     setIsDropdownOpen(false);
     setAnchorEl(null);
     
-    navigate(`/spot/${token.symbol.toLowerCase()}`);
+    if (strategyId) {
+      sessionStorage.setItem('currentStrategyId', strategyId);
+    }
+    
+    navigate(`/spot/${token.symbol.toLowerCase()}`, {
+      state: { strategyId: strategyId || undefined }
+    });
   };
 
   const copyToClipboard = (text: string) => {
@@ -527,6 +534,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
           asset={displayedAsset}
           assetData={calculateAssetData(displayedAsset)}
           tonPrice={tonPrice}
+          strategyId={strategyId}
         />
     </Box>
   );

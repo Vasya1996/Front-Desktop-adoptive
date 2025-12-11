@@ -6,7 +6,8 @@ import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
 import { TransactionDetails } from './TransactionDetails';
 import { SlippageModal } from './SlippageModal';
-import { useTokenSelection, useTokenPrice, useBalance, useTransactionValidation, useTokenVolumeData, useMarketData, useTokenMetrics } from './hooks';
+import { useTokenSelection, useTokenPrice, useTransactionValidation, useTokenVolumeData, useMarketData, useTokenMetrics } from './hooks';
+import { useStrategyId, useStrategyBalance, useSwapHandlers } from './hooks/index';
 import { Token } from './types';
 import { TradeType } from './types';
 import { DEFAULT_SLIPPAGE } from './constants';
@@ -15,13 +16,15 @@ import { MetricsHeader } from './MetricsHeader';
 
 export const SpotChart: React.FC = () => {
   const location = useLocation();
+  
+  const strategyId = useStrategyId();
+  const tonBalance = useStrategyBalance(strategyId);
+  
   const { selectedToken, setSelectedToken } = useTokenSelection();
   const tokenPrice = useTokenPrice(selectedToken);
   const tokenVolume = useTokenVolumeData(selectedToken);
   const { data: marketData } = useMarketData(selectedToken?.symbol || null);
   const { data: tokenMetrics } = useTokenMetrics(selectedToken, tokenPrice);
-  const tonBalance = useBalance();
-
 
   const [inputDisplayValue, setInputDisplayValue] = useState(selectedToken?.symbol.toUpperCase() || '');
   const [tradeType, setTradeType] = useState<TradeType>(() => {
@@ -32,6 +35,20 @@ export const SpotChart: React.FC = () => {
   const [isSlippageModalOpen, setIsSlippageModalOpen] = useState(false);
   const [slippage, setSlippage] = useState(DEFAULT_SLIPPAGE);
   const [customSlippage, setCustomSlippage] = useState('');
+
+  const {
+    isLoading,
+    simulationData,
+    handleSimulate,
+    handleSubmit: handleSwapSubmit,
+  } = useSwapHandlers({
+    selectedToken,
+    tradeType,
+    strategyId,
+    onSuccess: () => {
+      setAmount('');
+    },
+  });
 
   useEffect(() => {
     if (selectedToken) {
@@ -50,7 +67,6 @@ export const SpotChart: React.FC = () => {
     amountNumber,
     hasInsufficientBalance,
     hasInsufficientFee,
-    isButtonDisabled,
   } = useTransactionValidation(amount, tonBalance);
 
   const handleTokenSelect = (token: Token) => {
@@ -62,8 +78,31 @@ export const SpotChart: React.FC = () => {
     setInputDisplayValue(value);
   };
 
+  useEffect(() => {
+    if (amountNumber > 0 && selectedToken && strategyId) {
+      const timeoutId = setTimeout(() => {
+        handleSimulate(amountNumber);
+      }, 500);
+      return () => clearTimeout(timeoutId);
+    } else {
+      handleSimulate(0);
+    }
+  }, [amountNumber, selectedToken, tradeType, slippage, customSlippage, strategyId, handleSimulate]);
+
   const handleSubmit = () => {
-    console.log(`${tradeType.toUpperCase()} ${amount} TON of ${selectedToken?.symbol}`);
+    handleSwapSubmit(amountNumber, slippage, customSlippage);
+  };
+
+  const chartMarketData = marketData ? {
+    price: marketData.price || tokenPrice || 0,
+    volume: marketData.volume || tokenVolume || 0,
+    funding: marketData.funding || 0,
+    nextFundingTime: marketData.nextFundingTime || 0
+  } : {
+    price: tokenPrice || 0,
+    volume: tokenVolume || 0,
+    funding: 0,
+    nextFundingTime: 0
   };
 
   return (
@@ -93,17 +132,7 @@ export const SpotChart: React.FC = () => {
               height={307}
               headerType="market"
               showHeader={false}
-              marketData={marketData ? {
-                price: marketData.price || tokenPrice || 0,
-                volume: marketData.volume || tokenVolume || 0,
-                funding: marketData.funding || 0,
-                nextFundingTime: marketData.nextFundingTime || 0
-              } : {
-                price: tokenPrice || 0,
-                volume: tokenVolume || 0,
-                funding: 0,
-                nextFundingTime: 0
-              }}
+              marketData={chartMarketData}
             />
           ) : (
             <Box 
@@ -115,7 +144,9 @@ export const SpotChart: React.FC = () => {
                 justifyContent: 'center'
               }}
             >
-              <Typography sx={{ color: '#A3A3A3' }}>Select a token to view chart</Typography>
+              <Typography sx={{ color: '#A3A3A3' }}>
+                Select a token to view chart
+              </Typography>
             </Box>
           )}
         </Box>
@@ -138,13 +169,17 @@ export const SpotChart: React.FC = () => {
               slippage={slippage}
               customSlippage={customSlippage}
               hasInsufficientFee={hasInsufficientFee}
+              simulationData={simulationData}
+              tokenPrice={tokenPrice}
+              tradeType={tradeType}
+              selectedToken={selectedToken}
             />
 
             <SubmitButton 
               onClick={handleSubmit}
-              disabled={isButtonDisabled}
+              disabled={isLoading}
             >
-              {tradeType.toUpperCase()}
+              {isLoading ? 'Processing...' : tradeType.toUpperCase()}
             </SubmitButton>
           </>
         ) : (

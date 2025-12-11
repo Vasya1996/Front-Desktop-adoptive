@@ -60,6 +60,9 @@ export const trustApiEndpoints = {
   getStrategyRoi: '/strategy/roi',
   searchStonfiAssets: (q: string, limit = 50) => `/stonfi/assets/search?q=${encodeURIComponent(q)}&limit=${limit}`,
   getStonfiPools: (asset0Address: string, asset1Address: string) => `/stonfi/pools/${asset0Address}/${asset1Address}`,
+  simulateSwap: (strategyId: string) => `/strategy/${strategyId}/swap/simulate`,
+  executeSwap: (strategyId: string) => `/strategy/${strategyId}/swap/execute`,
+  checkSwap: (strategyId: string) => `/strategy/${strategyId}/swap/check`,
 };
 
 export const smartContractEndpoints = {
