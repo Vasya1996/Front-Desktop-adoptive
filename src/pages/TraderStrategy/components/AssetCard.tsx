@@ -144,14 +144,14 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Initial position:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          75.4 TON ($143.02) 
+          75.4 TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>($143.02)</span> 
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Entry price:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          75.4 TON ($143.02) 
+          75.4 TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>($143.02)</span> 
         </Typography>
       </AssetRow>
 
