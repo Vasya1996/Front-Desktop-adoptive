@@ -164,25 +164,26 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       <Typography sx={{ color: '#fff', fontSize: '26px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
         Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({(uniqueAggregatedAssets?.length || uniquePositions.length) || 0})</span>
       </Typography>
-
-      {displayedAsset && (
-        <AssetCard
-          asset={displayedAsset}
-          assetData={
-            displayedAggregated
-              ? calculateAssetData(displayedAggregated)
-              : calculateAssetData({
-                  entry_price: Number(displayedAsset.entry_price) / 1e9 || 0,
-                  realized_pnl: displayedAsset.sync_pnl ? (Number(displayedAsset.sync_pnl) / 1e9).toString() : '0',
-                  token: displayedAsset.asset,
-                  total_token_amount: displayedAsset.sync_amount || '0',
-                  total_ton_amount: displayedAsset.sync_margin ? (Number(displayedAsset.sync_margin) / 1e9).toString() : '0',
-                })
-          }
-          tonPrice={tonPrice}
-          strategyId={strategyId}
-        />
-      )}
+      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '350px'}}>
+        {displayedAsset && (
+          <AssetCard
+            asset={displayedAsset}
+            assetData={
+              displayedAggregated
+                ? calculateAssetData(displayedAggregated)
+                : calculateAssetData({
+                    entry_price: Number(displayedAsset.entry_price) / 1e9 || 0,
+                    realized_pnl: displayedAsset.sync_pnl ? (Number(displayedAsset.sync_pnl) / 1e9).toString() : '0',
+                    token: displayedAsset.asset,
+                    total_token_amount: displayedAsset.sync_amount || '0',
+                    total_ton_amount: displayedAsset.sync_margin ? (Number(displayedAsset.sync_margin) / 1e9).toString() : '0',
+                  })
+            }
+            tonPrice={tonPrice}
+            strategyId={strategyId}
+          />
+        )}
+      </Box>
     </Box>
   );
 };
