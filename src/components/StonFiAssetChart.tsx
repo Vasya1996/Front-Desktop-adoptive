@@ -271,24 +271,57 @@ export const SpotChart: React.FC = () => {
   const amountInputContainerRef = useRef<HTMLDivElement>(null);
 
   const handleAmountInputFocus = useCallback(() => {
-    if (!amountInputContainerRef.current) return;
+    if (!amountInputRef.current) return;
     
-    setTimeout(() => {
-      const rect = amountInputContainerRef.current?.getBoundingClientRect();
-      if (!rect) return;
+    const scrollToInput = () => {
+      const input = amountInputRef.current;
+      if (!input) return;
       
-      const viewportHeight = window.innerHeight;
-      const keyboardHeight = viewportHeight * 0.4;
+      const scrollContainer = document.getElementById('chart-container');
+      const visualViewport = window.visualViewport;
+      
+      const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
+      const keyboardHeight = visualViewport 
+        ? (window.innerHeight - visualViewport.height) 
+        : viewportHeight * 0.4;
       const availableHeight = viewportHeight - keyboardHeight;
       
-      if (rect.bottom > availableHeight) {
-        const scrollOffset = rect.bottom - availableHeight + 20;
-        window.scrollTo({
-          top: window.scrollY + scrollOffset,
-          behavior: 'smooth',
+      if (scrollContainer) {
+        const inputRect = input.getBoundingClientRect();
+        const containerRect = scrollContainer.getBoundingClientRect();
+        
+        if (inputRect.bottom > availableHeight || inputRect.top < containerRect.top) {
+          const inputTopRelative = inputRect.top - containerRect.top + scrollContainer.scrollTop;
+          const targetScroll = inputTopRelative - (availableHeight / 3);
+          
+          scrollContainer.scrollTo({
+            top: Math.max(0, targetScroll),
+            behavior: 'smooth',
+          });
+        }
+      } else {
+        input.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center',
+          inline: 'nearest'
         });
       }
-    }, 200);
+    };
+    
+    requestAnimationFrame(() => {
+      setTimeout(scrollToInput, 150);
+      setTimeout(scrollToInput, 400);
+    });
+    
+    if (window.visualViewport) {
+      const handleResize = () => {
+        setTimeout(scrollToInput, 50);
+      };
+      window.visualViewport.addEventListener('resize', handleResize);
+      setTimeout(() => {
+        window.visualViewport?.removeEventListener('resize', handleResize);
+      }, 1000);
+    }
   }, []);
 
   React.useEffect(() => {
@@ -512,7 +545,7 @@ export const SpotChart: React.FC = () => {
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: '#222222' }}>
-      <div id="chart-container" className="mt-auto relative p-[16px] pb-[16px] bg-[#222222] h-[100vh]">
+      <div id="chart-container" className="mt-auto relative p-[16px] pb-[16px] bg-[#222222] h-[100vh] overflow-y-auto">
       <Box 
         ref={anchorRef} 
         data-anchor
