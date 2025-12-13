@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Box, Typography, TextField, InputAdornment, Menu, IconButton } from '@mui/material';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
+import { Box, Typography, InputAdornment, IconButton } from '@mui/material';
 import copy from 'clipboard-copy';
 import { postEvent } from '@telegram-apps/sdk';
 import toast from 'react-hot-toast';
@@ -7,7 +7,7 @@ import { IoIosArrowDown, SearchIcon, FaRegCopy } from '@/components/icons';
 import { CustomSelectorInput } from './styles';
 import { Token } from './types';
 import { useTokenFilter } from './hooks';
-import { formatNumber } from '@/utils';
+import { formatNumber, formatPrice, formatVolume } from '@/utils';
 import tonIcon from '@/assets/images/ton.png';
 
 interface TokenSelectorProps {
@@ -26,40 +26,102 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
   onInputDisplayChange,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [searchTerm, setSearchTerm] = useState('');
   const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { filteredTokens, isLoading } = useTokenFilter(searchTerm);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const previousValueRef = useRef<string>(inputDisplayValue);
+  const searchValue = inputDisplayValue.trim();
+  const isSearchEmpty = searchValue === '' || searchValue === selectedToken?.symbol.toUpperCase();
+  const actualSearchValue = isSearchEmpty ? '' : searchValue;
+  const { filteredTokens, isLoading } = useTokenFilter(actualSearchValue);
+
+  useEffect(() => {
+    if (isDropdownOpen && previousValueRef.current === inputDisplayValue) {
+      previousValueRef.current = selectedToken?.symbol.toUpperCase() || inputDisplayValue;
+    }
+  }, [isDropdownOpen, selectedToken]);
+
+  useEffect(() => {
+    if (selectedToken) {
+      previousValueRef.current = selectedToken.symbol.toUpperCase();
+    }
+  }, [selectedToken]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        anchorRef.current &&
+        !anchorRef.current.contains(event.target as Node) &&
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        if (!selectedToken || inputDisplayValue !== selectedToken.symbol.toUpperCase()) {
+          onInputDisplayChange(previousValueRef.current || selectedToken?.symbol.toUpperCase() || '');
+        }
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isDropdownOpen, selectedToken, inputDisplayValue, onInputDisplayChange]);
+
+  const menuHeight = useMemo(() => {
+    if (isLoading) return 60;
+    if (filteredTokens.length === 0) return 60;
+    const itemHeight = 60;
+    const maxHeight = 400;
+    const calculatedHeight = filteredTokens.length * itemHeight;
+    const finalHeight = Math.min(calculatedHeight, maxHeight);
+    return finalHeight;
+  }, [isLoading, filteredTokens.length]);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
-    setSearchTerm(value);
     onSearchChange(value);
     onInputDisplayChange(value);
+    if (value.trim() === '' && selectedToken) {
+      setIsDropdownOpen(true);
+    }
   };
 
   const handleInputFocus = () => {
+    previousValueRef.current = inputDisplayValue;
     setIsDropdownOpen(true);
-    setAnchorEl(anchorRef.current);
   };
 
   const handleInputClick = () => {
+    previousValueRef.current = inputDisplayValue;
     setIsDropdownOpen(true);
-    setAnchorEl(anchorRef.current);
   };
 
-  const handleArrowClick = () => {
+  const handleArrowClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isDropdownOpen) {
+      previousValueRef.current = inputDisplayValue;
+    }
     setIsDropdownOpen(!isDropdownOpen);
-    setAnchorEl(isDropdownOpen ? null : anchorRef.current);
   };
 
   const handleTokenSelect = (token: Token) => {
     onTokenSelect(token);
     onInputDisplayChange(token.symbol.toUpperCase());
-    setSearchTerm('');
+    previousValueRef.current = token.symbol.toUpperCase();
     setIsDropdownOpen(false);
-    setAnchorEl(null);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      if (!selectedToken || inputDisplayValue !== selectedToken.symbol.toUpperCase()) {
+        onInputDisplayChange(previousValueRef.current || selectedToken?.symbol.toUpperCase() || '');
+      }
+      setIsDropdownOpen(false);
+    }
   };
 
   const copyToClipboard = (text: string) => {
@@ -89,14 +151,26 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
       sx={{ 
         position: 'relative',
         marginBottom: 0,
-        zIndex: 1
+        zIndex: isDropdownOpen ? 10000 : 1,
+        overflow: 'visible'
       }}
     >
       <CustomSelectorInput
+        inputRef={inputRef}
         value={inputDisplayValue}
         onChange={handleSearchChange}
         onFocus={handleInputFocus}
         onClick={handleInputClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (!isDropdownOpen) {
+              setIsDropdownOpen(true);
+            }
+          } else {
+            handleKeyDown(e);
+          }
+        }}
         placeholder="Token name or ticker"
         fullWidth
         open={isDropdownOpen}
@@ -146,111 +220,64 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
           ),
         }}
       />
-      <Menu
-        anchorEl={anchorEl}
-        open={isDropdownOpen}
-        onClose={() => {
-          setIsDropdownOpen(false);
-          setAnchorEl(null);
-        }}
-        disablePortal={false}
-        disableScrollLock={true}
-        autoFocus={false}
-        disableAutoFocusItem={true}
-        disableRestoreFocus={true}
-        PaperProps={{
-          sx: {
-            backgroundColor: '#222222',
-            borderRadius: '0 0 8px 8px',
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
-            marginTop: '0px',
-            height: '400px',
-            width: '100%',
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
+      {isDropdownOpen && (
+        <Box
+          ref={dropdownRef}
+          sx={{
             position: 'absolute',
             top: '100%',
             left: 0,
             right: 0,
-            zIndex: 1300,
-            '& .MuiList-root': {
-              padding: 0,
-              maxHeight: 'none',
-              overflow: 'visible'
-            }
-          }
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
-      >
-        <Box sx={{ padding: '8px 16px', flexShrink: 0 }}>
-          <TextField
-            ref={inputRef}
-            value={searchTerm}
-            onChange={handleSearchChange}
-            placeholder="Token name or ticker"
-            fullWidth
-            variant="outlined"
-            size="small"
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                backgroundColor: '#333333',
-                borderRadius: '6px',
-                border: 'none',
-                '& fieldset': {
-                  border: 'none',
-                },
-                '&:hover fieldset': {
-                  border: 'none',
-                },
-                '&.Mui-focused fieldset': {
-                  border: 'none',
-                },
-              },
-              '& .MuiOutlinedInput-input': {
-                color: '#fff',
-                fontSize: '14px',
-                padding: '8px 12px',
-                '&::placeholder': {
-                  color: '#A3A3A3',
-                  opacity: 1,
-                },
-              },
-            }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon style={{ color: '#A3A3A3', fontSize: '16px' }} />
-                </InputAdornment>
-              ),
-            }}
-          />
-        </Box>
-        <Box sx={{ 
-          flex: 1, 
-          overflow: 'auto',
-          maxHeight: 'calc(400px - 60px)',
-          '&::-webkit-scrollbar': {
-            width: '6px',
-          },
-          '&::-webkit-scrollbar-track': {
-            background: '#333333',
-          },
-          '&::-webkit-scrollbar-thumb': {
-            background: '#666666',
-            borderRadius: '3px',
-          },
-          '&::-webkit-scrollbar-thumb:hover': {
-            background: '#888888',
-          },
-        }}>
+            backgroundColor: '#222222',
+            borderRadius: '0 0 8px 8px',
+            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+            maxHeight: '400px',
+            height: `${menuHeight}px`,
+            width: '100%',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            zIndex: 10000,
+            pointerEvents: 'auto',
+            marginTop: 0,
+            isolation: 'isolate',
+          }}
+          style={{ 
+            height: `${menuHeight}px`, 
+            maxHeight: '400px',
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
+          }}
+          onKeyDown={handleKeyDown}
+        >
+        <Box 
+          sx={{ 
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            width: '100%',
+            flex: 1,
+            minHeight: 0,
+            height: '100%',
+            '&::-webkit-scrollbar': {
+              width: '6px',
+            },
+            '&::-webkit-scrollbar-track': {
+              background: '#333333',
+            },
+            '&::-webkit-scrollbar-thumb': {
+              background: '#666666',
+              borderRadius: '3px',
+            },
+            '&::-webkit-scrollbar-thumb:hover': {
+              background: '#888888',
+            },
+          }}
+          onMouseDown={(e) => {
+            e.stopPropagation();
+          }}
+        >
           {isLoading ? (
             <Box sx={{ padding: '16px', textAlign: 'center' }}>
               <Typography sx={{ color: '#A3A3A3' }}>
@@ -338,8 +365,8 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
                         </IconButton>
                       </Box>
                     </Box>
-                    <Box sx={{ textAlign: 'right', marginLeft: '16px' }}>
-                      <Box sx={{ height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }} >
+                    <Box sx={{ textAlign: 'left', marginLeft: '16px', minWidth: '120px' }}>
+                      <Box sx={{ height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }} >
                         <Typography
                           component="span"
                           sx={{
@@ -351,7 +378,7 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
                             fontWeight: 300
                           }}
                         >
-                          <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatNumber(price, true, 6)}
+                          <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatPrice(price)}
                         </Typography>
                         {priceChange24h !== 0 && (
                           <Typography
@@ -384,7 +411,7 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
                               fontWeight: 300
                             }}
                           >
-                            <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatNumber(volume, true, 2)}
+                            <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatVolume(volume)}
                           </Typography>
                           {volumeChange24h !== 0 && (
                             <Typography
@@ -411,7 +438,8 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
             })
           )}
         </Box>
-      </Menu>
+      </Box>
+      )}
     </Box>
   );
 };

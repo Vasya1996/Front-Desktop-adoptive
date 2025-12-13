@@ -353,9 +353,14 @@ export const useTokenFilter = (searchTerm: string) => {
       clearTimeout(debounceTimeoutRef.current);
     }
 
-    debounceTimeoutRef.current = setTimeout(() => {
-      setDebouncedSearchTerm(searchTerm.trim());
-    }, 300);
+    const trimmedSearch = searchTerm.trim();
+    if (trimmedSearch === '') {
+      setDebouncedSearchTerm('');
+    } else {
+      debounceTimeoutRef.current = setTimeout(() => {
+        setDebouncedSearchTerm(trimmedSearch);
+      }, 300);
+    }
 
     return () => {
       if (debounceTimeoutRef.current) {
