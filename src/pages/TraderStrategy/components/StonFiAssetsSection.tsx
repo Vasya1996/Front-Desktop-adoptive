@@ -10,7 +10,7 @@ import { ORACLE_API } from '@/api/oracleApi';
 import { useQuery } from '@tanstack/react-query';
 import { AssetCard } from './AssetCard';
 import { useNavigate } from 'react-router-dom';
-import { formatNumber } from '@/utils';
+import { formatNumber, formatPrice, formatVolume } from '@/utils';
 import tonIcon from '@/assets/images/ton.png';
 import { useTokenFilter } from '@/components/SpotChart/hooks';
 import { Token } from '@/components/SpotChart/types';
@@ -450,8 +450,8 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
                           </IconButton>
                         </Box>
                       </Box>
-                      <Box sx={{ textAlign: 'right', marginLeft: '16px' }}>
-                        <Box sx={{ height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }} >
+                      <Box sx={{ textAlign: 'left', marginLeft: '16px', minWidth: '120px' }}>
+                        <Box sx={{ height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }} >
                           <Typography
                             component="span"
                             sx={{
@@ -463,7 +463,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
                               fontWeight: 300
                             }}
                           >
-                            <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatNumber(price, true, 6)}
+                            <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatPrice(price)}
                           </Typography>
                           {priceChange24h !== 0 && (
                             <Typography
@@ -496,7 +496,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
                                 fontWeight: 300
                               }}
                             >
-                              <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatNumber(volume, true, 2)}
+                              <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatVolume(volume)}
                             </Typography>
                             {volumeChange24h !== 0 && (
                               <Typography
