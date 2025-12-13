@@ -34,12 +34,18 @@ export const TradingForm: React.FC<TradingFormProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    setTimeout(() => {
-      container.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start',
+    const inputRect = container.getBoundingClientRect();
+    const windowHeight = window.innerHeight;
+    const keyboardHeight = windowHeight * 0.5;
+    const targetPosition = windowHeight - keyboardHeight - 50;
+
+    if (inputRect.bottom > targetPosition) {
+      const scrollAmount = inputRect.bottom - targetPosition;
+      window.scrollBy({
+        top: scrollAmount,
+        behavior: 'smooth'
       });
-    }, 100);
+    }
   }, []);
 
   useEffect(() => {
@@ -57,6 +63,11 @@ export const TradingForm: React.FC<TradingFormProps> = ({
       const root = document.getElementById('root');
       if (root) root.style.overflow = 'auto';
 
+      const chartContainer = document.getElementById('chart-container');
+      if (chartContainer) {
+        chartContainer.style.paddingBottom = `${window.innerHeight * 0.6}px`;
+      }
+
       setTimeout(scrollToInput, 300);
       setTimeout(scrollToInput, 600);
     };
@@ -69,6 +80,11 @@ export const TradingForm: React.FC<TradingFormProps> = ({
           document.documentElement.style.overflow = 'hidden';
           const root = document.getElementById('root');
           if (root) root.style.overflow = 'hidden';
+
+          const chartContainer = document.getElementById('chart-container');
+          if (chartContainer) {
+            chartContainer.style.paddingBottom = '120px';
+          }
         }
       }, 100);
     };
