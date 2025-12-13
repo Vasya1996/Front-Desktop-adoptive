@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Box, Typography } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { TradingViewChart } from '@/components/TradingViewChart';
@@ -16,6 +16,7 @@ import { MetricsHeader } from './MetricsHeader';
 
 export const SpotChart: React.FC = () => {
   const location = useLocation();
+  const containerRef = useRef<HTMLDivElement>(null);
   
   const strategyId = useStrategyId();
   const tonBalance = useStrategyBalance(strategyId);
@@ -105,9 +106,50 @@ export const SpotChart: React.FC = () => {
     nextFundingTime: 0
   };
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const scrollToContent = () => {
+      const contentStart = container.querySelector('[data-content-start]');
+      if (contentStart) {
+        contentStart.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }
+    };
+
+    scrollToContent();
+
+    const handleFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+        return;
+      }
+    };
+
+    const handleFocusOut = (e: FocusEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+        setTimeout(scrollToContent, 300);
+      }
+    };
+
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+    };
+  }, []);
+
   return (
     <Box>
-      <div id="chart-container" className="relative p-[16px] pb-[400px] bg-[#101010] min-h-[100dvh] overflow-y-auto">
+      <div 
+        ref={containerRef}
+        id="chart-container" 
+        className="relative pt-[50vh] p-[16px] pb-[400px] bg-[#101010] min-h-[150vh] overflow-y-auto"
+      >
+        <div data-content-start></div>
         <TokenSelector
           selectedToken={selectedToken}
           inputDisplayValue={inputDisplayValue}
