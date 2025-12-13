@@ -7,6 +7,16 @@ import { AssetCard } from './AssetCard';
 import { useNavigate } from 'react-router-dom';
 import { TokenSearchSelector } from './TokenSearchSelector';
 import { Token } from '@/components/SpotChart/types';
+import { testTrustApiClient } from '@/api/apiClient';
+import { trustApiEndpoints } from '@/api/endpoints';
+
+interface AggregatedPosition {
+  entry_price: number;
+  realized_pnl: string;
+  token: string;
+  total_token_amount: string;
+  total_ton_amount: string;
+}
 
 interface StonFiAssetsSectionProps {
   positions: Position[];
@@ -28,15 +38,37 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
 
   const tonPrice = tonPriceData ?? 2.5;
 
-  const uniqueAssets = useMemo(() => {
-    const assetMap = new Map<string, Position>();
-    positions.forEach(position => {
-      if (!assetMap.has(position.asset) || Number(position.entry_price) > 0) {
-        assetMap.set(position.asset, position);
-      }
-    });
-    return Array.from(assetMap.values());
-  }, [positions]);
+  const { data: aggregatedPositionsData } = useQuery<AggregatedPosition[]>({
+    queryKey: ['aggregatedPositions', strategyId],
+    queryFn: async () => {
+      const response = await testTrustApiClient.get(
+        trustApiEndpoints.getAggregatedPositions(strategyId as string)
+      );
+      return response.data;
+    },
+    enabled: !!strategyId,
+    refetchInterval: 30000,
+  });
+
+  const uniqueAggregatedAssets = useMemo(() => {
+    if (aggregatedPositionsData && aggregatedPositionsData.length > 0) {
+      return aggregatedPositionsData;
+    }
+    return null;
+  }, [aggregatedPositionsData]);
+
+  const uniquePositions = useMemo(() => {
+    if (!uniqueAggregatedAssets) {
+      const assetMap = new Map<string, Position>();
+      positions.forEach(position => {
+        if (!assetMap.has(position.asset) || Number(position.entry_price) > 0) {
+          assetMap.set(position.asset, position);
+        }
+      });
+      return Array.from(assetMap.values());
+    }
+    return [];
+  }, [positions, uniqueAggregatedAssets]);
 
   const handleSearchChange = (value: string) => {
     setInputDisplayValue(value);
@@ -55,11 +87,11 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     });
   };
 
-  const calculateAssetData = (position: Position) => {
-    const amount = position.sync_amount ? Number(position.sync_amount) / 1e9 : 0;
-    const realizedPnl = position.sync_pnl ? Number(position.sync_pnl) / 1e9 : 0;
-    const initialMargin = position.sync_margin ? Number(position.sync_margin) / 1e9 : 0;
-    const entryPrice = Number(position.entry_price) / 1e9 || 0;
+  const calculateAssetData = (agg: AggregatedPosition) => {
+    const amount = Number(agg.total_token_amount) || 0;
+    const realizedPnl = Number(agg.realized_pnl) || 0;
+    const initialMargin = Number(agg.total_ton_amount) || 0;
+    const entryPrice = agg.entry_price || 0;
     
     const unrealizedPnl = 0;
     const totalPnl = realizedPnl;
@@ -81,32 +113,42 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     };
   };
 
-  const mockAsset: Position = {
-    amount: '1000000000',
-    asset: 'TON',
-    closed_at: null,
-    direction: 'long',
-    id: 1,
-    idx: null,
-    leverage: 1,
-    limit_price: 0,
-    opened_at: new Date().toISOString(),
-    participants: '1',
-    profit_or_loss: 0.5,
-    stop_trigger_price: 0,
-    strategy_id: 1,
-    el_price: 2500000000,
-    entry_price: 2500000000,
-    margin: 1000000000,
-    sync_amount: '1000000000',
-    sync_pnl: '50000000',
-    sync_margin: '1000000000',
-    sync_amount_ton: '1000000000',
-    icon_first: 'https://static.storm.tg/ton.png',
-    icon_second: 'https://static.storm.tg/ton.png',
+  const createMinimalPosition = (agg: AggregatedPosition): Position => {
+    return {
+      amount: agg.total_token_amount || '0',
+      asset: agg.token,
+      closed_at: null,
+      direction: 'long',
+      id: 0,
+      idx: null,
+      leverage: 1,
+      limit_price: 0,
+      opened_at: new Date().toISOString(),
+      participants: '1',
+      profit_or_loss: Number(agg.realized_pnl) || 0,
+      stop_trigger_price: 0,
+      strategy_id: strategyId ? Number(strategyId) : 0,
+      el_price: 0,
+      entry_price: 0,
+      margin: 0,
+      sync_amount: agg.total_token_amount || '0',
+      sync_pnl: agg.realized_pnl || '0',
+      sync_margin: agg.total_ton_amount || '0',
+      sync_amount_ton: agg.total_ton_amount || '0',
+      icon_first: '',
+      icon_second: '',
+    };
   };
 
-  const displayedAsset = uniqueAssets.length > 0 ? uniqueAssets[0] : mockAsset;
+  const displayedAsset = uniqueAggregatedAssets && uniqueAggregatedAssets.length > 0
+    ? createMinimalPosition(uniqueAggregatedAssets[0])
+    : uniquePositions.length > 0
+    ? uniquePositions[0]
+    : null;
+
+  const displayedAggregated = uniqueAggregatedAssets && uniqueAggregatedAssets.length > 0
+    ? uniqueAggregatedAssets[0]
+    : null;
 
   return (
     <Box>
@@ -120,15 +162,27 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       />
 
       <Typography sx={{ color: '#fff', fontSize: '26px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-        Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({uniqueAssets.length || 1})</span>
+        Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({(uniqueAggregatedAssets?.length || uniquePositions.length) || 0})</span>
       </Typography>
 
+      {displayedAsset && (
         <AssetCard
           asset={displayedAsset}
-          assetData={calculateAssetData(displayedAsset)}
+          assetData={
+            displayedAggregated
+              ? calculateAssetData(displayedAggregated)
+              : calculateAssetData({
+                  entry_price: Number(displayedAsset.entry_price) / 1e9 || 0,
+                  realized_pnl: displayedAsset.sync_pnl ? (Number(displayedAsset.sync_pnl) / 1e9).toString() : '0',
+                  token: displayedAsset.asset,
+                  total_token_amount: displayedAsset.sync_amount || '0',
+                  total_ton_amount: displayedAsset.sync_margin ? (Number(displayedAsset.sync_margin) / 1e9).toString() : '0',
+                })
+          }
           tonPrice={tonPrice}
           strategyId={strategyId}
         />
+      )}
     </Box>
   );
 };
