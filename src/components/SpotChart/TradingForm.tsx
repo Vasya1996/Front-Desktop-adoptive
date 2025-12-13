@@ -31,21 +31,13 @@ export const TradingForm: React.FC<TradingFormProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scrollToInput = useCallback(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const input = inputRef.current;
+    if (!input) return;
 
-    const inputRect = container.getBoundingClientRect();
-    const windowHeight = window.innerHeight;
-    const keyboardHeight = windowHeight * 0.5;
-    const targetPosition = windowHeight - keyboardHeight - 50;
-
-    if (inputRect.bottom > targetPosition) {
-      const scrollAmount = inputRect.bottom - targetPosition;
-      window.scrollBy({
-        top: scrollAmount,
-        behavior: 'smooth'
-      });
-    }
+    input.scrollIntoView({ 
+      behavior: 'smooth', 
+      block: 'center',
+    });
   }, []);
 
   useEffect(() => {
