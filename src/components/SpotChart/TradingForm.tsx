@@ -31,21 +31,15 @@ export const TradingForm: React.FC<TradingFormProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scrollToInput = useCallback(() => {
-    const input = inputRef.current;
-    if (!input) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const inputRect = input.getBoundingClientRect();
-    const windowHeight = window.innerHeight;
-    const keyboardHeight = windowHeight * 0.5;
-    const targetPosition = windowHeight - keyboardHeight - 100;
-
-    if (inputRect.bottom > targetPosition) {
-      const scrollAmount = inputRect.bottom - targetPosition;
-      window.scrollBy({
-        top: scrollAmount,
-        behavior: 'smooth'
+    setTimeout(() => {
+      container.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start',
       });
-    }
+    }, 100);
   }, []);
 
   useEffect(() => {
@@ -58,16 +52,35 @@ export const TradingForm: React.FC<TradingFormProps> = ({
     };
 
     const handleFocus = () => {
+      document.body.style.overflow = 'auto';
+      document.documentElement.style.overflow = 'auto';
+      const root = document.getElementById('root');
+      if (root) root.style.overflow = 'auto';
+
       setTimeout(scrollToInput, 300);
       setTimeout(scrollToInput, 600);
     };
 
+    const handleBlur = () => {
+      setTimeout(() => {
+        if (document.activeElement?.tagName !== 'INPUT' && 
+            document.activeElement?.tagName !== 'TEXTAREA') {
+          document.body.style.overflow = 'hidden';
+          document.documentElement.style.overflow = 'hidden';
+          const root = document.getElementById('root');
+          if (root) root.style.overflow = 'hidden';
+        }
+      }, 100);
+    };
+
     input.addEventListener('wheel', handleWheel, { passive: false });
     input.addEventListener('focus', handleFocus);
+    input.addEventListener('blur', handleBlur);
 
     return () => {
       input.removeEventListener('wheel', handleWheel);
       input.removeEventListener('focus', handleFocus);
+      input.removeEventListener('blur', handleBlur);
     };
   }, [scrollToInput]);
 
