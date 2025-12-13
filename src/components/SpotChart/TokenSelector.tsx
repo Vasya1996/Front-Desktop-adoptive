@@ -26,6 +26,7 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
   onInputDisplayChange,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
   const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -46,6 +47,42 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
       previousValueRef.current = selectedToken.symbol.toUpperCase();
     }
   }, [selectedToken]);
+
+  const updateDropdownPosition = () => {
+    if (anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom,
+        left: rect.left,
+        width: rect.width,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (isDropdownOpen) {
+      updateDropdownPosition();
+      
+      const handleResize = () => {
+        updateDropdownPosition();
+      };
+      
+      const handleScroll = () => {
+        updateDropdownPosition();
+      };
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('scroll', handleScroll, true);
+      
+      const intervalId = setInterval(updateDropdownPosition, 100);
+
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('scroll', handleScroll, true);
+        clearInterval(intervalId);
+      };
+    }
+  }, [isDropdownOpen]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -224,16 +261,15 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
         <Box
           ref={dropdownRef}
           sx={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
+            position: 'fixed',
+            top: `${dropdownPosition.top}px`,
+            left: `${dropdownPosition.left}px`,
+            width: `${dropdownPosition.width}px`,
             backgroundColor: '#222222',
             borderRadius: '0 0 8px 8px',
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
             maxHeight: '400px',
             height: `${menuHeight}px`,
-            width: '100%',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
@@ -245,10 +281,10 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
           style={{ 
             height: `${menuHeight}px`, 
             maxHeight: '400px',
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
+            position: 'fixed',
+            top: `${dropdownPosition.top}px`,
+            left: `${dropdownPosition.left}px`,
+            width: `${dropdownPosition.width}px`,
           }}
           onKeyDown={handleKeyDown}
         >

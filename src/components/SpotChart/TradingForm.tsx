@@ -86,13 +86,17 @@ export const TradingForm: React.FC<TradingFormProps> = ({
           Amount
         </Typography>
         <AmountInput
-          type="number"
+          type="text"
           value={amount}
           onChange={(e) => onAmountChange(e.target.value)}
           placeholder="0"
           fullWidth
           error={hasInsufficientBalance}
           inputRef={inputRef}
+          inputProps={{
+            inputMode: 'numeric',
+            pattern: '[0-9]*',
+          }}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">

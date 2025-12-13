@@ -1,47 +1,16 @@
-import React, { useState, useRef, useMemo } from 'react';
-import { Box, Typography, TextField, InputAdornment, Menu } from '@mui/material';
+import React, { useState } from 'react';
+import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { IoIosArrowDown, SearchIcon } from '@/components/icons';
 import { useNavigate } from 'react-router-dom';
 import { Market } from '@/pages/TraderStrategy/TraderStrategy';
 import { useQuery } from '@tanstack/react-query';
 import { TradingViewChart } from '@/components/TradingViewChart';
+import { MarketSelector } from './MarketSelector';
 
 interface StrategyChartProps {
   strategyId?: string;
 }
 
-const CustomSelectorInput = styled(TextField)(({ open }: { open?: boolean }) => ({
-  backgroundColor: '#454545',
-  borderRadius: open ? '8px 8px 0 0' : '8px',
-  marginBottom: 0,
-  '& .MuiOutlinedInput-root': {
-    backgroundColor: '#454545',
-    borderRadius: open ? '8px 8px 0 0' : '8px',
-    border: 'none',
-    padding: '8px 16px',
-    minHeight: '46px',
-    '& fieldset': {
-      border: 'none',
-    },
-    '&:hover fieldset': {
-      border: 'none',
-    },
-    '&.Mui-focused fieldset': {
-      border: 'none',
-    },
-  },
-  '& .MuiOutlinedInput-input': {
-    color: '#fff',
-    fontSize: '15px',
-    padding: 0,
-    height: '30px',
-    '&::placeholder': {
-      color: '#A3A3A3',
-      opacity: 1,
-    },
-  },
-}));
 
 const ActionButtons = styled(Box)({
   display: 'flex',
@@ -89,16 +58,8 @@ const ShortButton = styled(Box)({
 export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
   const navigate = useNavigate();
   
-  // Market selection state
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [inputDisplayValue, setInputDisplayValue] = useState('');
-  
-  // Refs
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   // Markets list query
   const { data: markets = [] } = useQuery<Market[]>({
@@ -112,17 +73,14 @@ export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
   });
 
 
-  // Initialize default market when markets load
   React.useEffect(() => {
     if (markets.length && !selectedMarket) {
-      // Try to find TON/USD first
       let defaultMarket = markets.find(m => 
         m.config?.baseAsset === 'TON' && 
         m.config?.quoteAsset === 'USD' &&
         m.config.settlementToken === 'TON'
       );
       
-      // If not found, take any TON market
       if (!defaultMarket) {
         defaultMarket = markets.find(m => 
           m.config?.baseAsset === 'TON' &&
@@ -130,7 +88,6 @@ export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
         );
       }
       
-      // If still not found, take any market
       if (!defaultMarket) {
         defaultMarket = markets.find(m => m.config.settlementToken === 'TON');
       }
@@ -141,24 +98,6 @@ export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
       }
     }
   }, [markets, selectedMarket]);
-
-  // Don't force re-render on market change, let TradingViewChart handle it internally
-
-  // Filter markets based on search term
-  const searchFilteredMarkets = useMemo(() => {
-    if (!searchTerm.trim()) {
-      return markets.filter(m => m.config.settlementToken === 'TON');
-    }
-    
-    return markets.filter(market => 
-      market.config.settlementToken === 'TON' && (
-        market.config.baseAsset.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        market.config.quoteAsset.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        market.config.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        market.config.description.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    );
-  }, [markets, searchTerm]);
 
   // Market data query
   const { data: marketData } = useQuery({
@@ -201,34 +140,13 @@ export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
   });
 
 
-  // Market selection handlers
   const handleMarketSelect = (market: Market) => {
     setSelectedMarket(market);
     setInputDisplayValue(`${market.config.baseAsset} ${market.config.quoteAsset}`);
-    setSearchTerm('');
-    setIsDropdownOpen(false);
-    setAnchorEl(null);
   };
 
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    setSearchTerm(value);
+  const handleSearchChange = (value: string) => {
     setInputDisplayValue(value);
-  };
-
-  const handleInputFocus = () => {
-    setIsDropdownOpen(true);
-    setAnchorEl(anchorRef.current);
-  };
-
-  const handleInputClick = () => {
-    setIsDropdownOpen(true);
-    setAnchorEl(anchorRef.current);
-  };
-
-  const handleArrowClick = () => {
-    setIsDropdownOpen(!isDropdownOpen);
-    setAnchorEl(isDropdownOpen ? null : anchorRef.current);
   };
 
   // Position handlers
@@ -247,231 +165,15 @@ export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
 
   return (
     <div id="chart-container"  className="mt-auto relative p-[16px] pb-0 bg-[#222222]">
-      {/* Market Selector */}
-      <Box 
-        ref={anchorRef} 
-        data-anchor
-        sx={{ 
-          position: 'relative',
-          marginBottom: 0,
-          zIndex: 1
-        }}
-      >
-        <CustomSelectorInput
-          value={inputDisplayValue}
-          onChange={handleSearchChange}
-          onFocus={handleInputFocus}
-          onClick={handleInputClick}
-          placeholder="Token name or ticker"
-          fullWidth
-          open={isDropdownOpen}
-          InputProps={{
-            startAdornment: selectedMarket ? (
-              <InputAdornment position="start">
-                <img
-                  src={selectedMarket.config.imageLink}
-                  width={24}
-                  height={24}
-                  alt={selectedMarket.config.name}
-                  style={{ marginRight: 8 }}
-                />
-              </InputAdornment>
-            ) : (
-              <InputAdornment position="start">
-                <SearchIcon style={{ color: '#A3A3A3', fontSize: '18px' }} />
-              </InputAdornment>
-            ),
-            endAdornment: (
-              <InputAdornment position="end">
-                <Box
-                  onClick={handleArrowClick}
-                  sx={{
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '4px',
-                    '&:hover': {
-                      opacity: 0.7
-                    }
-                  }}
-                >
-                  <IoIosArrowDown 
-                    color='#fff' 
-                    style={{ 
-                      transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.2s ease'
-                    }} 
-                  />
-                </Box>
-              </InputAdornment>
-            ),
-          }}
-        />
-        <Menu
-          anchorEl={anchorEl}
-          open={isDropdownOpen}
-          onClose={() => {
-            setIsDropdownOpen(false);
-            setAnchorEl(null);
-          }}
-          disablePortal={false}
-          disableScrollLock={true}
-          autoFocus={false}
-          disableAutoFocusItem={true}
-          disableRestoreFocus={true}
-          PaperProps={{
-            sx: {
-              backgroundColor: '#222222',
-              borderRadius: '0 0 8px 8px',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
-              marginTop: '0px',
-              height: '400px',
-              width: '100%',
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              right: 0,
-              zIndex: 1300,
-              '& .MuiList-root': {
-                padding: 0,
-                maxHeight: 'none',
-                overflow: 'visible'
-              }
-            }
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'left',
-          }}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'left',
-          }}
-        >
-          {/* Search input inside menu */}
-          <Box sx={{ padding: '8px 16px', flexShrink: 0 }}>
-            <TextField
-              ref={inputRef}
-              value={searchTerm}
-              onChange={handleSearchChange}
-              placeholder="Token name or ticker"
-              fullWidth
-              variant="outlined"
-              size="small"
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  backgroundColor: '#333333',
-                  borderRadius: '6px',
-                  border: 'none',
-                  '& fieldset': {
-                    border: 'none',
-                  },
-                  '&:hover fieldset': {
-                    border: 'none',
-                  },
-                  '&.Mui-focused fieldset': {
-                    border: 'none',
-                  },
-                },
-                '& .MuiOutlinedInput-input': {
-                  color: '#fff',
-                  fontSize: '14px',
-                  padding: '8px 12px',
-                  '&::placeholder': {
-                    color: '#A3A3A3',
-                    opacity: 1,
-                  },
-                },
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon style={{ color: '#A3A3A3', fontSize: '16px' }} />
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Box>
-          {/* Scrollable results container */}
-          <Box sx={{ 
-            flex: 1, 
-            overflow: 'auto',
-            maxHeight: 'calc(400px - 60px)', // Subtract search input height
-            '&::-webkit-scrollbar': {
-              width: '6px',
-            },
-            '&::-webkit-scrollbar-track': {
-              background: '#333333',
-            },
-            '&::-webkit-scrollbar-thumb': {
-              background: '#666666',
-              borderRadius: '3px',
-            },
-            '&::-webkit-scrollbar-thumb:hover': {
-              background: '#888888',
-            },
-          }}>
-            {searchFilteredMarkets.length === 0 ? (
-              <Box sx={{ padding: '16px', textAlign: 'center' }}>
-                <Typography sx={{ color: '#A3A3A3' }}>
-                  No tokens found
-                </Typography>
-              </Box>
-            ) : (
-              searchFilteredMarkets.map((market) => {
-                return (
-                  <Box
-                    key={market.config.address}
-                    onClick={() => handleMarketSelect(market)}
-                    sx={{
-                      padding: '8px 16px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                      '&:hover': {
-                        backgroundColor: '#333333'
-                      }
-                    }}
-                  >
-                    <Box sx={{ minWidth: 'auto', marginRight: '8px' }}>
-                      <img
-                        src={market.config.imageLink}
-                        width={29}
-                        height={29}
-                        alt={market.config.name}
-                      />
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        sx={{
-                          fontSize: '15px',
-                          lineHeight: '18px',
-                          color: '#B6B7B9'
-                        }}
-                      >
-                        <span style={{ fontWeight: 600, color: '#FFFFFF' }}>{market.config.baseAsset}</span> {market.config.quoteAsset}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          fontSize: '12px',
-                          fontWeight: 400,
-                          color: '#A3A3A3'
-                        }}
-                      >
-                        {market.config.description}
-                      </Typography>
-                    </Box>
-                  </Box>
-                );
-              })
-            )}
-          </Box>
-        </Menu>
-      </Box>
+      <MarketSelector
+        selectedMarket={selectedMarket}
+        inputDisplayValue={inputDisplayValue}
+        markets={markets}
+        onMarketSelect={handleMarketSelect}
+        onSearchChange={handleSearchChange}
+        onInputDisplayChange={setInputDisplayValue}
+        placeholder="Token name or ticker"
+      />
 
       {/* TradingViewChart */}
       <Box sx={{ marginBottom: '16px' }}>
