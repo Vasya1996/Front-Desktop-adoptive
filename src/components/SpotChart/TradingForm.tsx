@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useCallback } from 'react';
 import { Box, Typography, InputAdornment, IconButton } from '@mui/material';
 import { SettingsIcon } from '@/components/icons';
 import { formatNumber } from '@/utils';
@@ -28,6 +28,42 @@ export const TradingForm: React.FC<TradingFormProps> = ({
 }) => {
   const currencySymbol = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const scrollToInput = useCallback(() => {
+    const input = inputRef.current;
+    if (!input) return;
+
+    const scrollContainer = document.getElementById('chart-container');
+    const visualViewport = window.visualViewport;
+    
+    const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
+    const keyboardHeight = visualViewport 
+      ? (window.innerHeight - visualViewport.height) 
+      : viewportHeight * 0.4;
+    const availableHeight = viewportHeight - keyboardHeight;
+
+    if (scrollContainer) {
+      const inputRect = input.getBoundingClientRect();
+      const containerRect = scrollContainer.getBoundingClientRect();
+      
+      if (inputRect.bottom > availableHeight || inputRect.top < containerRect.top + 20) {
+        const inputTopRelative = inputRect.top - containerRect.top + scrollContainer.scrollTop;
+        const targetScroll = inputTopRelative - (availableHeight / 3);
+        
+        scrollContainer.scrollTo({
+          top: Math.max(0, targetScroll),
+          behavior: 'smooth',
+        });
+      }
+    } else {
+      input.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'center',
+        inline: 'nearest'
+      });
+    }
+  }, []);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -38,12 +74,34 @@ export const TradingForm: React.FC<TradingFormProps> = ({
       input.blur();
     };
 
+    const handleFocus = () => {
+      requestAnimationFrame(() => {
+        setTimeout(scrollToInput, 150);
+        setTimeout(scrollToInput, 400);
+      });
+    };
+
     input.addEventListener('wheel', handleWheel, { passive: false });
+    input.addEventListener('focus', handleFocus);
+
+    if (window.visualViewport) {
+      const handleResize = () => {
+        setTimeout(scrollToInput, 50);
+      };
+      window.visualViewport.addEventListener('resize', handleResize);
+      
+      return () => {
+        input.removeEventListener('wheel', handleWheel);
+        input.removeEventListener('focus', handleFocus);
+        window.visualViewport?.removeEventListener('resize', handleResize);
+      };
+    }
 
     return () => {
       input.removeEventListener('wheel', handleWheel);
+      input.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [scrollToInput]);
 
   return (
     <>
@@ -81,7 +139,7 @@ export const TradingForm: React.FC<TradingFormProps> = ({
         </IconButton>
       </ActionButtonsContainer>
 
-      <Box sx={{ marginBottom: '24px' }}>
+      <Box ref={containerRef} sx={{ marginBottom: '24px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '12px' }}>
           Amount
         </Typography>
