@@ -267,6 +267,29 @@ export const SpotChart: React.FC = () => {
   
   const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const amountInputRef = useRef<HTMLInputElement>(null);
+  const amountInputContainerRef = useRef<HTMLDivElement>(null);
+
+  const handleAmountInputFocus = useCallback(() => {
+    if (!amountInputContainerRef.current) return;
+    
+    setTimeout(() => {
+      const rect = amountInputContainerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      
+      const viewportHeight = window.innerHeight;
+      const keyboardHeight = viewportHeight * 0.4;
+      const availableHeight = viewportHeight - keyboardHeight;
+      
+      if (rect.bottom > availableHeight) {
+        const scrollOffset = rect.bottom - availableHeight + 20;
+        window.scrollTo({
+          top: window.scrollY + scrollOffset,
+          behavior: 'smooth',
+        });
+      }
+    }, 200);
+  }, []);
 
   React.useEffect(() => {
     if (tokenSymbol && !selectedToken) {
@@ -876,16 +899,22 @@ export const SpotChart: React.FC = () => {
         </IconButton>
       </ActionButtonsContainer>
 
-      <Box sx={{ marginBottom: '16px' }}>
+      <Box ref={amountInputContainerRef} sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', marginBottom: '8px' }}>
           Amount
         </Typography>
         <AmountInput
-          type="number"
+          inputRef={amountInputRef}
+          type="text"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
+          onFocus={handleAmountInputFocus}
           placeholder="0"
           fullWidth
+          inputProps={{
+            inputMode: 'numeric',
+            pattern: '[0-9]*',
+          }}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">

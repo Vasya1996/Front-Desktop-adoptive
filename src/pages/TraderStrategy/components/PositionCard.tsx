@@ -232,43 +232,43 @@ export const PositionCard: React.FC<PositionCardProps> = ({
             </>
           ) : (
             <>
-              <Button 
-                fullWidth 
-                variant="outlined"
-                onClick={onClosePosition}
-                sx={{
-                  color: '#fff',
-                  fontSize: '16px',
-                  height: 43,
-                  backgroundColor: '#454545',
-                  borderWidth: 0,
-                  borderRadius: '15px',
-                  textTransform: 'none',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Close position
-              </Button>
-              <Button 
-                fullWidth 
-                variant="outlined"
-                onClick={handleCreateOrderClick}
-                sx={{
-                  color: '#101010',
-                  fontSize: '16px',
-                  height: 43,
-                  backgroundColor: '#E0E0E0',
-                  borderWidth: 0,
-                  borderRadius: '15px',
-                  textTransform: 'none',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Create order
-              </Button>
+          <Button 
+            fullWidth 
+            variant="outlined"
+            onClick={onClosePosition}
+            sx={{
+              color: '#fff',
+              fontSize: '16px',
+              height: 43,
+              backgroundColor: '#454545',
+              borderWidth: 0,
+              borderRadius: '15px',
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+          }}
+        >
+          Close position
+        </Button>
+        <Button 
+            fullWidth 
+            variant="outlined"
+            onClick={handleCreateOrderClick}
+            sx={{
+              color: '#101010',
+              fontSize: '16px',
+              height: 43,
+              backgroundColor: '#E0E0E0',
+              borderWidth: 0,
+              borderRadius: '15px',
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+          }}
+        >
+          Create order
+        </Button>
             </>
           )}
-        </Box>
+      </Box>
       )}
 
       <CreateOrderDrawer 
