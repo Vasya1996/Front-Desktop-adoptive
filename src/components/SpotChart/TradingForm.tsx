@@ -34,33 +34,16 @@ export const TradingForm: React.FC<TradingFormProps> = ({
     const input = inputRef.current;
     if (!input) return;
 
-    const scrollContainer = document.getElementById('chart-container');
-    const visualViewport = window.visualViewport;
-    
-    const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
-    const keyboardHeight = visualViewport 
-      ? (window.innerHeight - visualViewport.height) 
-      : viewportHeight * 0.4;
-    const availableHeight = viewportHeight - keyboardHeight;
+    const inputRect = input.getBoundingClientRect();
+    const windowHeight = window.innerHeight;
+    const keyboardHeight = windowHeight * 0.5;
+    const targetPosition = windowHeight - keyboardHeight - 100;
 
-    if (scrollContainer) {
-      const inputRect = input.getBoundingClientRect();
-      const containerRect = scrollContainer.getBoundingClientRect();
-      
-      if (inputRect.bottom > availableHeight || inputRect.top < containerRect.top + 20) {
-        const inputTopRelative = inputRect.top - containerRect.top + scrollContainer.scrollTop;
-        const targetScroll = inputTopRelative - (availableHeight / 3);
-        
-        scrollContainer.scrollTo({
-          top: Math.max(0, targetScroll),
-          behavior: 'smooth',
-        });
-      }
-    } else {
-      input.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center',
-        inline: 'nearest'
+    if (inputRect.bottom > targetPosition) {
+      const scrollAmount = inputRect.bottom - targetPosition;
+      window.scrollBy({
+        top: scrollAmount,
+        behavior: 'smooth'
       });
     }
   }, []);
@@ -75,27 +58,12 @@ export const TradingForm: React.FC<TradingFormProps> = ({
     };
 
     const handleFocus = () => {
-      requestAnimationFrame(() => {
-        setTimeout(scrollToInput, 150);
-        setTimeout(scrollToInput, 400);
-      });
+      setTimeout(scrollToInput, 300);
+      setTimeout(scrollToInput, 600);
     };
 
     input.addEventListener('wheel', handleWheel, { passive: false });
     input.addEventListener('focus', handleFocus);
-
-    if (window.visualViewport) {
-      const handleResize = () => {
-        setTimeout(scrollToInput, 50);
-      };
-      window.visualViewport.addEventListener('resize', handleResize);
-      
-      return () => {
-        input.removeEventListener('wheel', handleWheel);
-        input.removeEventListener('focus', handleFocus);
-        window.visualViewport?.removeEventListener('resize', handleResize);
-      };
-    }
 
     return () => {
       input.removeEventListener('wheel', handleWheel);

@@ -107,7 +107,7 @@ export const SpotChart: React.FC = () => {
 
   return (
     <Box>
-      <div id="chart-container" className="relative p-[16px] pb-[120px] bg-[#101010] min-h-[100dvh] overflow-y-auto">
+      <div id="chart-container" className="relative p-[16px] pb-[400px] bg-[#101010] min-h-[100dvh] overflow-y-auto">
         <TokenSelector
           selectedToken={selectedToken}
           inputDisplayValue={inputDisplayValue}
