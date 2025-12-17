@@ -1,3 +1,5 @@
 export { useStrategyId } from './useStrategyId';
 export { useStrategyBalance } from './useStrategyBalance';
 export { useSwapHandlers } from './useSwapHandlers';
+export { useTokenBalance } from './useTokenBalance';
+export { useBalance } from '../hooks';

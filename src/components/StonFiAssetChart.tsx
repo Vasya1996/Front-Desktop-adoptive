@@ -352,7 +352,7 @@ export const SpotChart: React.FC = () => {
 
   const tonBalance = useMemo(() => {
     if (!balanceData?.balance) return 0;
-    return Number(balanceData.balance);
+    return Number(balanceData.balance) / 1e9; // Convert from nanoTON
   }, [balanceData?.balance]);
 
   const filteredTokens = useMemo(() => {

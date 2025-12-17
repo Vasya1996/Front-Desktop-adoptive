@@ -1,9 +1,12 @@
 import { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { TRUST_API } from '@/api/trustApi';
 import { Token } from '../types';
 import { TradeType } from '../types';
 import { toNano, getTokenDecimals, getOfferAddress, getAskAddress, calculateSlippageTolerance } from '../utils';
+import { formatNumber } from '@/utils';
 import toast from 'react-hot-toast';
+import React from 'react';
 
 interface UseSwapHandlersProps {
   selectedToken: Token | null;
@@ -18,6 +21,7 @@ export const useSwapHandlers = ({
   strategyId,
   onSuccess 
 }: UseSwapHandlersProps) => {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [simulationData, setSimulationData] = useState<any>(null);
 
@@ -26,6 +30,7 @@ export const useSwapHandlers = ({
       setSimulationData(null);
       return;
     }
+
 
     try {
       const offerAddress = getOfferAddress(tradeType, selectedToken);
@@ -50,16 +55,68 @@ export const useSwapHandlers = ({
     }
   }, [selectedToken, tradeType, strategyId]);
 
-  const handleSwapSuccess = useCallback((result: any, strategyId: string) => {
+  const fromNano = (amount: string, decimals: number = 9): number => {
+    return parseInt(amount) / Math.pow(10, decimals);
+  };
+
+  const handleSwapSuccess = useCallback((result: any, strategyId: string, amountNumber: number) => {
     const resetForm = () => {
       onSuccess?.();
     };
 
+    const getSuccessMessage = (txHash: string | undefined) => {
+      const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
+      const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
+      const amountFrom = String(formatNumber(amountNumber, false, 6));
+      
+      let amountTo = '0';
+      if (simulationData?.ask_units) {
+        const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+        const askUnitsStr = typeof simulationData.ask_units === 'string' 
+          ? simulationData.ask_units 
+          : String(simulationData.ask_units);
+        const amountToNumber = fromNano(askUnitsStr, decimals);
+        amountTo = String(formatNumber(amountToNumber, false, 6));
+      }
+
+      const action = tradeType === 'buy' ? 'Bought' : 'Sold';
+      const message = `${action} ${amountFrom} ${tokenFrom} for ${amountTo} ${tokenTo}`;
+      
+      if (txHash) {
+        const tonscanUrl = `https://tonscan.org/tx/${txHash}`;
+        return React.createElement(
+          'div',
+          { style: { whiteSpace: 'pre-line' } },
+          message,
+          '\n',
+          React.createElement(
+            'a',
+            {
+              href: tonscanUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              style: { color: '#4A9EFF', textDecoration: 'underline' }
+            },
+            'Tonscan'
+          )
+        );
+      }
+      
+      return message;
+    };
+
+    const redirectToAssets = () => {
+      if (strategyId) {
+        setTimeout(() => {
+          navigate(`/social-trade/strategy?id=${strategyId}&tab=positions`);
+        }, 1000);
+      }
+    };
+
     if (result.deal_id) {
-      toast.success(
-        `Swap completed successfully! Deal ID: ${result.deal_id}${result.tx_hash ? `\nTransaction: ${result.tx_hash}` : ''}`
-      );
+      toast.success(getSuccessMessage(result.tx_hash));
       resetForm();
+      redirectToAssets();
     } else if (result.tx_hash?.startsWith('seqno:')) {
       toast.success('Transaction sent, waiting for confirmation...');
       setTimeout(async () => {
@@ -68,8 +125,9 @@ export const useSwapHandlers = ({
             tx_hash: result.tx_hash!
           });
           if (checkResult.success) {
-            toast.success(`Deal registered: ${checkResult.deal_id}`);
+            toast.success(getSuccessMessage(result.tx_hash));
             resetForm();
+            redirectToAssets();
           } else {
             toast.error(`Registration failed: ${checkResult.error}`);
           }
@@ -88,19 +146,25 @@ export const useSwapHandlers = ({
               tx_hash: result.tx_hash!
             });
             if (checkResult.success) {
-              toast.success(`Deal registered: ${checkResult.deal_id}`);
+              toast.success(getSuccessMessage(result.tx_hash));
               resetForm();
+              redirectToAssets();
             }
           } catch (error: any) {
             console.error('Failed to retry deal registration:', error);
           }
         }, 5000);
       }
+    } else if (result.tx_hash) {
+      toast.success(getSuccessMessage(result.tx_hash));
+      resetForm();
+      redirectToAssets();
     } else {
       toast.success('Swap executed successfully');
       resetForm();
+      redirectToAssets();
     }
-  }, [onSuccess]);
+  }, [onSuccess, tradeType, selectedToken, simulationData, navigate]);
 
   const handleSubmit = useCallback(async (
     amountNumber: number,
@@ -134,9 +198,15 @@ export const useSwapHandlers = ({
       });
 
       if (result.success) {
-        handleSwapSuccess(result, strategyId);
+        handleSwapSuccess(result, strategyId, amountNumber);
       } else {
-        toast.error(result.error || 'Swap failed');
+        toast.error(
+          React.createElement(
+            'div',
+            { style: { whiteSpace: 'pre-line' } },
+            'Swap failed.\n Try again or report the issue'
+          )
+        );
       }
     } catch (error: any) {
       toast.error(error?.message || 'Failed to execute swap');

@@ -3,6 +3,7 @@ import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
+import omnistonIcon from '@/assets/images/omniston-icon.svg';
 import { InfoIcon, ShareIcon, WarningIcon, UserIcon, FollowersIcon } from '@/components/icons';
 import { useTelegramShare } from '@/hooks';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
@@ -190,7 +191,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         setIsClaimLoading(true);
         try {
             const response = await TRUST_API.claimInvestorStrategy({
-                amount: availableProfit,
+                amount: availableProfit * 1e9, // Convert to nanoTON
                 investor_id: userId,
                 strategy_id: Number(strategyId)
             });
@@ -461,9 +462,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
                  let valueComponent;
                  if (key === 'tradingProtocol') {
+                    const protocol = strategyData?.protocol?.toLowerCase();
+                    const protocolIcon = protocol === 'stonfi' ? omnistonIcon : stormTradeLogo;
+                    const protocolAlt = protocol === 'stonfi' ? 'StonFi' : 'Storm Trade';
                     valueComponent = (
                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                            <img className='rounded-[6px]' src={stormTradeLogo} alt="Protocol" width={24} height={24} />
+                            <img className='rounded-[6px]' src={protocolIcon} alt={protocolAlt} width={24} height={24} />
                         </Box>
                     );
                  } else if (key === 'collateral') {

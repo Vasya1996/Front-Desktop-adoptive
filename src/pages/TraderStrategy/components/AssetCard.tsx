@@ -63,19 +63,30 @@ interface AssetData {
 interface AssetCardProps {
   asset: Position;
   assetData: AssetData;
+  tokenIcon?: string;
   tonPrice: number;
   strategyId?: string | null;
 }
 
-export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice, strategyId }) => {
+export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId }) => {
   const navigate = useNavigate();
   const isProfit = assetData.totalPnl >= 0;
+  
+  const iconSrc = tokenIcon && tokenIcon.trim() !== '' ? tokenIcon : tonIcon;
+
+  const getRoundedDownValue = (value: number) => {
+    if (value <= 0) return 0;
+    const decimals = Math.abs(value) < 1 ? 6 : 4;
+    const multiplier = Math.pow(10, decimals);
+    const floored = Math.floor(value * multiplier) / multiplier;
+    return floored;
+  };
 
   const handleBuyClick = () => {
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot/${asset.asset.toLowerCase()}`, { 
+    navigate(`/spot/${(asset.asset || '').toLowerCase()}`, { 
       state: { 
         tradeType: 'buy',
         strategyId: strategyId || undefined
@@ -87,7 +98,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot/${asset.asset.toLowerCase()}`, { 
+    navigate(`/spot/${(asset.asset || '').toLowerCase()}`, { 
       state: { 
         tradeType: 'sell',
         strategyId: strategyId || undefined
@@ -101,7 +112,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit:</Typography>
         <Box sx={{ textAlign: 'right' }}>
           <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 400 }}>
-            {isProfit ? '+' : ''}{formatNumber(assetData.profitPercentage)}% ({formatNumber(assetData.totalPnl)} TON)
+            {isProfit ? '+' : ''}{formatNumber(getRoundedDownValue(assetData.profitPercentage))}% ({formatNumber(getRoundedDownValue(assetData.totalPnl))} TON)
           </Typography>
         </Box>
       </AssetRow>
@@ -109,14 +120,17 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           
         <img
-          src={tonIcon}
+          src={iconSrc}
           width={24}
           height={24}
           alt={asset.asset}
           style={{ borderRadius: '50%', marginRight: '5px' }}
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = tonIcon;
+          }}
         />
         <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>
-          {formatNumber(assetData.amount)} {asset.asset.toUpperCase()}
+          {formatNumber(getRoundedDownValue(assetData.amount))} {(asset.asset || '').toUpperCase()}
         </Typography>
         </Box>
         <Box sx={{ alignItems: 'flex-end', display: 'flex', flexDirection: 'column' }}>
@@ -130,14 +144,14 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tonPrice
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Realized PnL:</Typography>
         <Typography sx={{ color: assetData.realizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
-          {formatNumber(assetData.realizedPnl)} TON (${formatNumber(assetData.realizedPnl * tonPrice, false)})
+          {formatNumber(getRoundedDownValue(assetData.realizedPnl))} TON (${formatNumber(getRoundedDownValue(assetData.realizedPnl * tonPrice), false)})
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Unrealized PnL:</Typography>
         <Typography sx={{ color: assetData.unrealizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
-          {formatNumber(assetData.unrealizedPnl)} TON (${formatNumber(assetData.unrealizedPnl * tonPrice)})
+          {formatNumber(getRoundedDownValue(assetData.unrealizedPnl))} TON (${formatNumber(getRoundedDownValue(assetData.unrealizedPnl * tonPrice))})
         </Typography>
       </AssetRow>
 

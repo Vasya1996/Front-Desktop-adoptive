@@ -14,6 +14,7 @@ interface AggregatedPosition {
   entry_price: number;
   realized_pnl: string;
   token: string;
+  token_icon: string;
   total_token_amount: string;
   total_ton_amount: string;
 }
@@ -50,15 +51,21 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     refetchInterval: 30000,
   });
 
-  const uniqueAggregatedAssets = useMemo(() => {
+  const aggregatedAssetsMap = useMemo(() => {
     if (aggregatedPositionsData && aggregatedPositionsData.length > 0) {
-      return aggregatedPositionsData;
+      const map = new Map<string, AggregatedPosition>();
+      aggregatedPositionsData.forEach(agg => {
+        if (agg.token) {
+          map.set(agg.token, agg);
+        }
+      });
+      return map;
     }
     return null;
   }, [aggregatedPositionsData]);
 
   const uniquePositions = useMemo(() => {
-    if (!uniqueAggregatedAssets) {
+    if (!aggregatedAssetsMap) {
       const assetMap = new Map<string, Position>();
       positions.forEach(position => {
         if (!assetMap.has(position.asset) || Number(position.entry_price) > 0) {
@@ -68,7 +75,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       return Array.from(assetMap.values());
     }
     return [];
-  }, [positions, uniqueAggregatedAssets]);
+  }, [positions, aggregatedAssetsMap]);
 
   const handleSearchChange = (value: string) => {
     setInputDisplayValue(value);
@@ -116,7 +123,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
   const createMinimalPosition = (agg: AggregatedPosition): Position => {
     return {
       amount: agg.total_token_amount || '0',
-      asset: agg.token,
+      asset: agg.token || '',
       closed_at: null,
       direction: 'long',
       id: 0,
@@ -140,15 +147,25 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     };
   };
 
-  const displayedAsset = uniqueAggregatedAssets && uniqueAggregatedAssets.length > 0
-    ? createMinimalPosition(uniqueAggregatedAssets[0])
-    : uniquePositions.length > 0
-    ? uniquePositions[0]
-    : null;
-
-  const displayedAggregated = uniqueAggregatedAssets && uniqueAggregatedAssets.length > 0
-    ? uniqueAggregatedAssets[0]
-    : null;
+  const assetsToDisplay = useMemo(() => {
+    if (aggregatedAssetsMap) {
+      return Array.from(aggregatedAssetsMap.values())
+        .filter(agg => agg.token)
+        .map(agg => ({
+          aggregated: agg,
+          position: createMinimalPosition(agg)
+        }))
+        .filter(item => item.position.asset);
+    } else if (uniquePositions.length > 0) {
+      return uniquePositions
+        .filter(pos => pos.asset)
+        .map(pos => ({
+          aggregated: null,
+          position: pos
+        }));
+    }
+    return [];
+  }, [aggregatedAssetsMap, uniquePositions]);
 
   return (
     <Box>
@@ -162,26 +179,37 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       />
 
       <Typography sx={{ color: '#fff', fontSize: '26px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-        Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({(uniqueAggregatedAssets?.length || uniquePositions.length) || 0})</span>
+        Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({assetsToDisplay.length})</span>
       </Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '350px'}}>
-        {displayedAsset && (
-          <AssetCard
-            asset={displayedAsset}
-            assetData={
-              displayedAggregated
-                ? calculateAssetData(displayedAggregated)
-                : calculateAssetData({
-                    entry_price: Number(displayedAsset.entry_price) / 1e9 || 0,
-                    realized_pnl: displayedAsset.sync_pnl ? (Number(displayedAsset.sync_pnl) / 1e9).toString() : '0',
-                    token: displayedAsset.asset,
-                    total_token_amount: displayedAsset.sync_amount || '0',
-                    total_ton_amount: displayedAsset.sync_margin ? (Number(displayedAsset.sync_margin) / 1e9).toString() : '0',
-                  })
-            }
-            tonPrice={tonPrice}
-            strategyId={strategyId}
-          />
+      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '350px', gap: '16px' }}>
+        {assetsToDisplay.length > 0 ? (
+          assetsToDisplay.map(({ aggregated, position }) => (
+            <AssetCard
+              key={position.asset}
+              asset={position}
+              assetData={
+                aggregated
+                  ? calculateAssetData(aggregated)
+                  : calculateAssetData({
+                      entry_price: Number(position.entry_price) / 1e9 || 0,
+                      realized_pnl: position.sync_pnl ? (Number(position.sync_pnl) / 1e9).toString() : '0',
+                      token: position.asset,
+                      token_icon: '',
+                      total_token_amount: position.sync_amount || '0',
+                      total_ton_amount: position.sync_margin ? (Number(position.sync_margin) / 1e9).toString() : '0',
+                    })
+              }
+              tokenIcon={aggregated?.token_icon}
+              tonPrice={tonPrice}
+              strategyId={strategyId}
+            />
+          ))
+        ) : (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '350px' }}>
+            <Typography sx={{ textAlign: 'center', color: '#fff', opacity: 0.7 }}>
+              No tokens purchased yet.
+            </Typography>
+          </Box>
         )}
       </Box>
     </Box>

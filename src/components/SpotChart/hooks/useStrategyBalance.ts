@@ -9,5 +9,5 @@ export const useStrategyBalance = (strategyId: string | null) => {
     refetchInterval: 300000,
   });
 
-  return Number(strategyData?.available_to_trade) ?? 0;
+  return (Number(strategyData?.available_to_trade) ?? 0) / 1e9; // Convert from nanoTON
 };

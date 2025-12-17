@@ -75,7 +75,7 @@ export const DepositContent: FC<DepositContentProps> = ({
         };
 
         return {
-            tonAmount: formatNumber(Number(balanceData?.balance)),
+            tonAmount: formatNumber(Number(balanceData?.balance) / 1e9), // Convert from nanoTON
             tonPrice: balanceData?.ton_price,
         };
     }, [balanceData?.balance]);
