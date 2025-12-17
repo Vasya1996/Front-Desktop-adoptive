@@ -463,8 +463,7 @@ export const useTransactionValidation = (
   amount: string, 
   tonBalance: number, 
   tokenBalance: number,
-  tradeType: 'buy' | 'sell',
-  userTonBalance?: number
+  tradeType: 'buy' | 'sell'
 ) => {
   const amountNumber = Number(amount) || 0;
   const feeAmount = 0.25;

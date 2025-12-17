@@ -6,8 +6,8 @@ import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
 import { TransactionDetails } from './TransactionDetails';
 import { SlippageModal } from './SlippageModal';
-import { useTokenSelection, useTokenPrice, useTransactionValidation, useTokenVolumeData, useMarketData, useTokenMetrics, useBalance } from './hooks';
-import { useStrategyId, useStrategyBalance, useSwapHandlers, useTokenBalance } from './hooks/index';
+import { useTokenSelection, useTokenPrice, useTransactionValidation, useTokenVolumeData, useMarketData, useTokenMetrics } from './hooks';
+import { useStrategyId, useStrategyBalance, useSwapHandlers } from './hooks/index';
 import { Token } from './types';
 import { TradeType } from './types';
 import { DEFAULT_SLIPPAGE } from './constants';
@@ -22,7 +22,6 @@ export const SpotChart: React.FC = () => {
   
   const strategyId = useStrategyId();
   const strategyTonBalance = useStrategyBalance(strategyId);
-  const userTonBalance = useBalance();
   const { selectedToken, setSelectedToken } = useTokenSelection();
   const tokenPrice = useTokenPrice(selectedToken);
   const [tokenBalanceFromForm, setTokenBalanceFromForm] = useState(0);
@@ -84,7 +83,7 @@ export const SpotChart: React.FC = () => {
     hasInsufficientBalance,
     hasInsufficientFee,
     currentBalance,
-  } = useTransactionValidation(amount, strategyTonBalance, effectiveTokenBalance, tradeType, userTonBalance);
+  } = useTransactionValidation(amount, strategyTonBalance, effectiveTokenBalance, tradeType);
 
   const handleTokenSelect = (token: Token) => {
     setSelectedToken(token);
