@@ -6,26 +6,39 @@ import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
 import { TransactionDetails } from './TransactionDetails';
 import { SlippageModal } from './SlippageModal';
-import { useTokenSelection, useTokenPrice, useTransactionValidation, useTokenVolumeData, useMarketData, useTokenMetrics } from './hooks';
-import { useStrategyId, useStrategyBalance, useSwapHandlers } from './hooks/index';
+import { useTokenSelection, useTokenPrice, useTransactionValidation, useTokenVolumeData, useMarketData, useTokenMetrics, useBalance } from './hooks';
+import { useStrategyId, useStrategyBalance, useSwapHandlers, useTokenBalance } from './hooks/index';
 import { Token } from './types';
 import { TradeType } from './types';
 import { DEFAULT_SLIPPAGE } from './constants';
 import { SubmitButton } from './styles';
 import { MetricsHeader } from './MetricsHeader';
+import { useQuery } from '@tanstack/react-query';
+import { ORACLE_API } from '@/api/oracleApi';
 
 export const SpotChart: React.FC = () => {
   const location = useLocation();
   const containerRef = useRef<HTMLDivElement>(null);
   
   const strategyId = useStrategyId();
-  const tonBalance = useStrategyBalance(strategyId);
-  
+  const strategyTonBalance = useStrategyBalance(strategyId);
+  const userTonBalance = useBalance();
   const { selectedToken, setSelectedToken } = useTokenSelection();
   const tokenPrice = useTokenPrice(selectedToken);
+  const [tokenBalanceFromForm, setTokenBalanceFromForm] = useState(0);
   const tokenVolume = useTokenVolumeData(selectedToken);
   const { data: marketData } = useMarketData(selectedToken?.symbol || null);
   const { data: tokenMetrics } = useTokenMetrics(selectedToken, tokenPrice);
+  
+  const { data: tonPriceData } = useQuery<number>({
+    queryKey: ['oraclePrice', 'TON'],
+    queryFn: () => ORACLE_API.getAssetPrice('TON'),
+    staleTime: 3 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+    refetchOnWindowFocus: true,
+  });
+  
+  const tonPrice = tonPriceData ?? 2.5;
 
   const [inputDisplayValue, setInputDisplayValue] = useState(selectedToken?.symbol.toUpperCase() || '');
   const [tradeType, setTradeType] = useState<TradeType>(() => {
@@ -64,11 +77,14 @@ export const SpotChart: React.FC = () => {
     }
   }, [location.state]);
 
+  const effectiveTokenBalance = tradeType === 'sell' ? tokenBalanceFromForm : 0;
+  
   const {
     amountNumber,
     hasInsufficientBalance,
     hasInsufficientFee,
-  } = useTransactionValidation(amount, tonBalance);
+    currentBalance,
+  } = useTransactionValidation(amount, strategyTonBalance, effectiveTokenBalance, tradeType, userTonBalance);
 
   const handleTokenSelect = (token: Token) => {
     setSelectedToken(token);
@@ -161,9 +177,11 @@ export const SpotChart: React.FC = () => {
             <TradingForm
               tradeType={tradeType}
               amount={amount}
-              tonBalance={tonBalance}
+              balance={currentBalance}
               selectedToken={selectedToken}
+              strategyId={strategyId}
               hasInsufficientBalance={hasInsufficientBalance}
+              onBalanceChange={setTokenBalanceFromForm}
               onTradeTypeChange={setTradeType}
               onAmountChange={setAmount}
               onSettingsClick={() => setIsSlippageModalOpen(true)}
@@ -176,6 +194,7 @@ export const SpotChart: React.FC = () => {
               hasInsufficientFee={hasInsufficientFee}
               simulationData={simulationData}
               tokenPrice={tokenPrice}
+              tonPrice={tonPrice}
               tradeType={tradeType}
               selectedToken={selectedToken}
             />

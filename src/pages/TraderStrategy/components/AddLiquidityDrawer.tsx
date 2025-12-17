@@ -112,7 +112,7 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
             const paymentPayload: CreatePaymentPayload = {
                 address_from: userFriendlyAddress,
                 address_to: strategyAddress, 
-                amount: numericAmount.toString(), // API expects string
+                amount: (numericAmount * 1e9).toString(), // Convert to nanoTON
                 data: {
                     strategy_id: Number(strategyId),
                     investor_id: userId as number

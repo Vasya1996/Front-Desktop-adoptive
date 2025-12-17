@@ -135,7 +135,7 @@ export const ClosePositionDrawer: React.FC<ClosePositionDrawerProps> = ({ open, 
   const handleClosePosition = async () => {
     try {
       setIsLoading(true);
-      await closePosition({positionId: data?.position.id, amount: Number(amount), strategyId})
+      await closePosition({positionId: data?.position.id, amount: Number(amount) * 1e9, strategyId}) // Convert to nanoTON
       toast.success(
           <ToastNotification title="Position close request sent" />,
           { style: getToastStyle(), icon: <></> }

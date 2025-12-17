@@ -208,7 +208,7 @@ export const TradingForm: FC = () => {
         ...CACHE_OPTIONS_FAST
       });
 
-    const tonAmount = Number(strategyData?.available_to_trade) ?? 0;
+    const tonAmount = (Number(strategyData?.available_to_trade) ?? 0) / 1e9; // Convert from nanoTON
 
     const openPositionMutation = useMutation({
         mutationFn: TRUST_API.openPosition,
@@ -253,14 +253,14 @@ export const TradingForm: FC = () => {
 
             // Construct the base payload
             const payload: OpenPositionPayload = {
-                amount: Number(values.amount),
+                amount: Number(values.amount) * 1e9, // Convert to nanoTON
                 deal_type: deal_type,
                 direction: type as 'long' | 'short' || 'long',
                 leverage: Number(values.leverage),
                 limit_price: limit_price ?? 0,
                 pair: selectedMarket.config.name,
                 stop_price: stop_trigger_price ?? 0,
-                margin: Number(values.amount) * Number(values.leverage),
+                margin: Number(values.amount) * Number(values.leverage) * 1e9, // Convert to nanoTON
                 entry_price: Number(values.entryPrice),
                 el_price: Number(values.estLiqPrice),
                 stop_trigger_price: Number(values.stopLoss) || 0,

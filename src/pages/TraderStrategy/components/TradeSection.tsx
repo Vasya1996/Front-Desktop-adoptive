@@ -364,7 +364,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                 const unrealizedPnLPercent = (position.sync_margin && Number(position.sync_margin) > 0 && tonPrice > 0) ? 
                   (unrealizedPnLUSD / (Number(position.sync_margin) * tonPrice / 1e9)) * 100 : 0;
                 const realizedPnLPercent = (position.sync_amount_ton && position.sync_pnl && Number(position.sync_amount_ton) > 0 && tonPriceData) ? 
-                  ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton))) * 100  : 0;
+                  ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton) / 1e9)) * 100  : 0; // Convert both from nanoTON
 
 
                 // Расчет процента профита от изначальной маржи

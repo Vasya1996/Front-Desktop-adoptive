@@ -348,9 +348,9 @@ export const TraderStrategy = () => {
 
   // Calculate withdrawable amount
   let withdrawableAmountForDrawer: number;
-  const traderFunds = Number(strategyData?.trader_funds);
-  const aum = Number(strategyData?.aum);
-  const investorDeposit = Number(investorStrategyData?.total_deposit);
+  const traderFunds = (Number(strategyData?.trader_funds) ?? 0) / 1e9; // Convert from nanoTON
+  const aum = (Number(strategyData?.aum) ?? 0) / 1e9; // Convert from nanoTON
+  const investorDeposit = (Number(investorStrategyData?.total_deposit) ?? 0) / 1e9; // Convert from nanoTON
 
   if (isCurrentUserCreator) {
     if (aum > 0) {
@@ -421,7 +421,7 @@ export const TraderStrategy = () => {
             }
           }}>
             <Typography sx={{ color: '#494949', fontSize: 15, lineHeight: '22px', fontWeight: 500 }}>
-              {Number(investorStrategyData?.total_deposit) === 0 ? "Invest" : "Add Liquidity"}
+              {investorDeposit === 0 ? "Invest" : "Add Liquidity"}
             </Typography>
           </Balance>
         }
@@ -494,18 +494,18 @@ export const TraderStrategy = () => {
           {activeTab === 'info' ? (
             <InfoSection 
               tradingDays={strategyData?.trading_days || 0}
-              traderFunds={Number(strategyData?.trader_funds) || 0}
-              aum={strategyData?.aum || 0}
+              traderFunds={traderFunds}
+              aum={aum}
               totalWinRate={strategyData?.win_rate || 0}
               tradingFrequency={strategyData?.trading_frequency || 0}
               strategyDescription={strategyData?.description || "No description available"}
               onWithdraw={handleWithdraw}
               strategyId={strategyId as string}
               isCreator={isCurrentUserCreator}
-              investorDeposit={investorStrategyData?.total_deposit}
-              availableProfit={investorStrategyData?.available_profit}
+              investorDeposit={investorDeposit}
+              availableProfit={(Number(investorStrategyData?.available_profit) ?? 0) / 1e9} // Convert from nanoTON
               strategyData={strategyData}
-              isInvestor={Number(investorStrategyData?.total_deposit) > 0 || isCurrentUserCreator}
+              isInvestor={investorDeposit > 0 || isCurrentUserCreator}
             />
           ) : strategyData?.protocol === 'stonfi' ? (
             <StonFiAssetsSection

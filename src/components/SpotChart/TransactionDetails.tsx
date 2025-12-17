@@ -10,6 +10,7 @@ interface TransactionDetailsProps {
   hasInsufficientFee: boolean;
   simulationData?: any;
   tokenPrice?: number;
+  tonPrice?: number;
   tradeType?: 'buy' | 'sell';
   selectedToken?: { symbol: string; address: string; icon?: string } | null;
 }
@@ -46,6 +47,7 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
   hasInsufficientFee,
   simulationData,
   tokenPrice = 0,
+  tonPrice = 0,
   tradeType = 'buy',
   selectedToken,
 }) => {
@@ -65,11 +67,16 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
   }, [tradeType, selectedToken]);
 
   const valueUsd = useMemo(() => {
-    if (!simulationData?.ask_units || !tokenPrice) return 0;
-    const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
-    const amount = fromNano(simulationData.ask_units, decimals);
-    return amount * tokenPrice;
-  }, [simulationData, tokenPrice, tradeType, selectedToken]);
+    if (!amount || amount <= 0) return 0;
+    
+    if (tradeType === 'buy') {
+      if (!tonPrice || tonPrice <= 0) return 0;
+      return amount * tonPrice;
+    } else {
+      if (!tokenPrice || tokenPrice <= 0) return 0;
+      return amount * tokenPrice;
+    }
+  }, [amount, tradeType, tonPrice, tokenPrice]);
 
   return (
     <Box sx={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>

@@ -109,7 +109,7 @@ export const useBalance = () => {
 
   const tonBalance = useMemo(() => {
     if (!balanceData?.balance) return 0;
-    return Number(balanceData.balance);
+    return Number(balanceData.balance) / 1e9; // Convert from nanoTON
   }, [balanceData?.balance]);
 
   return tonBalance;
@@ -459,11 +459,19 @@ export const useTokenFilter = (searchTerm: string) => {
   return { filteredTokens: tokens, isLoading };
 };
 
-export const useTransactionValidation = (amount: string, tonBalance: number) => {
+export const useTransactionValidation = (
+  amount: string, 
+  tonBalance: number, 
+  tokenBalance: number,
+  tradeType: 'buy' | 'sell',
+  userTonBalance?: number
+) => {
   const amountNumber = Number(amount) || 0;
   const feeAmount = 0.25;
 
-  const hasInsufficientBalance = amountNumber > 0 && amountNumber > tonBalance;
+  const currentBalance = tradeType === 'buy' ? tonBalance : tokenBalance;
+  const epsilon = 0.0001;
+  const hasInsufficientBalance = amountNumber > 0 && amountNumber > currentBalance + epsilon;
   const hasInsufficientFee = amountNumber > 0 && tonBalance < feeAmount;
   const isButtonDisabled = !amount || amountNumber <= 0 || hasInsufficientBalance || hasInsufficientFee;
 
@@ -473,6 +481,7 @@ export const useTransactionValidation = (amount: string, tonBalance: number) => 
     hasInsufficientBalance,
     hasInsufficientFee,
     isButtonDisabled,
+    currentBalance,
   };
 };
 

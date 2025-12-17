@@ -96,7 +96,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
        withdrawMutation.mutate({
            strategyId,
            payload: {
-               amount: Number(withdrawalTokenAmount),
+               amount: Number(withdrawalTokenAmount) * 1e9, // Convert to nanoTON
                investor_id: userId,
            },
        });
