@@ -108,7 +108,7 @@ export const useSwapHandlers = ({
     const redirectToAssets = () => {
       if (strategyId) {
         setTimeout(() => {
-          navigate(`/social-trade/strategy?id=${strategyId}`);
+          navigate(`/social-trade/strategy?id=${strategyId}&tab=positions`);
         }, 1000);
       }
     };
