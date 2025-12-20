@@ -87,7 +87,7 @@ export const ActionButtonsContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '16px',
-  margin: '16px 0px 24px',
+  margin: '0px 0px 24px',
 });
 
 export const AmountInput = styled(TextField)({

@@ -10,6 +10,52 @@ import { Token } from '@/components/SpotChart/types';
 import { testTrustApiClient } from '@/api/apiClient';
 import { trustApiEndpoints } from '@/api/endpoints';
 
+interface AssetCardWithPriceProps {
+  position: Position;
+  aggregated: AggregatedPosition | null;
+  tonPrice: number;
+  strategyId: string | null;
+  calculateAssetData: (agg: AggregatedPosition, currentTokenPrice?: number, tonPriceValue?: number) => any;
+}
+
+const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
+  position,
+  aggregated,
+  tonPrice,
+  strategyId,
+  calculateAssetData,
+}) => {
+  const { data: tokenPrice } = useQuery<number>({
+    queryKey: ['oraclePrice', position.asset],
+    queryFn: () => ORACLE_API.getAssetPrice(position.asset || 'TON'),
+    staleTime: 3 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+    enabled: !!position.asset,
+  });
+
+  const currentTokenPrice = tokenPrice ?? 0;
+  const assetData = aggregated
+    ? calculateAssetData(aggregated, currentTokenPrice, tonPrice)
+    : calculateAssetData({
+        entry_price: Number(position.entry_price) / 1e9 || 0,
+        realized_pnl: position.sync_pnl ? (Number(position.sync_pnl) / 1e9).toString() : '0',
+        token: position.asset,
+        token_icon: '',
+        total_token_amount: position.sync_amount || '0',
+        total_ton_amount: position.sync_margin ? (Number(position.sync_margin) / 1e9).toString() : '0',
+      }, currentTokenPrice, tonPrice);
+
+  return (
+    <AssetCard
+      asset={position}
+      assetData={assetData}
+      tokenIcon={aggregated?.token_icon}
+      tonPrice={tonPrice}
+      strategyId={strategyId}
+    />
+  );
+};
+
 interface AggregatedPosition {
   entry_price: number;
   realized_pnl: string;
@@ -94,18 +140,19 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     });
   };
 
-  const calculateAssetData = (agg: AggregatedPosition) => {
+  const calculateAssetData = (agg: AggregatedPosition, currentTokenPrice: number = 0, tonPriceValue: number = tonPrice) => {
     const amount = Number(agg.total_token_amount) || 0;
     const realizedPnl = Number(agg.realized_pnl) || 0;
     const initialMargin = Number(agg.total_ton_amount) || 0;
     const entryPrice = agg.entry_price || 0;
     
-    const unrealizedPnl = 0;
-    const totalPnl = realizedPnl;
+    const positionSizeInTon = amount * currentTokenPrice;
+    const unrealizedPnl = positionSizeInTon - initialMargin;
+    const totalPnl = realizedPnl + unrealizedPnl;
     const profitPercentage = initialMargin > 0 ? (totalPnl / initialMargin) * 100 : 0;
     
-    const currentValue = amount * entryPrice;
-    const currentValueUSD = currentValue * tonPrice;
+    const currentValue = positionSizeInTon;
+    const currentValueUSD = currentValue * tonPriceValue;
     
     return {
       amount,
@@ -117,6 +164,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       currentValue,
       currentValueUSD,
       totalPnl,
+      positionSizeInTon,
     };
   };
 
@@ -184,24 +232,13 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '350px', gap: '16px' }}>
         {assetsToDisplay.length > 0 ? (
           assetsToDisplay.map(({ aggregated, position }) => (
-            <AssetCard
+            <AssetCardWithPrice
               key={position.asset}
-              asset={position}
-              assetData={
-                aggregated
-                  ? calculateAssetData(aggregated)
-                  : calculateAssetData({
-                      entry_price: Number(position.entry_price) / 1e9 || 0,
-                      realized_pnl: position.sync_pnl ? (Number(position.sync_pnl) / 1e9).toString() : '0',
-                      token: position.asset,
-                      token_icon: '',
-                      total_token_amount: position.sync_amount || '0',
-                      total_ton_amount: position.sync_margin ? (Number(position.sync_margin) / 1e9).toString() : '0',
-                    })
-              }
-              tokenIcon={aggregated?.token_icon}
+              position={position}
+              aggregated={aggregated}
               tonPrice={tonPrice}
               strategyId={strategyId}
+              calculateAssetData={calculateAssetData}
             />
           ))
         ) : (

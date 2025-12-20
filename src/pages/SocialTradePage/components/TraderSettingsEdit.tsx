@@ -5,11 +5,13 @@ import { IoIosArrowDown, LinkIcon } from '@/components/icons';
 import { useSmallScreen } from '@/hooks';
 import tonIcon from '@/assets/images/ton.png';
 import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
-import { useQuery, useMutation } from '@tanstack/react-query';
+import omnistonIcon from '@/assets/images/omniston-icon.svg';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Strategy, TRUST_API, UpdateStrategyPayload } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import toast from 'react-hot-toast';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 
 interface CollateralToken {
     value: string;
@@ -38,6 +40,9 @@ const collateralTokens: CollateralToken[] = [
 export const TraderSettingsEdit: FC = () => {
     const { strategyId } = useParams<{ strategyId: string }>();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const { initData } = retrieveLaunchParams();
+    const userId = initData?.user?.id as number;
 
     if (!strategyId) {
         return (
@@ -79,11 +84,13 @@ export const TraderSettingsEdit: FC = () => {
     const updateStrategyMutation = useMutation({
         mutationFn: (payload: UpdateStrategyPayload) => TRUST_API.updateStrategy(payload),
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['userStrategies', userId] });
+            queryClient.invalidateQueries({ queryKey: ['strategy', strategyId] });
             toast.success(
                 <ToastNotification title="Strategy updated successfully" />,
                 { style: getToastStyle(), icon: <></> }
             );
-            navigate(-1); // Go back to previous page
+            navigate('/my-strategies');
         },
         onError: (error) => {
             console.error('Error updating strategy:', error);
@@ -408,16 +415,35 @@ export const TraderSettingsEdit: FC = () => {
                         value={protocol}
                         onChange={(e) => setProtocol(e.target.value)}
                         fullWidth
+                        disabled
                         IconComponent={() => <IoIosArrowDown className="text-[#E0E0E0] mr-2" size={20} />}
-                        sx={selectStyles}
+                        sx={{
+                            ...selectStyles,
+                            '& .Mui-disabled': {
+                                color: 'white',
+                                WebkitTextFillColor: 'white',
+                            },
+                            '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                            }
+                        }}
                         MenuProps={menuProps}
                     >
-                        <MenuItem value="STORM">
-                            <div className="flex items-center gap-2">
-                                <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-full' />
-                                <span className='text-[12px]'>Storm Trade DEX</span>
-                            </div>
-                        </MenuItem>
+                        {protocol === 'stonfi' ? (
+                            <MenuItem value="stonfi" disabled>
+                                <div className="flex items-center gap-2">
+                                    <img src={omnistonIcon} alt="Omniston" width="26" height="26" className='rounded-[6px]' />
+                                    <span className='text-[12px]'>Spot trading any token via Omniston</span>
+                                </div>
+                            </MenuItem>
+                        ) : (
+                            <MenuItem value="storm" disabled>
+                                <div className="flex items-center gap-2">
+                                    <img src={stormTradeLogo} alt="Storm Trade DEX" width="26" height="26" className='rounded-full' />
+                                    <span className='text-[12px]'>Storm Trade DEX</span>
+                                </div>
+                            </MenuItem>
+                        )}
                     </Select>
                 </div>
 

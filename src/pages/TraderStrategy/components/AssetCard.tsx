@@ -58,6 +58,7 @@ interface AssetData {
   currentValue: number;
   currentValueUSD: number;
   totalPnl: number;
+  positionSizeInTon: number;
 }
 
 interface AssetCardProps {
@@ -116,6 +117,12 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
           </Typography>
         </Box>
       </AssetRow>
+      <AssetRow sx={{ marginBottom: '8px' }}>
+        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Position size:</Typography>
+        <Typography sx={{ color: '#fff', fontSize: '15px' }}>
+          {formatNumber(getRoundedDownValue(assetData.positionSizeInTon))} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(getRoundedDownValue(assetData.positionSizeInTon * tonPrice), false)})</span>
+        </Typography>
+      </AssetRow>
       <AssetRow sx={{ marginBottom: '24px', height: '36px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           
@@ -133,10 +140,6 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
           {formatNumber(getRoundedDownValue(assetData.amount))} {(asset.asset || '').toUpperCase()}
         </Typography>
         </Box>
-        <Box sx={{ alignItems: 'flex-end', display: 'flex', flexDirection: 'column' }}>
-          <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 500 }}>86.000 TON</Typography>
-          <Typography sx={{ color: '#a3a3a3', fontSize: '15px', fontWeight: 400 }}>$174.33</Typography>
-        </Box>
       </AssetRow>
 
 
@@ -151,21 +154,21 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Unrealized PnL:</Typography>
         <Typography sx={{ color: assetData.unrealizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
-          {formatNumber(getRoundedDownValue(assetData.unrealizedPnl))} TON (${formatNumber(getRoundedDownValue(assetData.unrealizedPnl * tonPrice))})
+          {formatNumber(getRoundedDownValue(assetData.unrealizedPnl))} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(getRoundedDownValue(assetData.unrealizedPnl * tonPrice), false)})</span>
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Initial position:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          75.4 TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>($143.02)</span> 
+          {formatNumber(getRoundedDownValue(assetData.initialMargin))} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(getRoundedDownValue(assetData.initialMargin * tonPrice), false)})</span> 
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Entry price:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          75.4 TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>($143.02)</span> 
+          {formatNumber(getRoundedDownValue(assetData.entryPrice))} TON
         </Typography>
       </AssetRow>
 
