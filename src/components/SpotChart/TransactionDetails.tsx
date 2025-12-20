@@ -73,10 +73,10 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
       if (!tonPrice || tonPrice <= 0) return 0;
       return amount * tonPrice;
     } else {
-      if (!tokenPrice || tokenPrice <= 0) return 0;
-      return amount * tokenPrice;
+      if (!tonPrice || tonPrice <= 0 || !minReceive || minReceive <= 0) return 0;
+      return minReceive * tonPrice;
     }
-  }, [amount, tradeType, tonPrice, tokenPrice]);
+  }, [amount, tradeType, tonPrice, tokenPrice, minReceive]);
 
   return (
     <Box sx={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -118,15 +118,15 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
-          Fee
+          Blockchain fee
         </Typography>
         <Typography sx={{ color: '#FFFFFF', fontSize: '15px', fontFamily: 'Roboto', fontWeight: 400 }}>
-          ~ 0,25 TON
+          0.05-0.22 TON
         </Typography>
       </Box>
       {hasInsufficientFee && (
         <Typography sx={{ color: '#FF4444', fontSize: '12px', marginTop: '-8px' }}>
-          Not enough funds — you need 0.25 TON to pay the fee
+          Not enough funds - you need 0.05 TON to pay the fee
         </Typography>
       )}
     </Box>

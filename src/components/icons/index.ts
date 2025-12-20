@@ -63,3 +63,4 @@ export * from "./TraderSettingsIcon";
 export * from "./LogoutIcon";
 export * from "./SettingsIcon";
 export * from "./CloseIconSimple";
+export * from "./DyorIcon";

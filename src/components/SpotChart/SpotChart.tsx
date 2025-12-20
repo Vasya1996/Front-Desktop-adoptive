@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Box, Typography } from '@mui/material';
 import { useLocation } from 'react-router-dom';
-import { TradingViewChart } from '@/components/TradingViewChart';
+import { DyorChart } from './DyorChart';
 import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
 import { TransactionDetails } from './TransactionDetails';
@@ -126,8 +126,9 @@ export const SpotChart: React.FC = () => {
       <div 
         ref={containerRef}
         id="chart-container" 
-        className="relative p-[16px] pb-[120px] bg-[#101010] min-h-[100dvh]"
+        className="relative pb-[120px] bg-[#1a1a1a] min-h-[100dvh]"
       >
+        <Box className="p-4">
         <TokenSelector
           selectedToken={selectedToken}
           inputDisplayValue={inputDisplayValue}
@@ -147,12 +148,10 @@ export const SpotChart: React.FC = () => {
 
         <Box>
           {selectedToken ? (
-            <TradingViewChart 
-              symbol={selectedToken.symbol} 
+            <DyorChart 
+              tokenAddress={selectedToken.address}
+              tokenSymbol={selectedToken.symbol}
               height={307}
-              headerType="market"
-              showHeader={false}
-              marketData={chartMarketData}
             />
           ) : (
             <Box 
@@ -170,7 +169,8 @@ export const SpotChart: React.FC = () => {
             </Box>
           )}
         </Box>
-
+        </Box>
+        <Box className="bg-[#101010] p-4" sx={{ borderRadius: '15px 15px 0 0' }}>
         {!isSlippageModalOpen ? (
           <>
             <TradingForm
@@ -215,6 +215,7 @@ export const SpotChart: React.FC = () => {
             onCustomSlippageChange={setCustomSlippage}
           />
         )}
+        </Box>
       </div>
     </Box>
   );
