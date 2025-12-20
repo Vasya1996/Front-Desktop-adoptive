@@ -11,6 +11,7 @@ import { testTrustApiClient } from '@/api/apiClient';
 import { trustApiEndpoints } from '@/api/endpoints';
 
 interface AssetCardWithPriceProps {
+  isFirst: boolean;
   position: Position;
   aggregated: AggregatedPosition | null;
   tonPrice: number;
@@ -19,6 +20,7 @@ interface AssetCardWithPriceProps {
 }
 
 const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
+  isFirst,
   position,
   aggregated,
   tonPrice,
@@ -47,6 +49,7 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
 
   return (
     <AssetCard
+      isFirst={isFirst}
       asset={position}
       assetData={assetData}
       tokenIcon={aggregated?.token_icon}
@@ -226,13 +229,14 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
         placeholder="Search by token name or address"
       />
 
-      <Typography sx={{ color: '#fff', fontSize: '26px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
+      <Typography sx={{ color: '#fff', fontSize: '26px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', lineHeight: '22px' }}>
         Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({assetsToDisplay.length})</span>
       </Typography>
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '350px', gap: '16px' }}>
         {assetsToDisplay.length > 0 ? (
-          assetsToDisplay.map(({ aggregated, position }) => (
+          assetsToDisplay.map(({ aggregated, position }, index) => (
             <AssetCardWithPrice
+              isFirst={index === 0}
               key={position.asset}
               position={position}
               aggregated={aggregated}
