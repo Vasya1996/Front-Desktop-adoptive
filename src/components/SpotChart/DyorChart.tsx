@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { createChart, ColorType, IChartApi, ISeriesApi, LineData, LineSeries } from 'lightweight-charts';
 import { Box, Typography, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -26,7 +26,6 @@ const TIMEFRAME_CONFIG = {
 
 export const DyorChart: React.FC<DyorChartProps> = ({
   tokenAddress,
-  tokenSymbol = 'TON',
   height = 307,
   width
 }) => {
@@ -35,11 +34,8 @@ export const DyorChart: React.FC<DyorChartProps> = ({
   const seriesRef = useRef<ISeriesApi<'Line'> | null>(null);
   const [selectedTimeframe, setSelectedTimeframe] = useState<'5M' | '15M' | '1H' | '4H' | '1D'>('1D');
   const [priceData, setPriceData] = useState<{ price: number; change24h: number } | null>(null);
-  const [liquidity, setLiquidity] = useState<number>(0);
-  const [trustScore, setTrustScore] = useState<number>(100);
   const [allChartData, setAllChartData] = useState<ChartDataPoint[]>([]);
   const [visibleRange, setVisibleRange] = useState<{ from: number; to: number } | null>(null);
-  const lastLoadedRangeRef = useRef<{ from: number; to: number } | null>(null);
   const isLoadingMoreRef = useRef(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const loadedRangesRef = useRef<Array<{ from: number; to: number }>>([]);
@@ -137,16 +133,6 @@ export const DyorChart: React.FC<DyorChartProps> = ({
           
           setPriceData({ price, change24h });
         }
-        
-        if (data?.details?.liquidity) {
-          const liquidityValue = parseFloat(data.details.liquidity.value || '0');
-          const liquidityDecimals = data.details.liquidity.decimals || 6;
-          setLiquidity(liquidityValue / Math.pow(10, liquidityDecimals));
-        }
-        
-        if (data?.trust_score !== undefined) {
-          setTrustScore(data.trust_score);
-        }
       }
     } catch (error) {
       console.error('Error fetching token info:', error);
@@ -195,7 +181,6 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     try {
       const fromDate = new Date(fromTime * 1000);
       const toDate = new Date(toTime * 1000);
-      const config = TIMEFRAME_CONFIG[selectedTimeframe];
       
       const newData = await fetchChartData(selectedTimeframe, {
         from: fromDate,
@@ -237,7 +222,6 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     
     debounceTimerRef.current = setTimeout(() => {
       const { from } = newVisibleRange;
-      const currentTime = Math.floor(Date.now() / 1000);
       const leftBoundary = Math.floor(from);
       
       const earliestLoaded = Math.min(...loadedRangesRef.current.map(r => r.from));
@@ -358,7 +342,9 @@ export const DyorChart: React.FC<DyorChartProps> = ({
         const dataMap = new Map<number, LineData>();
         
         existingData.forEach(point => {
-          dataMap.set(point.time as number, point);
+          if ('value' in point && typeof (point as any).value === 'number') {
+            dataMap.set(point.time as number, point as LineData);
+          }
         });
         
         formattedData.forEach(point => {
@@ -394,19 +380,6 @@ export const DyorChart: React.FC<DyorChartProps> = ({
       return `$${value.toFixed(2)}`;
     }
     return `$${value.toFixed(4)}`;
-  };
-
-  const formatLiquidity = (value: number): string => {
-    if (value >= 1000000000) {
-      return `$${(value / 1000000000).toFixed(2)}b`;
-    }
-    if (value >= 1000000) {
-      return `$${(value / 1000000).toFixed(2)}m`;
-    }
-    if (value >= 1000) {
-      return `$${(value / 1000).toFixed(0)}k`;
-    }
-    return `$${value.toFixed(2)}`;
   };
 
   return (

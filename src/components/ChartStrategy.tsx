@@ -185,7 +185,7 @@ export function ChartStrategy({
                     className="flex flex-col items-end"
                 >
                         <span className="text-[12px] text-[#00B92D] leading-[22px] flex justify-end whitespace-nowrap">
-                            <span className="text-[12px] text-[#9CA3AF] leading-[22px]">ROI/PnL:</span>{" "}
+                            <span className="text-[12px] text-[#9CA3AF] leading-[22px] mr-1">ROI/PnL:</span>
                             {(() => {
                                 // Если есть данные ROI стратегии и выбранная точка
                                 if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
