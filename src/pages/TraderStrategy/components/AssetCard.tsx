@@ -67,9 +67,10 @@ interface AssetCardProps {
   tokenIcon?: string;
   tonPrice: number;
   strategyId?: string | null;
+  isFirst: boolean;
 }
 
-export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId }) => {
+export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId, isFirst }) => {
   const navigate = useNavigate();
   const isProfit = assetData.totalPnl >= 0;
   
@@ -108,7 +109,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
   };
 
   return (
-    <Card>
+    <Card sx={{ marginTop: isFirst ? 0 : '20px' }}>
       <AssetRow sx={{ marginBottom: '10px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit:</Typography>
         <Box sx={{ textAlign: 'right' }}>
