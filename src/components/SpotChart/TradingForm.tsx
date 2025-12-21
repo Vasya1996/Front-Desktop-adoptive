@@ -77,8 +77,8 @@ export const TradingForm: React.FC<TradingFormProps> = ({
       return 0;
     }
 
-    const rawAmount = aggregatedPosition.total_token_amount;
-    const parsedAmount = Number(rawAmount) || 0;
+    const rawAmount = Number(aggregatedPosition.total_token_amount) || 0;
+    const parsedAmount = rawAmount < 1000 ? rawAmount : rawAmount / 1e9;
 
     return parsedAmount;
   }, [tradeType, selectedToken, aggregatedPositionsData]);
