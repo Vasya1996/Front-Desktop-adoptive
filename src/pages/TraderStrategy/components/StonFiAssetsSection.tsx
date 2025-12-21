@@ -144,9 +144,13 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
   };
 
   const calculateAssetData = (agg: AggregatedPosition, currentTokenPrice: number = 0, tonPriceValue: number = tonPrice) => {
-    const amount = Number(agg.total_token_amount) || 0;
-    const realizedPnl = Number(agg.realized_pnl) || 0;
-    const initialMargin = Number(agg.total_ton_amount) || 0;
+    const totalTokenAmountRaw = Number(agg.total_token_amount) || 0;
+    const realizedPnlRaw = Number(agg.realized_pnl) || 0;
+    const totalTonAmountRaw = Number(agg.total_ton_amount) || 0;
+    
+    const amount = totalTokenAmountRaw < 1000 ? totalTokenAmountRaw : totalTokenAmountRaw / 1e9;
+    const realizedPnl = realizedPnlRaw < 1000 ? realizedPnlRaw : realizedPnlRaw / 1e9;
+    const initialMargin = totalTonAmountRaw < 1000 ? totalTonAmountRaw : totalTonAmountRaw / 1e9;
     const entryPrice = agg.entry_price || 0;
     
     const positionSizeInTon = amount * currentTokenPrice;

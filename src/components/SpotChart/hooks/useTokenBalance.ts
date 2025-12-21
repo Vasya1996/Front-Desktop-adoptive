@@ -42,7 +42,8 @@ export const useTokenBalance = (strategyId: string | null, selectedToken: Token 
       return 0;
     }
 
-    return Number(aggregatedPosition.total_token_amount) || 0;
+    const rawAmount = Number(aggregatedPosition.total_token_amount) || 0;
+    return rawAmount < 1000 ? rawAmount : rawAmount / 1e9;
   }, [selectedToken, aggregatedPositionsData]);
 
   return tokenBalance;

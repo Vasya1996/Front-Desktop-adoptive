@@ -1,19 +1,14 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { createChart, ColorType, IChartApi, ISeriesApi, LineData, LineSeries } from 'lightweight-charts';
 import { Box, Typography, Button } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
 import { DyorIcon } from '../icons';
+import { useDyorChartData, fetchDyorChartData, ChartDataPoint } from './hooks/useDyorChartData';
 
 interface DyorChartProps {
   tokenAddress: string;
   tokenSymbol?: string;
   height?: number;
   width?: number;
-}
-
-interface ChartDataPoint {
-  time: number;
-  value: number;
 }
 
 const TIMEFRAME_CONFIG = {
@@ -40,82 +35,6 @@ export const DyorChart: React.FC<DyorChartProps> = ({
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const loadedRangesRef = useRef<Array<{ from: number; to: number }>>([]);
 
-  const fetchChartData = async (
-    timeframe: '5M' | '15M' | '1H' | '4H' | '1D',
-    customRange?: { from: Date; to: Date }
-  ): Promise<ChartDataPoint[]> => {
-    try {
-      let from: Date;
-      let to: Date;
-      let resolution: string;
-      
-      if (customRange) {
-        from = customRange.from;
-        to = customRange.to;
-        const config = TIMEFRAME_CONFIG[timeframe];
-        resolution = config.resolution;
-      } else {
-        const config = TIMEFRAME_CONFIG[timeframe];
-        to = new Date();
-        from = new Date(to.getTime() - config.hours * 60 * 60 * 1000);
-        resolution = config.resolution;
-      }
-      
-      const fromISO = from.toISOString();
-      const toISO = to.toISOString();
-      
-      const url = `https://api.dyor.io/v1/jettons/${tokenAddress}/price/chart?currency=ton&resolution=${resolution}&from=${fromISO}&to=${toISO}`;
-      
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        console.error('DYOR API error:', response.status);
-        return [];
-      }
-      
-      const data = await response.json();
-      
-      if (data?.points && Array.isArray(data.points)) {
-        const processedPoints = data.points.map((point: any) => {
-          const timestamp = point.time;
-          const valueObj = point.value;
-          
-          if (!timestamp || !valueObj) {
-            return null;
-          }
-          
-          const date = new Date(timestamp);
-          const timeValue = Math.floor(date.getTime() / 1000);
-          
-          if (isNaN(date.getTime())) {
-            return null;
-          }
-          
-          const valueNum = parseFloat(String(valueObj.value || '0'));
-          const decimals = parseInt(String(valueObj.decimals || '0'), 10);
-          const value = valueNum / Math.pow(10, decimals);
-          
-          if (isNaN(timeValue) || isNaN(value) || value <= 0 || timeValue <= 0) {
-            return null;
-          }
-          
-          return {
-            time: timeValue,
-            value: value
-          };
-        }).filter((point: ChartDataPoint | null): point is ChartDataPoint => 
-          point !== null && point.value > 0 && !isNaN(point.time) && point.time > 0
-        );
-        
-        return processedPoints;
-      }
-      
-      return [];
-    } catch (error) {
-      console.error('Error fetching DYOR chart data:', error);
-      return [];
-    }
-  };
 
   const fetchTokenInfo = async () => {
     try {
@@ -139,13 +58,56 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     }
   };
 
-  const { data: initialChartData } = useQuery<ChartDataPoint[]>({
-    queryKey: ['dyorChart', tokenAddress, selectedTimeframe],
-    queryFn: () => fetchChartData(selectedTimeframe),
-    refetchInterval: 30000,
-    staleTime: 10000,
-    enabled: !!tokenAddress,
-  });
+  const { data: initialChartData } = useDyorChartData(tokenAddress, selectedTimeframe);
+
+  const downsampleData = useCallback((data: ChartDataPoint[], maxPoints: number = 2000): ChartDataPoint[] => {
+    if (!data || data.length === 0) {
+      return [];
+    }
+
+    const sortedData = [...data].sort((a, b) => a.time - b.time);
+    
+    if (sortedData.length <= maxPoints) {
+      return sortedData;
+    }
+
+    const step = Math.ceil(sortedData.length / maxPoints);
+    const downsampled: ChartDataPoint[] = [];
+    
+    for (let i = 0; i < sortedData.length; i += step) {
+      const chunk = sortedData.slice(i, Math.min(i + step, sortedData.length));
+      if (chunk.length > 0) {
+        const avgTime = Math.floor(chunk.reduce((sum, p) => sum + p.time, 0) / chunk.length);
+        const avgValue = chunk.reduce((sum, p) => sum + p.value, 0) / chunk.length;
+        downsampled.push({ time: avgTime, value: avgValue });
+      }
+    }
+
+    if (downsampled.length > 0 && downsampled[downsampled.length - 1].time !== sortedData[sortedData.length - 1].time) {
+      downsampled.push(sortedData[sortedData.length - 1]);
+    }
+
+    return downsampled;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (initialChartData && initialChartData.length > 0 && seriesRef.current) {
+      const formattedData: LineData[] = initialChartData.map(point => ({
+        time: point.time as any,
+        value: point.value
+      }));
+      
+      seriesRef.current.setData(formattedData);
+      
+      if (chartRef.current) {
+        requestAnimationFrame(() => {
+          if (chartRef.current) {
+            chartRef.current.timeScale().fitContent();
+          }
+        });
+      }
+    }
+  }, [initialChartData, selectedTimeframe]);
 
   useEffect(() => {
     if (initialChartData && initialChartData.length > 0) {
@@ -182,7 +144,7 @@ export const DyorChart: React.FC<DyorChartProps> = ({
       const fromDate = new Date(fromTime * 1000);
       const toDate = new Date(toTime * 1000);
       
-      const newData = await fetchChartData(selectedTimeframe, {
+      const newData = await fetchDyorChartData(tokenAddress, selectedTimeframe, {
         from: fromDate,
         to: toDate
       });
@@ -195,12 +157,12 @@ export const DyorChart: React.FC<DyorChartProps> = ({
             dataMap.set(point.time, point);
           });
           
-          newData.forEach(point => {
+          newData.forEach((point: ChartDataPoint) => {
             dataMap.set(point.time, point);
           });
           
           const merged = Array.from(dataMap.values()).sort((a, b) => a.time - b.time);
-          return merged;
+          return downsampleData(merged, 2000);
         });
         
         loadedRangesRef.current.push({ from: fromTime, to: toTime });
@@ -211,7 +173,7 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     } finally {
       isLoadingMoreRef.current = false;
     }
-  }, [selectedTimeframe, tokenAddress]);
+  }, [selectedTimeframe, tokenAddress, downsampleData]);
 
   const handleVisibleRangeChange = useCallback((newVisibleRange: any) => {
     if (!newVisibleRange || isLoadingMoreRef.current || loadedRangesRef.current.length === 0) return;
@@ -324,12 +286,11 @@ export const DyorChart: React.FC<DyorChartProps> = ({
   }, [tokenAddress, height, width, handleVisibleRangeChange]);
 
   useEffect(() => {
-    if (!seriesRef.current || !allChartData || allChartData.length === 0) {
+    if (!seriesRef.current || !allChartData || allChartData.length === 0 || !visibleRange) {
       return;
     }
-
+    
     const formattedData: LineData[] = allChartData
-      .sort((a, b) => a.time - b.time)
       .map(point => ({
         time: point.time as any,
         value: point.value
@@ -338,7 +299,7 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     try {
       const existingData = seriesRef.current.data();
       
-      if (existingData && existingData.length > 0 && visibleRange) {
+      if (existingData && existingData.length > 0) {
         const dataMap = new Map<number, LineData>();
         
         existingData.forEach(point => {
@@ -355,22 +316,23 @@ export const DyorChart: React.FC<DyorChartProps> = ({
           (a.time as number) - (b.time as number)
         );
         
-        seriesRef.current.setData(merged);
-      } else {
-        seriesRef.current.setData(formattedData);
+        const mergedChartPoints: ChartDataPoint[] = merged.map(p => ({
+          time: p.time as number,
+          value: (p as LineData).value
+        }));
         
-        if (chartRef.current && !visibleRange) {
-          setTimeout(() => {
-            if (chartRef.current) {
-              chartRef.current.timeScale().fitContent();
-            }
-          }, 200);
-        }
+        const optimizedMerged = downsampleData(mergedChartPoints, 2000);
+        const optimizedFormatted = optimizedMerged.map(point => ({
+          time: point.time as any,
+          value: point.value
+        }));
+        
+        seriesRef.current.setData(optimizedFormatted);
       }
     } catch (error) {
       console.error('Error setting chart data:', error);
     }
-  }, [allChartData, visibleRange]);
+  }, [allChartData, visibleRange, downsampleData]);
 
   const formatPrice = (value: number): string => {
     if (value >= 1000) {
