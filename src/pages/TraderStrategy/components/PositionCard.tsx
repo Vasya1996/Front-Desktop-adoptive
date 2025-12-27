@@ -94,7 +94,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   const handleBuyClick = () => {
     if (strategyId && assetSymbol) {
       sessionStorage.setItem('currentStrategyId', strategyId);
-      navigate(`/spot/${assetSymbol.toLowerCase()}`, { 
+      navigate(`/spot?token=${assetSymbol.toLowerCase()}`, { 
         state: { 
           tradeType: 'buy',
           strategyId: strategyId
@@ -106,7 +106,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   const handleSellClick = () => {
     if (strategyId && assetSymbol) {
       sessionStorage.setItem('currentStrategyId', strategyId);
-      navigate(`/spot/${assetSymbol.toLowerCase()}`, { 
+      navigate(`/spot?token=${assetSymbol.toLowerCase()}`, { 
         state: { 
           tradeType: 'sell',
           strategyId: strategyId

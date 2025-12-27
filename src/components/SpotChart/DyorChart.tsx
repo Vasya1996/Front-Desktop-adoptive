@@ -319,16 +319,6 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     }
   }, [allChartData, visibleRange, downsampleData]);
 
-  const formatPrice = (value: number): string => {
-    if (value >= 1000) {
-      return `$${value.toFixed(2)}`;
-    }
-    if (value >= 1) {
-      return `$${value.toFixed(2)}`;
-    }
-    return `$${value.toFixed(4)}`;
-  };
-
   return (
     <Box sx={{  borderRadius: '10px', padding: '16px' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>

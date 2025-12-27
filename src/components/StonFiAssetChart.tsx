@@ -396,7 +396,7 @@ export const SpotChart: React.FC = () => {
     setIsDropdownOpen(false);
     setAnchorEl(null);
     // Update URL with token name in lowercase
-    navigate(`/spot/${token.symbol.toLowerCase()}`, { replace: true });
+    navigate(`/spot?token=${token.symbol.toLowerCase()}`, { replace: true });
   };
 
   const copyToClipboard = (text: string) => {

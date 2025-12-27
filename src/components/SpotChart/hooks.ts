@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { ORACLE_API } from '@/api/oracleApi';
 import { TRUST_API } from '@/api/trustApi';
@@ -11,7 +11,8 @@ import { MOCK_TOKENS } from './constants';
 import { useDyorTokenInfo } from './hooks/useDyorTokenInfo';
 
 export const useTokenSelection = () => {
-  const { tokenSymbol } = useParams<{ tokenSymbol: string }>();
+  const [searchParams] = useSearchParams();
+  const tokenSymbol = searchParams.get('token');
   const { data: stonFiData } = useStonFiAssetsData();
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 

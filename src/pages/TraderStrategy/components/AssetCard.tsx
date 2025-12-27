@@ -83,7 +83,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot/${(asset.asset || '').toLowerCase()}`, { 
+    navigate(`/spot?token=${(asset.asset || '').toLowerCase()}`, { 
       state: { 
         tradeType: 'buy',
         strategyId: strategyId || undefined
@@ -95,7 +95,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot/${(asset.asset || '').toLowerCase()}`, { 
+    navigate(`/spot?token=${(asset.asset || '').toLowerCase()}`, { 
       state: { 
         tradeType: 'sell',
         strategyId: strategyId || undefined

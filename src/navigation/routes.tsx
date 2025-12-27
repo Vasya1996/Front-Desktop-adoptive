@@ -46,5 +46,5 @@ export const routes: Route[] = [
     { path: '/social-trade/create-strategy', Component: TraderSettings },
     { path: '/social-trade/edit-strategy/:strategyId', Component: TraderSettingsEdit },
     { path: '/trader-code', Component: TraderCode },
-    { path: '/spot/:tokenSymbol', Component: SpotChart },
+    { path: '/spot', Component: SpotChart },
 ];
