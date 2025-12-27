@@ -80,7 +80,9 @@ export const useSwapHandlers = ({
       }
 
       const action = tradeType === 'buy' ? 'Bought' : 'Sold';
-      const message = `${action} ${amountFrom} ${tokenFrom} for ${amountTo} ${tokenTo}`;
+      const message = tradeType === 'buy' 
+        ? `${action} ${amountTo} ${tokenTo} for ${amountFrom} ${tokenFrom}`
+        : `${action} ${amountFrom} ${tokenFrom} for ${amountTo} ${tokenTo}`;
       
       if (txHash) {
         const tonscanUrl = `https://tonscan.org/tx/${txHash}`;

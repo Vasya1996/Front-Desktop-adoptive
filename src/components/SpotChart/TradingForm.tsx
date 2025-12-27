@@ -259,7 +259,10 @@ export const TradingForm: React.FC<TradingFormProps> = ({
         <AmountInput
           type="text"
           value={amount}
-          onChange={(e) => onAmountChange(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value.replace(',', '.');
+            onAmountChange(value);
+          }}
           placeholder="0"
           fullWidth
           error={hasInsufficientBalance}

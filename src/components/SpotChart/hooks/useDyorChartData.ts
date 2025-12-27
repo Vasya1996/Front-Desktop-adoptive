@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
 
 export interface ChartDataPoint {
   time: number;
@@ -48,8 +49,15 @@ export const fetchDyorChartData = async (
   }
   
   if (!response.ok) {
-    console.error('DYOR API error:', response.status);
-    throw new Error(`API error: ${response.status}`);
+    const status = response.status;
+    // Don't retry for any errors except 429 (rate limit)
+    if (status >= 400 && status < 500) {
+      console.error(`DYOR API client error (${status}): Bad Request - chart data may not be available`);
+      throw new Error(`CLIENT_ERROR:${status}`);
+    }
+    // For 5xx server errors, don't retry
+    console.error('DYOR API server error:', status);
+    throw new Error(`SERVER_ERROR:${status}`);
   }
   
   const data = await response.json();
@@ -120,17 +128,36 @@ export const useDyorChartData = (
   timeframe: Timeframe,
   customRange?: { from: Date; to: Date }
 ) => {
+  const [isDelayReady, setIsDelayReady] = useState(false);
+  
+  useEffect(() => {
+    if (tokenAddress) {
+      setIsDelayReady(false);
+      const timer = setTimeout(() => {
+        setIsDelayReady(true);
+      }, 5000);
+      return () => clearTimeout(timer);
+    } else {
+      setIsDelayReady(false);
+    }
+  }, [tokenAddress]);
+  
   return useQuery<ChartDataPoint[]>({
     queryKey: ['dyorChart', tokenAddress, timeframe, customRange?.from?.toISOString(), customRange?.to?.toISOString()],
     queryFn: () => fetchDyorChartData(tokenAddress, timeframe, customRange),
-    enabled: !!tokenAddress,
+    enabled: !!tokenAddress && isDelayReady,
     refetchInterval: 30000,
     staleTime: 10000,
     retry: (failureCount, error) => {
-      if (error instanceof Error && error.message === 'RATE_LIMIT') {
-        return failureCount < 1;
+      if (error instanceof Error) {
+        // Only retry for rate limits (429)
+        if (error.message === 'RATE_LIMIT') {
+          return failureCount < 1;
+        }
+        // Don't retry for any other errors
+        return false;
       }
-      return failureCount < 3;
+      return false;
     },
     retryDelay: (attemptIndex, error) => {
       if (error instanceof Error && error.message === 'RATE_LIMIT') {

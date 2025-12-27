@@ -8,6 +8,7 @@ import { API } from '@/api/api';
 import { CACHE_OPTIONS_FAST } from '@/constants';
 import { Token, StonFiAsset } from './types';
 import { MOCK_TOKENS } from './constants';
+import { useDyorTokenInfo } from './hooks/useDyorTokenInfo';
 
 export const useTokenSelection = () => {
   const { tokenSymbol } = useParams<{ tokenSymbol: string }>();
@@ -214,6 +215,22 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
   const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
   const USDT_ADDRESS = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
   
+  const { data: dyorTokenInfo } = useDyorTokenInfo(selectedToken?.address || null);
+  
+  const [isDelayReady, setIsDelayReady] = useState(false);
+  
+  useEffect(() => {
+    if (selectedToken && selectedToken.address && dyorTokenInfo) {
+      setIsDelayReady(false);
+      const timer = setTimeout(() => {
+        setIsDelayReady(true);
+      }, 3000);
+      return () => clearTimeout(timer);
+    } else {
+      setIsDelayReady(false);
+    }
+  }, [selectedToken?.address, dyorTokenInfo]);
+  
   return useQuery({
     queryKey: ['tokenMetrics', selectedToken?.address],
     queryFn: async () => {
@@ -242,49 +259,11 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
         console.log('TON address, using USDT pair');
       }
       
-      let mcap = 0;
-      let fdv = 0;
+      // Get mcap and fdv from cached DYOR token info
+      const mcap = dyorTokenInfo?.mcap ?? 0;
+      const fdv = dyorTokenInfo?.fdv ?? 0;
       let liquidity = 0;
       let volume24h = 0;
-      
-      const fetchDyorData = async (retryCount = 0): Promise<void> => {
-        try {
-          const dyorResponse = await fetch(`https://api.dyor.io/v1/jettons/${selectedToken.address}`);
-          
-          if (dyorResponse.status === 429 && retryCount < 3) {
-            console.log(`Dyor API 429 error, retrying in 20 seconds... (attempt ${retryCount + 1}/3)`);
-            await new Promise(resolve => setTimeout(resolve, 20000));
-            return fetchDyorData(retryCount + 1);
-          }
-          
-          if (dyorResponse.ok) {
-            const dyorData = await dyorResponse.json();
-            if (dyorData?.details?.mcap) {
-              const mcapValue = parseFloat(dyorData.details.mcap.value || '0');
-              const mcapDecimals = dyorData.details.mcap.decimals || 6;
-              mcap = mcapValue / Math.pow(10, mcapDecimals);
-            }
-            if (dyorData?.details?.fdmc) {
-              const fdmcValue = parseFloat(dyorData.details.fdmc.value || '0');
-              const fdmcDecimals = dyorData.details.fdmc.decimals || 6;
-              fdv = fdmcValue / Math.pow(10, fdmcDecimals);
-            }
-            console.log('Dyor API data:', { mcap, fdv, dyorData });
-          } else if (dyorResponse.status !== 429) {
-            console.log('Dyor API error:', dyorResponse.status, dyorResponse.statusText);
-          }
-        } catch (dyorError) {
-          if (retryCount < 3) {
-            console.log(`Dyor API error, retrying in 20 seconds... (attempt ${retryCount + 1}/3):`, dyorError);
-            await new Promise(resolve => setTimeout(resolve, 20000));
-            return fetchDyorData(retryCount + 1);
-          } else {
-            console.log('Dyor API error after 3 retries:', dyorError);
-          }
-        }
-      };
-      
-      await fetchDyorData();
       
       try {
         console.log('Fetching pools for:', asset0Address, asset1Address);
@@ -319,10 +298,13 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
       
       return result;
     },
-    enabled: !!selectedToken && !!selectedToken.address,
-    refetchInterval: 10 * 60 * 1000,
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
+    enabled: !!selectedToken && !!selectedToken.address && !!dyorTokenInfo && isDelayReady,
+    refetchInterval: 60 * 1000, // Update once per minute (same as DYOR token info)
+    staleTime: 60 * 1000, // 1 minute - data is fresh for 1 minute after successful response
+    gcTime: 5 * 60 * 1000, // 5 minutes - keep in cache for 5 minutes
+    refetchOnWindowFocus: false, // Don't refetch on window focus
+    refetchOnMount: false, // Don't refetch on component mount if data is fresh
+    refetchOnReconnect: false, // Don't refetch on reconnect if data is fresh
   });
 };
 
@@ -465,7 +447,8 @@ export const useTransactionValidation = (
   tokenBalance: number,
   tradeType: 'buy' | 'sell'
 ) => {
-  const amountNumber = Number(amount) || 0;
+  const normalizedAmount = amount.replace(',', '.');
+  const amountNumber = Number(normalizedAmount) || 0;
   const feeAmount = 0.25;
 
   const currentBalance = tradeType === 'buy' ? tonBalance : tokenBalance;

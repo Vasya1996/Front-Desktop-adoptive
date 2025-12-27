@@ -185,6 +185,16 @@ export const TraderStrategy = () => {
     ...CACHE_OPTIONS_FAST,
   });
 
+  const { data: withdrawBalanceData } = useQuery({
+    queryKey: ['withdrawBalance', userId, strategyId],
+    queryFn: () => TRUST_API.getWithdrawBalance({
+      strategy_id: Number(strategyId),
+      investor_id: userId as number
+    }),
+    enabled: !!userId && !!strategyId,
+    ...CACHE_OPTIONS_FAST,
+  });
+
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
   const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
   
@@ -346,27 +356,13 @@ export const TraderStrategy = () => {
   }, [strategyData, userId, markets, filteredMarkets, isFullyLoaded]);
 
 
-  // Calculate withdrawable amount
-  let withdrawableAmountForDrawer: number;
-  const traderFunds = (Number(strategyData?.trader_funds) ?? 0) / 1e9; // Convert from nanoTON
-  const aum = (Number(strategyData?.aum) ?? 0) / 1e9; // Convert from nanoTON
-  const investorDeposit = (Number(investorStrategyData?.total_deposit) ?? 0) / 1e9; // Convert from nanoTON
+  const traderFunds = (Number(strategyData?.trader_funds) ?? 0) / 1e9;
+  const aum = (Number(strategyData?.aum) ?? 0) / 1e9;
+  const investorDeposit = (Number(investorStrategyData?.total_deposit) ?? 0) / 1e9;
 
-  if (isCurrentUserCreator) {
-    if (aum > 0) {
-      const tenPercentOfAum = 0.10 * aum;
-      if (traderFunds > tenPercentOfAum) {
-        withdrawableAmountForDrawer = traderFunds - tenPercentOfAum;
-      } else {
-        withdrawableAmountForDrawer = 0; // Cannot withdraw if funds are <= 10% of AUM
-      }
-    } else {
-      // If AUM is 0, trader can withdraw all their funds (or 0 if funds are 0)
-      withdrawableAmountForDrawer = traderFunds > 0 ? traderFunds : 0;
-    }
-  } else {
-    withdrawableAmountForDrawer = investorDeposit > 0 ? investorDeposit : 0;
-  }
+  const withdrawableAmountForDrawer = withdrawBalanceData 
+    ? (withdrawBalanceData.total / 1e9)
+    : 0;
 
   const handleTelegramClick = () => {
     utils.openTelegramLink(strategyData?.tg_channel || '');
