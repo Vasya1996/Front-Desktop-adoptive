@@ -225,7 +225,7 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
       setIsDelayReady(false);
       const timer = setTimeout(() => {
         setIsDelayReady(true);
-      }, 3000);
+      }, 5000);
       return () => clearTimeout(timer);
     } else {
       setIsDelayReady(false);
