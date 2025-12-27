@@ -7,7 +7,7 @@ import { IoIosArrowDown, SearchIcon, FaRegCopy } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
 import { TradingViewChart } from '@/components/TradingViewChart';
 import { ORACLE_API } from '@/api/oracleApi';
-import { useParams, useLocation } from 'react-router-dom';
+import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants';
@@ -246,6 +246,7 @@ const SubmitButton = styled(Button)({
 export const SpotChart: React.FC = () => {
   const { tokenSymbol } = useParams<{ tokenSymbol: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);
   const userFriendlyAddress = useTonAddress();
   const [selectedToken, setSelectedToken] = useState<Token | null>(() => {
@@ -394,6 +395,8 @@ export const SpotChart: React.FC = () => {
     setSearchTerm('');
     setIsDropdownOpen(false);
     setAnchorEl(null);
+    // Update URL with token name in lowercase
+    navigate(`/spot?token=${token.symbol.toLowerCase()}`, { replace: true });
   };
 
   const copyToClipboard = (text: string) => {
@@ -1052,8 +1055,51 @@ export const SpotChart: React.FC = () => {
 
             if (result.success) {
               if (result.deal_id) {
+                const getSuccessMessage = (txHash: string | undefined) => {
+                  const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
+                  const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
+                  const amountFrom = String(formatNumber(amountNumber, false, 6));
+                  
+                  let amountTo = '0';
+                  if (simulationData?.ask_units) {
+                    const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+                    const askUnitsStr = typeof simulationData.ask_units === 'string' 
+                      ? simulationData.ask_units 
+                      : String(simulationData.ask_units);
+                    const amountToNumber = fromNano(askUnitsStr, decimals);
+                    amountTo = String(formatNumber(amountToNumber, false, 6));
+                  }
+
+                  const action = tradeType === 'buy' ? 'Bought' : 'Sold';
+                  const message = tradeType === 'buy' 
+                    ? `${action} ${amountTo} ${tokenTo} for ${amountFrom} ${tokenFrom}`
+                    : `${action} ${amountFrom} ${tokenFrom} for ${amountTo} ${tokenTo}`;
+                  
+                  if (txHash) {
+                    const tonscanUrl = `https://tonscan.org/tx/${txHash}`;
+                    return React.createElement(
+                      'div',
+                      { style: { whiteSpace: 'pre-line' } },
+                      message,
+                      '\n',
+                      React.createElement(
+                        'a',
+                        {
+                          href: tonscanUrl,
+                          target: '_blank',
+                          rel: 'noopener noreferrer',
+                          style: { color: '#4A9EFF', textDecoration: 'underline' }
+                        },
+                        'Tonscan'
+                      )
+                    );
+                  }
+                  
+                  return message;
+                };
+
                 toast.success(
-                  `Swap completed successfully! Deal ID: ${result.deal_id}${result.tx_hash ? `\nTransaction: ${result.tx_hash}` : ''}`
+                  getSuccessMessage(result.tx_hash) || `Swap completed successfully! Deal ID: ${result.deal_id}${result.tx_hash ? `\nTransaction: ${result.tx_hash}` : ''}`
                 );
                 setAmount('');
                 setSimulationData(null);
@@ -1065,7 +1111,49 @@ export const SpotChart: React.FC = () => {
                       tx_hash: result.tx_hash!
                     });
                     if (checkResult.success) {
-                      toast.success(`Deal registered: ${checkResult.deal_id}`);
+                      const getSuccessMessage = (txHash: string | undefined) => {
+                        const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
+                        const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
+                        const amountFrom = String(formatNumber(amountNumber, false, 6));
+                        
+                        let amountTo = '0';
+                        if (simulationData?.ask_units) {
+                          const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+                          const askUnitsStr = typeof simulationData.ask_units === 'string' 
+                            ? simulationData.ask_units 
+                            : String(simulationData.ask_units);
+                          const amountToNumber = fromNano(askUnitsStr, decimals);
+                          amountTo = String(formatNumber(amountToNumber, false, 6));
+                        }
+
+                        const action = tradeType === 'buy' ? 'Bought' : 'Sold';
+                        const message = tradeType === 'buy' 
+                          ? `${action} ${amountTo} ${tokenTo} for ${amountFrom} ${tokenFrom}`
+                          : `${action} ${amountFrom} ${tokenFrom} for ${amountTo} ${tokenTo}`;
+                        
+                        if (txHash) {
+                          const tonscanUrl = `https://tonscan.org/tx/${txHash}`;
+                          return React.createElement(
+                            'div',
+                            { style: { whiteSpace: 'pre-line' } },
+                            message,
+                            '\n',
+                            React.createElement(
+                              'a',
+                              {
+                                href: tonscanUrl,
+                                target: '_blank',
+                                rel: 'noopener noreferrer',
+                                style: { color: '#4A9EFF', textDecoration: 'underline' }
+                              },
+                              'Tonscan'
+                            )
+                          );
+                        }
+                        
+                        return message;
+                      };
+                      toast.success(getSuccessMessage(result.tx_hash) || `Deal registered: ${checkResult.deal_id}`);
                       setAmount('');
                       setSimulationData(null);
                     }
@@ -1084,7 +1172,49 @@ export const SpotChart: React.FC = () => {
                         tx_hash: result.tx_hash!
                       });
                       if (checkResult.success) {
-                        toast.success(`Deal registered: ${checkResult.deal_id}`);
+                        const getSuccessMessage = (txHash: string | undefined) => {
+                          const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
+                          const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
+                          const amountFrom = String(formatNumber(amountNumber, false, 6));
+                          
+                          let amountTo = '0';
+                          if (simulationData?.ask_units) {
+                            const decimals = tradeType === 'buy' ? getTokenDecimals(selectedToken) : 9;
+                            const askUnitsStr = typeof simulationData.ask_units === 'string' 
+                              ? simulationData.ask_units 
+                              : String(simulationData.ask_units);
+                            const amountToNumber = fromNano(askUnitsStr, decimals);
+                            amountTo = String(formatNumber(amountToNumber, false, 6));
+                          }
+
+                          const action = tradeType === 'buy' ? 'Bought' : 'Sold';
+                          const message = tradeType === 'buy' 
+                            ? `${action} ${amountTo} ${tokenTo} for ${amountFrom} ${tokenFrom}`
+                            : `${action} ${amountFrom} ${tokenFrom} for ${amountTo} ${tokenTo}`;
+                          
+                          if (txHash) {
+                            const tonscanUrl = `https://tonscan.org/tx/${txHash}`;
+                            return React.createElement(
+                              'div',
+                              { style: { whiteSpace: 'pre-line' } },
+                              message,
+                              '\n',
+                              React.createElement(
+                                'a',
+                                {
+                                  href: tonscanUrl,
+                                  target: '_blank',
+                                  rel: 'noopener noreferrer',
+                                  style: { color: '#4A9EFF', textDecoration: 'underline' }
+                                },
+                                'Tonscan'
+                              )
+                            );
+                          }
+                          
+                          return message;
+                        };
+                        toast.success(getSuccessMessage(result.tx_hash) || `Deal registered: ${checkResult.deal_id}`);
                         setAmount('');
                         setSimulationData(null);
                       }

@@ -134,6 +134,19 @@ export interface InvestorStrategyData {
     available_profit: number;
 }
 
+export interface GetWithdrawBalancePayload {
+	strategy_id: number;
+	investor_id: number;
+}
+
+export interface WithdrawBalanceResponse {
+	liquid: number;
+	illiquid: number;
+	total: number;
+	error_code: number;
+	error: string;
+}
+
 export interface AuthPayload {
 	strategy_id: number;
 	user_id: number;
@@ -720,6 +733,19 @@ export const TRUST_API = {
 				error: error?.response?.data?.error || error?.message || 'Swap check failed',
 				error_code: error?.response?.status || 500
 			};
+		}
+	},
+
+	getWithdrawBalance: async (payload: GetWithdrawBalancePayload): Promise<WithdrawBalanceResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.getWithdrawBalance,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting withdraw balance:", error);
+			throw error;
 		}
 	},
 };

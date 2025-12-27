@@ -3,7 +3,7 @@ import { Box, Typography, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 import { Position } from '@/api/trustApi';
-import { formatNumber } from '@/utils';
+import { formatNumber, formatPosition } from '@/utils';
 import tonIcon from '@/assets/images/ton.png';
 
 const Card = styled(Box)({
@@ -59,6 +59,7 @@ interface AssetData {
   currentValueUSD: number;
   totalPnl: number;
   positionSizeInTon: number;
+  totalTonAmount: number;
 }
 
 interface AssetCardProps {
@@ -73,22 +74,16 @@ interface AssetCardProps {
 export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId, isFirst }) => {
   const navigate = useNavigate();
   const isProfit = assetData.totalPnl >= 0;
+  const isRealizedPnlProfit = assetData.realizedPnl >= 0;
+  const isUnrealizedPnlProfit = assetData.unrealizedPnl >= 0;
   
   const iconSrc = tokenIcon && tokenIcon.trim() !== '' ? tokenIcon : tonIcon;
-
-  const getRoundedDownValue = (value: number) => {
-    if (value <= 0) return 0;
-    const decimals = Math.abs(value) < 1 ? 6 : 4;
-    const multiplier = Math.pow(10, decimals);
-    const floored = Math.floor(value * multiplier) / multiplier;
-    return floored;
-  };
 
   const handleBuyClick = () => {
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot/${(asset.asset || '').toLowerCase()}`, { 
+    navigate(`/spot?token=${(asset.asset || '').toLowerCase()}`, { 
       state: { 
         tradeType: 'buy',
         strategyId: strategyId || undefined
@@ -100,7 +95,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot/${(asset.asset || '').toLowerCase()}`, { 
+    navigate(`/spot?token=${(asset.asset || '').toLowerCase()}`, { 
       state: { 
         tradeType: 'sell',
         strategyId: strategyId || undefined
@@ -114,32 +109,31 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit:</Typography>
         <Box sx={{ textAlign: 'right' }}>
           <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 400 }}>
-            {isProfit ? '+' : ''}{formatNumber(getRoundedDownValue(assetData.profitPercentage))}% ({formatNumber(getRoundedDownValue(assetData.totalPnl))} TON)
+            {isProfit ? '+' : ''}{formatPosition(assetData.profitPercentage)}% ({formatPosition(assetData.totalPnl)} TON)
           </Typography>
         </Box>
       </AssetRow>
-      <AssetRow sx={{ marginBottom: '8px' }}>
-        <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Position size:</Typography>
-        <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          {formatNumber(getRoundedDownValue(assetData.positionSizeInTon))} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(getRoundedDownValue(assetData.positionSizeInTon * tonPrice), false)})</span>
-        </Typography>
-      </AssetRow>
       <AssetRow sx={{ marginBottom: '24px', height: '36px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          
-        <img
-          src={iconSrc}
-          width={24}
-          height={24}
-          alt={asset.asset}
-          style={{ borderRadius: '50%', marginRight: '5px' }}
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = tonIcon;
-          }}
-        />
-        <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>
-          {formatNumber(getRoundedDownValue(assetData.amount))} {(asset.asset || '').toUpperCase()}
-        </Typography>
+          <img
+            src={iconSrc}
+            width={24}
+            height={24}
+            alt={asset.asset}
+            style={{ borderRadius: '50%', marginRight: '5px' }}
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = tonIcon;
+            }}
+          />
+          <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>
+            {formatPosition(assetData.amount)} {(asset.asset || '').toUpperCase()}
+          </Typography>
+        </Box>
+        <Box className="flex flex-col items-end justify-center h-[36px]">
+          <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 500, lineHeight: '18px' }}>
+            {formatPosition(assetData.totalTonAmount ?? assetData.positionSizeInTon)} TON
+          </Typography>
+          <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400, lineHeight: '18px' }}>(${formatNumber((assetData.totalTonAmount ?? assetData.positionSizeInTon) * tonPrice, false)})</span>
         </Box>
       </AssetRow>
 
@@ -147,29 +141,29 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Realized PnL:</Typography>
-        <Typography sx={{ color: assetData.realizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
-          {formatNumber(getRoundedDownValue(assetData.realizedPnl))} TON (${formatNumber(getRoundedDownValue(assetData.realizedPnl * tonPrice), false)})
+        <Typography sx={{ color: isRealizedPnlProfit ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
+          {formatPosition(assetData.realizedPnl)} TON
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Unrealized PnL:</Typography>
-        <Typography sx={{ color: assetData.unrealizedPnl >= 0 ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
-          {formatNumber(getRoundedDownValue(assetData.unrealizedPnl))} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(getRoundedDownValue(assetData.unrealizedPnl * tonPrice), false)})</span>
+        <Typography sx={{ color: isUnrealizedPnlProfit ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
+          {formatPosition(assetData.unrealizedPnl)} TON
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Initial position:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          {formatNumber(getRoundedDownValue(assetData.initialMargin))} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(getRoundedDownValue(assetData.initialMargin * tonPrice), false)})</span> 
+          {formatPosition(assetData.initialMargin)} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(assetData.initialMargin * tonPrice, false)})</span> 
         </Typography>
       </AssetRow>
 
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Entry price:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          {formatNumber(getRoundedDownValue(assetData.entryPrice))} TON
+          {formatPosition(assetData.entryPrice)} TON
         </Typography>
       </AssetRow>
 

@@ -3,7 +3,6 @@ import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
 import { Box } from '@mui/material';
 import { WithdrawContent } from './WithdrawContent';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';
-// import { isMobileDevice } from '@/utils/deviceCheck'; // Uncomment import
 
 interface WithdrawDrawerProps {
     isOpen: boolean;

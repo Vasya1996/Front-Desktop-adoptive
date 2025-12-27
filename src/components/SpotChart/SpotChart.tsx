@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Box, Typography } from '@mui/material';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { DyorChart } from './DyorChart';
 import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
@@ -18,6 +18,7 @@ import { ORACLE_API } from '@/api/oracleApi';
 
 export const SpotChart: React.FC = () => {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const containerRef = useRef<HTMLDivElement>(null);
   
   const strategyId = useStrategyId();
@@ -86,6 +87,9 @@ export const SpotChart: React.FC = () => {
   const handleTokenSelect = (token: Token) => {
     setSelectedToken(token);
     setInputDisplayValue(token.symbol.toUpperCase());
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set('token', token.symbol.toLowerCase());
+    setSearchParams(newSearchParams, { replace: true });
   };
 
   const handleSearchChange = (value: string) => {

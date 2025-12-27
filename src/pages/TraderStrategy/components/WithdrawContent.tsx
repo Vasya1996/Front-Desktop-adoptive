@@ -1,13 +1,10 @@
 import { FC, useMemo, useRef } from 'react';
-// import { useQuery, useMutation } from '@tanstack/react-query';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Box, IconButton, Typography, Avatar, TextField, Button } from '@mui/material';
 import { WalletIcon, CloseIcon } from '@/components/icons';
 import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST, Colors } from '@/constants';
 import tonIcon from '@/assets/images/ton.png';
-// import { useTonAddress } from '@tonconnect/ui-react';
-// import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import { formatNumber } from '@/utils/formatNumber';
 import toast from 'react-hot-toast';
 import { useTonAddress } from '@tonconnect/ui-react';

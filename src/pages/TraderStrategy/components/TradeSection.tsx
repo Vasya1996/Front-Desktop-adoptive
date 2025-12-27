@@ -9,7 +9,7 @@ import usdtIcon from '@/assets/images/usdt.png';
 import { OrderCard } from './OrderCard';
 import { PositionCard } from './PositionCard';
 import { CountIndicator } from './CountIndicator';
-import { formatNumber, getCookie, setCookie } from '@/utils';
+import { formatNumber, formatPosition, getCookie, setCookie } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnlWithFunding } from '@/utils/createPosition';
 import { Position as DexPosition } from '@storm-trade/dex-math';
 import { ORACLE_API } from '@/api/oracleApi';
@@ -331,8 +331,8 @@ export const TradeSection: FC<TradeSectionProps> = ({
               status='ACTIVE'
               statusColor={order.direction === 'long' ? '#00B92D' : '#FF3333'}
               pair={{name: `${order.asset.toUpperCase()}/USD`, collateral: 'TON', baseAsset: order.asset, icons: {first: order.asset.toLocaleLowerCase() === 'pump' ? 'https://static.storm.tg/c1f7557d63ddfc05f5d5cb09424e3ff6.png' : `https://app.storm.tg/markets/${order.asset.toLowerCase()}.png`, second: usdtIcon}}}
-              amount={order.size ? ((Number(order.size) / 1e9).toFixed(2)) : 0}
-              triggerPrice={formatNumber(order.trigger_price / 1e9 || 0)}
+              amount={order.size ? formatPosition(Number(order.size) / 1e9) : '0'}
+              triggerPrice={formatPosition(order.trigger_price / 1e9 || 0)}
               marginIn="TON"
               date={order.created_at}
               isCreator={isCreator}

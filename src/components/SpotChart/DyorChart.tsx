@@ -3,6 +3,7 @@ import { createChart, ColorType, IChartApi, ISeriesApi, LineData, LineSeries } f
 import { Box, Typography, Button } from '@mui/material';
 import { DyorIcon } from '../icons';
 import { useDyorChartData, fetchDyorChartData, ChartDataPoint } from './hooks/useDyorChartData';
+import { useDyorTokenInfo } from './hooks/useDyorTokenInfo';
 
 interface DyorChartProps {
   tokenAddress: string;
@@ -35,28 +36,8 @@ export const DyorChart: React.FC<DyorChartProps> = ({
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const loadedRangesRef = useRef<Array<{ from: number; to: number }>>([]);
 
-
-  const fetchTokenInfo = async () => {
-    try {
-      const response = await fetch(`https://api.dyor.io/v1/jettons/${tokenAddress}`);
-      
-      if (response.ok) {
-        const data = await response.json();
-        
-        if (data?.price) {
-          const priceValue = parseFloat(data.price.value || '0');
-          const priceDecimals = data.price.decimals || 6;
-          const price = priceValue / Math.pow(10, priceDecimals);
-          
-          const change24h = data.price_change_24h ? parseFloat(data.price_change_24h) : 0;
-          
-          setPriceData({ price, change24h });
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching token info:', error);
-    }
-  };
+  // Use shared hook for DYOR token info (cached, updates once per minute)
+  const { data: dyorTokenInfo } = useDyorTokenInfo(tokenAddress);
 
   const { data: initialChartData } = useDyorChartData(tokenAddress, selectedTimeframe);
 
@@ -201,11 +182,15 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     }, 500);
   }, [selectedTimeframe, loadHistoricalData]);
 
+  // Update price data when DYOR token info is available
   useEffect(() => {
-    if (tokenAddress) {
-      fetchTokenInfo();
+    if (dyorTokenInfo) {
+      setPriceData({
+        price: dyorTokenInfo.price,
+        change24h: dyorTokenInfo.change24h,
+      });
     }
-  }, [tokenAddress]);
+  }, [dyorTokenInfo]);
 
   useEffect(() => {
     if (!chartContainerRef.current || !tokenAddress) return;
@@ -334,33 +319,10 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     }
   }, [allChartData, visibleRange, downsampleData]);
 
-  const formatPrice = (value: number): string => {
-    if (value >= 1000) {
-      return `$${value.toFixed(2)}`;
-    }
-    if (value >= 1) {
-      return `$${value.toFixed(2)}`;
-    }
-    return `$${value.toFixed(4)}`;
-  };
-
   return (
     <Box sx={{  borderRadius: '10px', padding: '16px' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
         <Box>
-          {priceData && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Typography sx={{ color: '#fff', fontSize: '16px', fontWeight: 500 }}>
-                {formatPrice(priceData.price)} USD
-              </Typography>
-              <Typography sx={{ 
-                color: priceData.change24h >= 0 ? '#00B92D' : '#FF3333', 
-                fontSize: '14px' 
-              }}>
-                {priceData.change24h >= 0 ? '+' : ''}{priceData.change24h.toFixed(2)}%
-              </Typography>
-            </Box>
-          )}
           <Box sx={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
             {(['5M', '15M', '1H', '4H', '1D'] as const).map((tf) => (
               <Button
