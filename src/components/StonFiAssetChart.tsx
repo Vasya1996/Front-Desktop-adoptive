@@ -11,7 +11,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants';
-import { formatNumber } from '@/utils';
+import { formatNumber, formatPrice } from '@/utils';
 import tonIcon from '@/assets/images/ton.png';
 import toast from 'react-hot-toast';
 
@@ -1058,7 +1058,7 @@ export const SpotChart: React.FC = () => {
                 const getSuccessMessage = (txHash: string | undefined) => {
                   const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
                   const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
-                  const amountFrom = String(formatNumber(amountNumber, false, 6));
+                  const amountFrom = formatPrice(amountNumber);
                   
                   let amountTo = '0';
                   if (simulationData?.ask_units) {
@@ -1067,7 +1067,7 @@ export const SpotChart: React.FC = () => {
                       ? simulationData.ask_units 
                       : String(simulationData.ask_units);
                     const amountToNumber = fromNano(askUnitsStr, decimals);
-                    amountTo = String(formatNumber(amountToNumber, false, 6));
+                    amountTo = formatPrice(amountToNumber);
                   }
 
                   const action = tradeType === 'buy' ? 'Bought' : 'Sold';
@@ -1114,7 +1114,7 @@ export const SpotChart: React.FC = () => {
                       const getSuccessMessage = (txHash: string | undefined) => {
                         const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
                         const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
-                        const amountFrom = String(formatNumber(amountNumber, false, 6));
+                        const amountFrom = formatPrice(amountNumber);
                         
                         let amountTo = '0';
                         if (simulationData?.ask_units) {
@@ -1123,7 +1123,7 @@ export const SpotChart: React.FC = () => {
                             ? simulationData.ask_units 
                             : String(simulationData.ask_units);
                           const amountToNumber = fromNano(askUnitsStr, decimals);
-                          amountTo = String(formatNumber(amountToNumber, false, 6));
+                          amountTo = formatPrice(amountToNumber);
                         }
 
                         const action = tradeType === 'buy' ? 'Bought' : 'Sold';
@@ -1175,7 +1175,7 @@ export const SpotChart: React.FC = () => {
                         const getSuccessMessage = (txHash: string | undefined) => {
                           const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
                           const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
-                          const amountFrom = String(formatNumber(amountNumber, false, 6));
+                          const amountFrom = formatPrice(amountNumber);
                           
                           let amountTo = '0';
                           if (simulationData?.ask_units) {
@@ -1184,7 +1184,7 @@ export const SpotChart: React.FC = () => {
                               ? simulationData.ask_units 
                               : String(simulationData.ask_units);
                             const amountToNumber = fromNano(askUnitsStr, decimals);
-                            amountTo = String(formatNumber(amountToNumber, false, 6));
+                            amountTo = formatPrice(amountToNumber);
                           }
 
                           const action = tradeType === 'buy' ? 'Bought' : 'Sold';
@@ -1229,10 +1229,28 @@ export const SpotChart: React.FC = () => {
                 setSimulationData(null);
               }
             } else {
-              toast.error(result.error || 'Swap failed');
+              const errorMessage = result.error || 'Swap failed';
+              toast.error(
+                React.createElement(
+                  'div',
+                  { style: { whiteSpace: 'pre-line' } },
+                  errorMessage.includes('transaction') || errorMessage.includes('Transaction') 
+                    ? 'Transaction failed. Please try again or check your balance.'
+                    : errorMessage
+                )
+              );
             }
           } catch (error: any) {
-            toast.error(error?.message || 'Failed to execute swap');
+            const errorMessage = error?.message || 'Failed to execute swap';
+            toast.error(
+              React.createElement(
+                'div',
+                { style: { whiteSpace: 'pre-line' } },
+                errorMessage.includes('transaction') || errorMessage.includes('Transaction')
+                  ? 'Transaction failed. Please try again or check your balance.'
+                  : errorMessage
+              )
+            );
           } finally {
             setIsLoading(false);
           }

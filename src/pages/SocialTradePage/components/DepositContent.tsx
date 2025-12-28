@@ -7,7 +7,7 @@ import notcoinIcon from '@/assets/images/notcoin.png';
 import usdtIcon from '@/assets/images/usdt.png';
 import tonIcon from '@/assets/images/ton.png';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
-import { formatNumber } from '@/utils/formatNumber';
+import { formatPrice } from '@/utils/formatNumber';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
 
@@ -67,7 +67,6 @@ export const DepositContent: FC<DepositContentProps> = ({
         ...CACHE_OPTIONS_FAST
     });
     
-    // Используем useMemo для расчета tonAmount
     const {tonAmount, tonPrice} = useMemo(() => {
         if (!balanceData?.balance) return {
             tonAmount: 0,
@@ -75,7 +74,7 @@ export const DepositContent: FC<DepositContentProps> = ({
         };
 
         return {
-            tonAmount: formatNumber(Number(balanceData?.balance) / 1e9), // Convert from nanoTON
+            tonAmount: Number(balanceData?.balance) / 1e9,
             tonPrice: balanceData?.ton_price,
         };
     }, [balanceData?.balance]);
@@ -215,7 +214,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                     <Box className="flex items-center">
                         <WalletIcon color={Colors.blue} size={9} />
                         <Typography 
-                            onClick={() => setSendTokenAmount(String((Number(tonAmount) - TON_COMMISSION).toFixed(2)) ?? null)}
+                            onClick={() => setSendTokenAmount(String((tonAmount - TON_COMMISSION).toFixed(2)) ?? null)}
                             sx={{ 
                                 ml: "5.5px", 
                                 color: Colors.blue, 
@@ -223,7 +222,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                                 fontSize: '10px'
                             }}
                         >
-                            {tonAmount ?? 0}
+                            {formatPrice(tonAmount) ?? 0}
                         </Typography>
                     </Box>
                 </Box>
@@ -313,7 +312,7 @@ export const DepositContent: FC<DepositContentProps> = ({
                         textAlign: 'right'
                     }}
                 >
-                    ${formatNumber(usdAmount, false)}
+                    ${formatPrice(usdAmount)}
                 </Typography>
             </Box>
             {/* Warning */}
