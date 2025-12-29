@@ -104,7 +104,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                 description, 
                 investor_id: userId || -1, 
                 protocol, 
-                trader_funds: numericAmount, 
+                trader_funds: Number(amountNano), 
                 trader_name: username,
                 name: strategyName,
                 tg_channel: telegramChannel
