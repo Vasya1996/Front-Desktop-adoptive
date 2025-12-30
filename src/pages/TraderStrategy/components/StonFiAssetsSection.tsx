@@ -22,6 +22,7 @@ interface AssetCardWithPriceProps {
   getTokenContractAddress: (tokenSymbol: string) => string | null;
   getTokenPriceFromPools: (tokenAddress: string, tokenDecimals: number) => Promise<number | null>;
   getTokenDecimalsFromData: (tokenSymbol: string) => number;
+  isCreator: boolean;
 }
 
 const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
@@ -35,6 +36,7 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
   getTokenContractAddress,
   getTokenPriceFromPools,
   getTokenDecimalsFromData,
+  isCreator,
 }) => {
   const { data: tokenPrice } = useQuery<number>({
     queryKey: ['oraclePrice', position.asset],
@@ -78,6 +80,7 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
       tokenIcon={aggregated?.token_icon}
       tonPrice={tonPrice}
       strategyId={strategyId}
+      isCreator={isCreator}
     />
   );
 };
@@ -376,6 +379,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
               getTokenContractAddress={getTokenContractAddress}
               getTokenPriceFromPools={getTokenPriceFromPools}
               getTokenDecimalsFromData={getTokenDecimalsFromData}
+              isCreator={isCreator}
             />
           ))
         ) : (
