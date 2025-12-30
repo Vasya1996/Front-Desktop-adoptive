@@ -243,9 +243,14 @@ const TraderCode: React.FC = () => {
                 borderRadius: '10px',
                 marginBottom: '14px',
                 textTransform: 'none',
-                '&:hover': {
+                '@media (hover: hover)': {
+                    '&:hover': {
+                        backgroundColor: '#E6C200',
+                    },
+                },
+                '&:active': {
                     backgroundColor: '#E6C200',
-                }
+                },
             }}
           >
             Enter

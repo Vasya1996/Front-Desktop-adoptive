@@ -116,15 +116,31 @@ export const DepositModal: FC<DepositModalProps> = ({
             onClose();
             console.log('Sending transaction to wallet...');
             
-            // Add a 3-second delay
             await new Promise(resolve => setTimeout(resolve, 3000));
             
+            let transactionCancelled = false;
             try {
                 await sendTransactionWithTimeout(tonConnectUI, transaction);
-            } catch (timeoutError) {
-                // If timeout occurs, assume transaction was sent (common Telegram wallet issue)
-                console.log('Transaction timeout, but likely sent');
+            } catch (transactionError: any) {
+                if (transactionError?.code === 3 || transactionError?.message?.includes('rejected') || transactionError?.message?.includes('cancelled')) {
+                    transactionCancelled = true;
+                    toast.error(
+                        <ToastNotification title="Transaction cancelled" />,
+                        { style: getToastStyle(), icon: <></> }
+                    );
+                    return;
+                }
+                if (transactionError?.message?.includes('timeout')) {
+                    console.log('Transaction timeout, but likely sent');
+                } else {
+                    throw transactionError;
+                }
             }
+            
+            if (transactionCancelled) {
+                return;
+            }
+            
             if (strategyResult?.payment_id) {
                 setLocalStorageWithEvent(LocalStorageKeys.createStrategy, JSON.stringify({
                     amount: numericAmount,
@@ -135,7 +151,6 @@ export const DepositModal: FC<DepositModalProps> = ({
             onClose();
             await new Promise(resolve => setTimeout(resolve, 3000));
             
-            // Show strategy creation notification before navigating
             toast.success(
                 <ToastNotification 
                     title="The strategy is being created."

@@ -232,7 +232,7 @@ export function ChartStrategy({
                         </span>
                 </div>
 			</div>
-			<div className="h-full">
+			<div className="h-full pb-[50px]">
 				<Chart
 					worth_chart={updatedChartData}
 					onSelectPoint={handleSelectPoint}
