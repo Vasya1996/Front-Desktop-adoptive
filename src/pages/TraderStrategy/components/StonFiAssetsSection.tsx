@@ -94,9 +94,10 @@ interface AggregatedPosition {
 interface StonFiAssetsSectionProps {
   positions: Position[];
   strategyId: string | null;
+  isCreator: boolean;
 }
 
-export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positions, strategyId }) => {
+export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positions, strategyId, isCreator }) => {
   const navigate = useNavigate();
   const [inputDisplayValue, setInputDisplayValue] = useState('');
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
@@ -348,14 +349,14 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
 
   return (
     <Box>
-      <TokenSearchSelector
+      {isCreator && <TokenSearchSelector
         selectedToken={selectedToken}
         inputDisplayValue={inputDisplayValue}
         onTokenSelect={handleTokenSelect}
         onSearchChange={handleSearchChange}
         onInputDisplayChange={setInputDisplayValue}
         placeholder="Search by token name or address"
-      />
+      />}
 
       <Typography sx={{ color: '#fff', fontSize: '26px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', lineHeight: '22px' }}>
         Assets <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500, marginLeft: '4px' }}>({assetsToDisplay.length})</span>
