@@ -330,8 +330,7 @@ export const TraderStrategy = () => {
   // Вычисляем, является ли текущий пользователь создателем стратегии
   const isCurrentUserCreator = useMemo(() => {
     // Проверяем, что оба ID существуют и являются числами перед сравнением
-    return true;
-    // return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
+    return !!strategyData?.creator_id && !!userId && strategyData.creator_id === userId;
   }, [strategyData, userId]);
 
   const shouldShowStrategyChart = useMemo(() => {
@@ -507,6 +506,7 @@ export const TraderStrategy = () => {
             <StonFiAssetsSection
               positions={positionsData || []}
               strategyId={strategyId}
+              isCreator={isCurrentUserCreator}
             />
           ) : (
             <TradeSection
@@ -517,7 +517,7 @@ export const TraderStrategy = () => {
               setIsRemoveMarginOpen={setIsRemoveMarginOpen}
               positions={positionsData || []}
               orders={ordersData || []}
-              isCreator={true}
+              isCreator={isCurrentUserCreator}
               protocol={strategyData?.protocol}
             />
           )}

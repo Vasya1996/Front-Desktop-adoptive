@@ -69,9 +69,10 @@ interface AssetCardProps {
   tonPrice: number;
   strategyId?: string | null;
   isFirst: boolean;
+  isCreator: boolean;
 }
 
-export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId, isFirst }) => {
+export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId, isFirst, isCreator }) => {
   const navigate = useNavigate();
   const isProfit = assetData.totalPnl >= 0;
   const isRealizedPnlProfit = assetData.realizedPnl >= 0;
@@ -160,17 +161,17 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
         </Typography>
       </AssetRow>
 
-      <AssetRow sx={{ marginBottom: '16px' }}>
+      <AssetRow sx={{ marginBottom: isCreator ? '16px' : '0px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Entry price:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
           {formatPosition(assetData.entryPrice)} TON
         </Typography>
       </AssetRow>
 
-      <Box sx={{ display: 'flex', marginTop: '20px' }}>
+      {isCreator && <Box sx={{ display: 'flex', marginTop: '20px' }}>
         <BuyButton onClick={handleBuyClick}>Buy</BuyButton>
         <SellButton onClick={handleSellClick}>Sell</SellButton>
-      </Box>
+      </Box>}
     </Card>
   );
 };
