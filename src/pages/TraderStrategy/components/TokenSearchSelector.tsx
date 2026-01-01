@@ -28,22 +28,15 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
   placeholder = 'Search by token name or address',
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
-  const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const previousValueRef = useRef<string>(inputDisplayValue);
-  const hasOpenedOnceRef = useRef<boolean>(false);
+  const scrollPositionRef = useRef(0);
   const searchValue = inputDisplayValue.trim();
   const isSearchEmpty = searchValue === '' || searchValue === selectedToken?.symbol.toUpperCase();
   const actualSearchValue = isSearchEmpty ? '' : searchValue;
   const { filteredTokens, isLoading } = useTokenFilter(actualSearchValue);
-
-  useEffect(() => {
-    if (isDropdownOpen && previousValueRef.current === inputDisplayValue) {
-      previousValueRef.current = selectedToken?.symbol.toUpperCase() || inputDisplayValue;
-    }
-  }, [isDropdownOpen, selectedToken, inputDisplayValue]);
 
   useEffect(() => {
     if (selectedToken) {
@@ -51,61 +44,19 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     }
   }, [selectedToken]);
 
-  const updateDropdownPosition = () => {
-    if (anchorRef.current) {
-      const rect = anchorRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom,
-        left: rect.left,
-        width: rect.width,
-      });
-    }
-  };
-
   useEffect(() => {
     if (isDropdownOpen) {
-      const originalOverflow = document.body.style.overflow;
-      const originalPosition = document.body.style.position;
-      const originalTop = document.body.style.top;
-      const scrollY = window.scrollY;
-      
+      scrollPositionRef.current = window.scrollY;
       document.body.style.overflow = 'hidden';
       document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
+      document.body.style.top = `-${scrollPositionRef.current}px`;
       document.body.style.width = '100%';
-      
-      updateDropdownPosition();
-      
-      const handleResize = () => {
-        updateDropdownPosition();
-      };
-
-      const handleTouchMove = (e: TouchEvent) => {
-        const target = e.target as Node;
-        if (
-          dropdownRef.current &&
-          !dropdownRef.current.contains(target) &&
-          anchorRef.current &&
-          !anchorRef.current.contains(target)
-        ) {
-          e.preventDefault();
-        }
-      };
-
-      window.addEventListener('resize', handleResize);
-      document.addEventListener('touchmove', handleTouchMove, { passive: false });
-      
-      const intervalId = setInterval(updateDropdownPosition, 100);
-
-      return () => {
-        document.body.style.overflow = originalOverflow;
-        document.body.style.position = originalPosition;
-        document.body.style.top = originalTop;
-        window.scrollTo(0, scrollY);
-        window.removeEventListener('resize', handleResize);
-        document.removeEventListener('touchmove', handleTouchMove);
-        clearInterval(intervalId);
-      };
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      window.scrollTo(0, scrollPositionRef.current);
     }
   }, [isDropdownOpen]);
 
@@ -113,10 +64,8 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node;
       if (
-        anchorRef.current &&
-        !anchorRef.current.contains(target) &&
-        dropdownRef.current &&
-        !dropdownRef.current.contains(target)
+        containerRef.current &&
+        !containerRef.current.contains(target)
       ) {
         if (!selectedToken || inputDisplayValue !== selectedToken.symbol.toUpperCase()) {
           onInputDisplayChange(previousValueRef.current || selectedToken?.symbol.toUpperCase() || '');
@@ -161,7 +110,6 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
   const openDropdown = () => {
     previousValueRef.current = inputDisplayValue;
     setIsDropdownOpen(true);
-    hasOpenedOnceRef.current = true;
   };
 
   const closeDropdown = () => {
@@ -232,13 +180,11 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
 
   return (
     <Box 
-      ref={anchorRef} 
-      data-anchor
+      ref={containerRef}
       sx={{ 
         position: 'relative',
         marginBottom: '16px',
         zIndex: isDropdownOpen ? 10000 : 1,
-        overflow: 'visible'
       }}
     >
       <CustomSelectorInput
@@ -310,10 +256,10 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
         <Box
           ref={dropdownRef}
           sx={{
-            position: 'fixed',
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`,
-            width: `${dropdownPosition.width}px`,
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
             backgroundColor: '#222222',
             borderRadius: '0 0 8px 8px',
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
@@ -322,18 +268,8 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            zIndex: 10000,
-            pointerEvents: 'auto',
-            marginTop: 0,
-            isolation: 'isolate',
-          }}
-          style={{ 
-            height: `${menuHeight}px`, 
-            maxHeight: '400px',
-            position: 'fixed',
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`,
-            width: `${dropdownPosition.width}px`,
+            zIndex: 10001,
+            marginTop: '-1px',
           }}
           onKeyDown={handleKeyDown}
         >
