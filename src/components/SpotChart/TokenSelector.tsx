@@ -26,21 +26,15 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
   onInputDisplayChange,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
-  const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const previousValueRef = useRef<string>(inputDisplayValue);
+  const scrollPositionRef = useRef(0);
   const searchValue = inputDisplayValue.trim();
   const isSearchEmpty = searchValue === '' || searchValue === selectedToken?.symbol.toUpperCase();
   const actualSearchValue = isSearchEmpty ? '' : searchValue;
   const { filteredTokens, isLoading } = useTokenFilter(actualSearchValue);
-
-  useEffect(() => {
-    if (isDropdownOpen && previousValueRef.current === inputDisplayValue) {
-      previousValueRef.current = selectedToken?.symbol.toUpperCase() || inputDisplayValue;
-    }
-  }, [isDropdownOpen, selectedToken]);
 
   useEffect(() => {
     if (selectedToken) {
@@ -48,52 +42,34 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
     }
   }, [selectedToken]);
 
-  const updateDropdownPosition = () => {
-    if (anchorRef.current) {
-      const rect = anchorRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom,
-        left: rect.left,
-        width: rect.width,
-      });
-    }
-  };
-
   useEffect(() => {
     if (isDropdownOpen) {
-      updateDropdownPosition();
-      
-      const handleResize = () => {
-        updateDropdownPosition();
-      };
-      
-      const handleScroll = () => {
-        updateDropdownPosition();
-      };
-
-      window.addEventListener('resize', handleResize);
-      window.addEventListener('scroll', handleScroll, true);
-      
-      const intervalId = setInterval(updateDropdownPosition, 100);
-
-      return () => {
-        window.removeEventListener('resize', handleResize);
-        window.removeEventListener('scroll', handleScroll, true);
-        clearInterval(intervalId);
-      };
+      scrollPositionRef.current = window.scrollY;
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollPositionRef.current}px`;
+      document.body.style.width = '100%';
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      window.scrollTo(0, scrollPositionRef.current);
     }
   }, [isDropdownOpen]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
       if (
-        anchorRef.current &&
-        !anchorRef.current.contains(event.target as Node) &&
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+        containerRef.current &&
+        !containerRef.current.contains(target)
       ) {
         if (!selectedToken || inputDisplayValue !== selectedToken.symbol.toUpperCase()) {
           onInputDisplayChange(previousValueRef.current || selectedToken?.symbol.toUpperCase() || '');
+        }
+        if (inputRef.current && document.activeElement === inputRef.current) {
+          inputRef.current.blur();
         }
         setIsDropdownOpen(false);
       }
@@ -101,10 +77,12 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
 
     if (isDropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
     };
   }, [isDropdownOpen, selectedToken, inputDisplayValue, onInputDisplayChange]);
 
@@ -122,34 +100,51 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
     const value = event.target.value;
     onSearchChange(value);
     onInputDisplayChange(value);
-    if (value.trim() === '' && selectedToken) {
-      setIsDropdownOpen(true);
+    if (value.trim() === '' && selectedToken && !isDropdownOpen) {
+      openDropdown();
     }
   };
 
-  const handleInputFocus = () => {
+  const openDropdown = () => {
     previousValueRef.current = inputDisplayValue;
     setIsDropdownOpen(true);
   };
 
+  const closeDropdown = () => {
+    if (inputRef.current && document.activeElement === inputRef.current) {
+      inputRef.current.blur();
+    }
+    setIsDropdownOpen(false);
+  };
+
+  const handleInputFocus = () => {
+    if (!isDropdownOpen) {
+      openDropdown();
+    }
+  };
+
   const handleInputClick = () => {
-    previousValueRef.current = inputDisplayValue;
-    setIsDropdownOpen(true);
+    if (!isDropdownOpen) {
+      openDropdown();
+    }
   };
 
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!isDropdownOpen) {
-      previousValueRef.current = inputDisplayValue;
+    e.preventDefault();
+    
+    if (isDropdownOpen) {
+      closeDropdown();
+    } else {
+      openDropdown();
     }
-    setIsDropdownOpen(!isDropdownOpen);
   };
 
   const handleTokenSelect = (token: Token) => {
     onTokenSelect(token);
     onInputDisplayChange(token.symbol.toUpperCase());
     previousValueRef.current = token.symbol.toUpperCase();
-    setIsDropdownOpen(false);
+    closeDropdown();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -157,7 +152,7 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
       if (!selectedToken || inputDisplayValue !== selectedToken.symbol.toUpperCase()) {
         onInputDisplayChange(previousValueRef.current || selectedToken?.symbol.toUpperCase() || '');
       }
-      setIsDropdownOpen(false);
+      closeDropdown();
     }
   };
 
@@ -183,13 +178,11 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
 
   return (
     <Box 
-      ref={anchorRef} 
-      data-anchor
+      ref={containerRef}
       sx={{ 
         position: 'relative',
         marginBottom: 0,
         zIndex: isDropdownOpen ? 10000 : 1,
-        overflow: 'visible'
       }}
     >
       <CustomSelectorInput
@@ -202,7 +195,7 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
           if (e.key === 'Enter' || e.key === 'ArrowDown') {
             e.preventDefault();
             if (!isDropdownOpen) {
-              setIsDropdownOpen(true);
+              openDropdown();
             }
           } else {
             handleKeyDown(e);
@@ -261,10 +254,10 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
         <Box
           ref={dropdownRef}
           sx={{
-            position: 'fixed',
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`,
-            width: `${dropdownPosition.width}px`,
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
             backgroundColor: '#222222',
             borderRadius: '0 0 8px 8px',
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
@@ -273,18 +266,8 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            zIndex: 10000,
-            pointerEvents: 'auto',
-            marginTop: 0,
-            isolation: 'isolate',
-          }}
-          style={{ 
-            height: `${menuHeight}px`, 
-            maxHeight: '400px',
-            position: 'fixed',
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`,
-            width: `${dropdownPosition.width}px`,
+            zIndex: 10001,
+            marginTop: '-1px',
           }}
           onKeyDown={handleKeyDown}
         >
