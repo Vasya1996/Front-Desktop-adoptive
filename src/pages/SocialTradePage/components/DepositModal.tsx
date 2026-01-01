@@ -122,15 +122,25 @@ export const DepositModal: FC<DepositModalProps> = ({
             try {
                 await sendTransactionWithTimeout(tonConnectUI, transaction);
             } catch (transactionError: any) {
-                if (transactionError?.code === 3 || transactionError?.message?.includes('rejected') || transactionError?.message?.includes('cancelled')) {
+                console.log('Transaction error:', transactionError);
+                const errorMessage = transactionError?.message?.toLowerCase() || '';
+                const errorCode = transactionError?.code;
+                
+                if (
+                    errorCode === 3 || 
+                    errorMessage.includes('rejected') || 
+                    errorMessage.includes('cancelled') ||
+                    errorMessage.includes('cancel') ||
+                    errorMessage.includes('user rejected') ||
+                    errorMessage.includes('user cancelled')
+                ) {
                     transactionCancelled = true;
                     toast.error(
                         <ToastNotification title="Transaction cancelled" />,
                         { style: getToastStyle(), icon: <></> }
                     );
                     return;
-                }
-                if (transactionError?.message?.includes('timeout')) {
+                } else if (errorMessage.includes('timeout')) {
                     console.log('Transaction timeout, but likely sent');
                 } else {
                     throw transactionError;

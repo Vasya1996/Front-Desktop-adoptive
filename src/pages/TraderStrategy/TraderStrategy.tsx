@@ -30,12 +30,12 @@ import { TradersIcon } from '@/components/icons';
 const UserHeader = styled(Box)({
   position: 'sticky',
   top: 0,
-  zIndex: 1000,
   padding: '12px 16px',
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
   background: '#161616',
+  zIndex: 1000000
 });
 
 const UserInfo = styled(Box)({

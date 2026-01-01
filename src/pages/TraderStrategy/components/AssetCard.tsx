@@ -114,27 +114,31 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
           </Typography>
         </Box>
       </AssetRow>
-      <AssetRow sx={{ marginBottom: '24px', height: '36px' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <img
-            src={iconSrc}
-            width={24}
-            height={24}
-            alt={asset.asset}
-            style={{ borderRadius: '50%', marginRight: '5px' }}
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = tonIcon;
-            }}
-          />
-          <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>
-            {formatPosition(assetData.amount)} {(asset.asset || '').toUpperCase()}
-          </Typography>
-        </Box>
-        <Box className="flex flex-col items-end justify-center h-[36px]">
-          <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 500, lineHeight: '18px' }}>
-            {formatPosition(assetData.totalTonAmount ?? assetData.positionSizeInTon)} TON
-          </Typography>
-          <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400, lineHeight: '18px' }}>(${formatNumber((assetData.totalTonAmount ?? assetData.positionSizeInTon) * tonPrice, false)})</span>
+      <AssetRow sx={{ marginBottom: '16px', height: '36px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', flex: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+              <img
+                src={iconSrc}
+                width={24}
+                height={24}
+                alt={asset.asset}
+                style={{ borderRadius: '50%', marginRight: '5px' }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = tonIcon;
+                }}
+              />
+              <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 600 }}>
+                {formatPosition(assetData.amount)} {(asset.asset || '').toUpperCase()}
+              </Typography>
+            </Box>
+            <Box className="flex flex-col items-end justify-center h-[36px]">
+              <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 500, lineHeight: '18px' }}>
+                {formatPosition(assetData.totalTonAmount ?? assetData.positionSizeInTon)} TON
+              </Typography>
+            </Box>
+          </Box>
+          <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400, lineHeight: '18px', alignSelf: 'flex-end'}}>(${formatNumber((assetData.totalTonAmount ?? assetData.positionSizeInTon) * tonPrice, false)})</span>
         </Box>
       </AssetRow>
 
