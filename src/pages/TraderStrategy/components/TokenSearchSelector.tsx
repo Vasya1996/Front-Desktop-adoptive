@@ -108,9 +108,13 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     }
   };
 
-  const handleInputClick = () => {
+  const handleInputClick = (e: React.MouseEvent<HTMLInputElement>) => {
+    e.preventDefault();
     if (!isDropdownOpen) {
       openDropdown();
+    }
+    if (inputRef.current && document.activeElement !== inputRef.current) {
+      inputRef.current.focus({ preventScroll: true });
     }
   };
 
@@ -189,6 +193,11 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
         placeholder={placeholder}
         fullWidth
         open={isDropdownOpen}
+        inputProps={{
+          onTouchStart: (e: React.TouchEvent) => {
+            e.preventDefault();
+          }
+        }}
         InputProps={{
           startAdornment: selectedToken ? (
             <InputAdornment position="start">

@@ -106,9 +106,13 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
     }
   };
 
-  const handleInputClick = () => {
+  const handleInputClick = (e: React.MouseEvent<HTMLInputElement>) => {
+    e.preventDefault();
     if (!isDropdownOpen) {
       openDropdown();
+    }
+    if (inputRef.current && document.activeElement !== inputRef.current) {
+      inputRef.current.focus({ preventScroll: true });
     }
   };
 
@@ -187,6 +191,11 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
         placeholder="Token name or ticker"
         fullWidth
         open={isDropdownOpen}
+        inputProps={{
+          onTouchStart: (e: React.TouchEvent) => {
+            e.preventDefault();
+          }
+        }}
         InputProps={{
           startAdornment: selectedToken ? (
             <InputAdornment position="start">
