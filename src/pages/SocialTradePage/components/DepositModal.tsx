@@ -78,7 +78,6 @@ export const DepositModal: FC<DepositModalProps> = ({
         try {
             if (!addressData || !addressData.wallet) throw new Error('No deposit address available');
             
-            // Защита от NaN
             const cleanAmount = sendTokenAmount?.replace(/,/g, '.') ?? "0";
             const numericAmount = Number(cleanAmount);
             
@@ -93,11 +92,6 @@ export const DepositModal: FC<DepositModalProps> = ({
             const address = addressData.wallet;
             const amountNano = (BigInt(Math.round(numericAmount * 1e9))).toString();
             
-            const transaction = {
-                validUntil: Math.floor(Date.now() / 1000) + 600,
-                messages: [{ address, amount: amountNano, bounce: false }]
-            };
-            
             const strategyPayload: CreateStrategyPayload = {
                 address, 
                 collateral, 
@@ -109,45 +103,73 @@ export const DepositModal: FC<DepositModalProps> = ({
                 name: strategyName,
                 tg_channel: telegramChannel
             };
+            
             const strategyResult = await createStrategy(strategyPayload);
+            
             if (strategyResult?.payment_id) {
                 setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, strategyResult.payment_id);
             }
+            
+            const transaction = {
+                validUntil: Math.floor(Date.now() / 1000) + 600,
+                messages: [{ address, amount: amountNano, bounce: false }]
+            };
+            
             onClose();
             console.log('Sending transaction to wallet...');
             
-            await new Promise(resolve => setTimeout(resolve, 3000));
+            await new Promise(resolve => setTimeout(resolve, 300));
             
-            let transactionCancelled = false;
+            let transactionSuccess = false;
             try {
                 await sendTransactionWithTimeout(tonConnectUI, transaction);
+                transactionSuccess = true;
+                console.log('Transaction completed successfully');
             } catch (transactionError: any) {
-                console.log('Transaction error:', transactionError);
-                const errorMessage = transactionError?.message?.toLowerCase() || '';
-                const errorCode = transactionError?.code;
+                console.log('Transaction error caught:', {
+                    error: transactionError,
+                    message: transactionError?.message,
+                    code: transactionError?.code,
+                    name: transactionError?.name,
+                    toString: String(transactionError)
+                });
                 
-                if (
+                const errorString = String(transactionError).toLowerCase();
+                const errorMessage = (transactionError?.message || '').toLowerCase();
+                const errorCode = transactionError?.code;
+                const errorName = (transactionError?.name || '').toLowerCase();
+                
+                const isCancelled = 
                     errorCode === 3 || 
+                    errorCode === 300 ||
+                    errorString.includes('rejected') || 
+                    errorString.includes('cancelled') ||
+                    errorString.includes('cancel') ||
+                    errorString.includes('user reject') ||
                     errorMessage.includes('rejected') || 
                     errorMessage.includes('cancelled') ||
                     errorMessage.includes('cancel') ||
-                    errorMessage.includes('user rejected') ||
-                    errorMessage.includes('user cancelled')
-                ) {
-                    transactionCancelled = true;
+                    errorMessage.includes('user reject') ||
+                    errorName.includes('reject') ||
+                    errorName.includes('cancel');
+                
+                if (isCancelled) {
                     toast.error(
                         <ToastNotification title="Transaction cancelled" />,
                         { style: getToastStyle(), icon: <></> }
                     );
                     return;
-                } else if (errorMessage.includes('timeout')) {
-                    console.log('Transaction timeout, but likely sent');
+                }
+                
+                if (errorMessage.includes('timeout') || errorString.includes('timeout')) {
+                    console.log('Transaction timeout, treating as success');
+                    transactionSuccess = true;
                 } else {
                     throw transactionError;
                 }
             }
             
-            if (transactionCancelled) {
+            if (!transactionSuccess) {
                 return;
             }
             
@@ -158,8 +180,8 @@ export const DepositModal: FC<DepositModalProps> = ({
                     paymentId: strategyResult.payment_id
                 }));
             }
-            onClose();
-            await new Promise(resolve => setTimeout(resolve, 3000));
+            
+            await new Promise(resolve => setTimeout(resolve, 1000));
             
             toast.success(
                 <ToastNotification 
