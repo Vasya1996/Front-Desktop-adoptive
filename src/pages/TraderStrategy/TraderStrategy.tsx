@@ -506,7 +506,7 @@ export const TraderStrategy = () => {
             <StonFiAssetsSection
               positions={positionsData || []}
               strategyId={strategyId}
-              isCreator={isCurrentUserCreator}
+              isCreator
             />
           ) : (
             <TradeSection
