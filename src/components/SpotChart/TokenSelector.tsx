@@ -30,7 +30,6 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const previousValueRef = useRef<string>(inputDisplayValue);
-  const scrollPositionRef = useRef(0);
   const searchValue = inputDisplayValue.trim();
   const isSearchEmpty = searchValue === '' || searchValue === selectedToken?.symbol.toUpperCase();
   const actualSearchValue = isSearchEmpty ? '' : searchValue;
@@ -41,22 +40,6 @@ export const TokenSelector: React.FC<TokenSelectorProps> = ({
       previousValueRef.current = selectedToken.symbol.toUpperCase();
     }
   }, [selectedToken]);
-
-  useEffect(() => {
-    if (isDropdownOpen) {
-      scrollPositionRef.current = window.scrollY;
-      document.body.style.overflow = 'hidden';
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollPositionRef.current}px`;
-      document.body.style.width = '100%';
-    } else {
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      window.scrollTo(0, scrollPositionRef.current);
-    }
-  }, [isDropdownOpen]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
