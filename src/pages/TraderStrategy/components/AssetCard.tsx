@@ -116,7 +116,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
       </AssetRow>
       <AssetRow sx={{ marginBottom: '16px', height: '36px' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', flex: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', height: 24 }}>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
               <img
                 src={iconSrc}

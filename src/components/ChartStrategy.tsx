@@ -162,9 +162,9 @@ export function ChartStrategy({
 
 	if (isLoadingMainChartData || isLoadingStrategyRoi) {
 		return (
-			<div className="my-[10px] min-h-[320px]">
-				<div className="px-4 flex justify-end">
-					<div className="flex flex-col items-end mt-[10px]">
+			<div className="mb-[10px]" style={{ height: '300px' }}>
+				<div className="px-5 mt-[10px] mb-[27px]">
+					<div className="flex flex-col items-end">
 						<Skeleton className="w-[170px] h-4 bg-gray-700 mb-1 rounded-xl" />
 						<Skeleton className="w-[100px] h-4 bg-gray-700 rounded-xl" />
 					</div>
@@ -178,7 +178,7 @@ export function ChartStrategy({
 	};
 
 	return (
-		<div className="mb-[10px]" style={{ height: 'calc(100vh - 360px)' }}>
+		<div className="mb-[10px]" style={{ height: '300px' }}>
 			<div className="px-5 mt-[10px] mb-[27px]">
                 <div
                     ref={element2Ref as MutableRefObject<HTMLDivElement | null>}

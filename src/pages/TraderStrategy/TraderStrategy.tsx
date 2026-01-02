@@ -356,11 +356,15 @@ export const TraderStrategy = () => {
 
 
   const traderFunds = (Number(strategyData?.trader_funds) ?? 0) / 1e9;
-  const aum = (Number(strategyData?.aum) ?? 0) / 1e9;
+  const aum = ((Number(strategyData?.trader_funds) ?? 0) - (Number(strategyData?.aum) ?? 0)) / 1e9;
   const investorDeposit = (Number(investorStrategyData?.total_deposit) ?? 0) / 1e9;
 
   const withdrawableAmountForDrawer = withdrawBalanceData 
     ? (withdrawBalanceData.total / 1e9)
+    : 0;
+
+  const liquidAmountForDrawer = withdrawBalanceData 
+    ? (withdrawBalanceData.liquid / 1e9)
     : 0;
 
   const handleTelegramClick = () => {
@@ -442,8 +446,8 @@ export const TraderStrategy = () => {
               sx={{ 
                 display: shouldShowStrategyChart ? 'block' : 'none',
                 visibility: shouldShowStrategyChart ? 'visible' : 'hidden',
-                height: shouldShowStrategyChart ? 'auto' : 0,
-                overflow: shouldShowStrategyChart ? 'visible' : 'hidden'
+                height: '360px',
+                overflow: 'hidden'
               }}
             >
               <StrategyChart strategyId={strategyId as string} />
@@ -455,11 +459,11 @@ export const TraderStrategy = () => {
             sx={{ 
               display: shouldShowStrategyChart ? 'none' : 'block',
               visibility: shouldShowStrategyChart ? 'hidden' : 'visible',
-              height: shouldShowStrategyChart ? 0 : 'auto',
-              overflow: shouldShowStrategyChart ? 'hidden' : 'visible'
+              height: '360px',
+              overflow: 'hidden'
             }}
           >
-            <div id="chart-container" style={{ touchAction: "none" }} className="mt-auto relative bg-[#222222]">
+            <div id="chart-container" style={{ touchAction: "none", height: '360px' }} className="mt-auto relative bg-[#222222]">
               <ChartStrategy timeline={selectedTimeline} strategyId={strategyId as string} />
               <div ref={tabsContainerRef} className='mb-[0px]' data-tabs-container="true">
                 <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
@@ -537,7 +541,8 @@ export const TraderStrategy = () => {
         <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
         <WithdrawDrawer 
           isOpen={isWithdrawOpen} 
-          amount={withdrawableAmountForDrawer} 
+          amount={withdrawableAmountForDrawer}
+          liquid={liquidAmountForDrawer}
           strategyId={strategyId as string} 
           isCreator={isCurrentUserCreator} 
           onClose={() => setIsWithdrawOpen(false)} 
