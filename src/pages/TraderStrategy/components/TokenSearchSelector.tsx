@@ -43,32 +43,33 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     }
   }, [selectedToken]);
 
+  const scrollToInput = React.useCallback(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    
+    const visualViewport = window.visualViewport;
+    const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
+    const keyboardHeight = visualViewport 
+      ? (window.innerHeight - visualViewport.height) 
+      : viewportHeight * 0.4;
+    const availableHeight = viewportHeight - keyboardHeight;
+    
+    const inputRect = input.getBoundingClientRect();
+    
+    if (inputRect.bottom > availableHeight || inputRect.top < 0) {
+      const inputTop = inputRect.top + window.scrollY;
+      const targetScroll = inputTop - (availableHeight / 3);
+      
+      window.scrollTo({
+        top: Math.max(0, targetScroll),
+        behavior: 'smooth',
+      });
+    }
+  }, []);
+
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
-
-    const scrollToInput = () => {
-      if (!input) return;
-      
-      const visualViewport = window.visualViewport;
-      const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
-      const keyboardHeight = visualViewport 
-        ? (window.innerHeight - visualViewport.height) 
-        : viewportHeight * 0.4;
-      const availableHeight = viewportHeight - keyboardHeight;
-      
-      const inputRect = input.getBoundingClientRect();
-      
-      if (inputRect.bottom > availableHeight || inputRect.top < 0) {
-        const inputTop = inputRect.top + window.scrollY;
-        const targetScroll = inputTop - (availableHeight / 3);
-        
-        window.scrollTo({
-          top: Math.max(0, targetScroll),
-          behavior: 'smooth',
-        });
-      }
-    };
 
     const handleFocus = () => {
       requestAnimationFrame(() => {
@@ -92,7 +93,7 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     return () => {
       input.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [scrollToInput]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
@@ -157,6 +158,10 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     if (!isDropdownOpen) {
       openDropdown();
     }
+    requestAnimationFrame(() => {
+      setTimeout(scrollToInput, 150);
+      setTimeout(scrollToInput, 400);
+    });
   };
 
   const handleInputClick = (e: React.MouseEvent<HTMLInputElement>) => {
@@ -167,6 +172,10 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
       if (inputRef.current && document.activeElement !== inputRef.current) {
         inputRef.current.focus();
       }
+      requestAnimationFrame(() => {
+        setTimeout(scrollToInput, 150);
+        setTimeout(scrollToInput, 400);
+      });
     }
   };
 
