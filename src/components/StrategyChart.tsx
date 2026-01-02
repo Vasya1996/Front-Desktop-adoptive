@@ -164,7 +164,7 @@ export const StrategyChart: React.FC<StrategyChartProps> = ({ strategyId }) => {
 
 
   return (
-    <div id="chart-container"  className="mt-auto relative p-[16px] pb-0 bg-[#222222]">
+    <div id="chart-container" style={{ height: '360px', overflow: 'hidden' }} className="mt-auto relative p-[16px] pb-0 bg-[#222222]">
       <MarketSelector
         selectedMarket={selectedMarket}
         inputDisplayValue={inputDisplayValue}

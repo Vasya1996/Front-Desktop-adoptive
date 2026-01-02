@@ -17,6 +17,7 @@ interface WithdrawContentProps {
     withdrawalTokenAmount: string;
     setWithdrawalTokenAmount: (value: string) => void;
     amount: number;
+    liquid: number;
     strategyId: string;
     userId: number;
     strategyName: string;
@@ -27,6 +28,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     withdrawalTokenAmount,
     setWithdrawalTokenAmount,
     amount,
+    liquid,
     strategyId,
     userId,
     strategyName
@@ -81,6 +83,9 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     };
 
     const usdAmount = useMemo(() => Number(withdrawalTokenAmount) * tonPrice || 0, [withdrawalTokenAmount, tonPrice]);
+    
+    const withdrawalAmountNumber = Number(withdrawalTokenAmount) || 0;
+    const exceedsLiquid = withdrawalAmountNumber > liquid && liquid > 0;
 
     const handleWithdraw = () => {
        if (!withdrawalTokenAmount || Number(withdrawalTokenAmount) <= 0 || Number(withdrawalTokenAmount) > amount) {
@@ -239,7 +244,13 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
             </Box>
 
             <Box className="flex flex-col items-center">
-                <Typography sx={{ fontSize: '12px', fontWeight: 500, lineHeight: '17px', margin: '32px 0px 28px', color: '#A6A9AE'}}>Your assets will be available for withdrawal at any time</Typography>
+                {exceedsLiquid ? (
+                    <Typography sx={{ fontSize: '12px', fontWeight: 500, lineHeight: '17px', margin: '32px 0px 28px', color: '#FF3333', textAlign: 'center'}}>
+                        Your liquid balance is {formatNumber(liquid, false)}. Withdrawing more will force-close your positions.
+                    </Typography>
+                ) : (
+                    <Typography sx={{ fontSize: '12px', fontWeight: 500, lineHeight: '17px', margin: '32px 0px 28px', color: '#A6A9AE'}}>Your assets will be available for withdrawal at any time</Typography>
+                )}
             </Box>
             <Button 
                 sx={{

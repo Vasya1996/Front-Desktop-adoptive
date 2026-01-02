@@ -96,10 +96,10 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
   };
 
   const closeDropdown = () => {
+    setIsDropdownOpen(false);
     if (inputRef.current && document.activeElement === inputRef.current) {
       inputRef.current.blur();
     }
-    setIsDropdownOpen(false);
   };
 
   const handleInputFocus = () => {
@@ -109,12 +109,13 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
   };
 
   const handleInputClick = (e: React.MouseEvent<HTMLInputElement>) => {
-    e.preventDefault();
     if (!isDropdownOpen) {
+      e.preventDefault();
       openDropdown();
-    }
-    if (inputRef.current && document.activeElement !== inputRef.current) {
-      inputRef.current.focus({ preventScroll: true });
+    } else {
+      if (inputRef.current && document.activeElement !== inputRef.current) {
+        inputRef.current.focus({ preventScroll: true });
+      }
     }
   };
 
@@ -123,6 +124,9 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     e.preventDefault();
     
     if (isDropdownOpen) {
+      if (inputRef.current && document.activeElement === inputRef.current) {
+        inputRef.current.blur();
+      }
       closeDropdown();
     } else {
       openDropdown();
@@ -193,11 +197,6 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
         placeholder={placeholder}
         fullWidth
         open={isDropdownOpen}
-        inputProps={{
-          onTouchStart: (e: React.TouchEvent) => {
-            e.preventDefault();
-          }
-        }}
         InputProps={{
           startAdornment: selectedToken ? (
             <InputAdornment position="start">

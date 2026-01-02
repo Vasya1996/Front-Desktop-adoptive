@@ -8,6 +8,7 @@ interface WithdrawDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     amount: number;
+    liquid: number;
     isCreator: boolean;
     strategyId: string;
     strategyName: string;
@@ -17,6 +18,7 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
     isOpen, 
     onClose, 
     amount,
+    liquid,
     strategyId,
     strategyName
 }) => {
@@ -47,6 +49,7 @@ export const WithdrawDrawer: FC<WithdrawDrawerProps> = ({
                     withdrawalTokenAmount={withdrawalTokenAmount}
                     setWithdrawalTokenAmount={setWithdrawalTokenAmount}
                     amount={amount}
+                    liquid={liquid}
                     strategyId={strategyId}
                     userId={userId}
                     strategyName={strategyName}

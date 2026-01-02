@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { Card, Typography, Box } from '@mui/material';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { TraderData } from './types';
@@ -21,6 +21,15 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
     style: 'currency',
     currency: 'USD'
   }).format(Math.abs(trader.roi));
+
+  const chartData = useMemo(() => {
+    if (!trader.roi_chart || !Array.isArray(trader.roi_chart) || trader.roi_chart.length === 0) {
+      return [{ value: 0 }];
+    }
+    return trader.roi_chart;
+  }, [trader.roi_chart]);
+
+  const strokeColor = useMemo(() => isPositive ? '#00B92D' : '#FF3333', [isPositive]);
 
 
   return (
@@ -95,17 +104,22 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
             </Box>
 
           </Box>
-          <Box className="ml-[28px] mb-[20px] flex-1" style={{ maxWidth: '110px' }}>
+          <Box className="ml-[28px] mb-[20px] flex-1" style={{ maxWidth: '110px', minHeight: '60px' }}>
             <ResponsiveContainer width="100%" height={60}>
-              <LineChart data={trader.roi_chart}>
+              <LineChart 
+                data={chartData}
+                margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+              >
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke={isPositive ? '#00B92D' : '#FF3333'}
+                  stroke={strokeColor}
                   strokeWidth={1.5}
                   dot={false}
                   isAnimationActive={false}
                   activeDot={false}
+                  animationDuration={0}
+                  connectNulls={false}
                 />
               </LineChart>
             </ResponsiveContainer>

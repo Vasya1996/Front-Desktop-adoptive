@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { Token } from '../types';
 import { TradeType } from '../types';
@@ -22,6 +23,7 @@ export const useSwapHandlers = ({
   onSuccess 
 }: UseSwapHandlersProps) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [simulationData, setSimulationData] = useState<any>(null);
 
@@ -60,6 +62,10 @@ export const useSwapHandlers = ({
   };
 
   const handleSwapSuccess = useCallback((result: any, strategyId: string, amountNumber: number) => {
+    const invalidateAggregated = () => {
+      queryClient.invalidateQueries({ queryKey: ['aggregatedPositions', strategyId] });
+    };
+
     const resetForm = () => {
       onSuccess?.();
     };
@@ -116,6 +122,7 @@ export const useSwapHandlers = ({
     };
 
     if (result.deal_id) {
+      invalidateAggregated();
       toast.success(getSuccessMessage(result.tx_hash));
       resetForm();
       redirectToAssets();
@@ -127,6 +134,7 @@ export const useSwapHandlers = ({
             tx_hash: result.tx_hash!
           });
           if (checkResult.success) {
+            invalidateAggregated();
             toast.success(getSuccessMessage(result.tx_hash));
             resetForm();
             redirectToAssets();
@@ -148,6 +156,7 @@ export const useSwapHandlers = ({
               tx_hash: result.tx_hash!
             });
             if (checkResult.success) {
+              invalidateAggregated();
               toast.success(getSuccessMessage(result.tx_hash));
               resetForm();
               redirectToAssets();
@@ -158,15 +167,17 @@ export const useSwapHandlers = ({
         }, 5000);
       }
     } else if (result.tx_hash) {
+      invalidateAggregated();
       toast.success(getSuccessMessage(result.tx_hash));
       resetForm();
       redirectToAssets();
     } else {
+      invalidateAggregated();
       toast.success('Swap executed successfully');
       resetForm();
       redirectToAssets();
     }
-  }, [onSuccess, tradeType, selectedToken, simulationData, navigate]);
+  }, [onSuccess, tradeType, selectedToken, simulationData, navigate, queryClient]);
 
   const handleSubmit = useCallback(async (
     amountNumber: number,
