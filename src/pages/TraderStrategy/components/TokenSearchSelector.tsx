@@ -164,18 +164,9 @@ export const TokenSearchSelector: React.FC<TokenSearchSelectorProps> = ({
     });
   };
 
-  const handleInputClick = (e: React.MouseEvent<HTMLInputElement>) => {
+  const handleInputClick = () => {
     if (!isDropdownOpen) {
-      e.preventDefault();
       openDropdown();
-    } else {
-      if (inputRef.current && document.activeElement !== inputRef.current) {
-        inputRef.current.focus();
-      }
-      requestAnimationFrame(() => {
-        setTimeout(scrollToInput, 150);
-        setTimeout(scrollToInput, 400);
-      });
     }
   };
 
