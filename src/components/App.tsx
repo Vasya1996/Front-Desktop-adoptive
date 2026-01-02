@@ -440,10 +440,10 @@ const AppContent: FC = () => {
                             margin: 0,
                             border: "none",
                             transition: 'opacity 0.3s ease-in-out, transform 0.3s ease-in-out',
-                            opacity: ((isKeyboardVisible && location?.pathname.includes("/spot")) || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 0 : 1,
-                            transform: ((isKeyboardVisible && location?.pathname.includes("/spot")) || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'translateY(100%)' : 'translateY(0)',
-                            visibility: ((isKeyboardVisible && location?.pathname.includes("/spot")) || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'hidden' : 'visible',
-                            pointerEvents: ((isKeyboardVisible && location?.pathname.includes("/spot")) || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'none' : 'auto',
+                            opacity: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 0 : 1,
+                            transform: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'translateY(100%)' : 'translateY(0)',
+                            visibility: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'hidden' : 'visible',
+                            pointerEvents: (isKeyboardVisible || location?.pathname.includes("/social-trade/open-position") || location?.pathname.includes("/friend")) ? 'none' : 'auto',
                             '& .MuiBottomNavigationAction-root': {
                                 padding: 0,
                                 minWidth: 'auto'
