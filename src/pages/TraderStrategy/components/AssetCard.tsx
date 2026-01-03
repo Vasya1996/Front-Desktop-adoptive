@@ -60,6 +60,7 @@ interface AssetData {
   totalPnl: number;
   positionSizeInTon: number;
   totalTonAmount: number;
+  profitInTon: number;
 }
 
 interface AssetCardProps {
@@ -74,7 +75,7 @@ interface AssetCardProps {
 
 export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId, isFirst, isCreator }) => {
   const navigate = useNavigate();
-  const isProfit = assetData.totalPnl >= 0;
+  const isProfit = assetData.profitInTon >= 0;
   const isRealizedPnlProfit = assetData.realizedPnl >= 0;
   const isUnrealizedPnlProfit = assetData.unrealizedPnl >= 0;
   
@@ -110,7 +111,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit:</Typography>
         <Box sx={{ textAlign: 'right' }}>
           <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 400 }}>
-            {isProfit ? '+' : ''}{formatPosition(assetData.profitPercentage)}% ({formatPosition(assetData.totalPnl)} TON)
+            {isProfit ? '+' : ''}{formatPosition(assetData.profitPercentage)}% ({formatPosition(assetData.profitInTon)} TON)
           </Typography>
         </Box>
       </AssetRow>

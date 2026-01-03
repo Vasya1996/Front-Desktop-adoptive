@@ -70,6 +70,7 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
         token_icon: '',
         total_token_amount: position.sync_amount || '0',
         total_ton_amount: position.sync_margin || '0',
+        initial_purchase_ton: Number(position.sync_margin) || 0,
       }, currentTokenPrice, tonPrice, poolsPrice ?? null);
 
   return (
@@ -92,6 +93,7 @@ interface AggregatedPosition {
   token_icon: string;
   total_token_amount: string;
   total_ton_amount: string;
+  initial_purchase_ton: number;
 }
 
 interface StonFiAssetsSectionProps {
@@ -263,6 +265,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     const amount = totalTokenAmountRaw / 1e9;
     const realizedPnl = realizedPnlRaw / 1e9;
     const entryPrice = agg.entry_price || 0;
+    const initialPurchaseTon = (Number(agg.initial_purchase_ton) || 0) / 1e9;
     
     const tokenSymbol = agg.token?.toUpperCase() || '';
     const stonFiAsset = stonFiAssetsMap.get(tokenSymbol);
@@ -281,12 +284,13 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     const priceDifference = currentTokenPriceInTon - entryPriceInTon;
     const unrealizedPnl = amount * priceDifference;
     const totalPnl = realizedPnl + unrealizedPnl;
-    const profitPercentage = initialMargin > 0 ? (totalPnl / initialMargin) * 100 : 0;
     
     const currentValue = amount * currentTokenPriceInTon;
     const currentValueUSD = currentValue * tonPriceValue;
     const totalTonAmount = currentValue;
     const positionSizeInTon = currentValue;
+    const profitInTon = (totalTonAmount ?? positionSizeInTon) - initialPurchaseTon;
+    const profitPercentage = initialPurchaseTon > 0 ? (profitInTon / initialPurchaseTon) * 100 : 0;
     
     return {
       amount,
@@ -300,6 +304,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       totalPnl,
       positionSizeInTon,
       totalTonAmount,
+      profitInTon,
     };
   };
 
