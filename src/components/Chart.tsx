@@ -146,11 +146,11 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 onMouseDown={handleMouseDown}
                 onMouseUp={handleMouseUp}
                 margin={{ top: 20, right: 8, bottom: walletAddress ? 0 : 83, left: 0 }}
-                yAxisId="0"
             >
                 <Line
                     type="monotone"
                     dataKey="price"
+                    yAxisId="0"
                     dot={false}
                     stroke="#00B92D"
                     strokeWidth={2}

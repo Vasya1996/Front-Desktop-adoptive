@@ -47,17 +47,33 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
 
     const withdrawMutation = useMutation({
         mutationFn: TRUST_API.withdrawFromStrategy,
-        onSuccess: () => {
-            toast.success(
-                <ToastNotification title="Withdrawal successful" />,
-                { style: getToastStyle(), icon: <></> }
-            );
-            handleClose();
-            setLocalStorageWithEvent(LocalStorageKeys.withdrawSuccess, JSON.stringify({ name: strategyName }));
+        onSuccess: (response) => {
+            if (response.error_code === 200) {
+                toast.success(
+                    <ToastNotification 
+                        title="Withdrawal successful" 
+                        description="Funds have been sent to your wallet." 
+                    />,
+                    { style: getToastStyle(), icon: <></> }
+                );
+                handleClose();
+                setLocalStorageWithEvent(LocalStorageKeys.withdrawSuccess, JSON.stringify({ name: strategyName }));
+            } else {
+                toast.error(
+                    <ToastNotification 
+                        title="Withdrawal failed" 
+                        description="Try again later or contact support." 
+                    />,
+                    { style: getToastStyle(), icon: <></> }
+                );
+            }
         },
         onError: () => {
             toast.error(
-                <ToastNotification title="Withdrawal failed" />,
+                <ToastNotification 
+                    title="Withdrawal failed" 
+                    description="Try again later or contact support." 
+                />,
                 { style: getToastStyle(), icon: <></> }
             );
         },
