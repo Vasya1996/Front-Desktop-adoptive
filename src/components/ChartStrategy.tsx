@@ -113,12 +113,20 @@ export function ChartStrategy({
 		// Если есть данные ROI стратегии и они валидны, используем их
 		if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
 			// Преобразуем данные ROI в формат ChartData
-			const roiData: ChartData[] = strategyRoiData.map(item => ({
-				timestamp: Number(item.timestamp), // Конвертируем строку в число
-				pnl_usd: item.roi,
-				pnl_percentage: item.roi, // ROI уже в процентах
-				net_worth: 10000 + item.roi, // Базовая стоимость + ROI
-			}));
+			const roiData: ChartData[] = strategyRoiData.map(item => {
+				let timestamp: number;
+				if (typeof item.timestamp === 'string') {
+					timestamp = Math.floor(new Date(item.timestamp).getTime() / 1000);
+				} else {
+					timestamp = Number(item.timestamp);
+				}
+				return {
+					timestamp: timestamp,
+					pnl_usd: item.pnl_usd ?? 0,
+					pnl_percentage: item.roi, // ROI уже в процентах
+					net_worth: 10000 + item.roi, // Базовая стоимость + ROI
+				};
+			});
 			return updateChartPnlData(roiData);
 		}
 		
@@ -192,9 +200,10 @@ export function ChartStrategy({
                                     if (selectedPoint) {
                                         // Используем данные из выбранной точки
                                         const roiValue = (selectedPoint.pnlData?.pnl_percentage || 0) * 100;
+										const usdValue = selectedPoint.pnlData?.pnl_usd || 0;
                                         return (
                                             <>
-                                                {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}%
+                                                {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% (${Number(usdValue).toFixed(2)})
                                             </>
                                         );
                                     } else {
@@ -202,7 +211,7 @@ export function ChartStrategy({
                                         const latestRoi = strategyRoiData[strategyRoiData.length - 1];
                                         return (
                                             <>
-                                                {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}%
+                                                 {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% (${Number(latestRoi.pnl_usd ?? 0).toFixed(2)})
                                             </>
                                         );
                                     }
@@ -211,7 +220,7 @@ export function ChartStrategy({
                                     return (
                                         <>
                                             {currentPnlData?.pnl_percentage ? `${currentPnlData.pnl_percentage}%` : '0.00%'} 
-                                            {/* {currentPnlData?.pnl_usd ? ` ($${currentPnlData.pnl_usd})` : ' ($0.00)'} */}
+                                            {currentPnlData?.pnl_usd ? ` ($${currentPnlData.pnl_usd})` : ' ($0.00)'}
                                         </>
                                     );
                                 }

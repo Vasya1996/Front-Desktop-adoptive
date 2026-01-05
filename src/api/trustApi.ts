@@ -236,6 +236,7 @@ export interface GetStrategyRoiPayload {
 }
 
 export interface StrategyRoiResponse {
+    pnl_usd: number;
     roi: number;
     timestamp: string;
 }
