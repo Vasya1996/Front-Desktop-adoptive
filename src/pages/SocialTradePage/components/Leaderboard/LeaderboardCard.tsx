@@ -104,7 +104,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
             </Box>
 
           </Box>
-          <Box className="ml-[28px] mb-[20px] flex-1" style={{ maxWidth: '110px', minHeight: '60px' }}>
+          <Box className="ml-[28px] mt-[20px] flex-1" style={{ maxWidth: '110px', minHeight: '60px' }}>
             <ResponsiveContainer width="100%" height={60}>
               <LineChart 
                 data={chartData}
