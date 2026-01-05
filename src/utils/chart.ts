@@ -10,10 +10,13 @@ export const updateChartPnlData = (chartData?: ChartData[]): ChartData[] => {
             return data;
         }
 
+        const pnlPercentage = Number(data.pnl_percentage) / 100;
+        const pnlUsd = Number(data.pnl_usd);
+        
         return {
             ...data,
-            pnl_percentage: Number(data.pnl_percentage) / 100 ?? 0,
-            pnl_usd: Number(data.pnl_usd) ?? 0,
+            pnl_percentage: Number.isFinite(pnlPercentage) ? pnlPercentage : 0,
+            pnl_usd: Number.isFinite(pnlUsd) ? pnlUsd : 0,
         }
     });
 }
