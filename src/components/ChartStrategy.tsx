@@ -113,12 +113,20 @@ export function ChartStrategy({
 		// Если есть данные ROI стратегии и они валидны, используем их
 		if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
 			// Преобразуем данные ROI в формат ChartData
-			const roiData: ChartData[] = strategyRoiData.map(item => ({
-				timestamp: Number(item.timestamp), // Конвертируем строку в число
-				pnl_usd: item.roi,
-				pnl_percentage: item.roi, // ROI уже в процентах
-				net_worth: 10000 + item.roi, // Базовая стоимость + ROI
-			}));
+			const roiData: ChartData[] = strategyRoiData.map(item => {
+				let timestamp: number;
+				if (typeof item.timestamp === 'string') {
+					timestamp = Math.floor(new Date(item.timestamp).getTime() / 1000);
+				} else {
+					timestamp = Number(item.timestamp);
+				}
+				return {
+					timestamp: timestamp,
+					pnl_usd: item.pnl_usd ?? 0,
+					pnl_percentage: item.roi, // ROI уже в процентах
+					net_worth: 10000 + item.roi, // Базовая стоимость + ROI
+				};
+			});
 			return updateChartPnlData(roiData);
 		}
 		
@@ -163,7 +171,7 @@ export function ChartStrategy({
 	if (isLoadingMainChartData || isLoadingStrategyRoi) {
 		return (
 			<div className="mb-[10px]" style={{ height: '300px' }}>
-				<div className="px-5 mt-[10px] mb-[27px]">
+				<div className="px-5 mt-[20px] mb-[27px]">
 					<div className="flex flex-col items-end">
 						<Skeleton className="w-[170px] h-4 bg-gray-700 mb-1 rounded-xl" />
 						<Skeleton className="w-[100px] h-4 bg-gray-700 rounded-xl" />
@@ -179,7 +187,7 @@ export function ChartStrategy({
 
 	return (
 		<div className="mb-[10px]" style={{ height: '300px' }}>
-			<div className="px-5 mt-[10px] mb-[27px]">
+			<div className="px-5 mt-[20px] mb-[27px]">
                 <div
                     ref={element2Ref as MutableRefObject<HTMLDivElement | null>}
                     className="flex flex-col items-end"
@@ -192,7 +200,7 @@ export function ChartStrategy({
                                     if (selectedPoint) {
                                         // Используем данные из выбранной точки
                                         const roiValue = (selectedPoint.pnlData?.pnl_percentage || 0) * 100;
-                                        const usdValue = selectedPoint.pnlData?.pnl_usd || 0;
+										const usdValue = selectedPoint.pnlData?.pnl_usd || 0;
                                         return (
                                             <>
                                                 {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% (${Number(usdValue).toFixed(2)})
@@ -203,7 +211,7 @@ export function ChartStrategy({
                                         const latestRoi = strategyRoiData[strategyRoiData.length - 1];
                                         return (
                                             <>
-                                                {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% (${Number(latestRoi.roi).toFixed(2)})
+                                                 {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% (${Number(latestRoi.pnl_usd ?? 0).toFixed(2)})
                                             </>
                                         );
                                     }

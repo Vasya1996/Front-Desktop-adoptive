@@ -50,17 +50,40 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
   const stonFiAsset = stonFiAssetsMap.get(tokenSymbol);
   const tokenContractAddress = getTokenContractAddress(tokenSymbol);
   const needsPoolsPrice = !stonFiAsset && tokenContractAddress;
+
   const tokenDecimals = stonFiAsset?.decimals ?? getTokenDecimalsFromData(tokenSymbol);
 
-  const { data: poolsPrice } = useQuery<number | null>({
-    queryKey: ['stonfi-pools-price', tokenContractAddress, tokenDecimals],
-    queryFn: () => getTokenPriceFromPools(tokenContractAddress!, tokenDecimals),
-    enabled: !!needsPoolsPrice && !!tokenContractAddress,
+  const { data: stonFiPrice } = useQuery<number | null>({
+    queryKey: ['stonfi-asset-price', tokenContractAddress],
+    queryFn: async () => {
+      if (!tokenContractAddress) return null;
+      try {
+        const response = await fetch(`https://api.ston.fi/v1/assets/${tokenContractAddress}`);
+        if (!response.ok) {
+          return null;
+        }
+        const data = await response.json();
+        return parseFloat(data.dex_usd_price) || null;
+      } catch (error) {
+        console.error('Error fetching token price from StonFi:', error);
+        return null;
+      }
+    },
+    enabled: !!tokenContractAddress,
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
   });
 
-  const currentTokenPrice = tokenPrice ?? 0;
+  const { data: poolsPrice } = useQuery<number | null>({
+    queryKey: ['stonfi-pools-price', tokenContractAddress, tokenDecimals],
+    queryFn: () => getTokenPriceFromPools(tokenContractAddress!, tokenDecimals),
+    enabled: !!needsPoolsPrice && !!tokenContractAddress && !stonFiPrice,
+    staleTime: 3 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+  });
+
+  const currentTokenPrice = stonFiPrice ?? stonFiAsset?.dex_usd_price ?? poolsPrice ?? tokenPrice ?? 0;
+
   const assetData = aggregated
     ? calculateAssetData(aggregated, currentTokenPrice, tonPrice, poolsPrice ?? null)
     : calculateAssetData({

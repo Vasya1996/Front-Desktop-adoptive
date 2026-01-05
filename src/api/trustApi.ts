@@ -172,9 +172,9 @@ export interface WithdrawFromStrategyPayload {
 }
 
 export interface WithdrawFromStrategyResponse {
-	// Define based on actual API response, assuming a generic success response for now
-	success: boolean;
-	message?: string;
+	withdraw_id: number;
+	error_code: number;
+	error: string;
 }
 
 // Interface for the /investor_strategy/claim request payload
@@ -236,6 +236,7 @@ export interface GetStrategyRoiPayload {
 }
 
 export interface StrategyRoiResponse {
+    pnl_usd: number;
     roi: number;
     timestamp: string;
 }

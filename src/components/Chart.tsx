@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
-import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis } from "recharts";
+import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis } from "recharts";
 // import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ChartData } from "@/types";
 import { GoogleAnalytics } from "@/services";
@@ -127,6 +127,17 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
         onMouseUp && onMouseUp();
     };
 
+    const maxValue = transformed_chart.length > 0 
+        ? Math.max(...transformed_chart.map(item => item.price || 0))
+        : 0;
+    const minValue = transformed_chart.length > 0 
+        ? Math.min(...transformed_chart.map(item => item.price || 0))
+        : 0;
+    const range = maxValue - minValue;
+    const paddingTop = range * 0.1;
+    const domainTop = maxValue + paddingTop;
+    const domainBottom = minValue - (range > 0 ? paddingTop : 0);
+
     return (
         <ResponsiveContainer className="pb-2 px-4" width="100%" height={chartHeight}>
             <LineChart
@@ -134,11 +145,12 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 onMouseMove={handleChartMouseMove}
                 onMouseDown={handleMouseDown}
                 onMouseUp={handleMouseUp}
-                margin={{ top: 0, right: 8, bottom: walletAddress ? 0 : 83, left: 0 }}
+                margin={{ top: 20, right: 8, bottom: walletAddress ? 0 : 83, left: 0 }}
             >
                 <Line
                     type="monotone"
                     dataKey="price"
+                    yAxisId="0"
                     dot={false}
                     stroke="#00B92D"
                     strokeWidth={2}
@@ -153,15 +165,15 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                     tick={{ fill: '#9CA3AF', fontSize: 10 }}
                     tickFormatter={() => ''}
                 />
-                {/* <YAxis
+                <YAxis
+                    yAxisId="0"
                     dataKey="price"
-                    domain={hasPercentage ? [-10, 40] : ['auto', 'auto']}
+                    domain={[domainBottom, domainTop]}
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: '#9CA3AF', fontSize: 12 }}
-                    ticks={yTicks}
-                    tickFormatter={(v) => (hasPercentage ? formatPercent(v as number) : `${(v as number).toFixed(0)}`)}
-                /> */}
+                    tick={false}
+                    width={0}
+                />
 
                 {activeX !== null && (
                     <ReferenceLine x={activeX} stroke="#4B5563" strokeDasharray="6 4" />
