@@ -156,46 +156,6 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
         }
     };
 
-    const updatePointByX = (clientX: number) => {
-        if (!worth_chart || worth_chart.length === 0) return;
-
-        const index = findClosestPointByX(clientX);
-        if (index !== undefined && worth_chart[index]) {
-            const chartData = worth_chart[index];
-            const pointTimestamp = chartData?.timestamp;
-            const updatedValue =
-                (typeof chartData?.pnl_percentage === 'number' && !Number.isNaN(chartData?.pnl_percentage))
-                    ? chartData!.pnl_percentage
-                    : (chartData?.total_price ?? chartData?.net_worth ?? 0);
-            const updatedPnlData = {
-                pnl_percentage: chartData.pnl_percentage,
-                pnl_usd: chartData.pnl_usd
-            };
-
-            setHighlightedIndex(index);
-            setActiveX(pointTimestamp);
-            setActiveY(updatedValue);
-
-            onSelectPoint({
-                balance: chartData.balance,
-                totalPrice: chartData.total_price,
-                netWorth: (chartData?.total_price ?? chartData?.net_worth ?? 0),
-                pnlData: updatedPnlData,
-                timestamp: pointTimestamp,
-            });
-        }
-    };
-
-    const handleNativeMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-        updatePointByX(e.clientX);
-    };
-
-    const handleNativeTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-        if (e.touches.length > 0) {
-            updatePointByX(e.touches[0].clientX);
-        }
-    };
-
     const handleMouseDown = () => {
         mouseDownTimeRef.current = Date.now();
         setIsMouseDown(true);
@@ -230,10 +190,8 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
     return (
         <div 
             ref={containerRef}
-            onMouseMove={handleNativeMouseMove}
-            onTouchMove={handleNativeTouchMove}
             className="pb-2 px-4"
-            style={{ width: '100%', height: chartHeight }}
+            style={{ width: '100%', height: chartHeight, position: 'relative' }}
         >
             <ResponsiveContainer width="100%" height="100%">
                 <LineChart
@@ -247,13 +205,24 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                     type="monotone"
                     dataKey="price"
                     yAxisId="0"
-                    dot={false}
-                    activeDot={{
-                        r: 6,
-                        fill: "#fff",
-                        stroke: "#00B92D",
-                        strokeWidth: 3
+                    dot={(props: any) => {
+                        if (props.index === highlightedIndex) {
+                            return (
+                                <circle
+                                    cx={props.cx}
+                                    cy={props.cy}
+                                    r={6}
+                                    fill="#fff"
+                                    stroke="#00B92D"
+                                    strokeWidth={3}
+                                    style={{ pointerEvents: 'none' }}
+                                />
+                            );
+                        }
+                        return <circle cx={props.cx} cy={props.cy} r={0} fill="transparent" />;
                     }}
+                    activeDot={false}
+                    isAnimationActive={false}
                     stroke="#00B92D"
                     strokeWidth={2}
                 />
@@ -282,6 +251,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 {activeY !== null && (
                     <ReferenceLine y={activeY} stroke="#4B5563" strokeDasharray="6 4" />
                 )}
+                
                 <Tooltip cursor={false} content={<div></div>} />
                 </LineChart>
             </ResponsiveContainer>
