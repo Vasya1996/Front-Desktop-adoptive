@@ -114,6 +114,7 @@ export function ChartStrategy({
 		// Если есть данные ROI стратегии и они валидны, используем их
 		if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
 			// Преобразуем данные ROI в формат ChartData
+			const baseValue = 10000;
 			const roiData: ChartData[] = strategyRoiData.map(item => {
 				let timestamp: number;
 				if (typeof item.timestamp === 'string') {
@@ -121,14 +122,15 @@ export function ChartStrategy({
 				} else {
 					timestamp = Number(item.timestamp);
 				}
+				const roiPercent = item.roi || 0;
 				return {
 					timestamp: timestamp,
 					pnl_usd: item.pnl ?? 0,
-					pnl_percentage: item.roi, // ROI уже в процентах
-					net_worth: 10000 + item.roi, // Базовая стоимость + ROI
+					pnl_percentage: roiPercent, // ROI уже в процентах
+					net_worth: baseValue * (1 + roiPercent / 100), // Базовая стоимость * (1 + ROI%)
 				};
 			});
-			return updateChartPnlData(roiData);
+			return roiData;
 		}
 		
 		// Иначе используем только PnL данные (убираем мок)
@@ -197,41 +199,56 @@ export function ChartStrategy({
                     ref={element2Ref as MutableRefObject<HTMLDivElement | null>}
                     className="flex flex-col items-end"
                 >
-                        <span className="text-[12px] text-[#00B92D] leading-[22px] flex justify-end whitespace-nowrap">
-                            <span className="text-[12px] text-[#9CA3AF] leading-[22px] mr-1">ROI/PnL:</span>
-                            {(() => {
-                                // Если есть данные ROI стратегии и выбранная точка
-                                if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
-                                    if (selectedPoint) {
-                                        // Используем данные из выбранной точки
-                                        const roiValue = (selectedPoint.pnlData?.pnl_percentage || 0) * 100;
-										const pnlValue = selectedPoint.pnlData?.pnl_usd || 0;
-                                        return (
-                                            <>
-                                                {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% ({pnlValue > 0 ? '+' : ''}{Number(pnlValue).toFixed(2)} TON)
-                                            </>
-                                        );
-                                    } else {
-                                        // Используем последние данные ROI
-                                        const latestRoi = strategyRoiData[strategyRoiData.length - 1];
-                                        return (
-                                            <>
-                                                 {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% ({latestRoi.pnl > 0 ? '+' : ''}{Number(latestRoi.pnl ?? 0).toFixed(2)} TON)
-                                            </>
-                                        );
-                                    }
+                        {(() => {
+                            let roiValue = 0;
+                            let pnlValue = 0;
+                            
+                            if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
+                                if (selectedPoint) {
+                                    roiValue = selectedPoint.pnlData?.pnl_percentage || 0;
+                                    pnlValue = selectedPoint.pnlData?.pnl_usd || 0;
                                 } else {
-                                    // Используем PnL данные (следуем за курсором)
-                                    const pnlValue = currentPnlData?.pnl_usd || 0;
-                                    return (
-                                        <>
-                                            {currentPnlData?.pnl_percentage ? `${currentPnlData.pnl_percentage}%` : '0.00%'} 
-                                            {` (${pnlValue > 0 ? '+' : ''}${Number(pnlValue).toFixed(2)} TON)`}
-                                        </>
-                                    );
+                                    const latestRoi = strategyRoiData[strategyRoiData.length - 1];
+                                    roiValue = latestRoi.roi || 0;
+                                    pnlValue = latestRoi.pnl ?? 0;
                                 }
-                            })()}
-                        </span>
+                            } else {
+                                roiValue = currentPnlData?.pnl_percentage || 0;
+                                pnlValue = currentPnlData?.pnl_usd || 0;
+                            }
+                            
+                            const isPositive = roiValue >= 0 || pnlValue >= 0;
+                            const colorClass = isPositive ? 'text-[#00B92D]' : 'text-[#FF4444]';
+                            
+                            return (
+                                <span className={`text-[12px] ${colorClass} leading-[22px] flex justify-end whitespace-nowrap`}>
+                                    <span className="text-[12px] text-[#9CA3AF] leading-[22px] mr-1">ROI/PnL:</span>
+                                    {(() => {
+                                        if (strategyRoiData && Array.isArray(strategyRoiData) && strategyRoiData.length > 0) {
+                                            if (selectedPoint) {
+                                                return (
+                                                    <>
+                                                        {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% ({pnlValue > 0 ? '+' : ''}{Number(pnlValue).toFixed(2)} TON)
+                                                    </>
+                                                );
+                                            } else {
+                                                return (
+                                                    <>
+                                                        {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% ({pnlValue > 0 ? '+' : ''}{Number(pnlValue).toFixed(2)} TON)
+                                                    </>
+                                                );
+                                            }
+                                        } else {
+                                            return (
+                                                <>
+                                                    {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% ({pnlValue > 0 ? '+' : ''}{Number(pnlValue).toFixed(2)} TON)
+                                                </>
+                                            );
+                                        }
+                                    })()}
+                                </span>
+                            );
+                        })()}
                         <span
                             className="text-[10px] text-[#9CA3AF]"
                         >
