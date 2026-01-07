@@ -28,9 +28,11 @@ export const SpotChart: React.FC = () => {
   const [tokenBalanceFromForm, setTokenBalanceFromForm] = useState(0);
   const { data: tokenMetrics } = useTokenMetrics(selectedToken, tokenPrice);
   
+  const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+  
   const { data: tonPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', 'TON'],
-    queryFn: () => ORACLE_API.getAssetPrice('TON'),
+    queryKey: ['oraclePrice', TON_ADDRESS],
+    queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
     refetchOnWindowFocus: true,

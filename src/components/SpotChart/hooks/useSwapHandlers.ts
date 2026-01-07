@@ -117,7 +117,7 @@ export const useSwapHandlers = ({
       if (strategyId) {
         setTimeout(() => {
           navigate(`/social-trade/strategy?id=${strategyId}&tab=positions`);
-        }, 1000);
+        }, 3000);
       }
     };
 

@@ -147,10 +147,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
     const [isClaimLoading, setIsClaimLoading] = useState(false);
 
+    const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+    
     // Fetch TON price from Oracle API
     const { data: tonPriceData } = useQuery<number>({
-        queryKey: ['oraclePrice', 'TON'],
-        queryFn: () => ORACLE_API.getAssetPrice('TON'),
+        queryKey: ['oraclePrice', TON_ADDRESS],
+        queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
         staleTime: 3 * 60 * 1000, // 3 minutes cache
         refetchInterval: 3 * 60 * 1000, // Optional: Refetch every 3 minutes
         refetchOnWindowFocus: true, // Optional: Refetch on window focus
@@ -367,6 +369,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     // Sort sections by percentage (width) in decreasing order
     progressSections.sort((a, b) => b.percentage - a.percentage);
 
+    const isStonFi = strategyData?.protocol?.toLowerCase() === 'stonfi';
+    
     // Texts for tooltips - you can centralize or manage them as needed
     const tooltipTexts: Record<string, string> = {
         totalWinRate: "The percentage of profitable trades over all time",
@@ -376,6 +380,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         tradingProtocol: "Protocol through which trading is conducted",
         collateral: "Deposit token",
         tradingFrequency: "Number of trades executed in 7 days",
+        tradesPerWeek: "Number of trades executed in 7 days",
+        maxDrawdown: "Maximum percentage decline from a peak to a trough",
         tradingDays: "Number of days in the service since the first trade"
     };
 
@@ -452,70 +458,84 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 )}
             </Box>
 
-            {([
-                'totalWinRate',
-                'tradingDays',
-                'tradingFrequency',
-                'tradingProtocol',
-                'collateral',
-            ] as Array<keyof typeof tooltipTexts>).map((key) => {
-                const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-                 let valueComponent;
-                 if (key === 'tradingProtocol') {
-                    const protocol = strategyData?.protocol?.toLowerCase();
-                    const protocolIcon = protocol === 'stonfi' ? omnistonIcon : stormTradeLogo;
-                    const protocolAlt = protocol === 'stonfi' ? 'StonFi' : 'Storm Trade';
-                    valueComponent = (
-                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                            <img className='rounded-[6px]' src={protocolIcon} alt={protocolAlt} width={24} height={24} />
-                        </Box>
-                    );
-                 } else if (key === 'collateral') {
-                    valueComponent = (
-                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                            <img className='rounded-full' src={tonIcon} alt="TON" width={24} height={24} />
-                        </Box>
-                    );
-                 } else if (key === 'totalWinRate') {
-                    valueComponent = <InfoValue>{progressData.formattedWinRate}%</InfoValue>;
-                 } else if (key === 'tradingFrequency') {
-                    valueComponent = <InfoValue>{tradingFrequency}</InfoValue>;
-                 } else if (key === 'tradingDays') {
-                    valueComponent = <InfoValue>{tradingDays}</InfoValue>;
-                 }
-
-                return (
-                    <InfoRow key={key}>
-                        <InfoLabel>
-                            <Typography sx={{ color: '#A3A3A3', fontSize: 15, fontWeight: 400 }}>{label}</Typography>
-                            <Box sx={{ position: 'absolute', right: '-12px', bottom: '5px' }}>
-                                <Box 
-                                    onClick={(e) => toggleTooltip(key, e)} 
-                                    sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
-                                    data-tooltip-trigger="true"
-                                >
-                                    <InfoIcon withFill={false} size={10} color="#616B84"/>
-                                    {activeTooltip === key && (
-                                        <Typography 
-                                            sx={{
-                                                ...tooltipStyles,
-                                                position: 'fixed',
-                                                left: 30,
-                                                top: `${tooltipPosition.top}px`,
-                                                transform: 'translateY(-50%)',
-                                            }} 
-                                            data-tooltip-content="true"
-                                        >
-                                            {tooltipTexts[key]}
-                                        </Typography>
-                                    )}
-                                </Box>
+            {(() => {
+                const fieldsToShow = isStonFi 
+                    ? ['totalWinRate', 'tradesPerWeek', 'maxDrawdown', 'tradingProtocol', 'collateral']
+                    : ['totalWinRate', 'tradingDays', 'tradingFrequency', 'tradingProtocol', 'collateral'];
+                
+                return fieldsToShow.map((key) => {
+                    let label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                    if (key === 'tradesPerWeek') {
+                        label = 'Trades per week';
+                    } else if (key === 'maxDrawdown') {
+                        label = 'Max drawdown';
+                    } else if (key === 'totalWinRate') {
+                        label = 'Total Win Rate';
+                    } else if (key === 'tradingProtocol') {
+                        label = 'Trading protocol';
+                    }
+                    let valueComponent;
+                    if (key === 'tradingProtocol') {
+                        const protocol = strategyData?.protocol?.toLowerCase();
+                        const protocolIcon = protocol === 'stonfi' ? omnistonIcon : stormTradeLogo;
+                        const protocolAlt = protocol === 'stonfi' ? 'StonFi' : 'Storm Trade';
+                        valueComponent = (
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                <img className='rounded-[6px]' src={protocolIcon} alt={protocolAlt} width={24} height={24} />
                             </Box>
-                        </InfoLabel>
-                        {valueComponent}
-                    </InfoRow>
-                );
-            })}
+                        );
+                    } else if (key === 'collateral') {
+                        valueComponent = (
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                <img className='rounded-full' src={tonIcon} alt="TON" width={24} height={24} />
+                            </Box>
+                        );
+                    } else if (key === 'totalWinRate') {
+                        valueComponent = <InfoValue>{progressData.formattedWinRate}%</InfoValue>;
+                    } else if (key === 'tradesPerWeek') {
+                        valueComponent = <InfoValue>{strategyData?.trades_per_week ?? 0}</InfoValue>;
+                    } else if (key === 'maxDrawdown') {
+                        const maxDrawdown = strategyData?.max_drawdown ?? 0;
+                        valueComponent = <InfoValue>{maxDrawdown.toFixed(2)}%</InfoValue>;
+                    } else if (key === 'tradingFrequency') {
+                        valueComponent = <InfoValue>{tradingFrequency}</InfoValue>;
+                    } else if (key === 'tradingDays') {
+                        valueComponent = <InfoValue>{tradingDays}</InfoValue>;
+                    }
+
+                    return (
+                        <InfoRow key={key}>
+                            <InfoLabel>
+                                <Typography sx={{ color: '#A3A3A3', fontSize: 15, fontWeight: 400 }}>{label}</Typography>
+                                <Box sx={{ position: 'absolute', right: '-12px', bottom: '5px' }}>
+                                    <Box 
+                                        onClick={(e) => toggleTooltip(key, e)} 
+                                        sx={{ cursor: 'pointer', position: 'relative', display: 'inline-block' }} 
+                                        data-tooltip-trigger="true"
+                                    >
+                                        <InfoIcon withFill={false} size={10} color="#616B84"/>
+                                        {activeTooltip === key && (
+                                            <Typography 
+                                                sx={{
+                                                    ...tooltipStyles,
+                                                    position: 'fixed',
+                                                    left: 30,
+                                                    top: `${tooltipPosition.top}px`,
+                                                    transform: 'translateY(-50%)',
+                                                }} 
+                                                data-tooltip-content="true"
+                                            >
+                                                {tooltipTexts[key]}
+                                            </Typography>
+                                        )}
+                                    </Box>
+                                </Box>
+                            </InfoLabel>
+                            {valueComponent}
+                        </InfoRow>
+                    );
+                });
+            })()}
 
             <Typography sx={{ color: 'white', fontSize: 15,  mb: 1, marginTop: '24px', fontWeight: 'medium' }}>
                 Strategy description

@@ -105,8 +105,9 @@ export function ChartStrategy({
 		},
 		enabled: !!strategyId,
 		retry: false,
-		refetchInterval: 15000, // Обновляем каждые 15 секунд
-		...CACHE_OPTIONS,
+		staleTime: 30000,
+		refetchInterval: 15000,
+		refetchOnWindowFocus: false,
 	});
 
 	const updatedChartData = useMemo(() => {
@@ -122,7 +123,7 @@ export function ChartStrategy({
 				}
 				return {
 					timestamp: timestamp,
-					pnl_usd: item.pnl_usd ?? 0,
+					pnl_usd: item.pnl ?? 0,
 					pnl_percentage: item.roi, // ROI уже в процентах
 					net_worth: 10000 + item.roi, // Базовая стоимость + ROI
 				};
@@ -168,7 +169,11 @@ export function ChartStrategy({
 		checkIntersection();
 	}, [currentNetWorth, currentPnlData, currentTimestamp]);
 
-	if (isLoadingMainChartData || isLoadingStrategyRoi) {
+	const isLoading = strategyId 
+		? isLoadingStrategyRoi 
+		: isLoadingMainChartData;
+
+	if (isLoading && updatedChartData.length === 0) {
 		return (
 			<div className="mb-[10px]" style={{ height: '300px' }}>
 				<div className="px-5 mt-[20px] mb-[27px]">
@@ -200,10 +205,10 @@ export function ChartStrategy({
                                     if (selectedPoint) {
                                         // Используем данные из выбранной точки
                                         const roiValue = (selectedPoint.pnlData?.pnl_percentage || 0) * 100;
-										const usdValue = selectedPoint.pnlData?.pnl_usd || 0;
+										const pnlValue = selectedPoint.pnlData?.pnl_usd || 0;
                                         return (
                                             <>
-                                                {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% (${Number(usdValue).toFixed(2)})
+                                                {roiValue > 0 ? '+' : ''}{Number(roiValue).toFixed(2)}% ({pnlValue > 0 ? '+' : ''}{Number(pnlValue).toFixed(2)} TON)
                                             </>
                                         );
                                     } else {
@@ -211,16 +216,17 @@ export function ChartStrategy({
                                         const latestRoi = strategyRoiData[strategyRoiData.length - 1];
                                         return (
                                             <>
-                                                 {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% (${Number(latestRoi.pnl_usd ?? 0).toFixed(2)})
+                                                 {latestRoi.roi > 0 ? '+' : ''}{Number(latestRoi.roi).toFixed(2)}% ({latestRoi.pnl > 0 ? '+' : ''}{Number(latestRoi.pnl ?? 0).toFixed(2)} TON)
                                             </>
                                         );
                                     }
                                 } else {
                                     // Используем PnL данные (следуем за курсором)
+                                    const pnlValue = currentPnlData?.pnl_usd || 0;
                                     return (
                                         <>
                                             {currentPnlData?.pnl_percentage ? `${currentPnlData.pnl_percentage}%` : '0.00%'} 
-                                            {currentPnlData?.pnl_usd ? ` ($${currentPnlData.pnl_usd})` : ' ($0.00)'}
+                                            {` (${pnlValue > 0 ? '+' : ''}${Number(pnlValue).toFixed(2)} TON)`}
                                         </>
                                     );
                                 }

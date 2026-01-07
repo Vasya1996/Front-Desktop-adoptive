@@ -86,6 +86,8 @@ export interface Strategy {
 		trading_days: number;
 		tg_channel: string;
 		followers_amount: number;
+		trades_per_week?: number;
+		max_drawdown?: number;
 }
 
 // Define interface for an Order based on user description
@@ -236,6 +238,7 @@ export interface GetStrategyRoiPayload {
 }
 
 export interface StrategyRoiResponse {
+    pnl: number;
     pnl_usd: number;
     roi: number;
     timestamp: string;
