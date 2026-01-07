@@ -218,7 +218,7 @@ export function ChartStrategy({
                             }
                             
                             const isPositive = roiValue >= 0 || pnlValue >= 0;
-                            const colorClass = isPositive ? 'text-[#00B92D]' : 'text-[#FF4444]';
+                            const colorClass = isPositive ? 'text-[#00B92D]' : 'text-[#FF3333]';
                             
                             return (
                                 <span className={`text-[12px] ${colorClass} leading-[22px] flex justify-end whitespace-nowrap`}>
