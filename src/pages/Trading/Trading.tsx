@@ -188,10 +188,12 @@ export const TradingForm: FC = () => {
         ...CACHE_OPTIONS_FAST,
     });
 
+    const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+    
     // Fetch TON price from Oracle API
     const { data: tonPriceData, isLoading: isTonPriceLoading } = useQuery<number>({
-        queryKey: ['oraclePrice', 'TON'],
-        queryFn: () => ORACLE_API.getAssetPrice('TON'),
+        queryKey: ['oraclePrice', TON_ADDRESS],
+        queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
         staleTime: 30 * 1000, // 30 seconds
         refetchInterval: 30 * 1000, // Refetch every 30 seconds
         refetchOnWindowFocus: true, // Refetch when window gains focus

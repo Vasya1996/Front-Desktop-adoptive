@@ -23,6 +23,7 @@ interface AssetCardWithPriceProps {
   getTokenPriceFromPools: (tokenAddress: string, tokenDecimals: number) => Promise<number | null>;
   getTokenDecimalsFromData: (tokenSymbol: string) => number;
   isCreator: boolean;
+  tonAddress: string;
 }
 
 const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
@@ -37,16 +38,18 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
   getTokenPriceFromPools,
   getTokenDecimalsFromData,
   isCreator,
+  tonAddress,
 }) => {
+  const tokenSymbol = aggregated?.token?.toUpperCase() || position.asset?.toUpperCase() || '';
+  const tokenContractAddressForOracle = getTokenContractAddress(tokenSymbol) || tonAddress;
+  
   const { data: tokenPrice } = useQuery<number>({
-    queryKey: ['oraclePrice', position.asset],
-    queryFn: () => ORACLE_API.getAssetPrice(position.asset || 'TON'),
+    queryKey: ['oraclePrice', tokenContractAddressForOracle],
+    queryFn: () => ORACLE_API.getAssetPrice(tokenContractAddressForOracle),
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
-    enabled: !!position.asset,
+    enabled: !!tokenContractAddressForOracle,
   });
-
-  const tokenSymbol = aggregated?.token?.toUpperCase() || position.asset?.toUpperCase() || '';
   const stonFiAsset = stonFiAssetsMap.get(tokenSymbol);
   const tokenContractAddress = getTokenContractAddress(tokenSymbol);
   const needsPoolsPrice = !stonFiAsset && tokenContractAddress;
@@ -63,7 +66,12 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
           return null;
         }
         const data = await response.json();
-        return parseFloat(data.dex_usd_price) || null;
+        const price = data.asset?.dex_usd_price 
+          ? parseFloat(data.asset.dex_usd_price) 
+          : (data.asset?.third_party_usd_price 
+            ? parseFloat(data.asset.third_party_usd_price) 
+            : (data.dex_usd_price ? parseFloat(data.dex_usd_price) : null));
+        return price || null;
       } catch (error) {
         console.error('Error fetching token price from StonFi:', error);
         return null;
@@ -130,9 +138,11 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
   const [inputDisplayValue, setInputDisplayValue] = useState('');
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 
+  const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+
   const { data: tonPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', 'TON'],
-    queryFn: () => ORACLE_API.getAssetPrice('TON'),
+    queryKey: ['oraclePrice', TON_ADDRESS],
+    queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
     refetchOnWindowFocus: true,
@@ -146,8 +156,6 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
   });
-
-  const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
 
   const stonFiAssetsMap = useMemo(() => {
     if (!stonFiAssetsData?.asset_list) return new Map<string, { dex_usd_price: number; contract_address: string; decimals: number }>();
@@ -282,13 +290,10 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
   };
 
   const calculateAssetData = (agg: AggregatedPosition, currentTokenPrice: number = 0, tonPriceValue: number = tonPrice, poolsPrice?: number | null) => {
-    const totalTokenAmountRaw = Number(agg.total_token_amount) || 0;
-    const realizedPnlRaw = Number(agg.realized_pnl) || 0;
-    
-    const amount = totalTokenAmountRaw / 1e9;
-    const realizedPnl = realizedPnlRaw / 1e9;
+    const amount = Number(agg.total_token_amount) / 1e9;
+    const realizedPnl = Number(agg.realized_pnl) / 1e9;
     const entryPrice = agg.entry_price || 0;
-    const initialPurchaseTon = (Number(agg.initial_purchase_ton) || 0) / 1e9;
+    const initialPurchaseTon = Number(agg.initial_purchase_ton) / 1e9;
     
     const tokenSymbol = agg.token?.toUpperCase() || '';
     const stonFiAsset = stonFiAssetsMap.get(tokenSymbol);
@@ -301,32 +306,24 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     }
     
     const currentTokenPriceInTon = currentTokenPriceUsd / tonPriceValue;
-    
-    const entryPriceInTon = entryPrice;
-    const initialMargin = amount * entryPriceInTon;
-    const priceDifference = currentTokenPriceInTon - entryPriceInTon;
-    const unrealizedPnl = amount * priceDifference;
-    const totalPnl = realizedPnl + unrealizedPnl;
-    
     const currentValue = amount * currentTokenPriceInTon;
-    const currentValueUSD = currentValue * tonPriceValue;
-    const totalTonAmount = currentValue;
-    const positionSizeInTon = currentValue;
-    const profitInTon = (totalTonAmount ?? positionSizeInTon) - initialPurchaseTon;
+    const unrealizedPnl = amount * (currentTokenPriceInTon - entryPrice);
+    
+    const profitInTon = realizedPnl + unrealizedPnl;
     const profitPercentage = initialPurchaseTon > 0 ? (profitInTon / initialPurchaseTon) * 100 : 0;
     
     return {
       amount,
       realizedPnl,
       unrealizedPnl,
-      initialMargin,
+      initialMargin: initialPurchaseTon,
       entryPrice,
       profitPercentage,
       currentValue,
-      currentValueUSD,
-      totalPnl,
-      positionSizeInTon,
-      totalTonAmount,
+      currentValueUSD: currentValue * tonPriceValue,
+      totalPnl: profitInTon,
+      positionSizeInTon: currentValue,
+      totalTonAmount: currentValue,
       profitInTon,
     };
   };
@@ -408,6 +405,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
               getTokenPriceFromPools={getTokenPriceFromPools}
               getTokenDecimalsFromData={getTokenDecimalsFromData}
               isCreator={isCreator}
+              tonAddress={TON_ADDRESS}
             />
           ))
         ) : (

@@ -87,9 +87,11 @@ export const useTokenSelection = () => {
 };
 
 export const useTokenPrice = (selectedToken: Token | null) => {
+  const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+  
   const { data: tokenPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', selectedToken?.symbol],
-    queryFn: () => ORACLE_API.getAssetPrice(selectedToken?.symbol || 'TON'),
+    queryKey: ['oraclePrice', selectedToken?.address || TON_ADDRESS],
+    queryFn: () => ORACLE_API.getAssetPrice(selectedToken?.address || TON_ADDRESS),
     enabled: !!selectedToken,
     staleTime: 5 * 60 * 1000,
     refetchInterval: 5 * 60 * 1000,

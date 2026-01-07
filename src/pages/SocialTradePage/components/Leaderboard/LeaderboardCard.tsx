@@ -17,10 +17,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
   const navigate = useNavigate();
   const isPositive = trader.roi_percentage >= 0;
   const roiColor = isPositive ? 'text-[#00B92D]' : 'text-[#FF3333]';
-  const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD'
-  }).format(Math.abs(trader.roi));
+  const profitFormatted = `${isPositive ? '+' : '-'}${Math.abs(trader.roi).toFixed(2)} TON`;
 
   const chartData = useMemo(() => {
     if (!trader.roi_chart || !Array.isArray(trader.roi_chart) || trader.roi_chart.length === 0) {

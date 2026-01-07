@@ -335,9 +335,11 @@ export const SpotChart: React.FC = () => {
     }
   }, [tokenSymbol, selectedToken]);
 
+  const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+
   const { data: tokenPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', selectedToken?.symbol],
-    queryFn: () => ORACLE_API.getAssetPrice(selectedToken?.symbol || 'TON'),
+    queryKey: ['oraclePrice', selectedToken?.address || TON_ADDRESS],
+    queryFn: () => ORACLE_API.getAssetPrice(selectedToken?.address || TON_ADDRESS),
     enabled: !!selectedToken,
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
@@ -353,7 +355,7 @@ export const SpotChart: React.FC = () => {
 
   const tonBalance = useMemo(() => {
     if (!balanceData?.balance) return 0;
-    return Number(balanceData.balance) / 1e9; // Convert from nanoTON
+    return Number(balanceData.balance) / 1e9;
   }, [balanceData?.balance]);
 
   const filteredTokens = useMemo(() => {
@@ -395,46 +397,7 @@ export const SpotChart: React.FC = () => {
     setSearchTerm('');
     setIsDropdownOpen(false);
     setAnchorEl(null);
-    // Update URL with token name in lowercase
     navigate(`/spot?token=${token.symbol.toLowerCase()}`, { replace: true });
-  };
-
-  const copyToClipboard = (text: string) => {
-    copy(text);
-    postEvent("web_app_trigger_haptic_feedback", {
-      type: "impact",
-      impact_style: "medium",
-    });
-  };
-
-  const shortenAddress = (
-    address: string,
-    startLength: number = 4,
-    endLength: number = 4
-  ): string => {
-    if (address.length <= startLength + endLength) return address;
-    const start = address.substring(0, startLength);
-    const end = address.substring(address.length - endLength);
-    return `${start}...${end}`;
-  };
-
-  // Mock data for token prices, volumes, and 24h changes
-  const getTokenMarketData = (tokenSymbol: string) => {
-    const mockData: Record<string, { price: number; priceChange24h: number; volume: number; volumeChange24h: number }> = {
-      'TON': { price: 2.5, priceChange24h: 1.23, volume: 1000000, volumeChange24h: 5.67 },
-      'REDO': { price: 0.15, priceChange24h: -2.88, volume: 26850, volumeChange24h: 120.67 },
-      'USDT': { price: 1.0, priceChange24h: 0.01, volume: 5000000, volumeChange24h: 2.34 },
-      'USDC': { price: 1.0, priceChange24h: 0.02, volume: 3000000, volumeChange24h: 1.56 },
-      'JUSDT': { price: 1.0, priceChange24h: 0.01, volume: 2000000, volumeChange24h: 3.45 },
-      'JUSDC': { price: 1.0, priceChange24h: 0.02, volume: 1500000, volumeChange24h: 2.78 },
-      'PUMP': { price: 0.05, priceChange24h: -5.12, volume: 50000, volumeChange24h: -15.23 },
-      'NOT': { price: 0.008, priceChange24h: 3.45, volume: 800000, volumeChange24h: 8.90 },
-      'STON': { price: 0.12, priceChange24h: -1.23, volume: 120000, volumeChange24h: 4.56 },
-      'BTC': { price: 45000, priceChange24h: 2.34, volume: 50000000, volumeChange24h: 6.78 },
-      'ETH': { price: 2800, priceChange24h: 1.89, volume: 30000000, volumeChange24h: 5.12 },
-      'DOGE': { price: 0.08, priceChange24h: -3.21, volume: 500000, volumeChange24h: -8.45 },
-    };
-    return mockData[tokenSymbol.toUpperCase()] || { price: 0, priceChange24h: 0, volume: 0, volumeChange24h: 0 };
   };
 
   const tokenPrice = tokenPriceData ?? 0;
@@ -721,139 +684,9 @@ export const SpotChart: React.FC = () => {
                 </Typography>
               </Box>
             ) : (
-              filteredTokens.map((token) => {
-                const marketData = getTokenMarketData(token.symbol);
-                const isPricePositive = marketData.priceChange24h >= 0;
-                const isVolumePositive = marketData.volumeChange24h >= 0;
-                
-                return (
-                  <Box
-                    key={token.id}
-                    onClick={() => handleTokenSelect(token)}
-                    sx={{
-                      padding: '8px 16px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                      '&:hover': {
-                        backgroundColor: '#333333'
-                      }
-                    }}
-                  >
-                    <Box sx={{ minWidth: 'auto', marginRight: '8px' }}>
-                      <img
-                        src={tonIcon}
-                        width={30}
-                        height={30}
-                        alt={token.symbol}
-                        style={{ borderRadius: '50%' }}
-                      />
-                    </Box>
-                    <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <Box sx={{ flex: 1 }}>
-                        <Typography
-                          sx={{
-                            fontSize: '15px',
-                            lineHeight: '18px',
-                            color: '#FFFFFF',
-                            fontWeight: 600,
-                          }}
-                        >
-                          {token.symbol.toUpperCase()}
-                        </Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Typography
-                            sx={{
-                              fontSize: '12px',
-                              fontWeight: 400,
-                              color: '#A3A3A3'
-                            }}
-                          >
-                            {shortenAddress(token.address)}
-                          </Typography>
-                          <IconButton
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              copyToClipboard(token.address);
-                            }}
-                            sx={{
-                              padding: '2px',
-                              color: '#A3A3A3',
-                              '&:hover': {
-                                backgroundColor: 'transparent',
-                                color: '#fff',
-                              }
-                            }}
-                          >
-                            <FaRegCopy size={12} />
-                          </IconButton>
-                        </Box>
-                      </Box>
-                      <Box sx={{ textAlign: 'right', marginLeft: '16px' }}>
-                        <Box sx={{ height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }} >
-                          <Typography
-                            component="span"
-                            sx={{
-                              fontFamily: 'Roboto',
-                              fontSize: '12px',
-                              lineHeight: '15px',
-                              letterSpacing: '0%',
-                              color: '#FFFFFF',
-                              fontWeight: 300
-                            }}
-                          >
-                            <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatNumber(marketData.price, true, 6)}
-                          </Typography>
-                          <Typography
-                            component="span"
-                            sx={{
-                              fontFamily: 'Roboto',
-                              fontSize: '12px',
-                              letterSpacing: '0%',
-                              lineHeight: '15px',
-                              color: isPricePositive ? '#00B92D' : '#FF3333',
-                              fontWeight: 300,
-                              marginLeft: '4px'
-                            }}
-                          >
-                            {isPricePositive ? '+' : ''}{formatNumber(marketData.priceChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
-                          </Typography>
-                        </Box>
-                        <Box>
-                          <Typography
-                            component="span"
-                            sx={{
-                              fontFamily: 'Roboto',
-                              fontSize: '12px',
-                              lineHeight: '15px',
-                              height: '15px',
-                              letterSpacing: '0%',
-                              color: '#FFFFFF',
-                              fontWeight: 300
-                            }}
-                          >
-                            <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatNumber(marketData.volume, true, 2)}
-                          </Typography>
-                          <Typography
-                            component="span"
-                            sx={{
-                              fontFamily: 'Roboto',
-                              fontSize: '12px',
-                              lineHeight: '100%',
-                              letterSpacing: '0%',
-                              color: isVolumePositive ? '#00B92D' : '#FF3333',
-                              fontWeight: 300,
-                              marginLeft: '4px'
-                            }}
-                          >
-                            {isVolumePositive ? '+' : ''}{formatNumber(marketData.volumeChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </Box>
-                  </Box>
-                );
-              })
+              filteredTokens.map((token) => (
+                <TokenListItem key={token.id} token={token} onSelect={handleTokenSelect} />
+              ))
             )}
           </Box>
         </Menu>
@@ -1264,3 +1097,186 @@ export const SpotChart: React.FC = () => {
   );
 };
 
+const TokenListItem: React.FC<{ token: Token; onSelect: (token: Token) => void }> = ({ token, onSelect }) => {
+  const { data: marketData = { price: 0, priceChange24h: 0, volume: 0, volumeChange24h: 0 } } = useQuery<{ price: number; priceChange24h: number; volume: number; volumeChange24h: number }>({
+    queryKey: ['stonfi-market-data', token.address],
+    queryFn: async () => {
+      if (!token?.address) {
+        return { price: 0, priceChange24h: 0, volume: 0, volumeChange24h: 0 };
+      }
+      
+      try {
+        const response = await fetch(`https://api.ston.fi/v1/assets/${token.address}`);
+        if (!response.ok) {
+          return { price: 0, priceChange24h: 0, volume: 0, volumeChange24h: 0 };
+        }
+        
+        const data = await response.json();
+        
+        const asset = data.asset || data;
+        const price = parseFloat(asset.dex_usd_price || asset.third_party_usd_price || asset.third_party_price_usd || '0') || 0;
+        const priceChange24h = parseFloat(asset.price_change_24h || '0') || 0;
+        const volume = parseFloat(asset.volume_24h || '0') || 0;
+        const volumeChange24h = parseFloat(asset.volume_change_24h || '0') || 0;
+        
+        return {
+          price,
+          priceChange24h,
+          volume,
+          volumeChange24h
+        };
+      } catch (error) {
+        console.error('Error fetching token market data from StonFi:', error);
+        return { price: 0, priceChange24h: 0, volume: 0, volumeChange24h: 0 };
+      }
+    },
+    enabled: !!token?.address,
+    staleTime: 3 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+  });
+  
+  const isPricePositive = marketData.priceChange24h >= 0;
+  const isVolumePositive = marketData.volumeChange24h >= 0;
+  
+  const copyToClipboard = (text: string) => {
+    copy(text);
+    postEvent("web_app_trigger_haptic_feedback", {
+      type: "impact",
+      impact_style: "medium",
+    });
+  };
+  
+  const shortenAddress = (address: string) => {
+    if (!address) return '';
+    const start = address.slice(0, 4);
+    const end = address.slice(-4);
+    return `${start}...${end}`;
+  };
+  
+  return (
+    <Box
+      onClick={() => onSelect(token)}
+      sx={{
+        padding: '8px 16px',
+        display: 'flex',
+        alignItems: 'center',
+        cursor: 'pointer',
+        '&:hover': {
+          backgroundColor: '#333333'
+        }
+      }}
+    >
+      <Box sx={{ minWidth: 'auto', marginRight: '8px' }}>
+        <img
+          src={tonIcon}
+          width={30}
+          height={30}
+          alt={token.symbol}
+          style={{ borderRadius: '50%' }}
+        />
+      </Box>
+      <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Box sx={{ flex: 1 }}>
+          <Typography
+            sx={{
+              fontSize: '15px',
+              lineHeight: '18px',
+              color: '#FFFFFF',
+              fontWeight: 600,
+            }}
+          >
+            {token.symbol.toUpperCase()}
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <Typography
+              sx={{
+                fontSize: '12px',
+                fontWeight: 400,
+                color: '#A3A3A3'
+              }}
+            >
+              {shortenAddress(token.address)}
+            </Typography>
+            <IconButton
+              onClick={(e) => {
+                e.stopPropagation();
+                copyToClipboard(token.address);
+              }}
+              sx={{
+                padding: '2px',
+                color: '#A3A3A3',
+                '&:hover': {
+                  backgroundColor: 'transparent',
+                  color: '#fff',
+                }
+              }}
+            >
+              <FaRegCopy size={12} />
+            </IconButton>
+          </Box>
+        </Box>
+        <Box sx={{ textAlign: 'right', marginLeft: '16px' }}>
+          <Box sx={{ height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }} >
+            <Typography
+              component="span"
+              sx={{
+                fontFamily: 'Roboto',
+                fontSize: '12px',
+                lineHeight: '15px',
+                letterSpacing: '0%',
+                color: '#FFFFFF',
+                fontWeight: 300
+              }}
+            >
+              <span style={{ color: '#A3A3A3', }}>Price:</span> ${formatNumber(marketData.price, true, 6)}
+            </Typography>
+            <Typography
+              component="span"
+              sx={{
+                fontFamily: 'Roboto',
+                fontSize: '12px',
+                letterSpacing: '0%',
+                lineHeight: '15px',
+                color: isPricePositive ? '#00B92D' : '#FF3333',
+                fontWeight: 300,
+                marginLeft: '4px'
+              }}
+            >
+              {isPricePositive ? '+' : ''}{formatNumber(marketData.priceChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
+            </Typography>
+          </Box>
+          <Box>
+            <Typography
+              component="span"
+              sx={{
+                fontFamily: 'Roboto',
+                fontSize: '12px',
+                lineHeight: '15px',
+                height: '15px',
+                letterSpacing: '0%',
+                color: '#FFFFFF',
+                fontWeight: 300
+              }}
+            >
+              <span style={{ color: '#A3A3A3', }}>Vol:</span> ${formatNumber(marketData.volume, true, 2)}
+            </Typography>
+            <Typography
+              component="span"
+              sx={{
+                fontFamily: 'Roboto',
+                fontSize: '12px',
+                lineHeight: '100%',
+                letterSpacing: '0%',
+                color: isVolumePositive ? '#00B92D' : '#FF3333',
+                fontWeight: 300,
+                marginLeft: '4px'
+              }}
+            >
+              {isVolumePositive ? '+' : ''}{formatNumber(marketData.volumeChange24h, false)}% <span style={{ color: '#A3A3A3', }}>24h</span>
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+};

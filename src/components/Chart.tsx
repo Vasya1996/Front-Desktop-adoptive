@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis } from "recharts";
-// import { LineChart, Line, ResponsiveContainer, Tooltip, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ChartData } from "@/types";
 import { GoogleAnalytics } from "@/services";
 
@@ -42,7 +41,7 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
     const [activeX, setActiveX] = useState<number | null>(null);
     const [activeY, setActiveY] = useState<number | null>(null);
     
-
+    const containerRef = useRef<HTMLDivElement>(null);
     const mouseDownTimeRef = useRef<number | null>(null);
 
     const transformed_chart = worth_chart.map((item, index) => ({
@@ -72,38 +71,88 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
         };
     }, [isMouseDown]);
 
-    const handleChartMouseMove = (data: ChartMouseEvent) => {
-        if (data && data.activeLabel !== undefined) {
-            const index = data.activeTooltipIndex;
-            if (index !== undefined && worth_chart) {
+    const findClosestPointByX = (mouseX: number): number | undefined => {
+        if (!worth_chart || worth_chart.length === 0 || !containerRef.current) return undefined;
 
-                const chartData = worth_chart[index];
-                const pointTimestamp = chartData?.timestamp;
-                // Use same Y metric as the line (pnl_percentage when available)
-                const updatedValue =
-                    (typeof chartData?.pnl_percentage === 'number' && !Number.isNaN(chartData?.pnl_percentage))
-                        ? chartData!.pnl_percentage
-                        : (chartData?.total_price ?? chartData?.net_worth ?? 0);
-                const updatedPnlData = {
-                    pnl_percentage: chartData.pnl_percentage,
-                    pnl_usd: chartData.pnl_usd
-                };
+        const container = containerRef.current;
+        const svg = container.querySelector('svg');
+        if (!svg) return undefined;
 
-                setHighlightedIndex(index);
+        const svgRect = svg.getBoundingClientRect();
+        const chartMarginLeft = 0;
+        const chartMarginRight = 8;
+        
+        const chartAreaWidth = svgRect.width - chartMarginLeft - chartMarginRight;
+        const relativeX = mouseX - svgRect.left - chartMarginLeft;
 
-                setActiveX(pointTimestamp);
-                setActiveY(updatedValue);
+        const timestamps = worth_chart.map(item => item.timestamp);
+        const minTimestamp = Math.min(...timestamps);
+        const maxTimestamp = Math.max(...timestamps);
+        const timestampRange = maxTimestamp - minTimestamp;
 
-                onSelectPoint({
-                    balance: chartData.balance,
-                    totalPrice: chartData.total_price,
-                    netWorth: (chartData?.total_price ?? chartData?.net_worth ?? 0),
-                    pnlData: updatedPnlData,
-                    timestamp: pointTimestamp,
-                });
+        if (timestampRange === 0) return 0;
 
-                onMouseMove && onMouseMove(data);
+        let progress = relativeX / chartAreaWidth;
+        progress = Math.max(0, Math.min(progress, 1));
+        
+        const estimatedTimestamp = minTimestamp + progress * timestampRange;
+
+        let minDistance = Infinity;
+        let closestIndex = 0;
+
+        worth_chart.forEach((item, idx) => {
+            const distance = Math.abs(item.timestamp - estimatedTimestamp);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestIndex = idx;
             }
+        });
+
+        return closestIndex;
+    };
+
+    const handleChartMouseMove = (data: ChartMouseEvent) => {
+        if (!worth_chart || worth_chart.length === 0) return;
+
+        let index: number | undefined;
+        
+        if (data && data.activeTooltipIndex !== undefined) {
+            index = data.activeTooltipIndex;
+        } else if (data && data.activeCoordinate) {
+            const mouseX = data.activeCoordinate.x;
+            if (mouseX !== undefined && containerRef.current) {
+                const container = containerRef.current;
+                const rect = container.getBoundingClientRect();
+                const svgX = rect.left + mouseX;
+                index = findClosestPointByX(svgX);
+            }
+        }
+
+        if (index !== undefined && worth_chart[index]) {
+            const chartData = worth_chart[index];
+            const pointTimestamp = chartData?.timestamp;
+            const updatedValue =
+                (typeof chartData?.pnl_percentage === 'number' && !Number.isNaN(chartData?.pnl_percentage))
+                    ? chartData!.pnl_percentage
+                    : (chartData?.total_price ?? chartData?.net_worth ?? 0);
+            const updatedPnlData = {
+                pnl_percentage: chartData.pnl_percentage,
+                pnl_usd: chartData.pnl_usd
+            };
+
+            setHighlightedIndex(index);
+            setActiveX(pointTimestamp);
+            setActiveY(updatedValue);
+
+            onSelectPoint({
+                balance: chartData.balance,
+                totalPrice: chartData.total_price,
+                netWorth: (chartData?.total_price ?? chartData?.net_worth ?? 0),
+                pnlData: updatedPnlData,
+                timestamp: pointTimestamp,
+            });
+
+            onMouseMove && onMouseMove(data);
         }
     };
 
@@ -139,22 +188,43 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
     const domainBottom = minValue - (range > 0 ? paddingTop : 0);
 
     return (
-        <ResponsiveContainer className="pb-2 px-4" width="100%" height={chartHeight}>
-            <LineChart
-                data={transformed_chart}
-                onMouseMove={handleChartMouseMove}
-                onMouseDown={handleMouseDown}
-                onMouseUp={handleMouseUp}
-                margin={{ top: 20, right: 8, bottom: walletAddress ? 0 : 83, left: 0 }}
-            >
+        <div 
+            ref={containerRef}
+            className="pb-2 px-4"
+            style={{ width: '100%', height: chartHeight, position: 'relative' }}
+        >
+            <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                    data={transformed_chart}
+                    onMouseMove={handleChartMouseMove}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                    margin={{ top: 20, right: 8, bottom: walletAddress ? 0 : 83, left: 0 }}
+                >
                 <Line
                     type="monotone"
                     dataKey="price"
                     yAxisId="0"
-                    dot={false}
+                    dot={(props: any) => {
+                        if (props.index === highlightedIndex) {
+                            return (
+                                <circle
+                                    cx={props.cx}
+                                    cy={props.cy}
+                                    r={6}
+                                    fill="#fff"
+                                    stroke="#00B92D"
+                                    strokeWidth={3}
+                                    style={{ pointerEvents: 'none' }}
+                                />
+                            );
+                        }
+                        return <circle cx={props.cx} cy={props.cy} r={0} fill="transparent" />;
+                    }}
+                    activeDot={false}
+                    isAnimationActive={false}
                     stroke="#00B92D"
                     strokeWidth={2}
-                    strokeOpacity={highlightedIndex !== undefined ? 0.7 : 1}
                 />
 
                 <XAxis
@@ -181,9 +251,10 @@ export default function Chart({ worth_chart, onMouseMove, onMouseDown, onMouseUp
                 {activeY !== null && (
                     <ReferenceLine y={activeY} stroke="#4B5563" strokeDasharray="6 4" />
                 )}
-                {/* Horizontal line follows cursor via activeY */}
+                
                 <Tooltip cursor={false} content={<div></div>} />
-            </LineChart>
-        </ResponsiveContainer>
+                </LineChart>
+            </ResponsiveContainer>
+        </div>
     );
 }

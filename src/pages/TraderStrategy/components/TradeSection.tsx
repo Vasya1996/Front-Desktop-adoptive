@@ -151,10 +151,12 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const searchParams = new URLSearchParams(location.search);
   const strategyId = searchParams.get('id');
 
+  const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+  
   // Fetch TON price from Oracle API
   const { data: tonPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', 'TON'],
-    queryFn: () => ORACLE_API.getAssetPrice('TON'),
+    queryKey: ['oraclePrice', TON_ADDRESS],
+    queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
     refetchOnWindowFocus: true,
