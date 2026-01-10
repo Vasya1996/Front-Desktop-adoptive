@@ -1,6 +1,6 @@
 {
-  "url": "https://prod.tractioneye.xyz",
+  "url": "https://test.tractioneye.xyz",
   "name": "Traction Eye",
-  "iconUrl": "https://prod.tractioneye.xyz/Logo.png",
+  "iconUrl": "https://test.tractioneye.xyz/Logo.png",
   "bridge": "https://bridge.tonconnect.org/bridge"
 }
