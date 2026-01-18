@@ -48,7 +48,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
     const withdrawMutation = useMutation({
         mutationFn: TRUST_API.withdrawFromStrategy,
         onSuccess: (response) => {
-            if (response.error_code === 200) {
+            if (response.error_code === 200 || response.error_code === 0 || !response.error) {
                 toast.success(
                     <ToastNotification 
                         title="Withdrawal successful" 
@@ -62,7 +62,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                 toast.error(
                     <ToastNotification 
                         title="Withdrawal failed" 
-                        description="Try again later or contact support." 
+                        description={"Try again later or contact support."} 
                     />,
                     { style: getToastStyle(), icon: <></> }
                 );
@@ -72,7 +72,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
             toast.error(
                 <ToastNotification 
                     title="Withdrawal failed" 
-                    description="Try again later or contact support." 
+                    description={"Try again later or contact support."} 
                 />,
                 { style: getToastStyle(), icon: <></> }
             );

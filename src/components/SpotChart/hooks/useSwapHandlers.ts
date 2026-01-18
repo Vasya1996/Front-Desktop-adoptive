@@ -70,7 +70,7 @@ export const useSwapHandlers = ({
       onSuccess?.();
     };
 
-    const getSuccessMessage = (txHash: string | undefined) => {
+    const getSuccessMessage = (txHash: string | undefined, onLinkClick?: () => void) => {
       const tokenFrom = tradeType === 'buy' ? 'TON' : (selectedToken?.symbol.toUpperCase() || 'TON');
       const tokenTo = tradeType === 'buy' ? (selectedToken?.symbol.toUpperCase() || 'TOKEN') : 'TON';
       const amountFrom = String(formatNumber(amountNumber, false, 6));
@@ -103,7 +103,15 @@ export const useSwapHandlers = ({
               href: tonscanUrl,
               target: '_blank',
               rel: 'noopener noreferrer',
-              style: { color: '#4A9EFF', textDecoration: 'underline' }
+              style: { color: '#4A9EFF', textDecoration: 'underline' },
+              onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+                e.stopPropagation();
+                if (onLinkClick) {
+                  onLinkClick();
+                } else {
+                  toast.dismiss();
+                }
+              }
             },
             'Tonscan'
           )
@@ -121,9 +129,20 @@ export const useSwapHandlers = ({
       }
     };
 
+    const showSuccessToast = (txHash: string | undefined) => {
+      const toastIdRef: { current: string | undefined } = { current: undefined };
+      const message = getSuccessMessage(txHash, () => {
+        if (toastIdRef.current) {
+          toast.dismiss(toastIdRef.current);
+        }
+      });
+      toastIdRef.current = toast.success(message);
+      return toastIdRef.current;
+    };
+
     if (result.deal_id) {
       invalidateAggregated();
-      toast.success(getSuccessMessage(result.tx_hash));
+      showSuccessToast(result.tx_hash);
       resetForm();
       redirectToAssets();
     } else if (result.tx_hash?.startsWith('seqno:')) {
@@ -135,7 +154,7 @@ export const useSwapHandlers = ({
           });
           if (checkResult.success) {
             invalidateAggregated();
-            toast.success(getSuccessMessage(result.tx_hash));
+            showSuccessToast(result.tx_hash);
             resetForm();
             redirectToAssets();
           } else {
@@ -157,7 +176,7 @@ export const useSwapHandlers = ({
             });
             if (checkResult.success) {
               invalidateAggregated();
-              toast.success(getSuccessMessage(result.tx_hash));
+              showSuccessToast(result.tx_hash);
               resetForm();
               redirectToAssets();
             }
@@ -168,7 +187,7 @@ export const useSwapHandlers = ({
       }
     } else if (result.tx_hash) {
       invalidateAggregated();
-      toast.success(getSuccessMessage(result.tx_hash));
+      showSuccessToast(result.tx_hash);
       resetForm();
       redirectToAssets();
     } else {

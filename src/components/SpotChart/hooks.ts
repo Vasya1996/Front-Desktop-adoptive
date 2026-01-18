@@ -7,16 +7,14 @@ import { TRUST_API } from '@/api/trustApi';
 import { API } from '@/api/api';
 import { CACHE_OPTIONS_FAST } from '@/constants';
 import { Token, StonFiAsset } from './types';
-import { MOCK_TOKENS } from './constants';
 import { useDyorTokenInfo } from './hooks/useDyorTokenInfo';
 
 export const useTokenSelection = () => {
   const [searchParams] = useSearchParams();
-  const tokenSymbol = searchParams.get('token');
+  const tokenParam = searchParams.get('token');
   const { data: stonFiData } = useStonFiAssetsData();
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 
-  // Get volumes for all tokens
   const assetList = useMemo(() => {
     if (stonFiData?.asset_list && Array.isArray(stonFiData.asset_list)) {
       return stonFiData.asset_list;
@@ -24,10 +22,52 @@ export const useTokenSelection = () => {
     return [];
   }, [stonFiData]);
 
-  const volumeQueries = assetList
+  const { data: tokenByAddress } = useQuery<StonFiAsset | null>({
+    queryKey: ['stonfi-asset-by-address', tokenParam],
+    queryFn: async () => {
+      if (!tokenParam) return null;
+      
+      try {
+        const response = await fetch(`https://api.ston.fi/v1/assets/${tokenParam}`);
+        if (!response.ok) return null;
+        
+        const data = await response.json();
+        if (data.asset) {
+          return {
+            contract_address: data.asset.contract_address || tokenParam,
+            symbol: data.asset.symbol || '',
+            display_name: data.asset.name || data.asset.symbol || '',
+            dex_usd_price: data.asset.dex_usd_price || data.asset.third_party_usd_price || null,
+            image_url: data.asset.image_url || '',
+            popularity_index: 0,
+            third_party_usd_price: data.asset.third_party_usd_price || null,
+          };
+        }
+        return null;
+      } catch (error) {
+        console.error('Error fetching asset by address:', error);
+        return null;
+      }
+    },
+    enabled: !!tokenParam && !assetList.find((a: StonFiAsset) => 
+      a.contract_address.toLowerCase() === tokenParam.toLowerCase()
+    ),
+    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const extendedAssetList = useMemo(() => {
+    if (tokenByAddress && !assetList.find((a: StonFiAsset) => 
+      a.contract_address.toLowerCase() === tokenByAddress.contract_address.toLowerCase()
+    )) {
+      return [...assetList, tokenByAddress];
+    }
+    return assetList;
+  }, [assetList, tokenByAddress]);
+
+  const volumeQueries = extendedAssetList
     .map((asset: StonFiAsset) => ({
       queryFn: async (): Promise<{ address: string; volume: number }> => {
-        // If asset is TON, use USDT instead of TON for the pair
         const asset0Address = TON_ADDRESS;
         const asset1Address = asset.contract_address === TON_ADDRESS ? USDT_ADDRESS : asset.contract_address;
         
@@ -46,7 +86,7 @@ export const useTokenSelection = () => {
     }));
 
   const { data: volumeMap } = useQuery({
-    queryKey: ['stonfi-pools-volumes-selection', assetList.map((a: StonFiAsset) => a.contract_address).join(',')],
+    queryKey: ['stonfi-pools-volumes-selection', extendedAssetList.map((a: StonFiAsset) => a.contract_address).join(',')],
     queryFn: async () => {
       const results = await Promise.allSettled(
         volumeQueries.map((query: { queryFn: () => Promise<{ address: string; volume: number }> }) => query.queryFn())
@@ -59,29 +99,33 @@ export const useTokenSelection = () => {
       });
       return volumeMapResult;
     },
-    enabled: assetList.length > 0,
+    enabled: extendedAssetList.length > 0,
     refetchOnWindowFocus: false,
     staleTime: 10 * 60 * 1000,
     refetchInterval: 10 * 60 * 1000,
   });
 
   const tokens = useMemo(() => {
-    if (assetList.length === 0) {
-      return MOCK_TOKENS;
+    if (extendedAssetList.length === 0) {
+      return [];
     }
-    return assetList.map((asset: StonFiAsset, index: number) => 
+    return extendedAssetList.map((asset: StonFiAsset, index: number) => 
       transformStonFiAssetToToken(asset, index, volumeMap)
     );
-  }, [assetList, volumeMap]);
+  }, [extendedAssetList, volumeMap]);
 
   useEffect(() => {
-    if (tokenSymbol) {
-      const token = tokens.find((t: Token) => t.symbol.toLowerCase() === tokenSymbol.toLowerCase());
+    if (tokenParam) {
+      console.log('tokenParam:', tokenParam, '--tokens',tokens);
+      const token = tokens.find((t: Token) => 
+        t.address.toLowerCase() === tokenParam.toLowerCase() || 
+        t.name.toLowerCase() === tokenParam.toLowerCase()
+      );
       if (token) {
         setSelectedToken(token);
       }
     }
-  }, [tokenSymbol, tokens]);
+  }, [tokenParam, tokens]);
 
   return { selectedToken, setSelectedToken };
 };
@@ -423,13 +467,7 @@ export const useTokenFilter = (searchTerm: string) => {
   });
 
   const tokens = useMemo(() => {
-    // If there's an active search and no results, return empty array
     if (assetList.length === 0) {
-      // Only show MOCK_TOKENS if there's no active search (initial state)
-      if (!debouncedSearchTerm) {
-        return MOCK_TOKENS;
-      }
-      // Active search with no results - return empty array
       return [];
     }
     
@@ -437,7 +475,7 @@ export const useTokenFilter = (searchTerm: string) => {
     return assetList.map((asset: StonFiAsset, index: number) => 
       transformStonFiAssetToToken(asset, index, volumeMap)
     );
-  }, [assetList, volumeResults.data, debouncedSearchTerm]);
+  }, [assetList, volumeResults.data]);
 
   const isLoading = isLoadingList || (!!debouncedSearchTerm && isLoadingSearch) || volumeResults.isLoading;
 

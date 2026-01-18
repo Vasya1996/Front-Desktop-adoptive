@@ -38,8 +38,7 @@ export const sendTransactionWithTimeout = async (
     }, timeoutMs);
   });
   
-  // Wrap sendTransaction to mark completion
-     const transactionPromise = tonConnectUI.sendTransaction(transaction).then((result) => {
+  const transactionPromise = tonConnectUI.sendTransaction(transaction).then((result) => {
      if (!isCompleted) {
        isCompleted = true;
        if (timeoutId) clearTimeout(timeoutId);
