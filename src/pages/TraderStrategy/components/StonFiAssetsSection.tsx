@@ -113,6 +113,7 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
       tonPrice={tonPrice}
       strategyId={strategyId}
       isCreator={isCreator}
+      contractAddress={tokenContractAddressForOracle}
     />
   );
 };

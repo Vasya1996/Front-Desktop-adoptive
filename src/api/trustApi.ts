@@ -134,6 +134,7 @@ export interface GetBalanceResponse {
 export interface InvestorStrategyData {
     total_deposit: number;
     available_profit: number;
+    investment_cost?: number;
 }
 
 export interface GetWithdrawBalancePayload {
@@ -190,6 +191,7 @@ export interface ClaimInvestorStrategyPayload {
 export interface ClaimInvestorStrategyResponse {
 	success: boolean;
 	message?: string;
+	error_code?: number;
 }
 
 // Interface for the /investor/create request body

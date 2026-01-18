@@ -90,7 +90,7 @@ export const SpotChart: React.FC = () => {
     setSelectedToken(token);
     setInputDisplayValue(token.symbol.toUpperCase());
     const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set('token', token.symbol.toLowerCase());
+    newSearchParams.set('token', token.address);
     setSearchParams(newSearchParams, { replace: true });
   };
 

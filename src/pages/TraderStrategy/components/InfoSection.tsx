@@ -193,23 +193,35 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
         setIsClaimLoading(true);
         try {
             const response = await TRUST_API.claimInvestorStrategy({
-                amount: availableProfit * 1e9, // Convert to nanoTON
+                amount: availableProfit * 1e9,
                 investor_id: userId,
                 strategy_id: Number(strategyId)
             });
 
-            if (response.success) {
+            if (response.success === true || response.success === undefined || response.error_code === 200) {
+                toast.success(
+                    <ToastNotification 
+                        title="Claim successful" 
+                        description={"Rewards have been claimed successfully."} 
+                    />,
+                    { style: getToastStyle(), icon: <></> }
+                );
                 setIsClaimModalOpen(true);
             } else {
                 toast.error(
-                    <ToastNotification title="Temporary issue with the TON provider. Please try again later." />,
+                    <ToastNotification 
+                        title="Claim failed" 
+                        description={"Temporary issue with the TON provider. Please try again later."} 
+                    />,
                     { style: getToastStyle(), icon: <></> }
                 );
             }
-        } catch (error) {
-            console.error('Error claiming rewards:', error);
+        } catch (error: any) {
             toast.error(
-                <ToastNotification title="Temporary issue with the TON provider. Please try again later." />,
+                <ToastNotification 
+                    title="Claim failed" 
+                    description={"Temporary issue with the TON provider. Please try again later."} 
+                />,
                 { style: getToastStyle(), icon: <></> }
             );
         } finally {

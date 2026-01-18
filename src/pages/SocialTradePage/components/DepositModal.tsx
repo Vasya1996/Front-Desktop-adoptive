@@ -13,6 +13,7 @@ import { LocalStorageKeys } from '@/constants/localStorage';
 import { useNavigate } from 'react-router-dom';
 import { TRUST_API } from '@/api/trustApi';
 import { sendTransactionWithTimeout } from '@/utils';
+import { SendMode } from 'ton-core';
 
 interface DepositModalProps {
     isOpen: boolean;
@@ -40,8 +41,6 @@ export const DepositModal: FC<DepositModalProps> = ({
 
     const [sendTokenAmount, setSendTokenAmount] = useState<string | null>(null);
     const [tonConnectUI] = useTonConnectUI();
-    
-    const [isInputFocused, setIsInputFocused] = useState(false);
 
     const { 
         mutateAsync: createAddress, 
@@ -69,10 +68,6 @@ export const DepositModal: FC<DepositModalProps> = ({
             console.error('Failed to create address:', error);
         }
     }, [addressData, error]);
-
-    useEffect(() => {
-        console.log('DepositModal isInputFocused:', isInputFocused);
-    }, [isInputFocused]);
 
     const handleInvest = async () => {
         try {
@@ -112,7 +107,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             
             const transaction = {
                 validUntil: Math.floor(Date.now() / 1000) + 600,
-                messages: [{ address, amount: amountNano, bounce: false }]
+                messages: [{ address, amount: amountNano, bounce: false, sendMode: SendMode.PAY_GAS_SEPARATELY }],
             };
             
             onClose();
@@ -124,15 +119,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             try {
                 await sendTransactionWithTimeout(tonConnectUI, transaction);
                 transactionSuccess = true;
-                console.log('Transaction completed successfully');
             } catch (transactionError: any) {
-                console.log('Transaction error caught:', {
-                    error: transactionError,
-                    message: transactionError?.message,
-                    code: transactionError?.code,
-                    name: transactionError?.name,
-                    toString: String(transactionError)
-                });
                 
                 const errorString = String(transactionError).toLowerCase();
                 const errorMessage = (transactionError?.message || '').toLowerCase();
@@ -210,14 +197,9 @@ export const DepositModal: FC<DepositModalProps> = ({
             document.activeElement.blur();
         }
         setSendTokenAmount(null);
-        setIsInputFocused(false);
         onClose();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-
-    const handleInputFocus = () => setIsInputFocused(true);
-    const handleInputBlur = () => setIsInputFocused(false);
-
     return (
         <StyledBottomSheet
             open={isOpen}
@@ -230,8 +212,6 @@ export const DepositModal: FC<DepositModalProps> = ({
                 setSendTokenAmount={setSendTokenAmount}
                 canDoSwap
                 collateral={collateral}
-                onInputFocus={handleInputFocus}
-                onInputBlur={handleInputBlur}
                 isOpen={isOpen}
             />
         </StyledBottomSheet>

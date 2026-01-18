@@ -354,10 +354,9 @@ export const TraderStrategy = () => {
     }
   }, [strategyData, userId, markets, filteredMarkets, isFullyLoaded]);
 
-
   const traderFunds = (Number(strategyData?.trader_funds) ?? 0) / 1e9;
   const aum = ((Number(strategyData?.aum) ?? 0) - (Number(strategyData?.trader_funds) ?? 0)) / 1e9;
-  const investorDeposit = (Number(investorStrategyData?.total_deposit) ?? 0) / 1e9;
+  const investorDeposit = (Number(investorStrategyData?.investment_cost ?? investorStrategyData?.total_deposit) ?? 0) / 1e9;
   const withdrawableAmountForDrawer = withdrawBalanceData 
     ? (withdrawBalanceData.total / 1e9)
     : 0;
