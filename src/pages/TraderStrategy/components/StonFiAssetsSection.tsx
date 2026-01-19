@@ -269,7 +269,7 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
     
-    navigate(`/spot?token=${token.symbol.toLowerCase()}`, {
+    navigate(`/spot?token=${token.address}`, {
       state: { strategyId: strategyId || undefined }
     });
   };
