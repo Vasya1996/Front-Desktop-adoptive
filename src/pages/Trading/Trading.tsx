@@ -22,7 +22,6 @@ import {  MarketType, AmmState, AmmSettings, bn, getLiquidationPrice, getFee, sw
 import { BigNumber } from 'bignumber.js';
 import { Strategy, TRUST_API, OpenPositionPayload } from '@/api/trustApi';
 import toast from 'react-hot-toast';
-import { ORACLE_API } from '@/api/oracleApi';
 import { Market } from '../TraderStrategy/TraderStrategy';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
@@ -190,10 +189,21 @@ export const TradingForm: FC = () => {
 
     const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
     
-    // Fetch TON price from Oracle API
-    const { data: tonPriceData, isLoading: isTonPriceLoading } = useQuery<number>({
-        queryKey: ['oraclePrice', TON_ADDRESS],
-        queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
+    // Fetch TON price from StonFi API
+    const { data: tonPriceData, isLoading: isTonPriceLoading } = useQuery<number | undefined>({
+        queryKey: ['stonfiAssetPrice', TON_ADDRESS],
+        queryFn: async () => {
+            try {
+                const response = await fetch(`https://api.ston.fi/v1/assets/${TON_ADDRESS}`);
+                if (!response.ok) return undefined;
+                const data = await response.json();
+                const price = parseFloat(data.asset?.dex_price_usd || data.asset?.dex_usd_price || '0');
+                return price > 0 ? price : undefined;
+            } catch (error) {
+                console.error('Error fetching TON price:', error);
+                return undefined;
+            }
+        },
         staleTime: 30 * 1000, // 30 seconds
         refetchInterval: 30 * 1000, // Refetch every 30 seconds
         refetchOnWindowFocus: true, // Refetch when window gains focus

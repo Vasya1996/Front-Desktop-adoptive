@@ -12,7 +12,6 @@ import { CountIndicator } from './CountIndicator';
 import { formatNumber, formatPosition, getCookie, setCookie } from '@/utils';
 import { getMarketByBaseAsset, getUnrealizedPnlWithFunding } from '@/utils/createPosition';
 import { Position as DexPosition } from '@storm-trade/dex-math';
-import { ORACLE_API } from '@/api/oracleApi';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTonAddress, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { toast } from 'react-hot-toast';
@@ -153,10 +152,21 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
   const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
   
-  // Fetch TON price from Oracle API
-  const { data: tonPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', TON_ADDRESS],
-    queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
+  // Fetch TON price from StonFi API
+  const { data: tonPriceData } = useQuery<number | undefined>({
+    queryKey: ['stonfiAssetPrice', TON_ADDRESS],
+    queryFn: async () => {
+      try {
+        const response = await fetch(`https://api.ston.fi/v1/assets/${TON_ADDRESS}`);
+        if (!response.ok) return undefined;
+        const data = await response.json();
+        const price = parseFloat(data.asset?.dex_price_usd || data.asset?.dex_usd_price || '0');
+        return price > 0 ? price : undefined;
+      } catch (error) {
+        console.error('Error fetching TON price:', error);
+        return undefined;
+      }
+    },
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,
     refetchOnWindowFocus: true,
@@ -359,20 +369,19 @@ export const TradeSection: FC<TradeSectionProps> = ({
 
                 const entryPrice = Number((positionPnlData[position.id]?.position as unknown as { order: { indexPrice: string } })?.order?.indexPrice) / 1e9;
 
-                // Используем fallback цену TON если данные не загрузились
-                const tonPrice = tonPriceData ?? 2.5; // Примерная цена TON как fallback
-                const unrealizedPnLUSD = Number.isFinite(unrealizedPnl * tonPrice) ? Number((unrealizedPnl * tonPrice).toFixed(6)) : 0;
-                const fundingPaymentUSD = Number.isFinite(fundingPayment * tonPrice) ? Number((fundingPayment * tonPrice).toFixed(6)) : 0;
-                const unrealizedPnLPercent = (position.sync_margin && Number(position.sync_margin) > 0 && tonPrice > 0) ? 
+                const tonPrice = tonPriceData;
+                const unrealizedPnLUSD = (tonPrice && Number.isFinite(unrealizedPnl * tonPrice)) ? Number((unrealizedPnl * tonPrice).toFixed(6)) : 0;
+                const fundingPaymentUSD = (tonPrice && Number.isFinite(fundingPayment * tonPrice)) ? Number((fundingPayment * tonPrice).toFixed(6)) : 0;
+                const unrealizedPnLPercent = (position.sync_margin && Number(position.sync_margin) > 0 && tonPrice && tonPrice > 0) ? 
                   (unrealizedPnLUSD / (Number(position.sync_margin) * tonPrice / 1e9)) * 100 : 0;
                 const realizedPnLPercent = (position.sync_amount_ton && position.sync_pnl && Number(position.sync_amount_ton) > 0 && tonPriceData) ? 
                   ((Number(position.sync_pnl) / 1e9) / (Number(position.sync_amount_ton) / 1e9)) * 100  : 0; // Convert both from nanoTON
 
 
                 // Расчет процента профита от изначальной маржи
-                const totalProfitUSD = (position.sync_pnl && tonPrice > 0) ? 
+                const totalProfitUSD = (position.sync_pnl && tonPrice && tonPrice > 0) ? 
                   Number(((Number(position.sync_pnl) / 1e9) * tonPrice - fundingPaymentUSD || 0).toFixed(6)) : 0;
-                const initialMarginUSD = (position.sync_margin && tonPrice > 0) ? 
+                const initialMarginUSD = (position.sync_margin && tonPrice && tonPrice > 0) ? 
                   (Number(position.sync_margin) / 1e9) * tonPrice : 0;
                 const profitPercentage = (initialMarginUSD > 0 && Number.isFinite(totalProfitUSD)) ? (totalProfitUSD / initialMarginUSD) * 100 : 0;
 
@@ -396,7 +405,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     estLiqPrice={position.el_price?.toString() ?? '0'}
                     unrealizedPnL={{ amount: Number.isFinite(unrealizedPnLUSD) ? unrealizedPnLUSD : 0, percentage: Number.isFinite(unrealizedPnLPercent) ? unrealizedPnLPercent : 0 }}
                     realizedPnL={{ 
-                      amount: (position.sync_pnl && tonPrice > 0) ? Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(2)) : 0, 
+                      amount: (position.sync_pnl && tonPrice && tonPrice > 0) ? Number(((Number(position.sync_pnl) / 1e9) * tonPrice || 0).toFixed(2)) : 0, 
                       percentage: realizedPnLPercent 
                     }}
                     margin={formatNumber(position.sync_margin ? Number(position.sync_margin) / 1e9 : 0)}
@@ -406,7 +415,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                       position,
                       dexPosition: positionData as DexPosition, // Не используем старые данные
                       market: market as Market,
-                      unrealizedPnL: (tonPrice > 0) ? unrealizedPnLUSD / tonPrice : 0,
+                      unrealizedPnL: (tonPrice && tonPrice > 0) ? unrealizedPnLUSD / tonPrice : 0,
                       amount: position.sync_amount ? Number(position.sync_amount) / 1e9 : 0,
                       id: position.id,
                     })}

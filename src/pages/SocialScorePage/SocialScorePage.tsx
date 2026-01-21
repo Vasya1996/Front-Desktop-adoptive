@@ -13,7 +13,6 @@ import { styled } from '@mui/material/styles';
 import { AvatarWithPlace, PLACE_VARIANTS } from "@/components/AvatarWithPlace";
 import { formatNumber } from "@/utils/formatNumber";
 import { UserStrategy, TRUST_API, ReferralCommissionsResponse } from "@/api/trustApi";
-import { ORACLE_API } from "@/api/oracleApi";
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
 import { CACHE_OPTIONS_FAST } from "@/constants";
 import { useTonConnectLogin } from "@/hooks/useTonConnectLogin";
@@ -102,10 +101,21 @@ export const SocialScorePage: React.FC = () => {
 
     const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
     
-    // Fetch TON price from Oracle API
-    const { data: tonPriceData } = useQuery<number>({
-        queryKey: ['oraclePrice', TON_ADDRESS],
-        queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
+    // Fetch TON price from StonFi API
+    const { data: tonPriceData } = useQuery<number | undefined>({
+        queryKey: ['stonfiAssetPrice', TON_ADDRESS],
+        queryFn: async () => {
+            try {
+                const response = await fetch(`https://api.ston.fi/v1/assets/${TON_ADDRESS}`);
+                if (!response.ok) return undefined;
+                const data = await response.json();
+                const price = parseFloat(data.asset?.dex_price_usd || data.asset?.dex_usd_price || '0');
+                return price > 0 ? price : undefined;
+            } catch (error) {
+                console.error('Error fetching TON price:', error);
+                return undefined;
+            }
+        },
         staleTime: 3 * 60 * 1000,
         refetchInterval: 3 * 60 * 1000,
         refetchOnWindowFocus: true,
