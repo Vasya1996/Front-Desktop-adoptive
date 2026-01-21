@@ -6,7 +6,6 @@ import { postEvent } from '@telegram-apps/sdk';
 import { IoIosArrowDown, SearchIcon, FaRegCopy } from '@/components/icons';
 import { useQuery } from '@tanstack/react-query';
 import { TradingViewChart } from '@/components/TradingViewChart';
-import { ORACLE_API } from '@/api/oracleApi';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
@@ -337,9 +336,43 @@ export const SpotChart: React.FC = () => {
 
   const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
 
-  const { data: tokenPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', selectedToken?.address || TON_ADDRESS],
-    queryFn: () => ORACLE_API.getAssetPrice(selectedToken?.address || TON_ADDRESS),
+  const { data: tokenPriceData } = useQuery<number | undefined>({
+    queryKey: ['stonfiTokenPrice', selectedToken?.address || TON_ADDRESS],
+    queryFn: async () => {
+      const address = selectedToken?.address || TON_ADDRESS;
+      
+      // For TON, use assets API
+      if (address === TON_ADDRESS) {
+        try {
+          const response = await fetch(`https://api.ston.fi/v1/assets/${address}`);
+          if (!response.ok) return undefined;
+          const data = await response.json();
+          const price = parseFloat(data.asset?.dex_price_usd || data.asset?.dex_usd_price || '0');
+          return price > 0 ? price : undefined;
+        } catch (error) {
+          console.error('Error fetching TON price:', error);
+          return undefined;
+        }
+      }
+      
+      // For other tokens, use pools API and lp_price_usd
+      try {
+        const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${address}/${TON_ADDRESS}`);
+        if (!response.ok) {
+          const reverseResponse = await fetch(`https://api.ston.fi/v1/pools/by_market/${TON_ADDRESS}/${address}`);
+          if (!reverseResponse.ok) return undefined;
+          const reverseData = await reverseResponse.json();
+          const price = reverseData.pool_list?.[0]?.lp_price_usd ? parseFloat(reverseData.pool_list[0].lp_price_usd) : undefined;
+          return price && price > 0 ? price : undefined;
+        }
+        const data = await response.json();
+        const price = data.pool_list?.[0]?.lp_price_usd ? parseFloat(data.pool_list[0].lp_price_usd) : undefined;
+        return price && price > 0 ? price : undefined;
+      } catch (error) {
+        console.error('Error fetching token price from pools:', error);
+        return undefined;
+      }
+    },
     enabled: !!selectedToken,
     staleTime: 3 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,

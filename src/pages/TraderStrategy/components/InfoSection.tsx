@@ -11,7 +11,6 @@ import { useQuery } from '@tanstack/react-query';
 import { UserResponse } from '@/types/user';
 import { UserServiceApi } from '@/api/userServiceApi';
 import { formatNumber } from '@/utils';
-import { ORACLE_API } from '@/api/oracleApi';
 import { Strategy, TRUST_API } from '@/api/trustApi';
 import { ClaimSuccessModal } from './ClaimSuccessModal';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
@@ -149,10 +148,21 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
     
-    // Fetch TON price from Oracle API
-    const { data: tonPriceData } = useQuery<number>({
-        queryKey: ['oraclePrice', TON_ADDRESS],
-        queryFn: () => ORACLE_API.getAssetPrice(TON_ADDRESS),
+    // Fetch TON price from StonFi API
+    const { data: tonPriceData } = useQuery<number | undefined>({
+        queryKey: ['stonfiAssetPrice', TON_ADDRESS],
+        queryFn: async () => {
+            try {
+                const response = await fetch(`https://api.ston.fi/v1/assets/${TON_ADDRESS}`);
+                if (!response.ok) return undefined;
+                const data = await response.json();
+                const price = parseFloat(data.asset?.dex_price_usd || data.asset?.dex_usd_price || '0');
+                return price > 0 ? price : undefined;
+            } catch (error) {
+                console.error('Error fetching TON price:', error);
+                return undefined;
+            }
+        },
         staleTime: 3 * 60 * 1000, // 3 minutes cache
         refetchInterval: 3 * 60 * 1000, // Optional: Refetch every 3 minutes
         refetchOnWindowFocus: true, // Optional: Refetch on window focus

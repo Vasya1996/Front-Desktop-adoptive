@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTonAddress } from '@tonconnect/ui-react';
-import { ORACLE_API } from '@/api/oracleApi';
 import { TRUST_API } from '@/api/trustApi';
 import { API } from '@/api/api';
 import { CACHE_OPTIONS_FAST } from '@/constants';
@@ -72,11 +71,15 @@ export const useTokenSelection = () => {
         const asset1Address = asset.contract_address === TON_ADDRESS ? USDT_ADDRESS : asset.contract_address;
         
         try {
-          const poolsData = await TRUST_API.getStonfiPools(asset0Address, asset1Address);
+          const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${asset0Address}/${asset1Address}`);
+          if (!response.ok) throw new Error('Failed to fetch pools');
+          const poolsData = await response.json();
           return { address: asset.contract_address, volume: parseFloat(poolsData.total_volume_24h_usd) || 0 };
         } catch (error) {
           try {
-            const poolsData = await TRUST_API.getStonfiPools(asset1Address, asset0Address);
+            const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${asset1Address}/${asset0Address}`);
+            if (!response.ok) throw new Error('Failed to fetch pools');
+            const poolsData = await response.json();
             return { address: asset.contract_address, volume: parseFloat(poolsData.total_volume_24h_usd) || 0 };
           } catch (reverseError) {
             return { address: asset.contract_address, volume: 0 };
@@ -133,9 +136,43 @@ export const useTokenSelection = () => {
 export const useTokenPrice = (selectedToken: Token | null) => {
   const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
   
-  const { data: tokenPriceData } = useQuery<number>({
-    queryKey: ['oraclePrice', selectedToken?.address || TON_ADDRESS],
-    queryFn: () => ORACLE_API.getAssetPrice(selectedToken?.address || TON_ADDRESS),
+  const { data: tokenPriceData } = useQuery<number | undefined>({
+    queryKey: ['stonfiTokenPrice', selectedToken?.address || TON_ADDRESS],
+    queryFn: async () => {
+      const address = selectedToken?.address || TON_ADDRESS;
+      
+      // For TON, use assets API
+      if (address === TON_ADDRESS) {
+        try {
+          const response = await fetch(`https://api.ston.fi/v1/assets/${address}`);
+          if (!response.ok) return undefined;
+          const data = await response.json();
+          const price = parseFloat(data.asset?.dex_price_usd || data.asset?.dex_usd_price || '0');
+          return price > 0 ? price : undefined;
+        } catch (error) {
+          console.error('Error fetching TON price:', error);
+          return undefined;
+        }
+      }
+      
+      // For other tokens, use pools API and lp_price_usd
+      try {
+        const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${address}/${TON_ADDRESS}`);
+        if (!response.ok) {
+          const reverseResponse = await fetch(`https://api.ston.fi/v1/pools/by_market/${TON_ADDRESS}/${address}`);
+          if (!reverseResponse.ok) return undefined;
+          const reverseData = await reverseResponse.json();
+          const price = reverseData.pool_list?.[0]?.lp_price_usd ? parseFloat(reverseData.pool_list[0].lp_price_usd) : undefined;
+          return price && price > 0 ? price : undefined;
+        }
+        const data = await response.json();
+        const price = data.pool_list?.[0]?.lp_price_usd ? parseFloat(data.pool_list[0].lp_price_usd) : undefined;
+        return price && price > 0 ? price : undefined;
+      } catch (error) {
+        console.error('Error fetching token price from pools:', error);
+        return undefined;
+      }
+    },
     enabled: !!selectedToken,
     staleTime: 5 * 60 * 1000,
     refetchInterval: 5 * 60 * 1000,
@@ -166,7 +203,7 @@ export const useBalance = () => {
 export const useStonFiAssetsData = () => {
   return useQuery({
     queryKey: ['stonfi-assets-list'],
-    queryFn: () => API.getStonfiAssets(30, 0),
+    queryFn: () => API.getStonfiAssets(1000, 0),
     refetchInterval: 10 * 60 * 1000,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -181,11 +218,15 @@ export const useTokenVolume = (tokenAddress: string) => {
     queryKey: ['stonfi-pools-volume', tokenAddress],
     queryFn: async () => {
       try {
-        const poolsData = await TRUST_API.getStonfiPools(TON_ADDRESS, tokenAddress);
+        const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${TON_ADDRESS}/${tokenAddress}`);
+        if (!response.ok) throw new Error('Failed to fetch pools');
+        const poolsData = await response.json();
         return parseFloat(poolsData.total_volume_24h_usd) || 0;
       } catch (error) {
         try {
-          const poolsData = await TRUST_API.getStonfiPools(tokenAddress, TON_ADDRESS);
+          const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${tokenAddress}/${TON_ADDRESS}`);
+          if (!response.ok) throw new Error('Failed to fetch pools');
+          const poolsData = await response.json();
           return parseFloat(poolsData.total_volume_24h_usd) || 0;
         } catch (reverseError) {
           console.error("Error getting pools volume:", reverseError);
@@ -314,7 +355,9 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
       
       try {
         console.log('Fetching pools for:', asset0Address, asset1Address);
-        const poolsData = await TRUST_API.getStonfiPools(asset0Address, asset1Address);
+        const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${asset0Address}/${asset1Address}`);
+        if (!response.ok) throw new Error('Failed to fetch pools');
+        const poolsData = await response.json();
         console.log('Pools data received:', poolsData);
         
         liquidity = parseFloat(poolsData?.total_lp_supply_usd || '0') || 0;
@@ -324,7 +367,9 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
         try {
           const reverseAsset0 = selectedToken.address === TON_ADDRESS ? USDT_ADDRESS : selectedToken.address;
           const reverseAsset1 = selectedToken.address === TON_ADDRESS ? TON_ADDRESS : TON_ADDRESS;
-          const poolsData = await TRUST_API.getStonfiPools(reverseAsset0, reverseAsset1);
+          const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${reverseAsset0}/${reverseAsset1}`);
+          if (!response.ok) throw new Error('Failed to fetch pools');
+          const poolsData = await response.json();
           console.log('Pools data (reverse) received:', poolsData);
           
           liquidity = parseFloat(poolsData?.total_lp_supply_usd || '0') || 0;
@@ -433,11 +478,15 @@ export const useTokenFilter = (searchTerm: string) => {
         const asset1Address = asset.contract_address === TON_ADDRESS ? USDT_ADDRESS : asset.contract_address;
         
         try {
-          const poolsData = await TRUST_API.getStonfiPools(asset0Address, asset1Address);
+          const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${asset0Address}/${asset1Address}`);
+          if (!response.ok) throw new Error('Failed to fetch pools');
+          const poolsData = await response.json();
           return { address: asset.contract_address, volume: parseFloat(poolsData.total_volume_24h_usd) || 0 };
         } catch (error) {
           try {
-            const poolsData = await TRUST_API.getStonfiPools(asset1Address, asset0Address);
+            const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${asset1Address}/${asset0Address}`);
+            if (!response.ok) throw new Error('Failed to fetch pools');
+            const poolsData = await response.json();
             return { address: asset.contract_address, volume: parseFloat(poolsData.total_volume_24h_usd) || 0 };
           } catch (reverseError) {
             return { address: asset.contract_address, volume: 0 };

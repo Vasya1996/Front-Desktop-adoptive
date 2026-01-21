@@ -67,7 +67,7 @@ interface AssetCardProps {
   asset: Position;
   assetData: AssetData;
   tokenIcon?: string;
-  tonPrice: number;
+  tonPrice?: number;
   strategyId?: string | null;
   isFirst: boolean;
   isCreator: boolean;
@@ -112,7 +112,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 500 }}>Profit:</Typography>
         <Box sx={{ textAlign: 'right' }}>
           <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: '15px', fontWeight: 400 }}>
-            {isProfit ? '+' : ''}{formatPosition(assetData.profitPercentage)}% ({formatPosition(assetData.profitInTon)} TON)
+            {isProfit ? '+' : ''}{Number(assetData.profitPercentage).toFixed(2)}% ({formatPosition(assetData.profitInTon)} TON)
           </Typography>
         </Box>
       </AssetRow>
@@ -140,7 +140,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
               </Typography>
             </Box>
           </Box>
-          <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400, lineHeight: '18px', alignSelf: 'flex-end'}}>(${formatNumber((assetData.totalTonAmount ?? assetData.positionSizeInTon) * tonPrice, false)})</span>
+          <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400, lineHeight: '18px', alignSelf: 'flex-end'}}>(${formatNumber((assetData.totalTonAmount ?? assetData.positionSizeInTon) * (tonPrice || 0), false)})</span>
         </Box>
       </AssetRow>
 
@@ -163,7 +163,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Initial position:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          {formatPosition(assetData.initialMargin)} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(assetData.initialMargin * tonPrice, false)})</span> 
+          {formatPosition(assetData.initialMargin)} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(assetData.initialMargin * (tonPrice || 0), false)})</span> 
         </Typography>
       </AssetRow>
 
