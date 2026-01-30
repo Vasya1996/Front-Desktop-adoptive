@@ -87,7 +87,7 @@ export const MOCK_TOKENS: Token[] = [
   }
 ];
 
-export const FEE_AMOUNT = 0.25;
+export const FEE_AMOUNT = 0.35;
 export const DEFAULT_SLIPPAGE = 1;
 export const SLIPPAGE_OPTIONS = [1, 5, 10] as const;
 

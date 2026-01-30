@@ -60,8 +60,6 @@ export const AddLiquidityDrawer: FC<AddLiquidityDrawerProps> = ({
                 <ToastNotification title="Payment request created!" />,
                 { style: getToastStyle(), icon: <></> }
             );
-            // Optionally store payment ID or handle next steps
-            // onClose(); // Close drawer on success - Now handled after transaction
         },
         onError: (error) => {
             console.error("Payment creation failed:", error);

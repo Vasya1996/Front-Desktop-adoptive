@@ -141,6 +141,7 @@ export const DepositModal: FC<DepositModalProps> = ({
                     errorName.includes('cancel');
                 
                 if (isCancelled) {
+                    onClose();
                     toast.error(
                         <ToastNotification title="Transaction cancelled" />,
                         { style: getToastStyle(), icon: <></> }
@@ -185,6 +186,7 @@ export const DepositModal: FC<DepositModalProps> = ({
             navigate("/my-strategies");
         } catch (err) {
             console.error("Investment failed:", err);
+            onClose();
             toast.error(
                 <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
                 { style: getToastStyle(), icon: <></> }

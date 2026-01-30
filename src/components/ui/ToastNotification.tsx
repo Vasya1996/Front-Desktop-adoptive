@@ -46,5 +46,6 @@ export const getToastStyle = () => ({
   color: 'white',
   padding: '4px',
   maxWidth: '360px',
-  paddingLeft: '16px'
+  paddingLeft: '16px',
+  zIndex: 2147483647
 }); 
