@@ -85,6 +85,7 @@ export const DepositSuccessModal: FC = () => {
                 queryClient.invalidateQueries({ queryKey: ['strategyList'] });
                 queryClient.invalidateQueries({ queryKey: ['strategy', addLiquidityStrategyId] });
                 queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
+                queryClient.invalidateQueries({ queryKey: ['withdrawBalance', userId, addLiquidityStrategyId] });
             }, 10000);
         }
     }, [isOpen, addLiquidityStrategyId, queryClient, userId, state.status]);
@@ -99,6 +100,7 @@ export const DepositSuccessModal: FC = () => {
             queryClient.invalidateQueries({ queryKey: ['strategy', addLiquidityStrategyId] });
             if (userId != null) {
                 queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
+                queryClient.invalidateQueries({ queryKey: ['withdrawBalance', userId, addLiquidityStrategyId] });
             }
         }
         setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
