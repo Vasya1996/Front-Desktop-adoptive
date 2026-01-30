@@ -23,8 +23,6 @@ export const SpotChart: React.FC = () => {
   const strategyId = useStrategyId();
   const strategyTonBalance = useStrategyBalance(strategyId);
   const { selectedToken, setSelectedToken } = useTokenSelection();
-
-  console.log('selectedToken', selectedToken, '-searchParams',searchParams.get('token'));
   const tokenPrice = useTokenPrice(selectedToken);
   const [tokenBalanceFromForm, setTokenBalanceFromForm] = useState(0);
   const { data: tokenMetrics } = useTokenMetrics(selectedToken, tokenPrice);
@@ -95,6 +93,7 @@ export const SpotChart: React.FC = () => {
     amountNumber,
     hasInsufficientBalance,
     hasInsufficientFee,
+    hasExceedsBalanceWithFee,
     currentBalance,
   } = useTransactionValidation(amount, strategyTonBalance, effectiveTokenBalance, tradeType);
 
@@ -195,6 +194,7 @@ export const SpotChart: React.FC = () => {
               slippage={slippage}
               customSlippage={customSlippage}
               hasInsufficientFee={hasInsufficientFee}
+              hasExceedsBalanceWithFee={hasExceedsBalanceWithFee}
               simulationData={simulationData}
               tokenPrice={tokenPrice}
               tonPrice={tonPrice}

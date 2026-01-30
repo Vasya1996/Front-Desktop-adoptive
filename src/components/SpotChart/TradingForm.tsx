@@ -99,7 +99,7 @@ export const TradingForm: React.FC<TradingFormProps> = ({
     let maxAmount = displayBalance;
     
     if (tradeType === 'buy') {
-      const feeAmount = 0.25;
+      const feeAmount = 0.35;
       maxAmount = Math.max(0, displayBalance - feeAmount);
     } else {
       maxAmount = displayBalance;

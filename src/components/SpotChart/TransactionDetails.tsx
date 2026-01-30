@@ -8,6 +8,7 @@ interface TransactionDetailsProps {
   slippage: number;
   customSlippage: string;
   hasInsufficientFee: boolean;
+  hasExceedsBalanceWithFee?: boolean;
   simulationData?: any;
   tokenPrice?: number;
   tonPrice?: number;
@@ -45,6 +46,7 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
   slippage,
   customSlippage,
   hasInsufficientFee,
+  hasExceedsBalanceWithFee = false,
   simulationData,
   tokenPrice = 0,
   tonPrice = 0,
@@ -126,7 +128,12 @@ export const TransactionDetails: React.FC<TransactionDetailsProps> = ({
       </Box>
       {hasInsufficientFee && (
         <Typography sx={{ color: '#FF4444', fontSize: '12px', marginTop: '-8px' }}>
-          Not enough funds - you need 0.05 TON to pay the fee
+          Not enough funds - you need 0.35 TON to pay the fee
+        </Typography>
+      )}
+      {hasExceedsBalanceWithFee && (
+        <Typography sx={{ color: '#FF4444', fontSize: '12px', marginTop: '-8px' }}>
+          You need at least 0.35 TON to cover the transaction fee.
         </Typography>
       )}
     </Box>

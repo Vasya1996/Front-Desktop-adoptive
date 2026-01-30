@@ -405,7 +405,18 @@ const AppContent: FC = () => {
                     }}
                 />
             )}
-            <Toaster position="top-right" reverseOrder={false} />
+            <Toaster 
+                position="top-right" 
+                reverseOrder={false}
+                toastOptions={{
+                    style: {
+                        zIndex: 2147483647,
+                    },
+                }}
+                containerStyle={{
+                    zIndex: 2147483647,
+                }}
+            />
             <Router location={location} navigator={reactNavigator}>
                 <Routes>
                     {routes.map((route) => (

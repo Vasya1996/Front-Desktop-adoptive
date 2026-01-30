@@ -539,19 +539,21 @@ export const useTransactionValidation = (
 ) => {
   const normalizedAmount = amount.replace(',', '.');
   const amountNumber = Number(normalizedAmount) || 0;
-  const feeAmount = 0.25;
+  const feeAmount = 0.35;
 
   const currentBalance = tradeType === 'buy' ? tonBalance : tokenBalance;
   const epsilon = 0.0001;
   const hasInsufficientBalance = amountNumber > 0 && amountNumber > currentBalance + epsilon;
   const hasInsufficientFee = amountNumber > 0 && tonBalance < feeAmount;
-  const isButtonDisabled = !amount || amountNumber <= 0 || hasInsufficientBalance || hasInsufficientFee;
+  const hasExceedsBalanceWithFee = tradeType === 'buy' && amountNumber > 0 && tonBalance >= feeAmount && amountNumber > (tonBalance - feeAmount);
+  const isButtonDisabled = !amount || amountNumber <= 0 || hasInsufficientBalance || hasInsufficientFee || hasExceedsBalanceWithFee;
 
   return {
     amountNumber,
     feeAmount,
     hasInsufficientBalance,
     hasInsufficientFee,
+    hasExceedsBalanceWithFee,
     isButtonDisabled,
     currentBalance,
   };

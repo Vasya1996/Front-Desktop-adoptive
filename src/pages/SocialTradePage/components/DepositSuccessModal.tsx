@@ -91,13 +91,20 @@ export const DepositSuccessModal: FC = () => {
 
     const handleClose = useCallback(() => {
         setIsOpen(false);
-        // Сбрасываем текст к дефолтному
         setModalText('Start a successful trade to attract followers');
-        // Очищаем localStorage только при закрытии
+        // Сбрасываем кэш только после успешного payment — при закрытии модалки инвaалидируем ключи для актуальных данных
+        if (addLiquidityStrategyId) {
+            queryClient.invalidateQueries({ queryKey: ['investorData'] });
+            queryClient.invalidateQueries({ queryKey: ['strategyList'] });
+            queryClient.invalidateQueries({ queryKey: ['strategy', addLiquidityStrategyId] });
+            if (userId != null) {
+                queryClient.invalidateQueries({ queryKey: ['investorStrategyData', userId, addLiquidityStrategyId] });
+            }
+        }
         setLocalStorageWithEvent(LocalStorageKeys.addLiquidity, '');
         setLocalStorageWithEvent(LocalStorageKeys.createStrategy, '');
         setLocalStorageWithEvent(LocalStorageKeys.paymentCreated, '');
-    }, []);
+    }, [addLiquidityStrategyId, userId, queryClient]);
 
     return (
         <StyledBottomSheet

@@ -49,6 +49,8 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
         mutationFn: TRUST_API.withdrawFromStrategy,
         onSuccess: (response) => {
             if (response.error_code === 200 || response.error_code === 0 || !response.error) {
+                handleClose();
+                setLocalStorageWithEvent(LocalStorageKeys.withdrawSuccess, JSON.stringify({ name: strategyName }));
                 toast.success(
                     <ToastNotification 
                         title="Withdrawal successful" 
@@ -56,9 +58,8 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
                     />,
                     { style: getToastStyle(), icon: <></> }
                 );
-                handleClose();
-                setLocalStorageWithEvent(LocalStorageKeys.withdrawSuccess, JSON.stringify({ name: strategyName }));
             } else {
+                handleClose();
                 toast.error(
                     <ToastNotification 
                         title="Withdrawal failed" 
@@ -69,6 +70,7 @@ export const WithdrawContent: FC<WithdrawContentProps> = ({
             }
         },
         onError: () => {
+            handleClose();
             toast.error(
                 <ToastNotification 
                     title="Withdrawal failed" 

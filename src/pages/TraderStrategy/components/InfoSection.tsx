@@ -579,15 +579,12 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
                     // Generate the list of pools text
                     const poolName = `Pool №1 (7d)`; // Keep user's edit
-                    // Use placeholder for missing PnL
-
-                    const isPositive = parseFloat(strategyData.roi) > 0;
-                    const profitFormatted = (isPositive ? '+' : '-') + new Intl.NumberFormat('en-US', {
-                        style: 'currency',
-                        currency: 'USD'
-                    }).format(Math.abs(1000));
-                    const roiNum = parseFloat(strategyData.roi_percentage) / 100;
-                    const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
+                    // PnL from strategy/get: roi (absolute in TON), roi_percentage (in %)
+                    const roiAbs = parseFloat(strategyData.roi ?? '0');
+                    const isPositive = roiAbs > 0;
+                    const profitFormatted = `${isPositive ? '+' : '-'}${formatNumber(Math.abs(roiAbs), false, 2)} TON`;
+                    const roiPct = parseFloat(strategyData.roi_percentage ?? '0');
+                    const roiFormatted = `${roiPct >= 0 ? '+' : ''}${formatNumber(roiPct, false, 2)}%`;
                     // Updated text format
                     const poolListText = `\n${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}`;
 
