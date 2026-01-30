@@ -204,7 +204,13 @@ export const SpotChart: React.FC = () => {
 
             <SubmitButton 
               onClick={handleSubmit}
-              disabled={isLoading}
+              disabled={
+                isLoading ||
+                hasInsufficientBalance ||
+                hasInsufficientFee ||
+                hasExceedsBalanceWithFee ||
+                amountNumber <= 0
+              }
             >
               {isLoading ? 'Processing...' : tradeType.toUpperCase()}
             </SubmitButton>
