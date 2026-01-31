@@ -188,6 +188,19 @@ export const TraderSettingsEdit: FC = () => {
         }
     };
 
+    const selectStylesDisabled = {
+        height: '48px',
+        backgroundColor: '#454545',
+        borderRadius: '15px',
+        color: 'white',
+        '& .MuiOutlinedInput-notchedOutline': {
+            border: 'none'
+        },
+        '& .MuiPaper-root': {
+            backgroundColor: '#454545'
+        }
+    };
+
     const menuProps = {
         PaperProps: {
             sx: {
@@ -416,12 +429,12 @@ export const TraderSettingsEdit: FC = () => {
                         onChange={(e) => setProtocol(e.target.value)}
                         fullWidth
                         disabled
-                        IconComponent={() => <IoIosArrowDown className="text-[#E0E0E0] mr-2" size={20} />}
+                        IconComponent={() => <></>}
                         sx={{
-                            ...selectStyles,
+                            ...selectStylesDisabled,
                             '& .Mui-disabled': {
-                                color: 'white',
-                                WebkitTextFillColor: 'white',
+                                color: '#898989',
+                                WebkitTextFillColor: '#898989',
                             },
                             '& .MuiOutlinedInput-notchedOutline': {
                                 border: 'none'
