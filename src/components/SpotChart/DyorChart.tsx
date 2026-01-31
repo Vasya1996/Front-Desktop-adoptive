@@ -244,6 +244,12 @@ export const DyorChart: React.FC<DyorChartProps> = ({
         barSpacing: 8,
         minBarSpacing: 1,
       },
+      handleScroll: {
+        mouseWheel: false,
+        pressedMouseMove: true,
+        horzTouchDrag: true,
+        vertTouchDrag: true,
+    },
       width: width || chartContainerRef.current.clientWidth,
       height: height,
       autoSize: true,
