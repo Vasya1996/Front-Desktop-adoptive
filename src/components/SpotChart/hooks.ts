@@ -360,8 +360,22 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
         const poolsData = await response.json();
         console.log('Pools data received:', poolsData);
         
-        liquidity = parseFloat(poolsData?.total_lp_supply_usd || '0') || 0;
-        volume24h = parseFloat(poolsData?.total_volume_24h_usd || '0') || 0;
+        if (poolsData?.total_lp_supply_usd != null || poolsData?.lp_total_supply_usd != null) {
+          liquidity = parseFloat(poolsData?.total_lp_supply_usd || poolsData?.lp_total_supply_usd || '0') || 0;
+        } else if (Array.isArray(poolsData?.pool_list)) {
+          liquidity = poolsData.pool_list.reduce((sum: number, pool: { lp_total_supply_usd?: string | number }) => {
+            const v = pool?.lp_total_supply_usd;
+            return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+          }, 0);
+        }
+        if (poolsData?.total_volume_24h_usd != null || poolsData?.volume_24h_usd != null) {
+          volume24h = parseFloat(poolsData?.total_volume_24h_usd || poolsData?.volume_24h_usd || '0') || 0;
+        } else if (Array.isArray(poolsData?.pool_list)) {
+          volume24h = poolsData.pool_list.reduce((sum: number, pool: { volume_24h_usd?: string | number }) => {
+            const v = pool?.volume_24h_usd;
+            return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+          }, 0);
+        }
       } catch (error) {
         console.log('First attempt failed, trying reverse order:', error);
         try {
@@ -372,8 +386,22 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
           const poolsData = await response.json();
           console.log('Pools data (reverse) received:', poolsData);
           
-          liquidity = parseFloat(poolsData?.total_lp_supply_usd || '0') || 0;
-          volume24h = parseFloat(poolsData?.total_volume_24h_usd || '0') || 0;
+          if (poolsData?.total_lp_supply_usd != null || poolsData?.lp_total_supply_usd != null || poolsData?.total_lp_supply_ton != null) {
+            liquidity = parseFloat(poolsData?.total_lp_supply_usd || poolsData?.lp_total_supply_usd || poolsData?.total_lp_supply_ton || '0') || 0;
+          } else if (Array.isArray(poolsData?.pool_list)) {
+            liquidity = poolsData.pool_list.reduce((sum: number, pool: { lp_total_supply_usd?: string | number }) => {
+              const v = pool?.lp_total_supply_usd;
+              return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+            }, 0);
+          }
+          if (poolsData?.total_volume_24h_usd != null || poolsData?.volume_24h_usd != null) {
+            volume24h = parseFloat(poolsData?.total_volume_24h_usd || poolsData?.volume_24h_usd || '0') || 0;
+          } else if (Array.isArray(poolsData?.pool_list)) {
+            volume24h = poolsData.pool_list.reduce((sum: number, pool: { volume_24h_usd?: string | number }) => {
+              const v = pool?.volume_24h_usd;
+              return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+            }, 0);
+          }
         } catch (reverseError) {
           console.error('Error getting pools:', reverseError);
         }
