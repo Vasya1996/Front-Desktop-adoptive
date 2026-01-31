@@ -155,6 +155,7 @@ export const SpotChart: React.FC = () => {
               tokenAddress={selectedToken.address}
               tokenSymbol={selectedToken.symbol}
               height={307}
+              tonPrice={tonPrice}
             />
           ) : (
             <Box 

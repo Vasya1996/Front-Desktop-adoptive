@@ -1,6 +1,6 @@
 import { FC, useMemo } from 'react';
 import { Card, Typography, Box } from '@mui/material';
-import { LineChart, Line, ResponsiveContainer } from 'recharts';
+import { LineChart, Line, ResponsiveContainer, YAxis } from 'recharts';
 import { TraderData } from './types';
 import { TradersIcon, TraderSettingsIcon } from '@/components/icons';
 import { AvatarWithPlace, PLACE_VARIANTS } from '@/components/AvatarWithPlace';
@@ -25,6 +25,15 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
     }
     return trader.roi_chart;
   }, [trader.roi_chart]);
+
+  const yDomain = useMemo(() => {
+    const values = chartData.map((d) => (typeof d.value === 'number' ? d.value : 0));
+    const dataMin = Math.min(...values);
+    const dataMax = Math.max(...values);
+    const range = dataMax - dataMin;
+    const padding = range === 0 ? 0.5 : Math.max(range * 0.2, 0.01);
+    return [dataMin - padding, dataMax + padding] as [number, number];
+  }, [chartData]);
 
   const strokeColor = useMemo(() => isPositive ? '#00B92D' : '#FF3333', [isPositive]);
 
@@ -107,6 +116,7 @@ export const LeaderboardCard: FC<Props> = ({ trader, isCreator, handleMyStrategy
                 data={chartData}
                 margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
               >
+                <YAxis type="number" domain={yDomain} hide />
                 <Line
                   type="monotone"
                   dataKey="value"

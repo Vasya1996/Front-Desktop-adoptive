@@ -23,16 +23,12 @@ import { TRUST_API } from "@/api/trustApi";
 
 interface ChartStrategyProps {
 	timeline: keyof typeof TIMELINES_INTERVALS_SECONDS;
-	onMouseDown?: () => void;
-	onMouseUp?: () => void;
 	friendWalletAddress?: string;
 	strategyId?: string;
 }
 
 export function ChartStrategy({
 	timeline,
-	onMouseDown,
-	onMouseUp,
 	friendWalletAddress,
 	strategyId,
 }: ChartStrategyProps) {
@@ -267,8 +263,6 @@ export function ChartStrategy({
 				<Chart
 					worth_chart={updatedChartData}
 					onSelectPoint={handleSelectPoint}
-					onMouseDown={onMouseDown}
-					onMouseUp={onMouseUp}
 					chartHeight={'100%'}
 				/>
 			</div>

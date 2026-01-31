@@ -10,6 +10,7 @@ interface DyorChartProps {
   tokenSymbol?: string;
   height?: number;
   width?: number;
+  tonPrice?: number;
 }
 
 const TIMEFRAME_CONFIG = {
@@ -23,12 +24,14 @@ const TIMEFRAME_CONFIG = {
 export const DyorChart: React.FC<DyorChartProps> = ({
   tokenAddress,
   height = 307,
-  width
+  width,
+  tonPrice,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Line'> | null>(null);
   const [selectedTimeframe, setSelectedTimeframe] = useState<'5M' | '15M' | '1H' | '4H' | '1D'>('4H');
+  const [currency, setCurrency] = useState<'TON' | 'USD'>('TON');
   const [priceData, setPriceData] = useState<{ price: number; change24h: number } | null>(null);
   const [allChartData, setAllChartData] = useState<ChartDataPoint[]>([]);
   const [visibleRange, setVisibleRange] = useState<{ from: number; to: number } | null>(null);
@@ -71,11 +74,13 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     return downsampled;
   }, []);
 
+  const valueMultiplier = currency === 'USD' && tonPrice && tonPrice > 0 ? tonPrice : 1;
+
   useLayoutEffect(() => {
     if (initialChartData && initialChartData.length > 0 && seriesRef.current) {
       const formattedData: LineData[] = initialChartData.map(point => ({
         time: point.time as any,
-        value: point.value
+        value: point.value * valueMultiplier
       }));
       
       seriesRef.current.setData(formattedData);
@@ -88,7 +93,7 @@ export const DyorChart: React.FC<DyorChartProps> = ({
         });
       }
     }
-  }, [initialChartData, selectedTimeframe]);
+  }, [initialChartData, selectedTimeframe, valueMultiplier]);
 
   useEffect(() => {
     if (initialChartData && initialChartData.length > 0) {
@@ -278,7 +283,7 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     const formattedData: LineData[] = allChartData
       .map(point => ({
         time: point.time as any,
-        value: point.value
+        value: point.value * valueMultiplier
       }));
     
     try {
@@ -317,19 +322,20 @@ export const DyorChart: React.FC<DyorChartProps> = ({
     } catch (error) {
       console.error('Error setting chart data:', error);
     }
-  }, [allChartData, visibleRange, downsampleData]);
+  }, [allChartData, visibleRange, downsampleData, valueMultiplier]);
 
   return (
-    <Box sx={{  borderRadius: '10px', padding: '16px' }}>
+    <Box sx={{  borderRadius: '10px', padding: '16px 0px', }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
         <Box>
-          <Box sx={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+          <Box sx={{ display: 'flex', gap: '8px', marginTop: '8px', }}>
             {(['5M', '15M', '1H', '4H', '1D'] as const).map((tf) => (
               <Button
                 key={tf}
                 onClick={() => setSelectedTimeframe(tf)}
                 sx={{
                   minWidth: '46px',
+                  '@media (max-width: 400px)': { minWidth: '32px' },
                   height: '26px',
                   fontSize: '15px',
                   lineHeight: '22px',
@@ -348,6 +354,32 @@ export const DyorChart: React.FC<DyorChartProps> = ({
               </Button>
             ))}
           </Box>
+        </Box>
+        <Box sx={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+          {(['TON', 'USD'] as const).map((c) => (
+            <Button
+              key={c}
+              onClick={() => setCurrency(c)}
+              sx={{
+                minWidth: '46px',
+                '@media (max-width: 400px)': { minWidth: '32px' },
+                height: '26px',
+                fontSize: '15px',
+                lineHeight: '22px',
+                fontWeight: '600',
+                color: currency === c ? '#ffffff' : '#A3A3A3',
+                backgroundColor: currency === c ? '#454545' : 'transparent',
+                border: currency === c ? '1px solid #333333' : 'none',
+                borderRadius: '7px',
+                textTransform: 'none',
+                '&:hover': {
+                  backgroundColor: currency === c ? '#454545' : '#333333',
+                },
+              }}
+            >
+              {c}
+            </Button>
+          ))}
         </Box>
       </Box>
       

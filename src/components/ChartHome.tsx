@@ -97,8 +97,6 @@ const generateEmptyChartData = (timeline: keyof typeof TIMELINES_INTERVALS_SECON
 
 export function ChartHome({
 	timeline,
-	onMouseDown,
-	onMouseUp,
 	friendWalletAddress,
 }: ChartHomeProps) {
 	const walletAddress = useTonAddress();
@@ -268,8 +266,6 @@ export function ChartHome({
 			<Chart
 				worth_chart={chartDataToUse}
 				onSelectPoint={handleSelectPoint}
-				onMouseDown={onMouseDown}
-				onMouseUp={onMouseUp}
 			/>
 		</>
 	);

@@ -360,8 +360,22 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
         const poolsData = await response.json();
         console.log('Pools data received:', poolsData);
         
-        liquidity = parseFloat(poolsData?.total_lp_supply_usd || '0') || 0;
-        volume24h = parseFloat(poolsData?.total_volume_24h_usd || '0') || 0;
+        if (poolsData?.total_lp_supply_usd != null || poolsData?.lp_total_supply_usd != null) {
+          liquidity = parseFloat(poolsData?.total_lp_supply_usd || poolsData?.lp_total_supply_usd || '0') || 0;
+        } else if (Array.isArray(poolsData?.pool_list)) {
+          liquidity = poolsData.pool_list.reduce((sum: number, pool: { lp_total_supply_usd?: string | number }) => {
+            const v = pool?.lp_total_supply_usd;
+            return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+          }, 0);
+        }
+        if (poolsData?.total_volume_24h_usd != null || poolsData?.volume_24h_usd != null) {
+          volume24h = parseFloat(poolsData?.total_volume_24h_usd || poolsData?.volume_24h_usd || '0') || 0;
+        } else if (Array.isArray(poolsData?.pool_list)) {
+          volume24h = poolsData.pool_list.reduce((sum: number, pool: { volume_24h_usd?: string | number }) => {
+            const v = pool?.volume_24h_usd;
+            return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+          }, 0);
+        }
       } catch (error) {
         console.log('First attempt failed, trying reverse order:', error);
         try {
@@ -372,8 +386,22 @@ export const useTokenMetrics = (selectedToken: Token | null, tokenPrice?: number
           const poolsData = await response.json();
           console.log('Pools data (reverse) received:', poolsData);
           
-          liquidity = parseFloat(poolsData?.total_lp_supply_usd || '0') || 0;
-          volume24h = parseFloat(poolsData?.total_volume_24h_usd || '0') || 0;
+          if (poolsData?.total_lp_supply_usd != null || poolsData?.lp_total_supply_usd != null || poolsData?.total_lp_supply_ton != null) {
+            liquidity = parseFloat(poolsData?.total_lp_supply_usd || poolsData?.lp_total_supply_usd || poolsData?.total_lp_supply_ton || '0') || 0;
+          } else if (Array.isArray(poolsData?.pool_list)) {
+            liquidity = poolsData.pool_list.reduce((sum: number, pool: { lp_total_supply_usd?: string | number }) => {
+              const v = pool?.lp_total_supply_usd;
+              return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+            }, 0);
+          }
+          if (poolsData?.total_volume_24h_usd != null || poolsData?.volume_24h_usd != null) {
+            volume24h = parseFloat(poolsData?.total_volume_24h_usd || poolsData?.volume_24h_usd || '0') || 0;
+          } else if (Array.isArray(poolsData?.pool_list)) {
+            volume24h = poolsData.pool_list.reduce((sum: number, pool: { volume_24h_usd?: string | number }) => {
+              const v = pool?.volume_24h_usd;
+              return sum + (typeof v === 'number' ? v : parseFloat(v || '0') || 0);
+            }, 0);
+          }
         } catch (reverseError) {
           console.error('Error getting pools:', reverseError);
         }
@@ -473,24 +501,42 @@ export const useTokenFilter = (searchTerm: string) => {
   const volumeQueries = assetList
     .map((asset: StonFiAsset) => ({
       queryFn: async (): Promise<{ address: string; volume: number }> => {
-        // If asset is TON, use USDT instead of TON for the pair
-        const asset0Address = TON_ADDRESS;
-        const asset1Address = asset.contract_address === TON_ADDRESS ? USDT_ADDRESS : asset.contract_address;
+        if (!asset.contract_address) {
+          return { address: asset.contract_address, volume: 0 };
+        }
+        
+        const parseVolume = (data: Record<string, unknown> | null): number => {
+          if (!data) return 0;
+          if (data.total_volume_24h_usd != null || data.volume_24h_usd != null) {
+            return parseFloat(String(data.total_volume_24h_usd ?? data.volume_24h_usd ?? '0')) || 0;
+          }
+          if (Array.isArray(data.pool_list)) {
+            return (data.pool_list as { volume_24h_usd?: string | number }[]).reduce((sum, pool) => {
+              const v = pool?.volume_24h_usd;
+              return sum + (typeof v === 'number' ? v : parseFloat(String(v ?? '0')) || 0);
+            }, 0);
+          }
+          return 0;
+        };
         
         try {
-          const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${asset0Address}/${asset1Address}`);
-          if (!response.ok) throw new Error('Failed to fetch pools');
-          const poolsData = await response.json();
-          return { address: asset.contract_address, volume: parseFloat(poolsData.total_volume_24h_usd) || 0 };
-        } catch (error) {
-          try {
-            const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${asset1Address}/${asset0Address}`);
-            if (!response.ok) throw new Error('Failed to fetch pools');
-            const poolsData = await response.json();
-            return { address: asset.contract_address, volume: parseFloat(poolsData.total_volume_24h_usd) || 0 };
-          } catch (reverseError) {
-            return { address: asset.contract_address, volume: 0 };
+          const market0 = asset.contract_address === TON_ADDRESS ? TON_ADDRESS : asset.contract_address;
+          const market1 = asset.contract_address === TON_ADDRESS ? USDT_ADDRESS : TON_ADDRESS;
+          
+          const response = await fetch(`https://api.ston.fi/v1/pools/by_market/${market0}/${market1}`);
+          if (!response.ok) {
+            const reverseResponse = await fetch(`https://api.ston.fi/v1/pools/by_market/${market1}/${market0}`);
+            if (!reverseResponse.ok) {
+              return { address: asset.contract_address, volume: 0 };
+            }
+            const reverseData = await reverseResponse.json();
+            return { address: asset.contract_address, volume: parseVolume(reverseData) };
           }
+          
+          const poolsData = await response.json();
+          return { address: asset.contract_address, volume: parseVolume(poolsData) };
+        } catch (error) {
+          return { address: asset.contract_address, volume: 0 };
         }
       },
     }));
