@@ -97,8 +97,6 @@ const generateEmptyChartData = (timeline: keyof typeof TIMELINES_INTERVALS_SECON
 
 export function ChartHome({
 	timeline,
-	onMouseDown,
-	onMouseUp,
 	friendWalletAddress,
 }: ChartHomeProps) {
 	const walletAddress = useTonAddress();
