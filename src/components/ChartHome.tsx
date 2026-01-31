@@ -268,8 +268,6 @@ export function ChartHome({
 			<Chart
 				worth_chart={chartDataToUse}
 				onSelectPoint={handleSelectPoint}
-				onMouseDown={onMouseDown}
-				onMouseUp={onMouseUp}
 			/>
 		</>
 	);
