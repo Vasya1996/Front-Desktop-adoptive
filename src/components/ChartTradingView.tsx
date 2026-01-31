@@ -72,7 +72,7 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
             layout: {
                 background: { type: ColorType.Solid, color: '#222222' },
                 textColor: '#ffffff',
-                fontSize: 12,
+                fontSize: 10,
                 fontFamily: 'Roboto, sans-serif',
             },
             grid: {
@@ -92,10 +92,14 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
                     style: 2,
                 },
             },
-            rightPriceScale: {
-                borderColor: '#333333',
-                textColor: '#ffffff',
+            leftPriceScale: {
+                visible: true,
+                borderVisible: false,
+                textColor: '#9CA3AF',
                 scaleMargins: { top: 0.1, bottom: 0.1 },
+                minimumWidth: 40,
+            },
+            rightPriceScale: {
                 visible: false,
             },
             timeScale: {
@@ -116,10 +120,10 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
         const lineSeries = chart.addSeries(LineSeries, {
             color: '#00B92D',
             lineWidth: 2,
+            priceScaleId: 'left',
             priceFormat: {
-                type: 'price',
-                precision: 4,
-                minMove: 0.0001,
+                type: 'custom',
+                formatter: (price: number) => `${Number(price).toFixed(2)}%`,
             },
             lastValueVisible: false,
             priceLineVisible: false,
@@ -127,6 +131,32 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
 
         chartRef.current = chart;
         seriesRef.current = lineSeries;
+
+        // Force left price scale to 40px (library only has minimumWidth and expands for labels)
+        const setWidth40 = (el: HTMLElement) => {
+            el.style.width = '56px';
+            el.style.minWidth = '56px';
+            el.style.maxWidth = '56px';
+        };
+        const forceLeftScaleWidth = () => {
+            const container = chartContainerRef.current;
+            if (!container || chartRef.current !== chart) return;
+            const canvases = container.querySelectorAll('canvas');
+            for (const canvas of canvases) {
+                const el = canvas as HTMLElement;
+                const left = parseFloat(el.style.left) || parseFloat(getComputedStyle(el).left);
+                if (left === 0) {
+                    setWidth40(el);
+                    if (el.parentElement) setWidth40(el.parentElement as HTMLElement);
+                    break;
+                }
+            }
+            const chartRoot = container.firstElementChild;
+            const firstPane = chartRoot?.firstElementChild as HTMLElement | null;
+            if (firstPane && firstPane.style?.position === 'absolute') setWidth40(firstPane);
+        };
+        requestAnimationFrame(forceLeftScaleWidth);
+        const rafId = setTimeout(forceLeftScaleWidth, 100);
 
         // Subscribe to crosshair move — use the same ChartData we plotted for this timestamp
         chart.subscribeCrosshairMove((param) => {
@@ -165,6 +195,7 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
         container.addEventListener('touchend', handleMouseUp);
 
         return () => {
+            clearTimeout(rafId);
             mountedRef.current = false;
             container.removeEventListener('mousedown', handleMouseDown);
             container.removeEventListener('mouseup', handleMouseUp);
@@ -192,11 +223,11 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
                 const rangeHuge = range > 500 || (maxV > 0 && minV < 0 && maxV / Math.max(1, Math.abs(minV)) > 10);
                 if (hasNegatives && rangeHuge) {
                     try {
-                        chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.25 } });
+                        chart.priceScale('left').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.25 } });
                     } catch (_) { /* ignore */ }
                 } else {
                     try {
-                        chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 } });
+                        chart.priceScale('left').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 } });
                     } catch (_) { /* ignore */ }
                 }
                 requestAnimationFrame(() => {
