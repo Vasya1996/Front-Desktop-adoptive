@@ -115,8 +115,8 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
             handleScroll: {
                 mouseWheel: false,
                 pressedMouseMove: true,
-                horzTouchDrag: true,
-                vertTouchDrag: true,
+                horzTouchDrag: false,
+                vertTouchDrag: false,
             },
             width: chartContainerRef.current.clientWidth,
             height: chartHeightNum,
