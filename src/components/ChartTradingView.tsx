@@ -90,6 +90,7 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
                     color: '#666666',
                     width: 1,
                     style: 2,
+                    labelVisible: false,
                 },
             },
             leftPriceScale: {
