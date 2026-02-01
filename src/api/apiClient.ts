@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 
 const apiClient = axios.create({
-  baseURL: 'https://tractioneye.xyz/backend_api/',
+  baseURL: 'https://prod.tractioneye.xyz/backend_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -38,13 +38,13 @@ apiClient.interceptors.response.use(
 );
 
 export const newApiClient = axios.create({
-  baseURL: 'https://tractioneye.xyz/',
+  baseURL: 'https://prod.tractioneye.xyz/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-//TODO: app.tractioneye.xyz
+//TODO: app.prod.tractioneye.xyz
 newApiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -67,7 +67,7 @@ export const tonCenterApi = axios.create({
 });
 
 export const userServiceClient = axios.create({
-  baseURL: 'https://tractioneye.xyz/referral/',
+  baseURL: 'https://prod.tractioneye.xyz/referral/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -88,21 +88,21 @@ userServiceClient.interceptors.request.use(
   }
 );
 export const settleTonClient = axios.create({
-  baseURL: 'https://tractioneye.xyz/settleton_api/',
+  baseURL: 'https://prod.tractioneye.xyz/settleton_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 export const stormTonClient = axios.create({
-  baseURL: 'https://tractioneye.xyz/stormtrade_api/',
+  baseURL: 'https://prod.tractioneye.xyz/stormtrade_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 export const testTrustApiClient = axios.create({
-  baseURL: 'https://tractioneye.xyz/trust_api/',
+  baseURL: 'https://prod.tractioneye.xyz/trust_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -138,7 +138,7 @@ testTrustApiClient.interceptors.response.use(
 );
 
 export const testSmartApiClient = axios.create({
-  baseURL: 'https://tractioneye.xyz/trust_smart/',
+  baseURL: 'https://prod.tractioneye.xyz/trust_smart/',
   headers: {
     'Content-Type': 'application/json',
   },
