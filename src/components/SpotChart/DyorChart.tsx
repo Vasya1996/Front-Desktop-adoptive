@@ -211,6 +211,13 @@ export const DyorChart: React.FC<DyorChartProps> = ({
         fontSize: 12,
         fontFamily: 'Roboto, sans-serif',
       },
+      localization: {
+        priceFormatter: (price: number) => {
+          const abs = Math.abs(price);
+          if (abs > 0 && abs < 0.01) return price.toFixed(6);
+          return price.toFixed(4);
+        },
+      },
       grid: {
         vertLines: { color: '#333333', style: 0 },
         horzLines: { color: '#333333', style: 0 },
@@ -232,9 +239,13 @@ export const DyorChart: React.FC<DyorChartProps> = ({
         borderColor: '#333333',
         textColor: '#ffffff',
         scaleMargins: {
-          top: 0.1,
-          bottom: 0.1,
+          top: 0.2,
+          bottom: 0.2,
         },
+        autoScale: true,
+        ticksVisible: true,
+        alignLabels: false,
+        entireTextOnly: false,
       },
       timeScale: {
         borderColor: '#333333',
@@ -262,8 +273,8 @@ export const DyorChart: React.FC<DyorChartProps> = ({
       lineWidth: 2,
       priceFormat: {
         type: 'price',
-        precision: 4,
-        minMove: 0.0001,
+        precision: 6,
+        minMove: 0.000001,
       },
     });
 
