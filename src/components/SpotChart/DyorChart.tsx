@@ -77,7 +77,7 @@ export const DyorChart: React.FC<DyorChartProps> = ({
   const valueMultiplier = currency === 'USD' && tonPrice && tonPrice > 0 ? tonPrice : 1;
 
   useLayoutEffect(() => {
-    if (initialChartData && initialChartData.length > 0 && seriesRef.current) {
+    if (initialChartData && initialChartData.length > 0 && seriesRef.current && chartRef.current) {
       const formattedData: LineData[] = initialChartData.map(point => ({
         time: point.time as any,
         value: point.value * valueMultiplier
@@ -85,13 +85,14 @@ export const DyorChart: React.FC<DyorChartProps> = ({
       
       seriesRef.current.setData(formattedData);
       
-      if (chartRef.current) {
-        requestAnimationFrame(() => {
-          if (chartRef.current) {
+      requestAnimationFrame(() => {
+        if (chartRef.current) {
+          try {
+            chartRef.current.priceScale('right').applyOptions({ autoScale: true });
             chartRef.current.timeScale().fitContent();
-          }
-        });
-      }
+          } catch (_) { /* ignore */ }
+        }
+      });
     }
   }, [initialChartData, selectedTimeframe, valueMultiplier]);
 
@@ -335,6 +336,14 @@ export const DyorChart: React.FC<DyorChartProps> = ({
         }));
         
         seriesRef.current.setData(optimizedFormatted);
+        
+        requestAnimationFrame(() => {
+          if (chartRef.current) {
+            try {
+              chartRef.current.priceScale('right').applyOptions({ autoScale: true });
+            } catch (_) { /* ignore */ }
+          }
+        });
       }
     } catch (error) {
       console.error('Error setting chart data:', error);
