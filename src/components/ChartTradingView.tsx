@@ -85,6 +85,7 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
                     color: '#666666',
                     width: 1,
                     style: 2,
+                    labelVisible: false,
                 },
                 horzLine: {
                     color: '#666666',
@@ -115,7 +116,7 @@ export default function ChartTradingView({ worth_chart, onSelectPoint, chartHeig
             },
             handleScroll: {
                 mouseWheel: false,
-                pressedMouseMove: true,
+                pressedMouseMove: false,
                 horzTouchDrag: false,
                 vertTouchDrag: false,
             },
