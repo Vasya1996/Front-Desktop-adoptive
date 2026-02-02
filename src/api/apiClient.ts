@@ -173,10 +173,8 @@ testTrustApiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       const isAuthEndpoint = error.config?.url?.includes('/auth');
       if (!isAuthEndpoint) {
-        // Token expired on a protected request - clear it
         removeCookie('trust_api_token');
         localStorage.removeItem('trust_api_token_expiry');
-        console.log('Trust API token expired, cleared from storage');
       }
       // 401 from /auth or /auth/check: don't clear token (we're in the process of getting it)
     }
