@@ -12,7 +12,7 @@ jobs:
       - name: SSH and deploy to production server
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ secrets.DEPLOY_HOST_PROD }}
+          host: ${{ secrets.DEPLOY_HOST_TEST }}
           username: yaroslav
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
