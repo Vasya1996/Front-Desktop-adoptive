@@ -1,5 +1,5 @@
 import { Asset, ChartResponse, JettonInfo, LPPairInfo, LPResponse, NFT } from "@/types";
-import apiClient from "./apiClient";
+import apiClient, { testTrustApiClient } from "./apiClient";
 import endpoints from "./endpoints";
 import { ProtocolTypes } from "@/constants";
 
@@ -167,6 +167,16 @@ export const API = {
 			console.error("Error getTotalPnl", error);
 			return;
 			// throw error;
+		}
+	},
+
+	getStonfiAssets: async (limit = 100, offset = 0) => {
+		try {
+			const response = await testTrustApiClient.get(endpoints.getStonfiAssets(limit, offset));
+			return response.data;
+		} catch (error) {
+			console.error("Error fetching StonFi assets", error);
+			throw error;
 		}
 	},
 };

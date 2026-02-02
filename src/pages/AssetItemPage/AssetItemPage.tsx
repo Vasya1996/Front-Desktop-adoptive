@@ -25,6 +25,7 @@ import { PNL_API } from "@/api/pnl";
 import { ChartData } from "@/types";
 import { TON_CENTER_API } from "@/api/tonCenter";
 import { useAuthStore } from "@/store/store";
+import cyber from '@/assets/images/grid.png';
 // import { API } from "@/api/api";
 
 // const TEST_WALLETS = ["UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM", "UQBghyYO1PSqiHO70FNCE5NpU94rTE3pfxjGpzB2aD6fWVCO", "UQAiuSciIC6VfkKODF9xsrogE44Okn13XGvdzXq1uCoOH40Z"];
@@ -147,7 +148,7 @@ const AssetItemPage: FC = () => {
 		: {
 				pnl_percentage: lastChartData?.pnl_percentage,
 				pnl_usd: lastChartData?.pnl_usd,
-		  };
+		};
 	const currentTimestamp = selectedPoint
 		? selectedPoint.timestamp
 		: lastChartData?.timestamp;
@@ -155,14 +156,6 @@ const AssetItemPage: FC = () => {
 	const [showConnectBtn] = useState(false);
 
 	const isOnFriendPage = Boolean(state.friendWalletAddress?.length);
-
-	console.log(
-		"SHOW SWAP",
-		isAuthenticated,
-		showConnectBtn,
-		!showConnectBtn || isAuthenticated,
-		location
-	);
 
 	const [isReady, setIsReady] = useState(false);
 
@@ -175,102 +168,126 @@ const AssetItemPage: FC = () => {
 	}, [isAuthenticated]);
 
 	return (
-		<div className={`h-screen bg-gray-800`}>
-			<div className="flex flex-col h-72">
-				<AssetInfo
-					icon={state.icon}
-					name={state.name}
-					amount={selectedPoint?.balance ?? lastChartData?.balance}
-					price={selectedPoint?.totalPrice ?? lastChartData?.total_price}
-					pnl_usd={currentPnlData?.pnl_usd}
-					pnl_percentage={currentPnlData?.pnl_percentage}
-					timestamp={currentTimestamp}
-				/>
-				<div className="max-w-full mt-auto">
-					{updatedChartData ? (
-						<Chart
-							onSelectPoint={handleSelectPoint}
-							worth_chart={updatedChartData}
-						/>
-					) : null}
-					<TimelineToolbar onTimelineSelect={handleTimelineSelect} />
+		<div 
+			className="h-full overflow-y-auto overscroll-none"
+			style={{ 
+				WebkitOverflowScrolling: 'touch',
+				touchAction: 'pan-y pinch-zoom',
+				height: '100dvh',
+				background: 'linear-gradient(60deg, #494433 15%, #000 35%, #000 65%, #494433 100%)',
+				backgroundAttachment: 'scroll',
+				backgroundSize: '100% 100vh',
+			}}
+		>
+			<div>
+				<div className="flex flex-col h-72">
+					<AssetInfo
+						icon={state.icon}
+						name={state.name}
+						amount={selectedPoint?.balance ?? lastChartData?.balance}
+						price={selectedPoint?.totalPrice ?? lastChartData?.total_price}
+						pnl_usd={currentPnlData?.pnl_usd}
+						pnl_percentage={currentPnlData?.pnl_percentage}
+						timestamp={currentTimestamp}
+					/>
+					<div className="max-w-full mt-auto relative">
+							<div className="absolute inset-0 z-0">
+								<img 
+									src={cyber}
+									alt="Grid" 
+									className="w-full h-[130px] pointer-events-none bottom-0 absolute"
+								/>
+							</div>
+						{updatedChartData ? (
+							<Chart
+								onSelectPoint={handleSelectPoint}
+								worth_chart={updatedChartData}
+							/>
+						) : null}
+						<TimelineToolbar onTimelineSelect={handleTimelineSelect} />
+					</div>
 				</div>
-			</div>
-			<div className="h-full bg-gray-50 rounded-t-3xl relative">
-				<ul className="gap-3 p-7 text-base">
-					<li className="flex justify-between mb-5">
-						<div className="text-black font-semibold">Price</div>
-						<div className="font-semibold flex items-center text-gray-500">
-							{formatNumber(state.price, false) ?? (
-								<Skeleton className="w-12 ml-1 h-4 bg-gray-200" />
-							)}
-							$
-						</div>
-					</li>
-					<li className="flex justify-between mb-5 relative">
-						<div className="text-black font-semibold flex items-center">
-							Average price{" "}
-							<MdOutlineInfo
-								className="ml-1 text-gray-500 cursor-pointer"
-								onClick={() => toggleTooltip("averagePrice")}
-							/>
-							{tooltip === "averagePrice" && (
-								<div className="absolute bg-black bg-opacity-75 backdrop-blur-md p-3 shadow-md rounded-xl mt-2 text-white z-10 font-light">
-									The average price is the mean price of the asset over a
-									certain period.
-								</div>
-							)}
-						</div>
-						{/* <div className="font-semibold flex items-center text-gray-500">{jettonData?.average_price ? formatNumber(jettonData?.average_price, false) : <Skeleton className="w-12 ml-1 h-4 bg-gray-200" />}$</div> */}
-						<div className="font-semibold flex items-center text-gray-500">
-							{"\u2014"} $
-						</div>
-					</li>
-					<li className="flex justify-between mb-5 relative">
-						<div className="text-black font-semibold flex items-center">
-							Commissions{" "}
-							<MdOutlineInfo
-								className="ml-1 text-gray-500 cursor-pointer"
-								onClick={() => toggleTooltip("commissions")}
-							/>
-							{tooltip === "commissions" && (
-								<div className="absolute bg-black bg-opacity-75 backdrop-blur-md p-3 shadow-md rounded-xl mt-2 text-white z-10 font-light">
-									Commissions are fees charged for transactions.
-								</div>
-							)}
-						</div>
-						{/* <div className="font-semibold flex items-center text-gray-500">{jettonData?.commisions ? formatNumber(jettonData?.commisions, false) : <Skeleton className="w-12 ml-1 h-4 bg-gray-200" />}$</div> */}
-						<div className="font-semibold flex items-center text-gray-500">
-							{"\u2014"} $
-						</div>
-					</li>
-					<li className="flex justify-between mb-5 relative">
-						<div className="text-black font-semibold flex items-center">
-							Market Cap{" "}
-							<MdOutlineInfo
-								className="ml-1 text-gray-500 cursor-pointer"
-								onClick={() => toggleTooltip("marketCap")}
-							/>
-							{tooltip === "marketCap" && (
-								<div className="absolute bg-black bg-opacity-75 backdrop-blur-md p-3 shadow-md rounded-xl mt-2 text-white z-10 font-light">
-									Market Cap is the total market value of a company`s
-									outstanding shares.
-								</div>
-							)}
-						</div>
-						<div className="font-semibold text-gray-500">{"\u2014"} $</div>
-					</li>
-					{isReady && !showConnectBtn && isAuthenticated && !isOnFriendPage && (
-						<button
-							onClick={() => navigate("/swap")}
-							className="flex bg-yellow-400 p-2 h-[51px] items-center justify-center rounded-xl w-full"
-						>
-							<SwapToken />
-							<span className="ml-3">Swap token</span>
-						</button>
-					)}
-				</ul>
-				<span className="w-full border-b"></span>
+				<div className="h-full rounded-t-3xl relative" 
+					style={{
+						backgroundColor: 'transparent',
+						borderTop: '1px solid #FFD235',
+					}}
+				>
+					<ul className="gap-3 p-7 text-base h-[calc(100vh-60px)]">
+						<li className="flex justify-between mb-5">
+							<div className="text-[#A6A9AE] font-semibold">Price</div>
+							<div className="font-semibold flex items-center text-[#FFFFFF]">
+								{formatNumber(state.price, false) ?? (
+									<Skeleton className="w-12 ml-1 h-4 bg-gray-200" />
+								)}
+								$
+							</div>
+						</li>
+						<li className="flex justify-between mb-5 relative">
+							<div className="text-[#A6A9AE] font-semibold flex items-center">
+								Average price{" "}
+								<MdOutlineInfo
+									className="ml-1 text-gray-500 cursor-pointer"
+									onClick={() => toggleTooltip("averagePrice")}
+								/>
+								{tooltip === "averagePrice" && (
+									<div className="absolute bg-black bg-opacity-75 backdrop-blur-md p-3 shadow-md rounded-xl mt-2 text-white z-10 font-light">
+										The average price is the mean price of the asset over a
+										certain period.
+									</div>
+								)}
+							</div>
+							{/* <div className="font-semibold flex items-center text-gray-500">{jettonData?.average_price ? formatNumber(jettonData?.average_price, false) : <Skeleton className="w-12 ml-1 h-4 bg-gray-200" />}$</div> */}
+							<div className="font-semibold flex items-center text-[#FFFFFF]">
+								{"\u2014"} $
+							</div>
+						</li>
+						<li className="flex justify-between mb-5 relative">
+							<div className="text-[#A6A9AE] font-semibold flex items-center">
+								Commissions{" "}
+								<MdOutlineInfo
+									className="ml-1 text-gray-500 cursor-pointer"
+									onClick={() => toggleTooltip("commissions")}
+								/>
+								{tooltip === "commissions" && (
+									<div className="absolute bg-black bg-opacity-75 backdrop-blur-md p-3 shadow-md rounded-xl mt-2 text-white z-10 font-light">
+										Commissions are fees charged for transactions.
+									</div>
+								)}
+							</div>
+							{/* <div className="font-semibold flex items-center text-gray-500">{jettonData?.commisions ? formatNumber(jettonData?.commisions, false) : <Skeleton className="w-12 ml-1 h-4 bg-gray-200" />}$</div> */}
+							<div className="font-semibold flex items-center text-[#FFFFFF]">
+								{"\u2014"} $
+							</div>
+						</li>
+						<li className="flex justify-between mb-5 relative">
+							<div className="text-[#A6A9AE] font-semibold flex items-center">
+								Market Cap{" "}
+								<MdOutlineInfo
+									className="ml-1 text-[#FFFFFF] cursor-pointer"
+									onClick={() => toggleTooltip("marketCap")}
+								/>
+								{tooltip === "marketCap" && (
+									<div className="absolute bg-black bg-opacity-75 backdrop-blur-md p-3 shadow-md rounded-xl mt-2 text-white z-10 font-light">
+										Market Cap is the total market value of a company`s
+										outstanding shares.
+									</div>
+								)}
+							</div>
+							<div className="font-semibold text-[#FFFFFF]">{"\u2014"} $</div>
+						</li>
+						{isReady && !showConnectBtn && isAuthenticated && !isOnFriendPage && (
+							<button
+								onClick={() => navigate("/swap")}
+								className="flex bg-yellow-400 p-2 h-[51px] items-center justify-center rounded-xl w-full"
+							>
+								<SwapToken />
+								<span className="ml-3">Swap token</span>
+							</button>
+						)}
+					</ul>
+					<span className="w-full border-b"></span>
+				</div>
 			</div>
 		</div>
 	);

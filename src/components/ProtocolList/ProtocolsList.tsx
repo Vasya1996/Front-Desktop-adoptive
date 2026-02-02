@@ -7,7 +7,7 @@ import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
 import SettleTonLogo from "@/components/icons/SettleTon.svg";
 import { useQuery } from "@tanstack/react-query";
 import { API } from "@/api/api";
-import { useTonAddress } from "@tonconnect/ui-react";
+// import { useTonAddress } from "@tonconnect/ui-react";
 import { CACHE_OPTIONS, ProtocolNames } from "@/constants";
 import { SETTLE_API } from "@/api/settleTonApi";
 
@@ -26,7 +26,7 @@ interface ProtocolsListProps {
 export const ProtocolsList: FC<ProtocolsListProps> = ({
 	friendWalletAddress,
 }) => {
-	const userFriendlyAddress = useTonAddress();
+	const userFriendlyAddress = "UQAINHiKgQMi0BQ-Y4C5AMFiZm_2dgvf-KPxdWJImKWArNwM";//useTonAddress();
 
 	const [rawAddress, setRawAddress] = useState("");
 
@@ -120,8 +120,8 @@ export const ProtocolsList: FC<ProtocolsListProps> = ({
 
 	return (
 		<div className="tools mt-7">
-			<p className="font-semibold flex items-center text-xl mb-6">
-				<IoMdGitNetwork className="mr-2" /> Protocols
+			<p className="font-semibold flex items-center text-xl mb-6 text-white">
+				<IoMdGitNetwork className="mr-2" color="#fff"/> Protocols
 			</p>
 
 			<ul>

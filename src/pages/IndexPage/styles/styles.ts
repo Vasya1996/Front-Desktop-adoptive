@@ -1,14 +1,16 @@
 import { SxProps, Theme } from "@mui/material";
 
 export const shareButtonStyles: SxProps<Theme> = {
-    color: "white", // Text color
-    borderColor: "rgba(255, 255, 255, 0.3)", // Border color
+    borderColor: "#FFD235", // Border color
     borderRadius: "8px", // Rounded corners
     textTransform: "none", // Disable uppercase text
-    fontSize: "0.75rem", // Font size
-    padding: "8px 12px", // Padding for button
+    fontSize: "12px", // Font size
+    color: '#F7F8FA',
+    padding: "2px 3px", // Padding for button
     transition: "all 0.3s ease",
+    lineHeight: "22px",
     height: "26px",
+    width: "110px",
     "&:hover": {
         borderColor: "rgba(255, 255, 255, 0.5)", // Hover border color
         backgroundColor: "rgba(255, 255, 255, 0.1)", // Hover background

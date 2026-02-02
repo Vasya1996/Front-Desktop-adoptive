@@ -38,27 +38,33 @@ export const ProfileItem: FC<ProfileItemProps> = ({ wallet, managed, balance }) 
     }
   };
 
-  const selectedStyles = 'bg-blue-100 border-b-4 border-yellow-500'; // Styles for selected state
-  const baseStyles = 'bg-white shadow rounded-3xl flex justify-between items-center relative';
-
   return (
-    <li className={`${baseStyles} ${selectedStyles} shadow h-20 p-4 mb-2`}>
-      <div className='flex items-center'>
-        <span className='bg-black items-center h-12 flex px-2 rounded-full mr-3'>
-          <img className='h-4' src={ProfileAvatar} alt="pfp" />
-        </span>
-        <div>
-          <span className='block text-gray-600'>{shortenWallet(wallet)}</span>
+    <li 
+      className={`pl-[16px] pr-[5px] py-[9px] h-[69px] mb-2`}
+      style={{
+        backdropFilter: 'blur(100px)',
+        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+        borderRadius: '15px',
+        transform: 'translateZ(0)', 
+      }}
+    >
+      <div className='flex items-center justify-between'>
+        <div className='flex items-center'>
+          <span className='bg-black items-center h-[51px] w-[51px] flex px-2 rounded-full mr-3'>
+            <img className='h-[51px] w-[51px]' src={ProfileAvatar} alt="pfp" />
+          </span>
+          <div>
+            <span className='block text-white text-[12px] leading-[22px]'>{shortenWallet(wallet)}</span>
+          </div>
         </div>
+        {managed ? (
+          <button onClick={handleRemoveClick} className='flex items-center'>
+            <MdDeleteOutline className='size-10 rounded-lg p-2' />
+          </button>
+        ) : (
+          <span className='font-light text-white text-[12px] leading-[22px]'>${ balance % 1 === 0 ?  balance.toFixed(0) : balance.toFixed(2) }</span>
+        )}
       </div>
-      {managed ? (
-        <button onClick={handleRemoveClick} className='flex items-center'>
-          <MdDeleteOutline className='size-10 bg-red-300 rounded-lg p-2' />
-        </button>
-      ) : (
-        <span className='font-light'>${ balance % 1 === 0 ?  balance.toFixed(0) : balance.toFixed(2) }</span>
-      )}
-      <span className='absolute bottom-0 left-1/2 transform flex w-full rounded-b-full justify-center mt-12 -translate-x-1/2 text-yellow-500 text-sm font-semibold'></span>
     </li>
   );
 };

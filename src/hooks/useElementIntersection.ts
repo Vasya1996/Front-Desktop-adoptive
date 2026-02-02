@@ -7,7 +7,7 @@ interface UseElementIntersectionReturn {
     checkIntersection: () => void;
 }
 
-const OVERLAP_PADDING = 30;
+const OVERLAP_PADDING = 100;
 
 export const useElementIntersection = (): UseElementIntersectionReturn => {
     const [fontSizeCounter, setFontSizeCounter] = useState<number>(0);

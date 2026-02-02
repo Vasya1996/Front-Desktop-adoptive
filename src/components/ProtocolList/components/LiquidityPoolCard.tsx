@@ -31,13 +31,18 @@ export const LiquidityPoolCard: FC<LiquidityPoolCardProps> = ({ poolName, poolDa
                 {pool.totalApy && <p className="text-gray-400 font-medium text-lg">{getAPYLabel(pool.type)} {pool.totalApy}%</p>}
               </div>
             </div>
-            <div className="p-4 bg-white rounded-2xl shadow-md">
+            <div className="p-4 rounded-2xl shadow-md" style={{
+                backdropFilter: 'blur(100px)',
+                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                // Force hardware acceleration to potentially fix backdropFilter flickering
+                transform: 'translateZ(0)', 
+            }}>
               <div className="mb-2">
                 <div className="flex justify-between items-center">
                   <p className="text-blue-500 bg-blue-100 rounded-full px-4 py-1 h-8">
                     {pool.type}
                   </p>
-                  <p className="text-xl font-bold mt-2">
+                  <p className="text-xl font-bold mt-2 text-white">
                     ${formatNumber(parseFloat(pool.usd_sum), false)}
                   </p>
                 </div>

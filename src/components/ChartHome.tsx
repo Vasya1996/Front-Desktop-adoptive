@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import Chart, { SelectedPoint } from "./Chart";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useElementIntersection } from "@/hooks";
-import { Skeleton } from "./ui/skeleton";
+// import { Skeleton } from "./ui/skeleton";
 import {
 	formatIntNumber,
 	formatNumber,
@@ -18,7 +18,7 @@ import {
 	getTimelinePeriodAndIntervalKey,
 	updateChartPnlData,
 } from "@/utils";
-import { TIMELINES_INTERVALS_SECONDS, CACHE_OPTIONS } from "@/constants";
+import { TIMELINES_INTERVALS_SECONDS, CACHE_OPTIONS, TimelineKeys } from "@/constants";
 import { PNL_API } from "@/api/pnl";
 import { ChartData } from "@/types";
 import { TON_CENTER_API } from "@/api/tonCenter";
@@ -30,10 +30,73 @@ interface ChartHomeProps {
 	friendWalletAddress?: string;
 }
 
+// Функция для генерации пустых данных для графика
+const generateEmptyChartData = (timeline: keyof typeof TIMELINES_INTERVALS_SECONDS): ChartData[] => {
+	const now = new Date().getTime(); // Используем текущее время в миллисекундах
+	const data: ChartData[] = [];
+	
+	// Определяем интервал между точками в зависимости от таймлайна
+	let intervalMs = 7 * 24 * 60 * 60 * 1000; // По умолчанию 1 неделя
+	let totalPoints = 52; // По умолчанию год
+	
+	switch (timeline) {
+		case TimelineKeys.Day:
+			intervalMs = 60 * 60 * 1000; // 1 час
+			totalPoints = 24;
+			break;
+		case TimelineKeys.Week:
+			intervalMs = 24 * 60 * 60 * 1000 / 7; // 1/7 дня
+			totalPoints = 7;
+			break;
+		case TimelineKeys.Month:
+			intervalMs = 24 * 60 * 60 * 1000; // 1 день
+			totalPoints = 30;
+			break;
+		case TimelineKeys.Year:
+			intervalMs = 24 * 60 * 60 * 1000 * 30; // 30 дней
+			totalPoints = 12;
+			break;
+		case TimelineKeys.MAX:
+			intervalMs = 24 * 60 * 60 * 1000 * 30; // 30 дней
+			totalPoints = 36; // 3 года
+			break;
+	}
+	
+	// Генерируем точки
+	for (let i = 0; i < totalPoints; i++) {
+		// Вычисляем временную метку для каждой точки
+		const timestamp = Math.floor(now - (totalPoints - i - 1) * intervalMs);
+		
+		// Проверяем, что временная метка валидна
+		if (timestamp > 0 && timestamp <= now) {
+			data.push({
+				net_worth: 0,
+				balance: 0,
+				timestamp,
+				pnl_usd: 0,
+				pnl_percentage: 0,
+				total_price: 0
+			});
+		}
+	}
+	
+	// Убедимся, что у нас есть хотя бы одна точка с текущим временем
+	if (data.length === 0) {
+		data.push({
+			net_worth: 0,
+			balance: 0,
+			timestamp: now,
+			pnl_usd: 0,
+			pnl_percentage: 0,
+			total_price: 0
+		});
+	}
+	
+	return data;
+};
+
 export function ChartHome({
 	timeline,
-	onMouseDown,
-	onMouseUp,
 	friendWalletAddress,
 }: ChartHomeProps) {
 	const walletAddress = useTonAddress();
@@ -67,7 +130,7 @@ export function ChartHome({
 
 	const {
 		data: mainChartData,
-		isLoading: isLoadingMainChartData,
+		// isLoading: isLoadingMainChartData,
 		refetch: refetchMainChartData,
 	} = useQuery<ChartData[]>({
 		queryKey: [
@@ -89,16 +152,25 @@ export function ChartHome({
 	});
 
 	const updatedChartData = useMemo(() => {
-		if (!mainChartData) {
+		if (!mainChartData || !targetAddress) {
 			return [];
 		}
 
 		return updateChartPnlData(mainChartData);
-	}, [mainChartData]);
+	}, [mainChartData, targetAddress]);
+
+	// Генерируем пустые данные, если нет реальных данных
+	const chartDataToUse = useMemo(() => {
+		return generateEmptyChartData(timeline);
+		// if (updatedChartData && updatedChartData.length > 0) {
+		// 	return updatedChartData;
+		// }
+		// return generateEmptyChartData(timeline);
+	}, [updatedChartData, timeline]);
 
 	const lastChartData = useMemo(
-		() => updatedChartData?.[updatedChartData?.length - 1],
-		[updatedChartData]
+		() => chartDataToUse[chartDataToUse.length - 1],
+		[chartDataToUse]
 	);
 
 	useEffect(() => {
@@ -125,31 +197,27 @@ export function ChartHome({
 		checkIntersection();
 	}, [currentNetWorth, currentPnlData, currentTimestamp]);
 
-	if (isLoadingMainChartData) {
-		return (
-			<div className="pb-4 mb-14">
-				<div className="px-4">
-					<Skeleton className="w-20 h-4 bg-gray-700 mb-1 rounded-xl" />
-					<Skeleton className="w-40 h-10 bg-gray-700 rounded-xl" />
-					<Skeleton className="w-32 h-4 bg-gray-700 mt-1 rounded-xl" />
-				</div>
-			</div>
-		);
-	}
+	// if (isLoadingMainChartData) {
+	// 	return (
+	// 		<div className="pb-4 mb-14">
+	// 			<div className="px-4">
+	// 				<Skeleton className="w-20 h-4 bg-gray-700 mb-1 rounded-xl" />
+	// 				<Skeleton className="w-40 h-10 bg-gray-700 rounded-xl" />
+	// 				<Skeleton className="w-32 h-4 bg-gray-700 mt-1 rounded-xl" />
+	// 			</div>
+	// 		</div>
+	// 	);
+	// }
 
-	const hasMainChartData = updatedChartData && updatedChartData?.length > 0;
+	// const hasMainChartData = updatedChartData && updatedChartData?.length > 0 && targetAddress;
 
 	const handleSelectPoint = (data: SelectedPoint) => {
 		setSelectedPoint(data);
 	};
 
-	if (!hasMainChartData) {
-		return null;
-	}
-
 	return (
 		<>
-			<div className="px-5">
+			<div className="px-5 relative z-10000">
 				<p className="text-gray-400 mt-2 font-light">NetWorth</p>
 				<div className="flex items-center justify-between">
 					<h2
@@ -173,7 +241,7 @@ export function ChartHome({
 								)} ${
 									Number(currentPnlData?.pnl_percentage) >= 0 ||
 									!currentPnlData.pnl_percentage
-										? "text-green-600"
+										? "text-[#35E731]"
 										: "text-red-600"
 								} flex justify-end whitespace-nowrap`}
 							>
@@ -187,7 +255,7 @@ export function ChartHome({
 								className={`${downgradeFontSize(
 									"text-xs",
 									fontSizeCounter
-								)} text-gray-400 flex justify-end leading-extra-tight whitespace-nowrap`}
+								)} text-[#D1D5DB] flex justify-end leading-extra-tight whitespace-nowrap`}
 							>
 								{getDateAndTime(currentTimestamp)}
 							</span>
@@ -196,10 +264,8 @@ export function ChartHome({
 				</div>
 			</div>
 			<Chart
-				worth_chart={updatedChartData}
+				worth_chart={chartDataToUse}
 				onSelectPoint={handleSelectPoint}
-				onMouseDown={onMouseDown}
-				onMouseUp={onMouseUp}
 			/>
 		</>
 	);

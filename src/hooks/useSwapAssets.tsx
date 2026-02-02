@@ -1,5 +1,4 @@
-import { useAssetList } from "@ston-fi/omniston-sdk-react";
-import { RefetchOptions, useQuery } from "@tanstack/react-query";
+import { useQuery, RefetchOptions } from "@tanstack/react-query";
 import { API } from "@/api/api";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { convertToUserFriendlyAddress } from "@/utils/convertToUserFriendlyAddress";
@@ -7,6 +6,7 @@ import { useMemo } from "react";
 import { Asset } from "@/types";
 import { formatNumber } from "@/utils";
 import { CACHE_OPTIONS_FAST, OMNISTON_ASSETS } from "@/constants";
+import { useStonFiAssets } from "./useStonFiAssets";
 
 export interface SwapAsset {
   address: string;
@@ -24,10 +24,8 @@ interface SwapAssetsResponse {
 }
 
 export const useSwapAssets = (): SwapAssetsResponse => {
-  // Get asset list from the hook
-  const { data: assetList } = useAssetList();
-
-  const omnistonAssets = useMemo(() => assetList && assetList?.assets && assetList.assets?.length > 0 ? assetList : OMNISTON_ASSETS, [assetList?.assets]);
+  // Используем только StonFi активы
+  const { data: stonfiAssets } = useStonFiAssets();
 
   const userFriendlyAddress = useTonAddress();
 
@@ -35,6 +33,7 @@ export const useSwapAssets = (): SwapAssetsResponse => {
   const { data: externalData, refetch } = useQuery({
     queryKey: ["assets", userFriendlyAddress],
     queryFn: () => API.getAssetsByWallet(userFriendlyAddress),
+    enabled: !!userFriendlyAddress,
     ...CACHE_OPTIONS_FAST
   });
 
@@ -48,32 +47,52 @@ export const useSwapAssets = (): SwapAssetsResponse => {
     imageUrl: item.image_url,
   })),[externalData]);
 
-  // Merge data based on address
-  const mergedAssetList = useMemo(() => omnistonAssets?.assets.map((asset) => {
+  // Преобразуем stonfiAssets в формат, аналогичный omnistonAssets
+  const formattedStonfiAssets = useMemo(() => {
+    if (!stonfiAssets) return OMNISTON_ASSETS.assets;
 
-    const matchingExternalData = formattedExternalData?.find(
-      (externalAsset) => externalAsset.address === asset.address?.address
-    );
+    return stonfiAssets.map(asset => ({
+      address: { address: asset.contractAddress },
+      amount: 0, // Будет заполнено позже при объединении с balances
+      price: 0,  // Будет заполнено позже
+      name: asset.meta?.displayName || asset.contractAddress.substring(0, 8),
+      symbol: asset.meta?.symbol || "UNKNOWN",
+      imageUrl: asset.meta?.imageUrl || "",
+      decimals: asset.meta?.decimals || 9
+    }));
+  }, [stonfiAssets]);
 
-    if (matchingExternalData) {
-      const amount = +matchingExternalData.amount / Math.pow(10, +asset.decimals);
+  // Используем формат stonfiAssets вместо omnistonAssets
+  const mergedAssetList = useMemo(() => {
+    const assetSource = formattedStonfiAssets.length > 0 
+      ? formattedStonfiAssets 
+      : OMNISTON_ASSETS.assets;
+
+    return assetSource.map((asset) => {
+      const matchingExternalData = formattedExternalData?.find(
+        (externalAsset) => externalAsset.address === asset.address?.address
+      );
+
+      if (matchingExternalData) {
+        const amount = +matchingExternalData.amount / Math.pow(10, +asset.decimals);
+        return {
+          ...asset,
+          address: asset.address?.address,
+          amount: amount,
+          price: formatNumber(matchingExternalData.price * Number(amount), false),
+        };
+      }
+
+      // Return original asset if no match is found
       return {
         ...asset,
-        address: asset.address?.address,
-        amount: amount,
-        price: formatNumber(matchingExternalData.price * Number(amount), false),
+        address: asset.address?.address
       };
-    }
-
-    // Return original asset if no match is found
-    return {
-      ...asset,
-      address: asset.address?.address
-    };
-  }), [omnistonAssets, formattedExternalData]);
+    });
+  }, [formattedStonfiAssets, formattedExternalData]);
 
   return {
-    assets: mergedAssetList ?? [],
+    assets: mergedAssetList as SwapAsset[] ?? [],
     refetchBalances: refetch,
   };
 };

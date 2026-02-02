@@ -1,4 +1,4 @@
-import { formatNumber } from "@/utils";
+	import { formatNumber } from "@/utils";
 import { PoolHeader } from "./PoolHeader";
 import { ProtocolNames } from "@/constants";
 import { FC, ReactElement } from "react";
@@ -35,18 +35,26 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 							</div>
 						</div>
 					</div>
-					<div className="p-4 bg-white rounded-2xl shadow-md">
+					<div 
+						className="p-4 rounded-2xl shadow-md" 
+						style={{
+							backdropFilter: 'blur(100px)',
+							backgroundColor: 'rgba(255, 255, 255, 0.15)',
+							// Force hardware acceleration to potentially fix backdropFilter flickering
+							transform: 'translateZ(0)', 
+						}}
+					>
 						<div className="mb-2">
 							<div className="flex justify-between items-center">
 								<p className="text-blue-500 bg-blue-100 rounded-full px-3 py-1 h-8 flex items-center gap-x-2">
-									{pool.direction === "LONG" ? (
+									{pool.direction.toUpperCase() === "LONG" ? (
 										<MoveUpRight className="text-green-400 h-5 w-5" strokeWidth={4} />
 									) : (
 										<MoveDownRight className="text-red-400 h-5 w-5" strokeWidth={4} />
 									)}
 									<span className="flex gap-x-2 items-center">{pool.direction} <span className="text-sm">x{pool.leverage.toFixed(2)}</span></span>
 								</p>
-								<p className="text-xl font-bold mt-2">
+								<p className="text-xl font-bold mt-2 text-white">
 									${formatNumber(pool.total_balance_usd, false)}
 								</p>
 							</div>
@@ -54,10 +62,10 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 								<div className="flex justify-between items-center">
 									<div className="flex items-center">
 										<div className="flex">
-											<img src={pool.icon[0]} className="w-6 h-6" />
-											<img src={pool.icon[1]} className="-ml-2 w-6 h-6" />
+											<img src={pool.icon[0]} className="w-[30px] h-[30px]" />
+											<img src={pool.icon[1]} className="-ml-2 w-[30px] h-[30px]" />
 										</div>
-										<p className="ml-1 opacity-80 py-4">{pool.name}</p>
+										<p className="ml-[5px] opacity-80 py-4 text-white">{pool.name}</p>
 									</div>
 									<p
 										className={`${
@@ -73,7 +81,7 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 								</div>
 								<div className="flex w-full justify-between text-sm">
 									<div className="flex flex-col">
-										<p className="py-2 text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
+										<p className="py-2 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
 											Asset/Amount
 										</p>
 										<div className="flex items-center">
@@ -81,28 +89,28 @@ export const StormPoolCard: FC<LiquidityPoolCardProps> = ({
 												<img src={pool.icon[0]} className="w-6 h-6" alt="" />
 											</div>
 											<div className="flex flex-col justify-center ml-2">
-												<p className="text-xs text-black uppercase tracking-wider whitespace-nowrap">
+												<p className="text-xs text-white uppercase tracking-wider whitespace-nowrap">
 													{formatNumber(pool.total_balance_token, true)}
 												</p>
-												<p className="text-xs text-black/50 uppercase tracking-wider whitespace-nowrap">
+												<p className="text-xs text-white/50 uppercase tracking-wider whitespace-nowrap">
 													{pool.name.split("/")[0] || pool.name}
 												</p>
 											</div>
 										</div>
 									</div>
 									<div className="flex flex-col">
-										<p className="py-2 text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
+										<p className="py-2 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
 											Entry Price
 										</p>
-										<p className="py-2 px-1 text-xs text-right text-black uppercase tracking-wider whitespace-nowrap">
+										<p className="py-2 px-1 text-xs text-right text-white uppercase tracking-wider whitespace-nowrap">
 											{formatNumber(pool.entry_price, true)}
 										</p>
 									</div>
 									<div className="flex flex-col">
-										<p className="py-2 text-xs font-medium uppercase text-gray-400 tracking-wider text-right whitespace-nowrap">
+										<p className="py-2 text-xs font-medium uppercase text-[#9CA3AF] tracking-wider text-right whitespace-nowrap">
 											Est.Liq.Price
 										</p>
-										<p className="py-2 px-1 text-right text-xs text-black uppercase tracking-wider whitespace-nowrap">
+										<p className="py-2 px-1 text-right text-xs text-white uppercase tracking-wider whitespace-nowrap">
 											{formatNumber(pool.elp, false, 6)}
 										</p>
 									</div>

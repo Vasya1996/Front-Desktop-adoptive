@@ -3,7 +3,7 @@ name: Deploy to test
 on:
   push:
     branches:
-      - main
+      - dev
 
 jobs:
   deploy:
@@ -12,9 +12,11 @@ jobs:
       - name: SSH and deploy to production server
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ secrets.DEPLOY_HOST_PROD }}
-          username: yaroslav
+          host: ${{ secrets.DEPLOY_HOST_TEST }}
+          username: default_user
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /opt/trust_api/frontend_dist
-            git pull origin dev && npm install --force &&  npm run build --host
+            cd /home/default_user/frontend/Traction-Eye
+            git pull origin dev
+            npm install --force
+            npm run build --host

@@ -15,22 +15,22 @@ export const TokenList: FC<TokenListProps> = ({ title, tokens }) => {
 
   return (
     <div className="mt-4">
-      <div className="grid grid-cols-3 text-gray-500 text-sm">
-        <p className="py-2 px-3 text-left text-sm font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
+      <div className="grid grid-cols-12">
+        <p className="col-span-5 py-2 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
           {title}
         </p>
-        <p className="py-2 pl-5 pr-3 text-left text-sm font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
+        <p className="col-span-4 py-2 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider whitespace-nowrap">
           AMOUNT
         </p>
-        <p className="py-2 px-3 text-sm font-medium text-gray-400 uppercase tracking-wider text-right whitespace-nowrap">
+        <p className="col-span-3 py-2 text-xs font-medium text-[#9CA3AF] uppercase tracking-wider text-right whitespace-nowrap">
           USD VALUE
         </p>
       </div>
       {filteredToken
-        .sort((a, b) => parseFloat(b.usd_value) - parseFloat(a.usd_value)) // Sort by USD value in descending order
+        .sort((a, b) => parseFloat(b.usd_value) - parseFloat(a.usd_value))
         .map(token => (
           <TokenItem key={token.token_name} token={token} />
-        ))}
+      ))}
     </div>
   );
 };

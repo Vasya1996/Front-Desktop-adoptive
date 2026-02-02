@@ -1,7 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { QuoteRequest, useOmniston } from "@ston-fi/omniston-sdk-react";
 import { useEffect, useState } from "react";
 import { SwapAsset } from "./useSwapAssets";
-import { Subscription } from "rxjs";
 
 export interface Quote {
   askUnits: number;
@@ -38,12 +38,12 @@ export const useQuote = ({
   const [omnistonQuote, setOmnistonQuote] = useState<OmnistonQuote | null>(null);
 
   useEffect(() => {
-    let unsubscribe: Subscription;
+    let unsubscribe: { unsubscribe: () => void };
     if(omniston && quoteRequest && sendToken && receiveToken) {
 
       const quoteObserver = omniston.requestForQuote(quoteRequest);
 
-      unsubscribe = quoteObserver.subscribe(omnistonQuote => {
+      unsubscribe = quoteObserver.subscribe((omnistonQuote: any) => {
         const askUnits = omnistonQuote.askUnits / Math.pow(10, receiveToken.decimals);
         const offerUnits = omnistonQuote.offerUnits / Math.pow(10, sendToken.decimals);
 
@@ -59,7 +59,7 @@ export const useQuote = ({
             conversionRate,
             quoteId: omnistonQuote.quoteId
         })
-        setOmnistonQuote(omnistonQuote);
+        setOmnistonQuote(omnistonQuote as any);
       })
 
       

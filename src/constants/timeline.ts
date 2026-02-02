@@ -1,4 +1,5 @@
 export const TIMELINES: Array<keyof typeof TIMELINES_PERIOD_SECONDS> = ["1H", "1D", "1W", "1M", "1Y", "MAX"];
+export const TIMELINES_STRATEGY: Array<keyof typeof TIMELINES_PERIOD_SECONDS> = ["1D", "1W", "1M", "1Y"];
 export enum TimelineKeys {
     Hour = "1H",
     Day = "1D",

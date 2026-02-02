@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { postEvent } from "@telegram-apps/sdk";
-import { useTonAddress } from "@tonconnect/ui-react";
-import { TimelineKeys, TIMELINES, TIMELINES_INTERVALS_SECONDS } from "@/constants";
+import { TimelineKeys, TIMELINES, TIMELINES_STRATEGY, TIMELINES_INTERVALS_SECONDS } from "@/constants";
 
 interface TimelineToolbarProps {
     onTimelineSelect: (timeline: keyof typeof TIMELINES_INTERVALS_SECONDS) => void;
     friendWalletAddress?: string;
+    timelines?: typeof TIMELINES | typeof TIMELINES_STRATEGY;
 }
 
-export const TimelineToolbar = ({onTimelineSelect, friendWalletAddress}: TimelineToolbarProps) => {
-    const walletAddress = useTonAddress();
-    console.log(walletAddress, friendWalletAddress)
+export const TimelineToolbar = ({onTimelineSelect, timelines = TIMELINES}: TimelineToolbarProps) => {
 
     const [selectedTimeline, setSelectedTimeline] = useState<keyof typeof TIMELINES_INTERVALS_SECONDS>(TimelineKeys.Month);
 
@@ -21,18 +19,14 @@ export const TimelineToolbar = ({onTimelineSelect, friendWalletAddress}: Timelin
 
     };
 
-    if(!walletAddress || !friendWalletAddress) {
-         return null;
-    }
-
     return (
-        <div className="mt-3 flex justify-center text-sm">
-            <ul className="flex gap-1 bg-black py-1 px-1 rounded-xl">
-                {TIMELINES.map((timeline) => (
+        <div className="relative z-100 flex justify-center text-sm mb-[5px]">
+            <ul className="flex gap-1 bg-[#161616] px-1 rounded-xl h-[30px] items-center">
+                {timelines.map((timeline) => (
                     <li
                         key={timeline}
                         onClick={() => handleTimelineSelect(timeline)}
-                        className={`flex items-center justify-center cursor-pointer w-12 rounded-lg py-1 text-gray-500 transition-colors duration-300 ${selectedTimeline === timeline ? "bg-gray-600 text-white" : " text-gray-300"}`}
+                        className={`flex items-center justify-center cursor-pointer h-[24px] w-[40px] rounded-lg text-gray-500 transition-colors duration-300 ${selectedTimeline === timeline ? "bg-[#454545] text-white" : " text-gray-300"}`}
                     >
                         {timeline}
                     </li>
