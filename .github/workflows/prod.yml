@@ -13,7 +13,7 @@ jobs:
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.DEPLOY_HOST_PROD }}
-          username: default_user
+          username: yaroslav
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /opt/trust_api/frontend_dist
