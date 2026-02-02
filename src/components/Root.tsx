@@ -23,9 +23,6 @@ const ErrorBoundaryError: FC<{ error: unknown }> = ({ error }) => (
 
 const Inner: FC = () => {
   const debug = useLaunchParams().startParam === 'debug';
-  // const manifestUrl = useMemo(() => {
-  //   return new URL('tonconnect-manifest.json', window.location.href).toString();
-  // }, []);
 
   return (
     <OmnistonProvider apiUrl="wss://omni-ws.ston.fi">

@@ -75,7 +75,13 @@ export const userServiceClient = axios.create({
 
 userServiceClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(LocalStorageKeys.userServiceToken);
+    // Try localStorage first (old token storage)
+    let token = localStorage.getItem(LocalStorageKeys.userServiceToken);
+    
+    // Try cookie as backup (new token storage for referral service)
+    if (!token) {
+      token = getCookie('referral_api_token');
+    }
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -94,12 +100,42 @@ export const settleTonClient = axios.create({
   },
 });
 
+settleTonClient.interceptors.request.use(
+  (config) => {
+    // Use trust_api_token for settleTonClient
+    const token = getCookie('trust_api_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    console.error('Request error:', error);
+    return Promise.reject(error);
+  }
+);
+
 export const stormTonClient = axios.create({
   baseURL: 'https://prod.tractioneye.xyz/stormtrade_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+stormTonClient.interceptors.request.use(
+  (config) => {
+    // Use trust_api_token for stormTonClient
+    const token = getCookie('trust_api_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    console.error('Request error:', error);
+    return Promise.reject(error);
+  }
+);
 
 export const testTrustApiClient = axios.create({
   baseURL: 'https://prod.tractioneye.xyz/trust_api/',
@@ -110,9 +146,15 @@ export const testTrustApiClient = axios.create({
 
 testTrustApiClient.interceptors.request.use(
   (config) => {
-    const token = getCookie('trust_api_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Don't add auth header for auth endpoints (they're used to GET the token)
+    const isAuthEndpoint = config.url?.includes('/auth');
+    
+    if (!isAuthEndpoint) {
+      // ONLY use trust_api_token cookie - no fallbacks
+      const token = getCookie('trust_api_token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },
@@ -128,10 +170,15 @@ testTrustApiClient.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response) {
-      if (error.response.status === 401) {
+    if (error.response?.status === 401) {
+      const isAuthEndpoint = error.config?.url?.includes('/auth');
+      if (!isAuthEndpoint) {
+        // Token expired on a protected request - clear it
         removeCookie('trust_api_token');
+        localStorage.removeItem('trust_api_token_expiry');
+        console.log('Trust API token expired, cleared from storage');
       }
+      // 401 from /auth or /auth/check: don't clear token (we're in the process of getting it)
     }
     return Promise.reject(error);
   }

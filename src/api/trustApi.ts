@@ -162,7 +162,13 @@ export interface AuthResponse {
 }
 
 export interface AuthCheckPayload {
-	token: string;
+	timestamp: number;
+	domain: {
+		lengthBytes: number;
+		value: string;
+	};
+	signature: string;
+	payload: string;
 }
 
 export interface AuthCheckResponse {
