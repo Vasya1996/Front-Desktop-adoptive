@@ -52,35 +52,16 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     const createInvestorMutation = useMutation({
         mutationKey: ["create-investor"],
-        mutationFn: (params: { address: string; id: number; is_trader: boolean; publickey: string }) => {
-            console.log('=== CREATE INVESTOR MUTATION CALLED ===');
-            console.log('params:', params);
-            return TRUST_API.createInvestor(params);
-        },
-        onSuccess: async (data) => {
-            console.log('=== CREATE INVESTOR onSuccess CALLED ===');
-            console.log('Success data:', data);
-            // Auth will be handled by the useEffect hook
-        },
+        mutationFn: (params: { address: string; id: number; is_trader: boolean; publickey: string }) =>
+            TRUST_API.createInvestor(params),
         onError: (error) => {
-            console.error('=== CREATE INVESTOR onError CALLED ===');
             console.error('Create investor error:', error);
-            console.error('Error details:', JSON.stringify(error, null, 2));
         }
     });
 
     useEffect(() => {
-        console.log('useEffect [wallet, userId] triggered');
-        console.log('wallet:', !!wallet);
-        console.log('userId:', userId);
-        console.log('investorCreated:', investorCreatedRef.value);
-        console.log('authAttempted:', authAttemptedRef.value);
-        console.log('mutation pending:', createInvestorMutation.isPending);
-        
         if (wallet?.account.address && wallet?.account.publicKey && userId) {
-            // Try to create investor (will fail if already exists, which is fine)
             if (!investorCreatedRef.value) {
-                console.log('Creating investor...');
                 investorCreatedRef.value = true;
                 createInvestorMutation.mutate({
                     address: wallet.account?.address,
@@ -89,21 +70,16 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     publickey: wallet.account?.publicKey,
                 });
             }
-            
-            // ALWAYS try to authenticate when wallet connects (regardless of investor creation)
+
             if (tonConnectUI && !authAttemptedRef.value) {
-                console.log('Wallet connected - authenticating with Trust API...');
                 authAttemptedRef.value = true;
-                
+
                 authenticateWithTrust({
                     userId,
                     strategyId: 0,
                     tonConnectUI,
-                }).then(() => {
-                    console.log('Trust API authenticated successfully on wallet connection');
-                }).catch((error) => {
-                    console.error('Trust API authentication failed on wallet connection:', error);
-                    authAttemptedRef.value = false; // Reset on error
+                }).catch(() => {
+                    authAttemptedRef.value = false;
                 });
             }
         }
@@ -231,7 +207,7 @@ export const useTonConnectLogin = (withRedirect = true) => {
                         payload = authResponse.token;
                     }
                 } catch (error) {
-                    console.error('[connectWallet] Failed to get auth payload:', error);
+                    console.error('Failed to get auth payload:', error);
                 }
             }
             
