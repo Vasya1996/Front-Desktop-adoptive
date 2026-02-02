@@ -1,4 +1,4 @@
-name: Deploy to prod
+name: Deploy to test
 
 on:
   push:
@@ -13,11 +13,8 @@ jobs:
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.DEPLOY_HOST_PROD }}
-          username: default_user
+          username: yaroslav
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /home/default_user/frontend/Traction-Eye
-            git pull
-            npm install --force
-            export NODE_OPTIONS="--max-old-space-size=2048"
-            npm run build --host
+            cd /opt/trust_api/frontend_dist
+            git pull origin dev && npm install --force &&  npm run build --host
