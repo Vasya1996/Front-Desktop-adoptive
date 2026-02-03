@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
+import { getTrustAuthToken } from '@/utils/trustAuth';
 import { Token } from '../types';
 import { TradeType } from '../types';
 import { toNano, getTokenDecimals, getOfferAddress, getAskAddress, calculateSlippageTolerance } from '../utils';
@@ -14,13 +15,15 @@ interface UseSwapHandlersProps {
   tradeType: TradeType;
   strategyId: string | null;
   onSuccess?: () => void;
+  onAuthRequired?: () => void;
 }
 
 export const useSwapHandlers = ({ 
   selectedToken, 
   tradeType, 
   strategyId,
-  onSuccess 
+  onSuccess,
+  onAuthRequired,
 }: UseSwapHandlersProps) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -33,6 +36,10 @@ export const useSwapHandlers = ({
       return;
     }
 
+    if (!getTrustAuthToken()) {
+      setSimulationData(null);
+      return;
+    }
 
     try {
       const offerAddress = getOfferAddress(tradeType, selectedToken);
@@ -213,6 +220,12 @@ export const useSwapHandlers = ({
       return;
     }
 
+    if (!getTrustAuthToken()) {
+      toast.error('Your session has expired. Please reconnect your wallet.');
+      onAuthRequired?.();
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -245,7 +258,7 @@ export const useSwapHandlers = ({
     } finally {
       setIsLoading(false);
     }
-  }, [selectedToken, tradeType, strategyId, handleSwapSuccess]);
+  }, [selectedToken, tradeType, strategyId, handleSwapSuccess, onAuthRequired]);
 
   return {
     isLoading,
