@@ -159,7 +159,7 @@ testTrustApiClient.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.error('Request error:', error);
+    console.log('Request error:', error);
     return Promise.reject(error);
   }
 );
@@ -171,12 +171,9 @@ testTrustApiClient.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      const isAuthEndpoint = error.config?.url?.includes('/auth');
-      if (!isAuthEndpoint) {
-        removeCookie('trust_api_token');
-        localStorage.removeItem('trust_api_token_expiry');
-      }
-      // 401 from /auth or /auth/check: don't clear token (we're in the process of getting it)
+      removeCookie('trust_api_token');
+      localStorage.removeItem('trust_api_token_expiry');
+      window.dispatchEvent(new CustomEvent('trust-api-401'));
     }
     return Promise.reject(error);
   }
