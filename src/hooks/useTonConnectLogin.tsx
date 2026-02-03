@@ -71,7 +71,8 @@ export const useTonConnectLogin = (withRedirect = true) => {
                 });
             }
 
-            if (tonConnectUI && !authAttemptedRef.value) {
+            const storedWallet = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
+            if (tonConnectUI && storedWallet && !authAttemptedRef.value) {
                 authAttemptedRef.value = true;
 
                 authenticateWithTrust({
@@ -152,6 +153,15 @@ export const useTonConnectLogin = (withRedirect = true) => {
                             userFriendlyAddress
                         );
                         localStorage.setItem(LocalStorageKeys.firstLogin, "true");
+
+                        if (userId && tonConnectUI) {
+                            await authenticateWithTrust({
+                                userId,
+                                strategyId: 0,
+                                tonConnectUI,
+                            });
+                        }
+
                         setIsAuthenticated(true);
                         toast.success(
                             <ToastNotification title="Wallet connected successfully!" />,
@@ -161,11 +171,14 @@ export const useTonConnectLogin = (withRedirect = true) => {
                         if (withRedirect) {
                             navigate("/");
                         }
-                    } catch (error) {
-                        toast.error(
-                            <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-                            { style: getToastStyle(), icon: <></> }
-                        );
+                    } catch (error: unknown) {
+                        const is401 = (error as { response?: { status?: number } })?.response?.status === 401;
+                        if (!is401) {
+                            toast.error(
+                                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                                { style: getToastStyle(), icon: <></> }
+                            );
+                        }
                         console.error('Wallet setup error:', error);
                         throw error;
                     }
@@ -174,10 +187,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
                     localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
                     console.error('Login error:', err);
-                    toast.error(
-                        <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-                        { style: getToastStyle(), icon: <></> }
-                    );
                 }
             })();
         }
