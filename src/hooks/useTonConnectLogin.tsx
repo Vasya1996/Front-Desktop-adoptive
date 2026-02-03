@@ -79,8 +79,8 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     userId,
                     strategyId: 0,
                     tonConnectUI,
-                }).catch(() => {
-                    authAttemptedRef.value = false;
+                }).catch((error) => {
+                    console.error('Trust auth failed for returning user:', error);
                 });
             }
         }
@@ -154,19 +154,37 @@ export const useTonConnectLogin = (withRedirect = true) => {
                         );
                         localStorage.setItem(LocalStorageKeys.firstLogin, "true");
 
+                        let trustAuthSuccess = false;
                         if (userId && tonConnectUI) {
-                            await authenticateWithTrust({
-                                userId,
-                                strategyId: 0,
-                                tonConnectUI,
-                            });
+                            try {
+                                await authenticateWithTrust({
+                                    userId,
+                                    strategyId: 0,
+                                    tonConnectUI,
+                                });
+                                trustAuthSuccess = true;
+                            } catch (trustAuthError: any) {
+                                console.error('Trust authentication failed:', trustAuthError);
+                                const errorMessage = trustAuthError?.message || 'Unknown error';
+                                if (errorMessage.includes('ton_proof')) {
+                                    console.warn('Wallet connected without ton_proof. Some features may not work.');
+                                }
+                            }
                         }
 
                         setIsAuthenticated(true);
-                        toast.success(
-                            <ToastNotification title="Wallet connected successfully!" />,
-                            { style: getToastStyle(), icon: <></> }
-                        );
+                        
+                        if (trustAuthSuccess) {
+                            toast.success(
+                                <ToastNotification title="Wallet connected successfully!" />,
+                                { style: getToastStyle(), icon: <></> }
+                            );
+                        } else {
+                            toast(
+                                <ToastNotification title="Wallet connected. Authentication in progress..." />,
+                                { style: getToastStyle(), icon: <></>, duration: 3000 }
+                            );
+                        }
 
                         if (withRedirect) {
                             navigate("/");
@@ -202,6 +220,14 @@ export const useTonConnectLogin = (withRedirect = true) => {
         try {
             GoogleAnalytics.openConnectWallet();
             
+            const isReconnecting = !!tonConnectUI.wallet;
+            if (isReconnecting) {
+                toast(
+                    <ToastNotification title="Reconnecting to refresh authentication..." />,
+                    { style: getToastStyle(), icon: <></>, duration: 2000 }
+                );
+            }
+            
             // Show loader in modal while fetching payload
             tonConnectUI.setConnectRequestParameters({ state: 'loading' });
             
@@ -214,9 +240,15 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     });
                     if (authResponse.token) {
                         payload = authResponse.token;
+                    } else {
+                        console.warn('Auth response did not contain token');
                     }
-                } catch (error) {
+                } catch (error: any) {
                     console.error('Failed to get auth payload:', error);
+                    const status = error?.response?.status;
+                    if (status === 401 || status === 403) {
+                        console.warn('Auth endpoint returned', status, '- continuing without ton_proof');
+                    }
                 }
             }
             
