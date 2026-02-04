@@ -1,9 +1,19 @@
 import { LocalStorageKeys } from '@/constants/localStorage';
-import { getCookie, removeCookie } from '@/utils';
+import { removeCookie } from '@/utils';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { createElement } from 'react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+
+const getTmaAuth = () => {
+  try {
+    const { initDataRaw } = retrieveLaunchParams();
+    return initDataRaw ? `tma ${initDataRaw}` : null;
+  } catch {
+    return null;
+  }
+};
 
 const apiClient = axios.create({
   baseURL: 'https://test.tractioneye.xyz/backend_api/',
@@ -14,9 +24,9 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -44,12 +54,12 @@ export const newApiClient = axios.create({
   },
 });
 
-//TODO: app.tractioneye.xyz
+//TODO: app.test.tractioneye.xyz
 newApiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -94,12 +104,38 @@ export const settleTonClient = axios.create({
   },
 });
 
+settleTonClient.interceptors.request.use(
+  (config) => {
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 export const stormTonClient = axios.create({
   baseURL: 'https://test.tractioneye.xyz/stormtrade_api/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+stormTonClient.interceptors.request.use(
+  (config) => {
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export const testTrustApiClient = axios.create({
   baseURL: 'https://test.tractioneye.xyz/trust_api/',
@@ -110,9 +146,9 @@ export const testTrustApiClient = axios.create({
 
 testTrustApiClient.interceptors.request.use(
   (config) => {
-    const token = getCookie('trust_api_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -146,9 +182,9 @@ export const testSmartApiClient = axios.create({
 
 testSmartApiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -169,6 +205,18 @@ export const oracleApiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
-// Note: Oracle API might not need auth interceptors, skipping them for now.
+
+oracleApiClient.interceptors.request.use(
+  (config) => {
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export default apiClient;
