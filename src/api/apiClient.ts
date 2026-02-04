@@ -4,6 +4,16 @@ import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { createElement } from 'react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
+import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+
+const getTmaAuth = () => {
+  try {
+    const { initDataRaw } = retrieveLaunchParams();
+    return initDataRaw ? `tma ${initDataRaw}` : null;
+  } catch {
+    return null;
+  }
+};
 
 const apiClient = axios.create({
   baseURL: 'https://prod.tractioneye.xyz/backend_api/',
@@ -14,9 +24,9 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -47,9 +57,9 @@ export const newApiClient = axios.create({
 //TODO: app.prod.tractioneye.xyz
 newApiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -102,15 +112,13 @@ export const settleTonClient = axios.create({
 
 settleTonClient.interceptors.request.use(
   (config) => {
-    // Use trust_api_token for settleTonClient
-    const token = getCookie('trust_api_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
   (error) => {
-    console.error('Request error:', error);
     return Promise.reject(error);
   }
 );
@@ -124,15 +132,13 @@ export const stormTonClient = axios.create({
 
 stormTonClient.interceptors.request.use(
   (config) => {
-    // Use trust_api_token for stormTonClient
-    const token = getCookie('trust_api_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
   (error) => {
-    console.error('Request error:', error);
     return Promise.reject(error);
   }
 );
@@ -146,15 +152,9 @@ export const testTrustApiClient = axios.create({
 
 testTrustApiClient.interceptors.request.use(
   (config) => {
-    // Don't add auth header for auth endpoints (they're used to GET the token)
-    const isAuthEndpoint = config.url?.includes('/auth');
-    
-    if (!isAuthEndpoint) {
-      // ONLY use trust_api_token cookie - no fallbacks
-      const token = getCookie('trust_api_token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -188,9 +188,9 @@ export const testSmartApiClient = axios.create({
 
 testSmartApiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
     }
     return config;
   },
@@ -211,6 +211,18 @@ export const oracleApiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
-// Note: Oracle API might not need auth interceptors, skipping them for now.
+
+oracleApiClient.interceptors.request.use(
+  (config) => {
+    const tmaAuth = getTmaAuth();
+    if (tmaAuth) {
+      config.headers.Authorization = tmaAuth;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export default apiClient;
