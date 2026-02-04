@@ -1,5 +1,5 @@
 import { LocalStorageKeys } from '@/constants/localStorage';
-import { removeCookie } from '@/utils';
+import { getCookie, removeCookie } from '@/utils';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { createElement } from 'react';
