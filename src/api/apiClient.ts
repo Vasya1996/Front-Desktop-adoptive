@@ -16,7 +16,7 @@ const getTmaAuth = () => {
 };
 
 const apiClient = axios.create({
-  baseURL: 'https://test.tractioneye.xyz/backend_api/',
+  baseURL: 'https://prod.tractioneye.xyz/backend_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -48,13 +48,13 @@ apiClient.interceptors.response.use(
 );
 
 export const newApiClient = axios.create({
-  baseURL: 'https://test.tractioneye.xyz/',
+  baseURL: 'https://prod.tractioneye.xyz/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-//TODO: app.test.tractioneye.xyz
+//TODO: app.prod.tractioneye.xyz
 newApiClient.interceptors.request.use(
   (config) => {
     const tmaAuth = getTmaAuth();
@@ -77,7 +77,7 @@ export const tonCenterApi = axios.create({
 });
 
 export const userServiceClient = axios.create({
-  baseURL: 'https://test.tractioneye.xyz/referral/',
+  baseURL: 'https://prod.tractioneye.xyz/referral/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -98,7 +98,7 @@ userServiceClient.interceptors.request.use(
   }
 );
 export const settleTonClient = axios.create({
-  baseURL: 'https://test.tractioneye.xyz/settleton_api/',
+  baseURL: 'https://prod.tractioneye.xyz/settleton_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -118,7 +118,7 @@ settleTonClient.interceptors.request.use(
 );
 
 export const stormTonClient = axios.create({
-  baseURL: 'https://test.tractioneye.xyz/stormtrade_api/',
+  baseURL: 'https://prod.tractioneye.xyz/stormtrade_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -138,7 +138,7 @@ stormTonClient.interceptors.request.use(
 );
 
 export const testTrustApiClient = axios.create({
-  baseURL: 'https://test.tractioneye.xyz/trust_api/',
+  baseURL: 'https://prod.tractioneye.xyz/trust_api/',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -174,7 +174,7 @@ testTrustApiClient.interceptors.response.use(
 );
 
 export const testSmartApiClient = axios.create({
-  baseURL: 'https://test.tractioneye.xyz/trust_smart/',
+  baseURL: 'https://prod.tractioneye.xyz/trust_smart/',
   headers: {
     'Content-Type': 'application/json',
   },
