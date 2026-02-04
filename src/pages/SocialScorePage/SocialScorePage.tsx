@@ -23,6 +23,7 @@ import { removeCookie } from "@/utils/cookie";
 import { postEvent } from "@telegram-apps/sdk-react";
 import ticketImg from './ticket.png';
 import { Spinner } from "@/components/ui/spinner";
+import { useState } from "react";
 
 const UserHeader = styled(Box)({
     top: 0,
@@ -59,10 +60,20 @@ export const SocialScorePage: React.FC = () => {
     });
 
 
-    const { initData } = retrieveLaunchParams();
+    const { initData, initDataRaw } = retrieveLaunchParams();
     const userId = initData?.user?.id;
 
     const languageCode = initData?.user?.languageCode || 'en';
+
+    const [copyInitDataOk, setCopyInitDataOk] = useState(false);
+    const handleCopyInitDataRaw = () => {
+        if (initDataRaw) {
+            navigator.clipboard.writeText(initDataRaw).then(() => {
+                setCopyInitDataOk(true);
+                setTimeout(() => setCopyInitDataOk(false), 2000);
+            });
+        }
+    };
 
     const handleLogout = async () => {
         try {
@@ -460,6 +471,46 @@ export const SocialScorePage: React.FC = () => {
                                 ))}
                             </Box>
                         )}
+                    </Box>
+
+                    {/* initDataRaw for copy */}
+                    <Box sx={{
+                        width: '100%',
+                        borderRadius: '16px',
+                        background: '#222222',
+                        padding: '16px',
+                        marginBottom: '24px',
+                    }}>
+                        <Typography sx={{ color: '#A3A3A3', fontSize: '12px', fontWeight: 500, marginBottom: '8px' }}>
+                            initDataRaw
+                        </Typography>
+                        <Typography
+                            component="pre"
+                            sx={{
+                                color: '#E0E0E0',
+                                fontSize: '11px',
+                                wordBreak: 'break-all',
+                                whiteSpace: 'pre-wrap',
+                                maxHeight: 80,
+                                overflow: 'auto',
+                                fontFamily: 'monospace',
+                            }}
+                        >
+                            {initDataRaw || '—'}
+                        </Typography>
+                        <Button
+                            size="small"
+                            onClick={handleCopyInitDataRaw}
+                            disabled={!initDataRaw}
+                            sx={{
+                                marginTop: '8px',
+                                textTransform: 'none',
+                                fontSize: '12px',
+                                color: '#E0E0E0',
+                            }}
+                        >
+                            {copyInitDataOk ? 'Copied!' : 'Copy'}
+                        </Button>
                     </Box>
                 </Box>
                 {/* <SocialScoreDrawer
