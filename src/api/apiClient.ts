@@ -76,19 +76,6 @@ export const tonCenterApi = axios.create({
   },
 });
 
-tonCenterApi.interceptors.request.use(
-  (config) => {
-    const tmaAuth = getTmaAuth();
-    if (tmaAuth) {
-      config.headers.Authorization = tmaAuth;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
 export const userServiceClient = axios.create({
   baseURL: 'https://test.tractioneye.xyz/referral/',
   headers: {
