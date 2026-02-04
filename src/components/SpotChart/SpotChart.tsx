@@ -6,6 +6,7 @@ import { TokenSelector } from './TokenSelector';
 import { TradingForm } from './TradingForm';
 import { TransactionDetails } from './TransactionDetails';
 import { SlippageModal } from './SlippageModal';
+import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
 import { useTokenSelection, useTokenPrice, useTransactionValidation, useTokenMetrics } from './hooks';
 import { useStrategyId, useStrategyBalance, useSwapHandlers } from './hooks/index';
 import { Token } from './types';
@@ -20,6 +21,7 @@ export const SpotChart: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const containerRef = useRef<HTMLDivElement>(null);
   
+  const { connectWallet } = useTonConnectLogin(false);
   const strategyId = useStrategyId();
   const strategyTonBalance = useStrategyBalance(strategyId);
   const { selectedToken, setSelectedToken } = useTokenSelection();
@@ -72,6 +74,7 @@ export const SpotChart: React.FC = () => {
     onSuccess: () => {
       setAmount('');
     },
+    onAuthRequired: connectWallet,
   });
 
   useEffect(() => {

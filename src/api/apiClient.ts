@@ -85,7 +85,13 @@ export const userServiceClient = axios.create({
 
 userServiceClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(LocalStorageKeys.userServiceToken);
+    // Try localStorage first (old token storage)
+    let token = localStorage.getItem(LocalStorageKeys.userServiceToken);
+    
+    // Try cookie as backup (new token storage for referral service)
+    if (!token) {
+      token = getCookie('referral_api_token');
+    }
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -153,7 +159,7 @@ testTrustApiClient.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.error('Request error:', error);
+    console.log('Request error:', error);
     return Promise.reject(error);
   }
 );
@@ -164,10 +170,10 @@ testTrustApiClient.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response) {
-      if (error.response.status === 401) {
-        removeCookie('trust_api_token');
-      }
+    if (error.response?.status === 401) {
+      removeCookie('trust_api_token');
+      localStorage.removeItem('trust_api_token_expiry');
+      window.dispatchEvent(new CustomEvent('trust-api-401'));
     }
     return Promise.reject(error);
   }

@@ -11,6 +11,7 @@ import { GoogleAnalytics } from '@/services';
 import toast from 'react-hot-toast';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { TRUST_API } from '@/api/trustApi';
+import { authenticateWithTrust } from '@/utils/trustAuth';
 
 export const useTonConnectLogin = (withRedirect = true) => {
     const [tonConnectUI] = useTonConnectUI();
@@ -33,6 +34,10 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     // Add loading state for connection initialization
     const [isConnectionInitialized, setIsConnectionInitialized] = useState(false);
+    
+    // Add ref to track if we've already created investor for this session
+    const investorCreatedRef = useState(() => ({ value: false }))[0];
+    const authAttemptedRef = useState(() => ({ value: false }))[0];
 
     const loginMutation = useMutation({
         mutationKey: ["login"],
@@ -56,14 +61,30 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     useEffect(() => {
         if (wallet?.account.address && wallet?.account.publicKey && userId) {
-            createInvestorMutation.mutate({
-                address: wallet.account?.address,
-                id: userId,
-                is_trader: false,
-                publickey: wallet.account?.publicKey,
-            });
+            if (!investorCreatedRef.value) {
+                investorCreatedRef.value = true;
+                createInvestorMutation.mutate({
+                    address: wallet.account?.address,
+                    id: userId,
+                    is_trader: false,
+                    publickey: wallet.account?.publicKey,
+                });
+            }
+
+            const storedWallet = localStorage.getItem(LocalStorageKeys.user_service_wallet_address);
+            if (tonConnectUI && storedWallet && !authAttemptedRef.value) {
+                authAttemptedRef.value = true;
+
+                authenticateWithTrust({
+                    userId,
+                    strategyId: 0,
+                    tonConnectUI,
+                }).catch((error) => {
+                    console.error('Trust auth failed for returning user:', error);
+                });
+            }
         }
-    }, [wallet, userId]);
+    }, [wallet, userId, tonConnectUI]);
 
     // Initialize connection state
     useEffect(() => {
@@ -132,20 +153,50 @@ export const useTonConnectLogin = (withRedirect = true) => {
                             userFriendlyAddress
                         );
                         localStorage.setItem(LocalStorageKeys.firstLogin, "true");
+
+                        let trustAuthSuccess = false;
+                        if (userId && tonConnectUI) {
+                            try {
+                                await authenticateWithTrust({
+                                    userId,
+                                    strategyId: 0,
+                                    tonConnectUI,
+                                });
+                                trustAuthSuccess = true;
+                            } catch (trustAuthError: any) {
+                                console.error('Trust authentication failed:', trustAuthError);
+                                const errorMessage = trustAuthError?.message || 'Unknown error';
+                                if (errorMessage.includes('ton_proof')) {
+                                    console.warn('Wallet connected without ton_proof. Some features may not work.');
+                                }
+                            }
+                        }
+
                         setIsAuthenticated(true);
-                        toast.success(
-                            <ToastNotification title="Wallet connected successfully!" />,
-                            { style: getToastStyle(), icon: <></> }
-                        );
+                        
+                        if (trustAuthSuccess) {
+                            toast.success(
+                                <ToastNotification title="Wallet connected successfully!" />,
+                                { style: getToastStyle(), icon: <></> }
+                            );
+                        } else {
+                            toast(
+                                <ToastNotification title="Wallet connected. Authentication in progress..." />,
+                                { style: getToastStyle(), icon: <></>, duration: 3000 }
+                            );
+                        }
 
                         if (withRedirect) {
                             navigate("/");
                         }
-                    } catch (error) {
-                        toast.error(
-                            <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-                            { style: getToastStyle(), icon: <></> }
-                        );
+                    } catch (error: unknown) {
+                        const is401 = (error as { response?: { status?: number } })?.response?.status === 401;
+                        if (!is401) {
+                            toast.error(
+                                <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
+                                { style: getToastStyle(), icon: <></> }
+                            );
+                        }
                         console.error('Wallet setup error:', error);
                         throw error;
                     }
@@ -154,10 +205,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
                     localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
                     console.error('Login error:', err);
-                    toast.error(
-                        <ToastNotification title="Looks like the TON Connect is having temporary issues. Please try again shortly" />,
-                        { style: getToastStyle(), icon: <></> }
-                    );
                 }
             })();
         }
@@ -169,9 +216,57 @@ export const useTonConnectLogin = (withRedirect = true) => {
         };
     }, [userFriendlyAddress, initDataRaw, walletAddress, isDisconnected, withRedirect, navigate]);
 
-    const connectWallet = () => {
+    const connectWallet = async () => {
         try {
             GoogleAnalytics.openConnectWallet();
+            
+            const isReconnecting = !!tonConnectUI.wallet;
+            if (isReconnecting) {
+                toast(
+                    <ToastNotification title="Reconnecting to refresh authentication..." />,
+                    { style: getToastStyle(), icon: <></>, duration: 2000 }
+                );
+            }
+            
+            // Show loader in modal while fetching payload
+            tonConnectUI.setConnectRequestParameters({ state: 'loading' });
+            
+            let payload: string | null = null;
+            if (userId) {
+                try {
+                    const authResponse = await TRUST_API.auth({
+                        user_id: userId,
+                        strategy_id: 0,
+                    });
+                    if (authResponse.token) {
+                        payload = authResponse.token;
+                    } else {
+                        console.warn('Auth response did not contain token');
+                    }
+                } catch (error: any) {
+                    console.error('Failed to get auth payload:', error);
+                    const status = error?.response?.status;
+                    if (status === 401 || status === 403) {
+                        console.warn('Auth endpoint returned', status, '- continuing without ton_proof');
+                    }
+                }
+            }
+            
+            // Force fresh connection with ton_proof: disconnect and clear storage
+            tonConnectUI.connector.disconnect();
+            localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+            localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
+            
+            if (payload) {
+                // Set ton_proof payload so wallet will request signature
+                tonConnectUI.setConnectRequestParameters({
+                    state: 'ready',
+                    value: { tonProof: payload },
+                });
+            } else {
+                tonConnectUI.setConnectRequestParameters(null);
+            }
+            
             tonConnectUI.openModal();
         } catch (error) {
             console.error('Connect wallet error:', error);

@@ -15,7 +15,7 @@ import React, { type FC, useEffect, useLayoutEffect, useMemo, useState, useRef }
 import {  Navigate, Route, Router, Routes } from "react-router-dom";
 import { postEvent } from "@telegram-apps/sdk";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
-import { TonConnectUIProvider, useTonAddress, useTonConnectModal } from "@tonconnect/ui-react";
+import { useTonAddress, useTonConnectModal } from "@tonconnect/ui-react";
 import { Toaster } from "react-hot-toast";
 import { routes } from "@/navigation/routes.tsx";
 import { StrategiesIcon, MyStrategiesIcon, ProfileIcon } from "./icons";
@@ -478,13 +478,9 @@ const AppContent: FC = () => {
 
 
 export const App: FC = () => {
-    const manifestUrl = "https://tractioneye.ru/tonconnect-manifest.json"; 
-
     return (
-        <TonConnectUIProvider manifestUrl={manifestUrl}>
-            <QueryClientProvider client={queryClient}>
-                <AppContent />
-            </QueryClientProvider>
-        </TonConnectUIProvider>
+        <QueryClientProvider client={queryClient}>
+            <AppContent />
+        </QueryClientProvider>
     );
 };
