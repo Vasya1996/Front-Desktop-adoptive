@@ -294,11 +294,11 @@ export const SocialScorePage: React.FC = () => {
             
                                 if (strategies.length === 0 || !strategies) {
                                     // Case: No strategies
-                                    primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__leaderboard=true`;
+                                    primaryShareUrl = `https://t.me/TractionEyebot/app?startapp=${referralLink}__leaderboard=true`;
                                     // shareBodyText remains empty
                                 } else {
                                     // Case: Has strategies
-                                    primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}`;
+                                    primaryShareUrl = `https://t.me/TractionEyebot/app?startapp=${referralLink}`;
             
                                     // Generate the list of pools text
                                     shareBodyText = strategies.map((strategy: UserStrategy, index) => { 
@@ -313,7 +313,7 @@ export const SocialScorePage: React.FC = () => {
                                         const roiNum = parseFloat(strategy.roi_percentage) / 100;
                                         const roiFormatted = `${roiNum >= 0 ? '+' : ''}${formatNumber(roiNum, false, 2)}%`;
                                         // Strategy URL now only included within the list text, not as the primary share URL
-                                        const strategyUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${strategy.id}`; 
+                                        const strategyUrl = `https://t.me/TractionEyebot/app?startapp=${referralLink}__strategyId=${strategy.id}`; 
                                         
                                         return `${poolName}:\n📊 PnL ${profitFormatted} / ROI ${roiFormatted}\n${strategyUrl}`;
                                     }).join('\n\n'); 

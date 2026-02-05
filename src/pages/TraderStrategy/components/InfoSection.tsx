@@ -597,7 +597,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
                     // console.log('referralLink', referralLink,'ruText',ruText); // Kept for potential debugging
                     // Use the URL of the current strategy page as the primary share URL
-                    const primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${currentStrategyId}`;
+                    const primaryShareUrl = `https://t.me/TractionEyebot/app?startapp=${referralLink}__strategyId=${currentStrategyId}`;
 
                     shareContent(
                         primaryShareUrl, // Primary URL to share
