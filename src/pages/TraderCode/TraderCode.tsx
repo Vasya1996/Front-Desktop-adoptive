@@ -13,7 +13,6 @@ const TraderCode: React.FC = () => {
   const utils = useUtils(); // Initialize utilities
 
   const [code, setCode] = useState(['', '', '', '']);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   
   // Инициализация массива ссылок на поля ввода
@@ -117,7 +116,6 @@ const TraderCode: React.FC = () => {
     const fullCode = code.join('');
     if (fullCode.length !== 4) return;
 
-    setIsSubmitting(true);
     try {
       const response = await TRUST_API.authStrategy({ code: parseInt(fullCode, 10) });
       if (response.ok) {
@@ -140,9 +138,7 @@ const TraderCode: React.FC = () => {
       );
       setCode(['', '', '', '']);
       inputRefs.current[0]?.focus();
-    } finally {
-      setIsSubmitting(false);
-    }
+    } 
   };
   
   const handleFollowClick = () => {
