@@ -6,12 +6,14 @@ import { TwitterIcon } from '@/components/icons';
 import { toast } from 'react-hot-toast';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { useUtils } from '@telegram-apps/sdk-react';
+import { TRUST_API } from '@/api/trustApi';
 
 const TraderCode: React.FC = () => {
   const navigate = useNavigate();
   const utils = useUtils(); // Initialize utilities
 
   const [code, setCode] = useState(['', '', '', '']);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   
   // Инициализация массива ссылок на поля ввода
@@ -111,26 +113,35 @@ const TraderCode: React.FC = () => {
     }
   };
   
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const fullCode = code.join('');
-    console.log('Submitted code:', fullCode);
-    
-    // Проверяем код
-    if (fullCode === '1111') {
-      // Если код правильный, выполняем редирект
-      postEvent('web_app_trigger_haptic_feedback', { type: 'impact', impact_style: 'light' });
-      navigate('/social-trade/create-strategy');
-    } else {
-      // Если код неправильный, можно добавить обработку ошибки
+    if (fullCode.length !== 4) return;
+
+    setIsSubmitting(true);
+    try {
+      const response = await TRUST_API.authStrategy({ code: parseInt(fullCode, 10) });
+      if (response.ok) {
+        postEvent('web_app_trigger_haptic_feedback', { type: 'impact', impact_style: 'light' });
+        navigate('/social-trade/create-strategy');
+      } else {
+        postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'error' });
+        toast.error(
+          <ToastNotification title="Invalid code" />,
+          { style: getToastStyle(), icon: <></> }
+        );
+        setCode(['', '', '', '']);
+        inputRefs.current[0]?.focus();
+      }
+    } catch (error) {
       postEvent('web_app_trigger_haptic_feedback', { type: 'notification', notification_type: 'error' });
       toast.error(
         <ToastNotification title="Invalid code" />,
         { style: getToastStyle(), icon: <></> }
       );
-      // Например, очистить поля или показать сообщение об ошибке
       setCode(['', '', '', '']);
-      // Фокус на первое поле
       inputRefs.current[0]?.focus();
+    } finally {
+      setIsSubmitting(false);
     }
   };
   
@@ -233,6 +244,7 @@ const TraderCode: React.FC = () => {
             variant="contained" 
             fullWidth 
             onClick={handleSubmit}
+            disabled={isSubmitting || code.join('').length !== 4}
             sx={{ 
                 height: '48px',
                 backgroundColor: '#E0E0E0', 
