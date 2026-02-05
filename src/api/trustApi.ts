@@ -162,7 +162,13 @@ export interface AuthResponse {
 }
 
 export interface AuthCheckPayload {
-	token: string;
+	timestamp: number;
+	domain: {
+		lengthBytes: number;
+		value: string;
+	};
+	signature: string;
+	payload: string;
 }
 
 export interface AuthCheckResponse {
@@ -553,6 +559,20 @@ export const TRUST_API = {
 			throw error;
 		}
 	},
+
+	authStrategy: async (payload: { code: number }): Promise<{ ok: boolean }> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.authStrategy,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error in authStrategy request:", error);
+			throw error;
+		}
+	},
+
 	withdrawFromStrategy: async ({ strategyId, payload }: { strategyId: string; payload: WithdrawFromStrategyPayload }): Promise<WithdrawFromStrategyResponse> => {
 		try {
 			const response = await testTrustApiClient.post(

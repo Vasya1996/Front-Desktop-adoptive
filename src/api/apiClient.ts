@@ -1,5 +1,5 @@
 import { LocalStorageKeys } from '@/constants/localStorage';
-import { removeCookie } from '@/utils';
+import { getCookie, removeCookie } from '@/utils';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { createElement } from 'react';
@@ -85,7 +85,13 @@ export const userServiceClient = axios.create({
 
 userServiceClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(LocalStorageKeys.userServiceToken);
+    // Try localStorage first (old token storage)
+    let token = localStorage.getItem(LocalStorageKeys.userServiceToken);
+    
+    // Try cookie as backup (new token storage for referral service)
+    if (!token) {
+      token = getCookie('referral_api_token');
+    }
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -113,6 +119,7 @@ settleTonClient.interceptors.request.use(
     return config;
   },
   (error) => {
+    console.error('Request error:', error);
     return Promise.reject(error);
   }
 );
@@ -133,6 +140,7 @@ stormTonClient.interceptors.request.use(
     return config;
   },
   (error) => {
+    console.error('Request error:', error);
     return Promise.reject(error);
   }
 );
@@ -164,10 +172,13 @@ testTrustApiClient.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response) {
-      if (error.response.status === 401) {
+    if (error.response?.status === 401) {
+      const isAuthEndpoint = error.config?.url?.includes('/auth');
+      if (!isAuthEndpoint) {
         removeCookie('trust_api_token');
+        localStorage.removeItem('trust_api_token_expiry');
       }
+      // 401 from /auth or /auth/check: don't clear token (we're in the process of getting it)
     }
     return Promise.reject(error);
   }

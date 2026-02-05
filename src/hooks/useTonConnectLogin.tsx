@@ -33,6 +33,9 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     // Add loading state for connection initialization
     const [isConnectionInitialized, setIsConnectionInitialized] = useState(false);
+    
+    // Add ref to track if we've already created investor for this session
+    const investorCreatedRef = useState(() => ({ value: false }))[0];
 
     const loginMutation = useMutation({
         mutationKey: ["login"],
@@ -56,12 +59,15 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     useEffect(() => {
         if (wallet?.account.address && wallet?.account.publicKey && userId) {
-            createInvestorMutation.mutate({
-                address: wallet.account?.address,
-                id: userId,
-                is_trader: false,
-                publickey: wallet.account?.publicKey,
-            });
+            if (!investorCreatedRef.value) {
+                investorCreatedRef.value = true;
+                createInvestorMutation.mutate({
+                    address: wallet.account?.address,
+                    id: userId,
+                    is_trader: false,
+                    publickey: wallet.account?.publicKey,
+                });
+            }
         }
     }, [wallet, userId]);
 
@@ -169,9 +175,43 @@ export const useTonConnectLogin = (withRedirect = true) => {
         };
     }, [userFriendlyAddress, initDataRaw, walletAddress, isDisconnected, withRedirect, navigate]);
 
-    const connectWallet = () => {
+    const connectWallet = async () => {
         try {
             GoogleAnalytics.openConnectWallet();
+            
+            // Show loader in modal while fetching payload
+            tonConnectUI.setConnectRequestParameters({ state: 'loading' });
+            
+            let payload: string | null = null;
+            if (userId) {
+                try {
+                    const authResponse = await TRUST_API.auth({
+                        user_id: userId,
+                        strategy_id: 0,
+                    });
+                    if (authResponse.token) {
+                        payload = authResponse.token;
+                    }
+                } catch (error) {
+                    console.error('Failed to get auth payload:', error);
+                }
+            }
+            
+            // Force fresh connection with ton_proof: disconnect and clear storage
+            tonConnectUI.connector.disconnect();
+            localStorage.removeItem(LocalStorageKeys.tonConnectStorageBridgeConnection);
+            localStorage.removeItem(LocalStorageKeys.tonConnectUIPreferredWallet);
+            
+            if (payload) {
+                // Set ton_proof payload so wallet will request signature
+                tonConnectUI.setConnectRequestParameters({
+                    state: 'ready',
+                    value: { tonProof: payload },
+                });
+            } else {
+                tonConnectUI.setConnectRequestParameters(null);
+            }
+            
             tonConnectUI.openModal();
         } catch (error) {
             console.error('Connect wallet error:', error);

@@ -15,6 +15,7 @@ import { Strategy, TRUST_API } from '@/api/trustApi';
 import { ClaimSuccessModal } from './ClaimSuccessModal';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { toast } from 'react-hot-toast';
+import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
 
 const Card = styled(Box)({
     background: '#222222',
@@ -141,6 +142,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 }) => {
     const { initData } = retrieveLaunchParams();
 	const { shareContent } = useTelegramShare();
+    const { connectWallet, isConnected } = useTonConnectLogin(false);
     const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
     const [tooltipPosition, setTooltipPosition] = useState({ top: 0 });
     const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
@@ -183,6 +185,15 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const languageCode = initData?.user?.languageCode || 'en';
     
     const handleClaim = async () => {
+        if (!isConnected) {
+            toast.success(
+                <ToastNotification title="Connect your wallet to claim rewards" />,
+                { style: getToastStyle(), icon: <></> }
+            );
+            connectWallet();
+            return;
+        }
+
         if (!availableProfit || availableProfit <= 0) {
             toast.error(
                 <ToastNotification title="No rewards available to claim" />,
@@ -578,7 +589,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     const currentStrategyId = strategyId; // ID of the page we are currently on
 
                     // Generate the list of pools text
-                    const poolName = `Pool №1 (7d)`; // Keep user's edit
+                    const poolName = strategyData?.name ?? 'Pool';
                     // PnL from strategy/get: roi (absolute in TON), roi_percentage (in %)
                     const roiAbs = parseFloat(strategyData.roi ?? '0');
                     const isPositive = roiAbs > 0;
@@ -597,7 +608,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
                     // console.log('referralLink', referralLink,'ruText',ruText); // Kept for potential debugging
                     // Use the URL of the current strategy page as the primary share URL
-                    const primaryShareUrl = `https://t.me/TractionEyeTestBot/app?startapp=${referralLink}__strategyId=${currentStrategyId}`;
+                    const primaryShareUrl = `https://t.me/TractionEyebot/app?startapp=${referralLink}__strategyId=${currentStrategyId}`;
 
                     shareContent(
                         primaryShareUrl, // Primary URL to share

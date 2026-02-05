@@ -91,9 +91,8 @@ export const TraderSettings: FC = () => {
         if (!channel.trim()) {
             return true; // Поле не обязательное
         }
-        
-        // Правильный формат: https://t.me/username
-        const telegramRegex = /^https:\/\/t\.me\/[a-zA-Z0-9_]+$/;
+        // Все ссылки t.me: username (https://t.me/username) или инвайт (https://t.me/+U0r5gbhVnYY0OWMy)
+        const telegramRegex = /^https:\/\/t\.me\/[^\s]+$/;
         return telegramRegex.test(channel.trim());
     };
 
