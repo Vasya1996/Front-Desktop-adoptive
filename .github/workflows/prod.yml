@@ -13,10 +13,8 @@ jobs:
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.DEPLOY_HOST_TEST }}
-          username: default_user
+          username: yaroslav
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /home/default_user/frontend/Traction-Eye
-            git pull origin dev
-            npm install --force
-            npm run build --host
+            cd /opt/trust_api/frontend_dist
+            git pull origin dev && npm install --force &&  npm run build --host
