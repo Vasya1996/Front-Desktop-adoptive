@@ -244,7 +244,6 @@ const TraderCode: React.FC = () => {
             variant="contained" 
             fullWidth 
             onClick={handleSubmit}
-            disabled={isSubmitting || code.join('').length !== 4}
             sx={{ 
                 height: '48px',
                 backgroundColor: '#E0E0E0', 

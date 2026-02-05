@@ -589,7 +589,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     const currentStrategyId = strategyId; // ID of the page we are currently on
 
                     // Generate the list of pools text
-                    const poolName = `Pool №1 (7d)`; // Keep user's edit
+                    const poolName = strategyData?.name ?? 'Pool';
                     // PnL from strategy/get: roi (absolute in TON), roi_percentage (in %)
                     const roiAbs = parseFloat(strategyData.roi ?? '0');
                     const isPositive = roiAbs > 0;
