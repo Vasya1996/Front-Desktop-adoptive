@@ -11,7 +11,6 @@ import { GoogleAnalytics } from '@/services';
 import toast from 'react-hot-toast';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { TRUST_API } from '@/api/trustApi';
-import { authenticateWithTrust } from '@/utils/trustAuth';
 
 export const useTonConnectLogin = (withRedirect = true) => {
     const [tonConnectUI] = useTonConnectUI();
@@ -37,7 +36,6 @@ export const useTonConnectLogin = (withRedirect = true) => {
     
     // Add ref to track if we've already created investor for this session
     const investorCreatedRef = useState(() => ({ value: false }))[0];
-    const authAttemptedRef = useState(() => ({ value: false }))[0];
 
     const loginMutation = useMutation({
         mutationKey: ["login"],
@@ -70,20 +68,8 @@ export const useTonConnectLogin = (withRedirect = true) => {
                     publickey: wallet.account?.publicKey,
                 });
             }
-
-            if (tonConnectUI && !authAttemptedRef.value) {
-                authAttemptedRef.value = true;
-
-                authenticateWithTrust({
-                    userId,
-                    strategyId: 0,
-                    tonConnectUI,
-                }).catch(() => {
-                    authAttemptedRef.value = false;
-                });
-            }
         }
-    }, [wallet, userId, tonConnectUI]);
+    }, [wallet, userId]);
 
     // Initialize connection state
     useEffect(() => {
