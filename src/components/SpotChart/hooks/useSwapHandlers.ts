@@ -140,56 +140,74 @@ export const useSwapHandlers = ({
       return toastIdRef.current;
     };
 
-    if (result.deal_id) {
+    const onConfirmed = (txHash?: string, pendingToastId?: string) => {
+      if (pendingToastId) toast.dismiss(pendingToastId);
       invalidateAggregated();
-      showSuccessToast(result.tx_hash);
+      showSuccessToast(txHash);
       resetForm();
       redirectToAssets();
-    } else if (result.tx_hash?.startsWith('seqno:')) {
-      toast.success('Transaction sent, waiting for confirmation...');
-      setTimeout(async () => {
+    };
+
+    const pollDealStatus = async (dealId: number, txHash: string | undefined, pendingToastId: string) => {
+      const POLL_INTERVAL_MS = 5000;
+      const MAX_ATTEMPTS = 36; // ~3 minutes
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
         try {
-          const checkResult = await TRUST_API.checkSwap(strategyId, {
-            tx_hash: result.tx_hash!
-          });
-          if (checkResult.success) {
-            invalidateAggregated();
-            showSuccessToast(result.tx_hash);
-            resetForm();
-            redirectToAssets();
-          } else {
-            toast.error(`Registration failed: ${checkResult.error}`);
+          const statusResult = await TRUST_API.getSwapStatus(strategyId, dealId);
+          if (statusResult.swap_status === 'confirmed') {
+            onConfirmed(txHash, pendingToastId);
+            return;
           }
-        } catch (error: any) {
-          console.error('Failed to check swap status:', error);
+          if (statusResult.swap_status === 'failed') {
+            toast.dismiss(pendingToastId);
+            toast.error(`Swap failed${statusResult.error ? `: ${statusResult.error}` : ''}`);
+            return;
+          }
+          // pending or other transitional status — keep polling
+        } catch (error) {
+          console.error('Failed to get swap status:', error);
         }
-      }, 60000);
+      }
+      toast.dismiss(pendingToastId);
+      toast.error('Swap confirmation timed out. Check your positions later.');
+    };
+
+    const pollCheckSwap = async (txHash: string, pendingToastId: string) => {
+      const POLL_INTERVAL_MS = 15000;
+      const MAX_ATTEMPTS = 12; // ~3 minutes
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+        try {
+          const checkResult = await TRUST_API.checkSwap(strategyId, { tx_hash: txHash });
+          if (checkResult.success && checkResult.deal_id) {
+            await pollDealStatus(checkResult.deal_id, txHash, pendingToastId);
+            return;
+          }
+        } catch (error) {
+          console.error('Failed to check swap:', error);
+        }
+      }
+      toast.dismiss(pendingToastId);
+      toast.error('Swap confirmation timed out. Check your positions later.');
+    };
+
+    if (result.deal_id) {
+      const pendingToastId = toast.loading('Waiting for swap confirmation...');
+      pollDealStatus(result.deal_id, result.tx_hash, pendingToastId);
+    } else if (result.tx_hash?.startsWith('seqno:')) {
+      const pendingToastId = toast.loading('Transaction sent, waiting for confirmation...');
+      pollCheckSwap(result.tx_hash, pendingToastId);
     } else if (result.deal_warning) {
       toast.error(`Swap executed, but deal registration failed: ${result.deal_warning}`, {
         duration: 5000
       });
       if (result.tx_hash) {
-        setTimeout(async () => {
-          try {
-            const checkResult = await TRUST_API.checkSwap(strategyId, {
-              tx_hash: result.tx_hash!
-            });
-            if (checkResult.success) {
-              invalidateAggregated();
-              showSuccessToast(result.tx_hash);
-              resetForm();
-              redirectToAssets();
-            }
-          } catch (error: any) {
-            console.error('Failed to retry deal registration:', error);
-          }
-        }, 5000);
+        const pendingToastId = toast.loading('Retrying deal registration...');
+        pollCheckSwap(result.tx_hash, pendingToastId);
       }
     } else if (result.tx_hash) {
-      invalidateAggregated();
-      showSuccessToast(result.tx_hash);
-      resetForm();
-      redirectToAssets();
+      onConfirmed(result.tx_hash);
     } else {
       invalidateAggregated();
       toast.success('Swap executed successfully');
