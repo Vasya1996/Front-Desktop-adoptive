@@ -335,6 +335,19 @@ export interface CheckSwapResponse {
 	error_code?: number;
 }
 
+export interface SwapStatusResponse {
+	deal_id: number;
+	swap_status: string;
+	swap_type: 'buy' | 'sell';
+	token: string;
+	expected_token_amount: number;
+	expected_ton_amount: number;
+	actual_token_amount: number;
+	actual_ton_amount: number;
+	error: string;
+	error_code: number;
+}
+
 export interface StonFiPoolsResponse {
 	asset_0_address: string;
 	asset_1_address: string;
@@ -760,6 +773,13 @@ export const TRUST_API = {
 				error_code: error?.response?.status || 500
 			};
 		}
+	},
+
+	getSwapStatus: async (strategyId: string, dealId: number): Promise<SwapStatusResponse> => {
+		const response = await testTrustApiClient.get(
+			trustApiEndpoints.getSwapStatus(strategyId, dealId)
+		);
+		return response.data;
 	},
 
 	getWithdrawBalance: async (payload: GetWithdrawBalancePayload): Promise<WithdrawBalanceResponse> => {
