@@ -18,6 +18,7 @@ import { toast } from 'react-hot-toast';
 import { LocalStorageKeys } from '@/constants/localStorage';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { useStonFiAssetsData } from '@/components/SpotChart/hooks';
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
   width: '100%',
@@ -92,6 +93,15 @@ export const TradeSection: FC<TradeSectionProps> = ({
   const [clickedType, setClickedType] = useState<'long' | 'short' | null>(null);
   const wallet = useTonWallet();
   const walletAddress = useTonAddress();
+
+  const { data: stonFiAssetsData } = useStonFiAssetsData();
+  const getContractAddressBySymbol = useCallback((symbol: string): string | null => {
+    if (!stonFiAssetsData?.asset_list) return null;
+    const asset = stonFiAssetsData.asset_list.find(
+      (a: any) => a.symbol?.toLowerCase() === symbol.toLowerCase()
+    );
+    return asset?.contract_address || null;
+  }, [stonFiAssetsData]);
 
 
   // Memoized counts to prevent unnecessary re-renders
@@ -425,6 +435,7 @@ export const TradeSection: FC<TradeSectionProps> = ({
                     createdAt={new Date(position.opened_at)}
                     protocol={protocol}
                     assetSymbol={position.asset}
+                    contractAddress={getContractAddressBySymbol(position.asset)}
                     strategyId={strategyId}
                   />
                 )
