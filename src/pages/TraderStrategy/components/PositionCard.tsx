@@ -59,6 +59,7 @@ interface PositionCardProps {
   createdAt: Date;
   protocol?: string;
   assetSymbol?: string;
+  contractAddress?: string | null;
   strategyId?: string | null;
 }
 
@@ -78,6 +79,7 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   isCreator,
   protocol = 'storm',
   assetSymbol,
+  contractAddress,
   strategyId
 }) => {
   const navigate = useNavigate();
@@ -94,11 +96,12 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   const handleBuyClick = () => {
     if (strategyId && assetSymbol) {
       sessionStorage.setItem('currentStrategyId', strategyId);
-      navigate(`/spot?token=${assetSymbol.toLowerCase()}`, { 
-        state: { 
+      const tokenParam = contractAddress || assetSymbol.toLowerCase();
+      navigate(`/spot?token=${tokenParam}`, {
+        state: {
           tradeType: 'buy',
           strategyId: strategyId
-        } 
+        }
       });
     }
   };
@@ -106,11 +109,12 @@ export const PositionCard: React.FC<PositionCardProps> = ({
   const handleSellClick = () => {
     if (strategyId && assetSymbol) {
       sessionStorage.setItem('currentStrategyId', strategyId);
-      navigate(`/spot?token=${assetSymbol.toLowerCase()}`, { 
-        state: { 
+      const tokenParam = contractAddress || assetSymbol.toLowerCase();
+      navigate(`/spot?token=${tokenParam}`, {
+        state: {
           tradeType: 'sell',
           strategyId: strategyId
-        } 
+        }
       });
     }
   };

@@ -1,9 +1,9 @@
-name: Deploy to test
+name: Deploy to prod
 
 on:
   push:
     branches:
-      - dev
+      - main
 
 jobs:
   deploy:
@@ -12,9 +12,9 @@ jobs:
       - name: SSH and deploy to production server
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ secrets.DEPLOY_HOST_TEST }}
+          host: ${{ secrets.DEPLOY_HOST_PROD }}
           username: yaroslav
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /opt/trust_api/frontend_dist
-            git pull origin dev && npm install --force &&  npm run build --host
+            git pull origin main && npm install --force &&  npm run build --host

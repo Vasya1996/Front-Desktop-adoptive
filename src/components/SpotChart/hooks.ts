@@ -120,9 +120,10 @@ export const useTokenSelection = () => {
   useEffect(() => {
     if (tokenParam) {
       console.log('tokenParam:', tokenParam, '--tokens',tokens);
-      const token = tokens.find((t: Token) => 
-        t.address.toLowerCase() === tokenParam.toLowerCase() || 
-        t.name.toLowerCase() === tokenParam.toLowerCase()
+      const token = tokens.find((t: Token) =>
+        t.address.toLowerCase() === tokenParam.toLowerCase() ||
+        t.name.toLowerCase() === tokenParam.toLowerCase() ||
+        t.symbol.toLowerCase() === tokenParam.toLowerCase()
       );
       if (token) {
         setSelectedToken(token);
