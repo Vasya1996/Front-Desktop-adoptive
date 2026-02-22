@@ -134,22 +134,24 @@ export const useTokenSelection = () => {
 
     // Fallback: use token metadata from navigation state when StonFi doesn't know the token
     const preselected = location.state?.preselectedToken;
-    if (
-      preselected?.address &&
-      (preselected.address.toLowerCase() === tokenParam.toLowerCase() ||
-        preselected.symbol?.toLowerCase() === tokenParam.toLowerCase())
-    ) {
-      setSelectedToken({
-        id: `nav-${preselected.address}`,
-        symbol: preselected.symbol || '',
-        name: preselected.name || preselected.symbol || '',
-        icon: preselected.icon || '',
-        address: preselected.address,
-        price: 0,
-        priceChange24h: 0,
-        volume: 0,
-        volumeChange24h: 0,
-      });
+    if (preselected) {
+      const addressMatch = preselected.address &&
+        preselected.address.toLowerCase() === tokenParam.toLowerCase();
+      const symbolMatch = preselected.symbol &&
+        preselected.symbol.toLowerCase() === tokenParam.toLowerCase();
+      if (addressMatch || symbolMatch) {
+        setSelectedToken({
+          id: `nav-${preselected.address || preselected.symbol}`,
+          symbol: preselected.symbol || '',
+          name: preselected.name || preselected.symbol || '',
+          icon: preselected.icon || '',
+          address: preselected.address || '',
+          price: 0,
+          priceChange24h: 0,
+          volume: 0,
+          volumeChange24h: 0,
+        });
+      }
     }
   }, [tokenParam, tokens, location.state]);
 

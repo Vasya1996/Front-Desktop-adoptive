@@ -133,7 +133,7 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
       tonPrice={tonPrice}
       strategyId={strategyId}
       isCreator={isCreator}
-      contractAddress={tokenContractAddressForOracle}
+      contractAddress={aggregated?.token_address || getTokenContractAddress(tokenSymbol) || null}
     />
   );
 };
@@ -350,7 +350,15 @@ export const StonFiAssetsSection: React.FC<StonFiAssetsSectionProps> = ({ positi
     }
     
     navigate(`/spot?token=${token.address}`, {
-      state: { strategyId: strategyId || undefined }
+      state: {
+        strategyId: strategyId || undefined,
+        preselectedToken: {
+          address: token.address,
+          symbol: token.symbol,
+          name: token.name || token.symbol,
+          icon: token.icon,
+        },
+      }
     });
   };
 
