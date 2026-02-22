@@ -82,15 +82,23 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
   
   const iconSrc = tokenIcon && tokenIcon.trim() !== '' ? tokenIcon : tonIcon;
 
+  const preselectedToken = {
+    address: contractAddress || '',
+    symbol: asset.asset || '',
+    name: asset.asset || '',
+    icon: iconSrc,
+  };
+
   const handleBuyClick = () => {
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot?token=${contractAddress || (asset.asset || '').toLowerCase()}`, { 
-      state: { 
+    navigate(`/spot?token=${contractAddress || (asset.asset || '').toLowerCase()}`, {
+      state: {
         tradeType: 'buy',
-        strategyId: strategyId || undefined
-      } 
+        strategyId: strategyId || undefined,
+        preselectedToken,
+      }
     });
   };
 
@@ -98,11 +106,12 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
     if (strategyId) {
       sessionStorage.setItem('currentStrategyId', strategyId);
     }
-    navigate(`/spot?token=${contractAddress || (asset.asset || '').toLowerCase()}`, { 
-      state: { 
+    navigate(`/spot?token=${contractAddress || (asset.asset || '').toLowerCase()}`, {
+      state: {
         tradeType: 'sell',
-        strategyId: strategyId || undefined
-      } 
+        strategyId: strategyId || undefined,
+        preselectedToken,
+      }
     });
   };
 

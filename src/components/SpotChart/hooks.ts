@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import { useTonAddress } from '@tonconnect/ui-react';
 import { TRUST_API } from '@/api/trustApi';
 import { API } from '@/api/api';
@@ -10,6 +10,7 @@ import { useDyorTokenInfo } from './hooks/useDyorTokenInfo';
 
 export const useTokenSelection = () => {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const tokenParam = searchParams.get('token');
   const { data: stonFiData } = useStonFiAssetsData();
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
@@ -118,18 +119,39 @@ export const useTokenSelection = () => {
   }, [extendedAssetList, volumeMap]);
 
   useEffect(() => {
-    if (tokenParam) {
-      console.log('tokenParam:', tokenParam, '--tokens',tokens);
-      const token = tokens.find((t: Token) =>
-        t.address.toLowerCase() === tokenParam.toLowerCase() ||
-        t.name.toLowerCase() === tokenParam.toLowerCase() ||
-        t.symbol.toLowerCase() === tokenParam.toLowerCase()
-      );
-      if (token) {
-        setSelectedToken(token);
-      }
+    if (!tokenParam) return;
+
+    const token = tokens.find((t: Token) =>
+      t.address.toLowerCase() === tokenParam.toLowerCase() ||
+      t.name.toLowerCase() === tokenParam.toLowerCase() ||
+      t.symbol.toLowerCase() === tokenParam.toLowerCase()
+    );
+
+    if (token) {
+      setSelectedToken(token);
+      return;
     }
-  }, [tokenParam, tokens]);
+
+    // Fallback: use token metadata from navigation state when StonFi doesn't know the token
+    const preselected = location.state?.preselectedToken;
+    if (
+      preselected?.address &&
+      (preselected.address.toLowerCase() === tokenParam.toLowerCase() ||
+        preselected.symbol?.toLowerCase() === tokenParam.toLowerCase())
+    ) {
+      setSelectedToken({
+        id: `nav-${preselected.address}`,
+        symbol: preselected.symbol || '',
+        name: preselected.name || preselected.symbol || '',
+        icon: preselected.icon || '',
+        address: preselected.address,
+        price: 0,
+        priceChange24h: 0,
+        volume: 0,
+        volumeChange24h: 0,
+      });
+    }
+  }, [tokenParam, tokens, location.state]);
 
   return { selectedToken, setSelectedToken };
 };
