@@ -67,6 +67,8 @@ export const trustApiEndpoints = {
   executeSwap: (strategyId: string) => `/strategy/${strategyId}/swap/execute`,
   checkSwap: (strategyId: string) => `/strategy/${strategyId}/swap/check`,
   getSwapStatus: (strategyId: string, dealId: number) => `/strategy/${strategyId}/swap/status/${dealId}`,
+  getInvestorWallets: (investorId: number) => `/investor/${investorId}/wallets`,
+  addInvestorWallet: '/investor/wallet/add',
 };
 
 export const smartContractEndpoints = {

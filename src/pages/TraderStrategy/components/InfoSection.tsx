@@ -11,8 +11,9 @@ import { useQuery } from '@tanstack/react-query';
 import { UserResponse } from '@/types/user';
 import { UserServiceApi } from '@/api/userServiceApi';
 import { formatNumber } from '@/utils';
-import { Strategy, TRUST_API } from '@/api/trustApi';
+import { Strategy } from '@/api/trustApi';
 import { ClaimSuccessModal } from './ClaimSuccessModal';
+import { ClaimDrawer } from './ClaimDrawer';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
 import { toast } from 'react-hot-toast';
 import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
@@ -146,7 +147,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
     const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
     const [tooltipPosition, setTooltipPosition] = useState({ top: 0 });
     const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
-    const [isClaimLoading, setIsClaimLoading] = useState(false);
+    const [isClaimDrawerOpen, setIsClaimDrawerOpen] = useState(false);
 
     const TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
     
@@ -184,7 +185,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
     const languageCode = initData?.user?.languageCode || 'en';
     
-    const handleClaim = async () => {
+    const handleClaim = () => {
         if (!isConnected) {
             toast.success(
                 <ToastNotification title="Connect your wallet to claim rewards" />,
@@ -202,52 +203,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             return;
         }
 
-        const userId = initData?.user?.id;
-        if (!userId) {
-            toast.error(
-                <ToastNotification title="User ID not found" />,
-                { style: getToastStyle(), icon: <></> }
-            );
-            return;
-        }
-
-        setIsClaimLoading(true);
-        try {
-            const response = await TRUST_API.claimInvestorStrategy({
-                amount: availableProfit * 1e9,
-                investor_id: userId,
-                strategy_id: Number(strategyId)
-            });
-
-            if (response.success === true || response.success === undefined || response.error_code === 200) {
-                toast.success(
-                    <ToastNotification 
-                        title="Claim successful" 
-                        description={"Rewards have been claimed successfully."} 
-                    />,
-                    { style: getToastStyle(), icon: <></> }
-                );
-                setIsClaimModalOpen(true);
-            } else {
-                toast.error(
-                    <ToastNotification 
-                        title="Claim failed" 
-                        description={"Temporary issue with the TON provider. Please try again later."} 
-                    />,
-                    { style: getToastStyle(), icon: <></> }
-                );
-            }
-        } catch (error: any) {
-            toast.error(
-                <ToastNotification 
-                    title="Claim failed" 
-                    description={"Temporary issue with the TON provider. Please try again later."} 
-                />,
-                { style: getToastStyle(), icon: <></> }
-            );
-        } finally {
-            setIsClaimLoading(false);
-        }
+        setIsClaimDrawerOpen(true);
     };
     
     const toggleTooltip = (key: string, event: React.MouseEvent) => {
@@ -653,11 +609,11 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                 </Box>
             </Box>
             
-            <ActionButton 
+            <ActionButton
                 onClick={handleClaim}
-                disabled={isClaimLoading || !availableProfit || availableProfit <= 0}
-                sx={{ 
-                    width: '100%', 
+                disabled={!availableProfit || availableProfit <= 0}
+                sx={{
+                    width: '100%',
                     marginTop: '20px',
                     backgroundColor: '#454545',
                     color: '#fff',
@@ -669,16 +625,26 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
                     textTransform: 'none'
                 }}
             >
-                {isClaimLoading ? 'Claiming...' : 'Claim'}
+                Claim
             </ActionButton>
         </Card>
         </>
         )}
         
-        <ClaimSuccessModal 
+        <ClaimSuccessModal
             isOpen={isClaimModalOpen}
             onClose={() => setIsClaimModalOpen(false)}
         />
+        {initData?.user?.id && (
+            <ClaimDrawer
+                isOpen={isClaimDrawerOpen}
+                onClose={() => setIsClaimDrawerOpen(false)}
+                availableProfit={availableProfit ?? 0}
+                userId={initData.user.id}
+                strategyId={strategyId}
+                onSuccess={() => setIsClaimModalOpen(true)}
+            />
+        )}
         </>
     );
 };
