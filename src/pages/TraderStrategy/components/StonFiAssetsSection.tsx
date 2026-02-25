@@ -106,9 +106,33 @@ const AssetCardWithPrice: React.FC<AssetCardWithPriceProps> = ({
     refetchInterval: 3 * 60 * 1000,
   });
 
-  const currentTokenPrice = 
+  const { data: backendSearchPrice } = useQuery<number | undefined>({
+    queryKey: ['backendSearchPrice', tokenContractAddressForOracle],
+    queryFn: async () => {
+      try {
+        const response = await testTrustApiClient.get(
+          trustApiEndpoints.searchStonfiAssets(tokenContractAddressForOracle, 1)
+        );
+        const assets = response.data?.asset_list;
+        if (Array.isArray(assets) && assets.length > 0) {
+          const price = parseFloat(assets[0].dex_usd_price || '0');
+          return price > 0 ? price : undefined;
+        }
+        return undefined;
+      } catch (error) {
+        console.error('Error fetching token price from backend search:', error);
+        return undefined;
+      }
+    },
+    staleTime: 3 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+    enabled: !!tokenContractAddressForOracle && tokenContractAddressForOracle !== tonAddress,
+  });
+
+  const currentTokenPrice =
     (stonFiPrice && stonFiPrice > 0) ? stonFiPrice :
     (stonFiAsset?.dex_usd_price && stonFiAsset.dex_usd_price > 0) ? stonFiAsset.dex_usd_price :
+    (backendSearchPrice && backendSearchPrice > 0) ? backendSearchPrice :
     (poolsPrice && poolsPrice > 0) ? poolsPrice :
     (tokenPrice && tokenPrice > 0) ? tokenPrice : undefined;
 
