@@ -57,6 +57,15 @@ export const useTonConnectLogin = (withRedirect = true) => {
         }
     });
 
+    const addInvestorWalletMutation = useMutation({
+        mutationKey: ["add-investor-wallet"],
+        mutationFn: (params: { investor_id: number; wallet_address: string }) =>
+            TRUST_API.addInvestorWallet(params),
+        onError: (error) => {
+            console.error('Add investor wallet error:', error);
+        }
+    });
+
     useEffect(() => {
         if (wallet?.account.address && wallet?.account.publicKey && userId) {
             if (!investorCreatedRef.value) {
@@ -139,6 +148,14 @@ export const useTonConnectLogin = (withRedirect = true) => {
                         );
                         localStorage.setItem(LocalStorageKeys.firstLogin, "true");
                         setIsAuthenticated(true);
+
+                        if (userId && userFriendlyAddress) {
+                            addInvestorWalletMutation.mutate({
+                                investor_id: userId,
+                                wallet_address: userFriendlyAddress,
+                            });
+                        }
+
                         toast.success(
                             <ToastNotification title="Wallet connected successfully!" />,
                             { style: getToastStyle(), icon: <></> }

@@ -175,9 +175,35 @@ export interface AuthCheckResponse {
 	auth_token: string;
 }
 
+export interface InvestorWallet {
+	id: number;
+	investor_id: number;
+	wallet_address: string;
+	created_at: string | null;
+	last_used_at: string | null;
+}
+
+export interface InvestorWalletsResponse {
+	wallets: InvestorWallet[];
+	error: string;
+	error_code: number;
+}
+
+export interface AddInvestorWalletPayload {
+	investor_id: number;
+	wallet_address: string;
+}
+
+export interface AddInvestorWalletResponse {
+	ok: boolean;
+	wallet?: InvestorWallet;
+	error?: string;
+}
+
 export interface WithdrawFromStrategyPayload {
 	amount: number;
 	investor_id: number;
+	target_wallet_address?: string;
 }
 
 export interface WithdrawFromStrategyResponse {
@@ -191,6 +217,7 @@ export interface ClaimInvestorStrategyPayload {
 	amount: number;
 	investor_id: number;
 	strategy_id: number;
+	target_wallet_address?: string;
 }
 
 // Interface for the /investor_strategy/claim response
@@ -791,6 +818,31 @@ export const TRUST_API = {
 			return response.data;
 		} catch (error) {
 			console.error("Error getting withdraw balance:", error);
+			throw error;
+		}
+	},
+
+	getInvestorWallets: async (investorId: number): Promise<InvestorWalletsResponse> => {
+		try {
+			const response = await testTrustApiClient.get(
+				trustApiEndpoints.getInvestorWallets(investorId)
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error getting investor wallets:", error);
+			throw error;
+		}
+	},
+
+	addInvestorWallet: async (payload: AddInvestorWalletPayload): Promise<AddInvestorWalletResponse> => {
+		try {
+			const response = await testTrustApiClient.post(
+				trustApiEndpoints.addInvestorWallet,
+				payload
+			);
+			return response.data;
+		} catch (error) {
+			console.error("Error adding investor wallet:", error);
 			throw error;
 		}
 	},
