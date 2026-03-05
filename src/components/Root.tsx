@@ -1,4 +1,5 @@
-import { SDKProvider, useLaunchParams } from '@telegram-apps/sdk-react';
+import { SDKProvider } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 import { TonConnectUIProvider } from '@tonconnect/ui-react';
 import { OmnistonProvider } from "@ston-fi/omniston-sdk-react";
 import {  type FC } from 'react';
@@ -22,7 +23,13 @@ const ErrorBoundaryError: FC<{ error: unknown }> = ({ error }) => (
 );
 
 const Inner: FC = () => {
-  const debug = useLaunchParams().startParam === 'debug';
+  const debug = (() => {
+    try {
+      return retrieveLaunchParams().startParam === 'debug';
+    } catch {
+      return false;
+    }
+  })();
 
   return (
     <OmnistonProvider apiUrl="wss://omni-ws.ston.fi">

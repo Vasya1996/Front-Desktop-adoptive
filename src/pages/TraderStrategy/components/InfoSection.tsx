@@ -6,7 +6,7 @@ import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
 import omnistonIcon from '@/assets/images/omniston-icon.svg';
 import { InfoIcon, ShareIcon, WarningIcon, UserIcon, FollowersIcon } from '@/components/icons';
 import { useTelegramShare } from '@/hooks';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 import { useQuery } from '@tanstack/react-query';
 import { UserResponse } from '@/types/user';
 import { UserServiceApi } from '@/api/userServiceApi';

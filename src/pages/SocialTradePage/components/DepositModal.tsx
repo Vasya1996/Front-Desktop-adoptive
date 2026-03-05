@@ -1,5 +1,5 @@
 import { FC, useState, useEffect } from 'react';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 import { useTonConnectUI } from '@tonconnect/ui-react';
 import toast from "react-hot-toast";
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';

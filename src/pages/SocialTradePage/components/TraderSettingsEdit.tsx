@@ -11,7 +11,7 @@ import { Strategy, TRUST_API, UpdateStrategyPayload } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants/cache';
 import toast from 'react-hot-toast';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 
 interface CollateralToken {
     value: string;

@@ -1,5 +1,5 @@
 import { FC, useState } from 'react';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 import { Box } from '@mui/material';
 import { WithdrawContent } from './WithdrawContent';
 import { StyledBottomSheet } from '@/components/ui/StyledBottomSheet';

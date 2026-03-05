@@ -7,7 +7,7 @@ import { useLocalStorageSubscription, setLocalStorageWithEvent } from '@/hooks/u
 import { LocalStorageKeys } from '@/constants/localStorage';
 import SuccessIcon from '@/assets/images/SuccessIcon.png';
 import { CloseIcon } from '@/components/icons';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 import { useTonConnectModal } from '@tonconnect/ui-react';
 
 export const DepositSuccessModal: FC = () => {

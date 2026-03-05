@@ -22,10 +22,16 @@ import { useSearchParams } from 'react-router-dom';
 import { AmmSettings, AmmState, Position as DexPosition } from '@storm-trade/dex-math';
 import { TRUST_API } from '@/api/trustApi';
 import type { Order, Position, Strategy } from '@/api/trustApi';
-import { retrieveLaunchParams, useUtils } from '@telegram-apps/sdk-react';
+import { useUtils } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 import type { InvestorStrategyData } from '@/api/trustApi';
 import telegramPng from './telegram.png';
-import { TradersIcon } from '@/components/icons';
+import { TradersIcon, UserIcon, FollowersIcon } from '@/components/icons';
+import { useIsDesktop } from '@/hooks/useIsDesktop';
+import tonIcon from '@/assets/images/ton.png';
+import stormTradeLogo from "@/pages/IndexPage/stormTradeLogo.png";
+import omnistonIcon from '@/assets/images/omniston-icon.svg';
+import { formatNumber } from '@/utils';
 
 const UserHeader = styled(Box)({
   position: 'sticky',
@@ -369,6 +375,208 @@ export const TraderStrategy = () => {
     utils.openTelegramLink(strategyData?.tg_channel || '');
   };
 
+  const isDesktop = useIsDesktop();
+
+  // Сбрасываем overflow на десктопе при маунте (мог остаться от предыдущих страниц)
+  useEffect(() => {
+    if (!isDesktop) return;
+    document.body.style.overflow = 'auto';
+    document.documentElement.style.overflow = 'auto';
+    const root = document.getElementById('root');
+    if (root) { root.style.height = 'auto'; root.style.overflow = 'visible'; }
+  }, [isDesktop]);
+
+  // ── Desktop layout ──────────────────────────────────────────────────────────
+  if (isDesktop) {
+    return (
+      <Box sx={{ background: '#060606', minHeight: 'calc(100vh - 64px)' }}>
+        {/* Strategy header */}
+        <Box sx={{
+          maxWidth: 1280,
+          margin: '0 auto',
+          padding: '24px 32px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <AvatarWithPlace variant={PLACE_VARIANTS.LEADERBOARD} place={1} />
+            <Box>
+              <Typography sx={{ color: '#fff', fontSize: 20, fontWeight: 700 }}>
+                {strategyData?.name || strategyData?.trader_name || 'Unknown Trader'}
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                {strategyData?.tg_channel && (
+                  <Link component="button" onClick={handleTelegramClick}
+                    sx={{ color: '#0097EA', textDecoration: 'none', display: 'flex', alignItems: 'center', fontSize: 13, borderBottom: '1px solid #0097EA' }}>
+                    channel
+                    <img src={telegramPng} alt="Telegram" style={{ width: 12, height: 12, marginLeft: 4 }} />
+                  </Link>
+                )}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <TradersIcon />
+                  <Typography sx={{ fontSize: 12, color: '#9CA3AF' }}>{strategyData?.followers_amount}</Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+          {!!investorStrategyData && (!investorData?.is_trader || investorData.is_trader && isCurrentUserCreator) && (
+            <Balance onClick={() => { setIsAddLiquidityOpen(true); if (!isConnected) connectWallet(); }}>
+              <Typography sx={{ color: '#494949', fontSize: 15, fontWeight: 500 }}>
+                {investorDeposit === 0 ? 'Invest' : 'Add Liquidity'}
+              </Typography>
+            </Balance>
+          )}
+        </Box>
+
+        {/* Two-column body */}
+        <Box sx={{
+          maxWidth: 1280,
+          margin: '0 auto',
+          padding: '0 32px 48px',
+          display: 'grid',
+          gridTemplateColumns: '1fr 380px',
+          gap: '24px',
+          alignItems: 'start',
+        }}>
+          {/* LEFT: Chart + Tabs */}
+          <Box>
+            {/* Chart */}
+            {!isFullyLoaded ? (
+              <Box sx={{ height: 320, background: '#161616', borderRadius: '12px' }} />
+            ) : (
+              <Box sx={{ height: 320, borderRadius: '12px', overflow: 'hidden', background: '#161616' }}>
+                {shouldShowStrategyChart ? (
+                  <StrategyChart strategyId={strategyId as string} />
+                ) : (
+                  <div id="chart-container" style={{ height: 320 }} className="relative bg-[#161616]">
+                    <ChartStrategy timeline={selectedTimeline} strategyId={strategyId as string} />
+                    <div ref={tabsContainerRef}>
+                      <TimelineToolbar onTimelineSelect={handleTimelineSelect} timelines={TIMELINES_STRATEGY} />
+                    </div>
+                  </div>
+                )}
+              </Box>
+            )}
+
+            {/* Positions / Assets — no tabs on desktop */}
+            <Box sx={{ mt: '16px', background: '#101010', borderRadius: '12px', p: '16px' }}>
+              {strategyData?.protocol === 'stonfi' ? (
+                <StonFiAssetsSection positions={positionsData || []} strategyId={strategyId} isCreator={isCurrentUserCreator} />
+              ) : (
+                <TradeSection
+                  filteredMarkets={filteredMarkets}
+                  selectedMarket={selectedMarket}
+                  setClosePositionData={setClosePositionData}
+                  setIsAddMarginOpen={setIsAddMarginOpen}
+                  setIsRemoveMarginOpen={setIsRemoveMarginOpen}
+                  positions={positionsData || []}
+                  orders={ordersData || []}
+                  isCreator={isCurrentUserCreator}
+                  protocol={strategyData?.protocol}
+                />
+              )}
+            </Box>
+          </Box>
+
+          {/* RIGHT: Sticky info sidebar */}
+          {(() => {
+            const isStonFi = strategyData?.protocol?.toLowerCase() === 'stonfi';
+            const tf = Number(traderFunds ?? 0);
+            const followersAum = Number(aum ?? 0);
+            const denominator = tf + followersAum;
+            const tfPerc = denominator > 0 ? Math.round((tf / denominator) * 100) : 0;
+            const followersPerc = denominator > 0 ? 100 - tfPerc : 0;
+            const protocolIcon = isStonFi ? omnistonIcon : stormTradeLogo;
+            const protocolAlt = isStonFi ? 'StonFi' : 'Storm Trade';
+
+            const metricRow = (label: string, value: React.ReactNode) => (
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: '16px' }}>
+                <Typography sx={{ color: '#A3A3A3', fontSize: 15 }}>{label}</Typography>
+                {value}
+              </Box>
+            );
+
+            return (
+              <Box sx={{ position: 'sticky', top: '80px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <Box sx={{ background: '#222222', borderRadius: '10px', padding: '20px' }}>
+
+                  {/* Capital distribution */}
+                  <Typography sx={{ color: '#fff', fontSize: 15, fontWeight: 500, mb: '8px' }}>Capital distribution</Typography>
+                  <Box sx={{ height: 24, borderRadius: '20px', overflow: 'hidden', display: 'flex', mb: '8px' }}>
+                    <Box sx={{ width: `${tfPerc}%`, background: '#99AAB5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: '#fff', fontWeight: 700, minWidth: 25 }}>{tfPerc}%</Box>
+                    <Box sx={{ width: `${followersPerc}%`, background: '#6480FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: '#fff', fontWeight: 700, minWidth: 25 }}>{followersPerc}%</Box>
+                  </Box>
+                  <Box sx={{ display: 'flex', gap: '24px', mb: '24px' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <UserIcon size={20} color="#99AAB5" />
+                      <Box>
+                        <Typography sx={{ color: '#fff', fontSize: 12 }}>Trader's</Typography>
+                        <Typography sx={{ color: '#fff', fontSize: 10 }}>{formatNumber(tf, false, 2)} TON</Typography>
+                      </Box>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <FollowersIcon size={20} color="#6480FF" />
+                      <Box>
+                        <Typography sx={{ color: '#fff', fontSize: 12 }}>Followers</Typography>
+                        <Typography sx={{ color: '#fff', fontSize: 10 }}>{formatNumber(followersAum, false, 2)} TON</Typography>
+                      </Box>
+                    </Box>
+                  </Box>
+
+                  {/* Metrics */}
+                  {metricRow('Total Win Rate', <Typography sx={{ color: '#fff', fontSize: 15 }}>{Number(strategyData?.win_rate || 0).toFixed(2)}%</Typography>)}
+                  {isStonFi
+                    ? metricRow('Trades per week', <Typography sx={{ color: '#fff', fontSize: 15 }}>{strategyData?.trades_per_week ?? 0}</Typography>)
+                    : metricRow('Trading Days', <Typography sx={{ color: '#fff', fontSize: 15 }}>{strategyData?.trading_days ?? 0}</Typography>)
+                  }
+                  {isStonFi && metricRow('Max drawdown', <Typography sx={{ color: '#fff', fontSize: 15 }}>{Number(strategyData?.max_drawdown || 0).toFixed(2)}%</Typography>)}
+                  {metricRow('Trading protocol', <img className="rounded-[6px]" src={protocolIcon} alt={protocolAlt} width={24} height={24} />)}
+                  {metricRow('Collateral', <img className="rounded-full" src={tonIcon} alt="TON" width={24} height={24} />)}
+
+                  {/* Strategy description */}
+                  <Typography sx={{ color: '#fff', fontSize: 15, fontWeight: 500, mb: '8px' }}>Strategy description</Typography>
+                  <Typography sx={{ color: '#CFD1D3', fontSize: 14, lineHeight: '22px', wordBreak: 'break-word' }}>
+                    {strategyData?.description || 'No description available'}
+                  </Typography>
+                </Box>
+
+                {/* Action buttons */}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {!!investorStrategyData && (!investorData?.is_trader || isCurrentUserCreator) && (
+                    <button onClick={() => { setIsAddLiquidityOpen(true); if (!isConnected) connectWallet(); }}
+                      style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'linear-gradient(135deg, #FFD235 0%, #FF9500 100%)', border: 'none', color: '#000', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                      {investorDeposit === 0 ? 'Invest' : 'Add Liquidity'}
+                    </button>
+                  )}
+                  {(investorDeposit > 0 || isCurrentUserCreator) && (
+                    <button onClick={handleWithdraw}
+                      style={{ width: '100%', padding: '12px', borderRadius: '10px', background: '#333', border: '1px solid #444', color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                      Withdraw
+                    </button>
+                  )}
+                </Box>
+              </Box>
+            );
+          })()}
+        </Box>
+
+        {/* Drawers work on desktop too */}
+        <AddLiquidityDrawer isOpen={isAddLiquidityOpen && isConnected} onClose={() => setIsAddLiquidityOpen(false)}
+          collateral={strategyData?.collateral?.toString()?.toUpperCase() || 'TON'}
+          strategyAddress={strategyData?.address} strategyId={strategyId as string}
+          strategyName={strategyData?.name || strategyData?.trader_name || ''} isCreator={isCurrentUserCreator} />
+        <ClosePositionDrawer open={closePositionData?.isOpen || false} strategyId={strategyId as string} data={closePositionData} onClose={() => setClosePositionData(null)} />
+        <AddMarginDrawer open={isAddMarginOpen} onClose={() => setIsAddMarginOpen(false)} />
+        <RemoveMarginDrawer open={isRemoveMarginOpen} onClose={() => setIsRemoveMarginOpen(false)} />
+        <WithdrawDrawer isOpen={isWithdrawOpen} amount={withdrawableAmountForDrawer} liquid={liquidAmountForDrawer}
+          strategyId={strategyId as string} isCreator={isCurrentUserCreator} onClose={() => setIsWithdrawOpen(false)}
+          strategyName={strategyData?.trader_name || ''} />
+      </Box>
+    );
+  }
+
+  // ── Mobile layout (original) ────────────────────────────────────────────────
   return (
     <Box 
       ref={mainScrollRef}

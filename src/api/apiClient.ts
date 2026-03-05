@@ -4,7 +4,7 @@ import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { createElement } from 'react';
 import { ToastNotification, getToastStyle } from '@/components/ui/ToastNotification';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 
 const getTmaAuth = () => {
   try {

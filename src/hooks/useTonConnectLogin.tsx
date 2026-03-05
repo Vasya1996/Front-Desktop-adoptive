@@ -17,6 +17,7 @@ export const useTonConnectLogin = (withRedirect = true) => {
     const userFriendlyAddress = useTonAddress();
     const navigate = useNavigate();
     const { initDataRaw, initData } = retrieveLaunchParams();
+    const isDesktopBrowser = typeof window !== 'undefined' && window.innerWidth >= 1024;
     const { setIsAuthenticated } = useAuthStore();
     const [isDisconnected, setIsDisconnected] = useState(false);
     const wallet = useTonWallet();
@@ -91,6 +92,11 @@ export const useTonConnectLogin = (withRedirect = true) => {
     }, []);
 
     useEffect(() => {
+        // On desktop browser: skip auto-disconnect, just mark as initialized
+        if (isDesktopBrowser) {
+            setIsDisconnected(true);
+            return;
+        }
         const walletAddress = localStorage.getItem(
             LocalStorageKeys.user_service_wallet_address
         );
@@ -106,6 +112,9 @@ export const useTonConnectLogin = (withRedirect = true) => {
 
     useEffect(() => {
         let timeoutId: NodeJS.Timeout;
+
+        // On desktop: skip 30s auto-disconnect timer
+        if (isDesktopBrowser) return;
 
         if (isDisconnected && !userFriendlyAddress) {
             timeoutId = setTimeout(() => {

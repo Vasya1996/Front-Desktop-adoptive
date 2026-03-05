@@ -1,16 +1,14 @@
 import './buffer-polyfill';
 
 import ReactDOM from 'react-dom/client';
-
-import { Root } from '@/components/Root';
 import ReactGA from "react-ga4";
 
-ReactGA.initialize("G-F7VJLGRX7L");
-
-// Uncomment this import in case, you would like to develop the application even outside
-// the Telegram application, just in your browser.
+// Must be first: initialize Telegram mock environment before app modules.
 import './mockEnv.ts';
 
+import { Root } from '@/components/Root';
 import './index.css';
+
+ReactGA.initialize("G-F7VJLGRX7L");
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<Root/>);

@@ -9,7 +9,7 @@ import { useTonConnectLogin } from '@/hooks/useTonConnectLogin';
 import { useQuery } from '@tanstack/react-query';
 import { TRUST_API } from '@/api/trustApi';
 import { CACHE_OPTIONS_FAST } from '@/constants';
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react';
+import { safeRetrieveLaunchParams as retrieveLaunchParams } from '@/utils/launchParams';
 import { FixedSizeList, ListChildComponentProps, FixedSizeListProps } from "react-window";
 import { useLocalStorageSubscription, setLocalStorageWithEvent } from '@/hooks/useLocalStorageSubscription';
 import { LocalStorageKeys } from '@/constants/localStorage';

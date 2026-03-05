@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Position } from '@/api/trustApi';
 import { formatNumber, formatPosition } from '@/utils';
 import tonIcon from '@/assets/images/ton.png';
+import { useIsDesktop } from '@/hooks/useIsDesktop';
 
 const Card = styled(Box)({
   background: '#222222',
@@ -76,6 +77,7 @@ interface AssetCardProps {
 
 export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIcon, tonPrice, strategyId, isFirst, isCreator, contractAddress }) => {
   const navigate = useNavigate();
+  const isDesktop = useIsDesktop();
   const isProfit = assetData.profitInTon >= 0;
   const isRealizedPnlProfit = assetData.realizedPnl >= 0;
   const isUnrealizedPnlProfit = assetData.unrealizedPnl >= 0;
@@ -115,6 +117,58 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
     });
   };
 
+  if (isDesktop) {
+    return (
+      <Card sx={{ marginTop: isFirst ? 0 : '10px', padding: '12px 14px', border: '1px solid #2a2a2a' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: isCreator ? '1.6fr 1fr 1fr 1fr 1fr auto' : '1.8fr 1fr 1fr 1fr 1fr', gap: '10px', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+            <img src={iconSrc} width={22} height={22} alt={asset.asset} style={{ borderRadius: '50%', marginRight: 8 }} onError={(e) => { (e.target as HTMLImageElement).src = tonIcon; }} />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ color: '#fff', fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {formatPosition(assetData.amount)} {(asset.asset || '').toUpperCase()}
+              </Typography>
+              <Typography sx={{ color: '#8f8f8f', fontSize: 12 }}>
+                {formatPosition(assetData.entryPrice)} TON entry
+              </Typography>
+            </Box>
+          </Box>
+
+          <Box>
+            <Typography sx={{ color: '#8f8f8f', fontSize: 11 }}>Value</Typography>
+            <Typography sx={{ color: '#fff', fontSize: 13 }}>{formatPosition(assetData.totalTonAmount ?? assetData.positionSizeInTon)} TON</Typography>
+          </Box>
+
+          <Box>
+            <Typography sx={{ color: '#8f8f8f', fontSize: 11 }}>Realized</Typography>
+            <Typography sx={{ color: isRealizedPnlProfit ? '#00B92D' : '#FF3333', fontSize: 13 }}>{formatPosition(assetData.realizedPnl)} TON</Typography>
+          </Box>
+
+          <Box>
+            <Typography sx={{ color: '#8f8f8f', fontSize: 11 }}>Unrealized</Typography>
+            <Typography sx={{ color: isUnrealizedPnlProfit ? '#00B92D' : '#FF3333', fontSize: 13 }}>{formatPosition(assetData.unrealizedPnl)} TON</Typography>
+          </Box>
+
+          <Box sx={{ textAlign: 'right' }}>
+            <Typography sx={{ color: '#8f8f8f', fontSize: 11 }}>P/L</Typography>
+            <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: 13, fontWeight: 600 }}>
+              {isProfit ? '+' : ''}{Number(assetData.profitPercentage).toFixed(2)}%
+            </Typography>
+            <Typography sx={{ color: isProfit ? '#00B92D' : '#FF3333', fontSize: 12 }}>
+              {formatPosition(assetData.profitInTon)} TON
+            </Typography>
+          </Box>
+
+          {isCreator && (
+            <Box sx={{ display: 'flex', gap: '6px' }}>
+              <Button onClick={handleBuyClick} sx={{ minWidth: '64px', height: '30px', borderRadius: '8px', textTransform: 'none', background: '#E0E0E0', color: '#111', '&:hover': { background: '#E0E0E0' } }}>Buy</Button>
+              <Button onClick={handleSellClick} sx={{ minWidth: '64px', height: '30px', borderRadius: '8px', textTransform: 'none', background: '#454545', color: '#fff', '&:hover': { background: '#555' } }}>Sell</Button>
+            </Box>
+          )}
+        </Box>
+      </Card>
+    );
+  }
+
   return (
     <Card sx={{ marginTop: isFirst ? 0 : '20px' }}>
       <AssetRow sx={{ marginBottom: '10px' }}>
@@ -153,8 +207,6 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
         </Box>
       </AssetRow>
 
-
-
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Realized PnL:</Typography>
         <Typography sx={{ color: isRealizedPnlProfit ? '#00B92D' : '#FF3333', fontSize: '15px' }}>
@@ -172,7 +224,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({ asset, assetData, tokenIco
       <AssetRow sx={{ marginBottom: '16px' }}>
         <Typography sx={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>Initial position:</Typography>
         <Typography sx={{ color: '#fff', fontSize: '15px' }}>
-          {formatPosition(assetData.initialMargin)} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(assetData.initialMargin * (tonPrice || 0), false)})</span> 
+          {formatPosition(assetData.initialMargin)} TON <span style={{ color: '#A3A3A3', fontSize: '15px', fontWeight: 400 }}>(${formatNumber(assetData.initialMargin * (tonPrice || 0), false)})</span>
         </Typography>
       </AssetRow>
 
